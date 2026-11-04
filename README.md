@@ -8,42 +8,181 @@ Malbom 백엔드 저장소입니다.
 - [기술 스택](#기술-스택)
 - [실행 방법](#실행-방법)
 - [프로젝트 구조](#프로젝트-구조)
+- [CI/CD](#cicd)
 - [Branch Convention](#branch-convention)
 - [Commit Convention](#commit-convention)
 
 ## 프로젝트 소개
 
-<!-- 추가 예정 -->
+청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
+
+현재는 CI/CD 기반과 `GET /api/v1/health`만 구현되어 있습니다.
 
 ## 기술 스택
 
-<!-- 사용하는 언어, 프레임워크, DB, 인프라 등을 여기에 작성해 주세요. -->
+| 구분 | 사용 기술 |
+| --- | --- |
+| 언어 | Python 3.12 |
+| 프레임워크 | FastAPI, Uvicorn |
+| DB | PostgreSQL 17, SQLAlchemy, Alembic |
+| 패키지 관리 | uv |
+| 린트, 테스트 | Ruff, pytest |
+| 인프라 | Docker Compose, Nginx, 네이버클라우드 서버 1대 |
+| CI/CD | GitHub Actions, GitHub Container Registry |
 
 ## 실행 방법
 
 ### 요구 사항
 
-<!-- > 필요한 런타임/도구 버전을 작성해 주세요. -->
+- [uv](https://docs.astral.sh/uv/)
+- Docker (로컬 PostgreSQL 실행용)
 
 ### 설치 및 실행
 
-<!-- ```bash
-# 저장소 클론
-git clone <repository-url>
-cd MalBom-was
+```bash
+# 의존성 설치
+uv sync
 
-# 의존성 설치 및 실행 방법을 여기에 작성해 주세요.
-``` -->
+# 환경 변수 파일 생성 후 값 수정
+cp .env.example .env
+
+# PostgreSQL 실행 (.env의 DATABASE_URL과 값을 맞춘다)
+docker run --detach --name malbom-db \
+  --env POSTGRES_USER=malbom \
+  --env POSTGRES_PASSWORD=change-me \
+  --env POSTGRES_DB=malbom \
+  --publish 127.0.0.1:5432:5432 \
+  postgres:17
+
+# 마이그레이션 적용
+uv run alembic upgrade head
+
+# 개발 서버 실행
+uv run uvicorn app.main:app --reload
+```
+
+`http://localhost:8000/api/v1/health`에서 동작을 확인할 수 있습니다.
+
+### 검사
+
+CI와 같은 검사를 로컬에서 실행합니다.
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+`TEST_DATABASE_URL`을 지정하면 해당 PostgreSQL로 테스트하고, 없으면 임시 SQLite를 사용합니다. 테스트가 해당 DB의 마이그레이션을 되돌리므로 테스트 전용 DB만 지정합니다.
 
 ### 환경 변수
 
-<!-- > 필요한 환경 변수 목록을 작성해 주세요. (실제 값은 저장소에 커밋하지 않습니다.) -->
+| 이름 | 필수 | 설명 |
+| --- | --- | --- |
+| `DATABASE_URL` | Y | DB 접속 주소 |
+| `CSRF_SECRET_KEY` | Y | CSRF 토큰 서명 키 (32자 이상) |
+| `ALLOWED_ORIGINS` | N | 쓰기 요청을 허용할 Origin (쉼표로 구분) |
+| `COOKIE_SECURE` | N | 쿠키 `Secure` 사용 여부 (기본값 `true`, HTTP 개발 환경에서만 `false`) |
+
+실제 값은 저장소에 커밋하지 않습니다. 필수 값이 없거나 DB, 마이그레이션이 준비되지 않으면 health가 503을 반환합니다.
 
 ## 프로젝트 구조
 
-<!-- > 디렉터리 구조를 여기에 작성해 주세요. -->
+```text
+app/
+  api/v1/      API 라우터
+  core/        설정, 공통 오류 응답, 미들웨어
+  db/          DB 연결, 준비 상태 확인
+migrations/    Alembic 마이그레이션
+tests/         테스트
+deploy/
+  compose.yml      서버 컨테이너 구성 (nginx, api, db)
+  nginx.conf       Nginx 설정
+  deploy.sh        배포 스크립트
+  server-setup.sh  서버 초기 세팅 스크립트
+.github/workflows/
+  ci.yml       PR 검사
+  deploy.yml   자동 배포
+```
+
+## CI/CD
+
+### 흐름
+
+```text
+feature/* → PR → dev  → CI → 이미지 저장 → dev 환경 배포
+dev → PR → main       → CI → 이미지 저장 → main 환경 배포
+```
+
+- PR 검사와 이미지 빌드는 GitHub 호스팅 러너에서 실행합니다.
+- 서버 배포는 서버에 설치한 self-hosted runner(`malbom-deploy` 라벨)에서 실행합니다. 이 러너에서는 PR 코드를 실행하지 않습니다.
+- main에는 배포 가능한 버전만 병합하고, 기능 단위 테스트는 dev 환경에서 합니다.
+
+### 환경
+
+| 항목 | dev | main |
+| --- | --- | --- |
+| 외부 포트 | 8080 | 80 |
+| 서버 폴더 | `/opt/malbom-dev` | `/opt/malbom-prod` |
+| Compose 프로젝트 | `malbom-dev` | `malbom-prod` |
+| `localhost` Origin | 허용 | 금지 |
+| 쿠키 `Secure` | 끔 | 켬 |
+
+외부에는 Nginx 포트만 공개하고 API와 DB는 내부 네트워크에서만 접근합니다. 공개 운영 전까지 가상 계정과 가짜 데이터만 사용합니다.
+
+### 프런트엔드 연동
+
+MalBom-web은 로컬에서 Vite 프록시로 dev 환경 API를 호출합니다.
+
+```ts
+// vite.config.ts
+server: {
+  proxy: {
+    '/api': { target: 'http://<서버 공인 IP>:8080', changeOrigin: true },
+  },
+}
+```
+
+### GitHub Secrets
+
+| 이름 | 설명 |
+| --- | --- |
+| `DEV_POSTGRES_PASSWORD`, `PROD_POSTGRES_PASSWORD` | DB 비밀번호 (영문, 숫자만 사용) |
+| `DEV_CSRF_SECRET_KEY`, `PROD_CSRF_SECRET_KEY` | CSRF 토큰 서명 키 (32자 이상 난수) |
+
+환경 간에 값을 공유하지 않습니다. DB 비밀번호는 첫 배포 때 DB에 저장되므로 시크릿만 바꾸면 접속이 실패합니다.
+
+### 배포 순서와 되돌리기
+
+`deploy/deploy.sh`는 다음 순서로 동작합니다.
+
+1. 새 이미지를 받고 DB를 실행합니다.
+2. `alembic upgrade head`를 실행합니다. 실패하면 기존 API를 유지하고 중단합니다.
+3. API와 Nginx를 교체하고 Nginx를 거쳐 `/api/v1/health`를 확인합니다.
+4. 실패하면 이전 이미지로 자동으로 되돌리고 배포를 실패로 처리합니다.
+
+수동으로 되돌리려면 문제가 된 PR을 revert해 다시 배포합니다.
+
+마이그레이션은 자동으로 되돌리지 않습니다. 새 마이그레이션이 적용된 뒤에는 이전 버전이 그 스키마를 모르므로 되돌리기가 실패할 수 있어 수동 복구가 필요합니다.
+
+### 서버 초기 세팅
+
+새 서버를 준비할 때 root로 한 번 실행합니다. Docker 설치, 배포 계정 `deploy` 생성, 배포 폴더 생성을 합니다.
+
+```bash
+bash server-setup.sh
+```
+
+이후 GitHub의 `Settings > Actions > Runners`에서 안내하는 명령으로 `deploy` 계정에 러너를 설치하고, `malbom-deploy` 라벨로 등록한 뒤 root로 `./svc.sh install deploy`, `./svc.sh start`를 실행합니다.
 
 ## Branch Convention
+
+작업 브랜치는 `dev`에서 분기하고 `dev`로 병합합니다. `dev`에서 검증한 내용만 `main`으로 병합합니다.
+
+| 기본 브랜치 | 설명 |
+| --- | --- |
+| `dev` | 개발 통합 브랜치, 병합 시 dev 환경 배포 |
+| `main` | 배포 가능한 버전, 병합 시 main 환경 배포 |
 
 형식: `type/작업내용` (작업내용은 영문, 하이픈으로 구분)
 
