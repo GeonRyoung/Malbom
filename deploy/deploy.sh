@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# 사용법: API_IMAGE=<이미지> PROJECT=<compose 프로젝트 이름> bash deploy.sh
+# compose.yml, nginx.conf, .env가 있는 폴더에서 실행한다.
+# SKIP_PULL=true 이면 로컬 이미지를 사용한다. (CI 검증용)
+set -euo pipefail
+
+: "${API_IMAGE:?API_IMAGE가 필요합니다}"
+: "${PROJECT:?PROJECT가 필요합니다}"
+
+STATE_FILE=.current-image
+PUBLIC_PORT=$(grep -E '^PUBLIC_PORT=' .env | cut -d= -f2)
+HEALTH_URL="http://127.0.0.1:${PUBLIC_PORT}/api/v1/health"
+
+previous_image=""
+if [[ -f "$STATE_FILE" ]]; then
+  previous_image=$(cat "$STATE_FILE")
+fi
+
+compose() {
+  docker compose --project-name "$PROJECT" --env-file .env --file compose.yml "$@"
+}
+
+start_services() {
+  compose up --detach --wait --wait-timeout 90 api nginx
+}
+
+check_health() {
+  local attempt
+  for attempt in $(seq 1 15); do
+    if curl --fail --silent --show-error --max-time 3 "$HEALTH_URL"; then
+      echo
+      return 0
+    fi
+    echo "health 대기 중 ($attempt/15)"
+    sleep 2
+  done
+  return 1
+}
+
+export API_IMAGE
+
+if [[ "${SKIP_PULL:-false}" != "true" ]]; then
+  compose pull api
+fi
+
+compose up --detach --wait --wait-timeout 90 db
+
+# 마이그레이션이 실패하면 기존 컨테이너를 그대로 두고 배포를 중단한다.
+compose run --rm --no-deps api alembic upgrade head
+
+if start_services && check_health; then
+  echo "$API_IMAGE" >"$STATE_FILE"
+  docker image prune --all --force --filter "until=168h" >/dev/null
+  echo "배포 완료: $API_IMAGE"
+  exit 0
+fi
+
+echo "배포 실패: health 확인에 실패했습니다." >&2
+compose logs --tail 50 api >&2 || true
+
+if [[ -z "$previous_image" ]]; then
+  echo "되돌릴 이전 버전이 없습니다." >&2
+  exit 1
+fi
+
+# 마이그레이션은 되돌리지 않는다. 이전 버전이 모르는 스키마가 적용됐다면 health가 실패하며,
+# 이 경우 수동 복구가 필요하다.
+echo "이전 버전으로 되돌립니다: $previous_image" >&2
+export API_IMAGE="$previous_image"
+if start_services && check_health; then
+  echo "되돌리기 완료: $previous_image" >&2
+else
+  echo "되돌리기도 실패했습니다. 수동 확인이 필요합니다." >&2
+fi
+exit 1

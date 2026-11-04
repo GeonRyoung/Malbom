@@ -1,0 +1,12 @@
+# 필요한 파일만 이미지에 넣기 위해 전부 제외한 뒤 허용한다.
+*
+
+!pyproject.toml
+!uv.lock
+!.python-version
+!alembic.ini
+!app/
+!migrations/
+
+**/__pycache__/
+**/*.py[cod]

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 환경 변수 (실제 값은 커밋하지 않음)
+.env
+.env.*
+!.env.example
+
+# 인증키
+*.pem
+
+# 로컬 DB
+*.db
+*.sqlite3
+
+# IDE, OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
