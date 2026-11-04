@@ -3,14 +3,16 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+  # 배포 워크플로가 배포 전에 같은 검사를 재사용한다.
+  workflow_call:
 
 # 저장소 코드를 읽는 권한만 사용한다.
 permissions:
   contents: read
 
-# 같은 PR에 새 커밋이 오면 이전 실행을 취소한다.
+# 같은 PR이나 브랜치에 새 커밋이 오면 이전 실행을 취소한다.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -74,7 +76,7 @@ jobs:
             --env POSTGRES_PASSWORD=ci-only-password \
             --env POSTGRES_DB=malbom \
             postgres:17
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             docker exec db pg_isready -h 127.0.0.1 -U malbom -d malbom && exit 0
             sleep 2
           done
@@ -109,3 +111,97 @@ jobs:
       - name: 실패 시 컨테이너 로그 출력
         if: failure()
         run: docker logs api || true
+
+  deploy-stack:
+    name: 배포 구성과 되돌리기 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STACK_DIR: ${{ github.workspace }}/.ci-stack
+      PROJECT: malbom-ci
+      SKIP_PULL: "true"
+      BASE_URL: http://127.0.0.1:18080
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 이미지와 배포 폴더 준비
+        run: |
+          docker build --tag malbom-was:ci .
+          # health가 절대 200이 되지 않는 실패 배포용 이미지
+          echo 'FROM malbom-was:ci
+          CMD ["python", "-c", "import time; time.sleep(3600)"]' | docker build --tag malbom-was:broken -
+          mkdir -p "$STACK_DIR"
+          cp deploy/compose.yml deploy/nginx.conf deploy/deploy.sh "$STACK_DIR"/
+          cat >"$STACK_DIR/.env" <<'EOF'
+          PUBLIC_PORT=18080
+          POSTGRES_PASSWORD=cionlypassword
+          CSRF_SECRET_KEY=ci-only-secret-value-with-at-least-32-characters
+          ALLOWED_ORIGINS=http://localhost:5173
+          COOKIE_SECURE=false
+          EOF
+
+      - name: 정상 배포
+        working-directory: ${{ env.STACK_DIR }}
+        run: API_IMAGE=malbom-was:ci bash deploy.sh
+
+      - name: Nginx 경유 응답 확인
+        run: |
+          curl --fail --silent --show-error "$BASE_URL/api/v1/health"
+          echo
+          # API가 반환한 오류는 Nginx가 바꾸지 않고 그대로 전달해야 한다.
+          headers=$(curl --silent --output /tmp/body.json --dump-header - \
+            --header 'Accept-Encoding: gzip' "$BASE_URL/api/v1/unknown")
+          echo "$headers"
+          echo "$headers" | grep -qi '^HTTP/.* 404'
+          echo "$headers" | grep -qi '^content-type: application/problem+json'
+          if echo "$headers" | grep -qi '^content-encoding:'; then
+            echo "API 응답이 압축되면 안 됩니다." >&2
+            exit 1
+          fi
+          grep -q '"code":"NOT_FOUND"' /tmp/body.json
+          # 내부 포트는 외부에 공개하지 않는다.
+          for port in 8000 5432; do
+            if timeout 3 bash -c "exec 3<>/dev/tcp/127.0.0.1/$port"; then
+              echo "$port 포트가 공개되어 있습니다." >&2
+              exit 1
+            fi
+          done
+
+      - name: 실패 배포 시 이전 버전으로 되돌리는지 확인
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          if API_IMAGE=malbom-was:broken bash deploy.sh; then
+            echo "실패해야 하는 배포가 성공했습니다." >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error "$BASE_URL/api/v1/health"
+          echo
+          [ "$(cat .current-image)" = "malbom-was:ci" ]
+          [ "$(docker inspect --format '{{.Config.Image}}' malbom-ci-api-1)" = "malbom-was:ci" ]
+
+      - name: API 중단 시 Nginx가 계약 형식으로 503을 반환하는지 확인
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          API_IMAGE=malbom-was:ci docker compose --project-name "$PROJECT" stop api
+          sleep 12
+          headers=$(curl --silent --output /tmp/unavailable.json --dump-header - \
+            "$BASE_URL/api/v1/health")
+          echo "$headers"
+          cat /tmp/unavailable.json
+          echo
+          echo "$headers" | grep -qi '^HTTP/.* 503'
+          echo "$headers" | grep -qi '^content-type: application/problem+json'
+          echo "$headers" | grep -qi '^cache-control: no-store'
+          python3 -c "
+          import json, re
+          body = json.load(open('/tmp/unavailable.json'))
+          assert body['code'] == 'SERVICE_UNAVAILABLE'
+          assert re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', body['requestId'])
+          "
+
+      - name: 실패 시 컨테이너 로그 출력
+        if: failure()
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          docker ps --all
+          API_IMAGE=malbom-was:ci docker compose --project-name "$PROJECT" logs --tail 100 || true
