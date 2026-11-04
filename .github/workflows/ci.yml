@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+# 저장소 코드를 읽는 권한만 사용한다.
+permissions:
+  contents: read
+
+# 같은 PR에 새 커밋이 오면 이전 실행을 취소한다.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 린트와 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: malbom
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: malbom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U malbom -d malbom_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://malbom:ci-only-password@localhost:5432/malbom_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: 의존성 설치
+        run: uv sync --frozen
+
+      - name: 린트
+        run: uv run ruff check .
+
+      - name: 포맷 검사
+        run: uv run ruff format --check .
+
+      - name: 테스트
+        run: uv run pytest
+
+  image:
+    name: 이미지 빌드와 실행 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql+psycopg://malbom:ci-only-password@db:5432/malbom
+      CSRF_SECRET_KEY: ci-only-secret-value-with-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 이미지 빌드
+        run: docker build --tag malbom-was:ci .
+
+      - name: PostgreSQL 실행
+        run: |
+          docker network create malbom-ci
+          docker run --detach --name db --network malbom-ci \
+            --env POSTGRES_USER=malbom \
+            --env POSTGRES_PASSWORD=ci-only-password \
+            --env POSTGRES_DB=malbom \
+            postgres:17
+          for attempt in $(seq 1 30); do
+            docker exec db pg_isready -h 127.0.0.1 -U malbom -d malbom && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: API 실행
+        run: |
+          docker run --detach --name api --network malbom-ci --publish 8000:8000 \
+            --env DATABASE_URL --env CSRF_SECRET_KEY \
+            malbom-was:ci
+
+      - name: 마이그레이션 전에는 health가 503인지 확인
+        run: |
+          for attempt in $(seq 1 15); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              http://localhost:8000/api/v1/health || true)
+            echo "시도 $attempt: $status"
+            [ "$status" = "503" ] && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: 마이그레이션 실행
+        run: |
+          docker run --rm --network malbom-ci \
+            --env DATABASE_URL --env CSRF_SECRET_KEY \
+            malbom-was:ci alembic upgrade head
+
+      - name: 마이그레이션 후에는 health가 200인지 확인
+        run: curl --fail --silent --show-error http://localhost:8000/api/v1/health
+
+      - name: 실패 시 컨테이너 로그 출력
+        if: failure()
+        run: docker logs api || true
