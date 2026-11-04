@@ -24,7 +24,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 이미지 빌드
         run: docker build --tag "$IMAGE" .
@@ -56,7 +56,7 @@ jobs:
       PROJECT: ${{ github.ref_name == 'main' && 'malbom-prod' || 'malbom-dev' }}
       API_IMAGE: ghcr.io/momuse-ai/malbom-was:${{ github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 배포 파일과 환경 변수 준비
         env:
