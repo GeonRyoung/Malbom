@@ -1,0 +1,17 @@
+from fastapi import FastAPI
+
+from app.api.v1.health import router as health_router
+from app.core.errors import register_error_handlers
+from app.core.middleware import ResponseContractMiddleware
+
+
+def create_app() -> FastAPI:
+    # API 계약의 원본은 contracts/openapi.yaml이므로 자동 생성 문서는 노출하지 않는다.
+    app = FastAPI(title="MalBom WAS", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(ResponseContractMiddleware)
+    register_error_handlers(app)
+    app.include_router(health_router, prefix="/api/v1")
+    return app
+
+
+app = create_app()
