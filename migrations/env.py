@@ -1,6 +1,6 @@
 from alembic import context
 
-from app.db import content  # noqa: F401 - Alembic metadata에 모델 등록
+from app.db import auth, content  # noqa: F401 - Alembic metadata에 모델 등록
 from app.db.base import Base
 from app.db.engine import get_engine
 

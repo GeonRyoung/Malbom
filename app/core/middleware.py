@@ -39,8 +39,8 @@ class ResponseContractMiddleware:
 
         try:
             await self.app(scope, receive, send_with_headers)
-        except Exception:
-            logger.exception("처리하지 못한 예외 request_id=%s", request_id)
+        except Exception as exc:
+            logger.error("처리하지 못한 예외 type=%s request_id=%s", type(exc).__name__, request_id)
             if response_started:
                 raise
             response = internal_error_response(instance=scope["path"], request_id=request_id)

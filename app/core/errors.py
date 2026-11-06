@@ -24,11 +24,14 @@ _HTTP_ERRORS: dict[int, tuple[str, str]] = {
 class ProblemError(Exception):
     """계약에 정의된 오류 코드로 응답할 때 사용한다."""
 
-    def __init__(self, status: int, code: str, detail: str) -> None:
+    def __init__(
+        self, status: int, code: str, detail: str, *, headers: Mapping[str, str] | None = None
+    ) -> None:
         super().__init__(code)
         self.status = status
         self.code = code
         self.detail = detail
+        self.headers = headers
 
 
 def problem_response(
@@ -91,6 +94,10 @@ def register_error_handlers(app: FastAPI) -> None:
             detail=exc.detail,
             instance=request.url.path,
             request_id=request.state.request_id,
+            headers={
+                **({"WWW-Authenticate": "Session"} if exc.status == 401 else {}),
+                **(exc.headers or {}),
+            },
         )
 
     @app.exception_handler(RequestValidationError)

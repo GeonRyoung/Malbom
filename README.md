@@ -16,10 +16,10 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 CI/CD 기반, health와 공개 콘텐츠 조회 API 3개가 구현되어 있습니다.
+현재 CI/CD 기반, health, 공개 콘텐츠 조회 API 3개와 인증 API 4개가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
-참고합니다. `openapi.draft.json`은 health·공개 콘텐츠 조회·공통 오류를 담은 승인 전 부분 계약입니다.
+참고합니다. `openapi.draft.json`은 health·공개 콘텐츠 조회·인증·공통 오류를 담은 승인 전 부분 계약입니다.
 현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
 
 ## 기술 스택
@@ -84,6 +84,44 @@ uv run python -m app.db.seed --development
 목록은 `categoryId`, `kind`, `difficulty`, `q`를 AND로 결합합니다. 검색 대상은 제목 또는
 연습 텍스트이며 `%`, `_`도 일반 문자로 검색합니다. 비공개·미존재 상세는 동일한 404입니다.
 `pronunciationText` 의미는 합의 전이며 샘플은 `null`입니다. 자동 발음 변환을 수행하지 않습니다.
+
+### 세션 인증 흐름
+
+1. `GET /api/v1/auth/csrf`로 익명 HttpOnly 쿠키와 `csrfToken`을 받습니다.
+2. `POST /api/v1/auth/login`에 이메일·비밀번호 JSON, 쿠키, `Origin`, `X-CSRF-Token`을 보냅니다.
+3. 로그인 성공 후 교체된 쿠키와 응답의 새 `csrfToken`을 사용합니다.
+4. `GET /api/v1/users/me`로 프로필과 ETag를 조회합니다.
+5. `POST /api/v1/auth/logout`에 현재 쿠키·Origin·CSRF를 보내면 현재 기기 세션만 폐기합니다.
+
+회원가입·메일 인증은 다음 단계입니다. 계정은 테스트 fixture에서만 준비하고,
+배포 seed에는 계정이나 공개 로그인 우회 기능을 넣지 않습니다.
+
+로컬 서버에서 익명 흐름만 확인하려면 PowerShell에서 실행합니다.
+
+```powershell
+$authSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+$csrf = Invoke-RestMethod http://localhost:8000/api/v1/auth/csrf -WebSession $authSession
+Invoke-WebRequest http://localhost:8000/api/v1/auth/logout -Method Post -WebSession $authSession `
+  -Headers @{Origin='http://localhost:5173'; 'X-CSRF-Token'=$csrf.csrfToken}
+```
+
+`ALLOWED_ORIGINS`는 경로 없는 정확한 Origin 목록이며, 프론트 개발 서버의 Origin과 맞춥니다.
+HTTP 로컬 프록시 개발은 `COOKIE_SECURE=false`, HTTPS 운영은 `true`를 사용합니다.
+익명 세션은 고정 30분, 로그인 세션은 유휴 30분/절대 24시간입니다. 성공한 요청만
+유휴 시간을 연장하며 health·CSRF 조회는 제외합니다. 실패한 요청은 연장하지 않습니다.
+세션 원문은 쿠키로만 전달하고 DB에는 SHA-256 해시를 저장합니다.
+
+약관/개인정보 처리방침의 승인 버전을 `CURRENT_TERMS_VERSION`, `CURRENT_PRIVACY_VERSION`에
+설정하면 사용자 동의 버전과 비교합니다. 미설정 시 `policyConsentRequired=true`입니다.
+실제 정책 조회·재동의·가입 처리는 후속 이슈에서 구현합니다.
+
+호출 제한은 DB 공유 카운터로 분 단위 고정 창을 사용합니다. 로그인 IP 10회/이메일 5회,
+CSRF IP 60회, 로그아웃 IP 60회, 인증 GET 사용자 120회이며 초과 시 429와 Retry-After를 반환합니다.
+공개 GET 전체 제한과 나머지 쓰기 작업 제한은 해당 통합/기능 단계에서 추가합니다.
+IP는 ASGI peer 기준이며 배포 Nginx가 전달 IP를 덮어쓰는 기존 구성을 전제로 합니다.
+
+비밀번호는 [argon2-cffi](https://argon2-cffi.readthedocs.io/en/stable/api.html)의
+Argon2id RFC 9106 low-memory 프로필을 사용합니다. 실제 서버 해시 비용 벤치마크는 별도입니다.
 
 ### 검사
 

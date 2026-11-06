@@ -25,7 +25,14 @@ def clear_caches() -> None:
 def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """개발자의 .env가 테스트에 영향을 주지 않게 한다."""
     monkeypatch.setitem(Settings.model_config, "env_file", None)
-    for name in ("DATABASE_URL", "CSRF_SECRET_KEY", "ALLOWED_ORIGINS", "COOKIE_SECURE"):
+    for name in (
+        "DATABASE_URL",
+        "CSRF_SECRET_KEY",
+        "ALLOWED_ORIGINS",
+        "COOKIE_SECURE",
+        "CURRENT_TERMS_VERSION",
+        "CURRENT_PRIVACY_VERSION",
+    ):
         monkeypatch.delenv(name, raising=False)
     clear_caches()
     yield

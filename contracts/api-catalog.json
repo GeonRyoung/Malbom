@@ -19,7 +19,7 @@
       "path": "/api/v1/auth/csrf",
       "title": "CSRF 토큰 발급/조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 3,
@@ -64,7 +64,7 @@
       "path": "/api/v1/auth/login",
       "title": "로그인",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 8,
@@ -73,7 +73,7 @@
       "path": "/api/v1/auth/logout",
       "title": "현재 기기 로그아웃",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 9,
@@ -100,7 +100,7 @@
       "path": "/api/v1/users/me",
       "title": "내 프로필 조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 12,

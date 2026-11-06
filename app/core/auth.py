@@ -1,0 +1,215 @@
+import base64
+import hashlib
+import hmac
+import re
+import secrets
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
+
+from fastapi import Request, Response
+from pydantic import ValidationError
+from sqlalchemy import case, delete, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.errors import ProblemError, service_unavailable
+from app.db.auth import AuthSession, RateBucket, User
+from app.db.engine import get_engine
+
+COOKIE = "malbom_session"
+IDLE = timedelta(minutes=30)
+ABSOLUTE = timedelta(hours=24)
+TOKEN_PATTERN = r"^[A-Za-z0-9_-]{43}$"
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+def utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def timestamp(value: datetime) -> str:
+    return utc(value).isoformat().replace("+00:00", "Z")
+
+
+def token_hash(raw: str) -> str:
+    return hashlib.sha256(raw.encode("ascii")).hexdigest()
+
+
+def auth_settings():
+    try:
+        return get_settings()
+    except ValidationError:
+        raise service_unavailable() from None
+
+
+def csrf_token(raw: str) -> str:
+    key = auth_settings().csrf_secret_key.get_secret_value().encode()
+    return (
+        base64.urlsafe_b64encode(hmac.digest(key, raw.encode("ascii"), "sha256"))
+        .decode()
+        .rstrip("=")
+    )
+
+
+@contextmanager
+def transaction():
+    try:
+        engine = get_engine()
+    except ValidationError:
+        raise service_unavailable() from None
+    try:
+        with Session(engine, expire_on_commit=False) as db, db.begin():
+            yield db
+    except SQLAlchemyError:
+        # SQL 파라미터와 세션 비밀값을 로그에 기록하지 않는다.
+        raise service_unavailable() from None
+
+
+def fail_csrf() -> ProblemError:
+    return ProblemError(403, "CSRF_FAILED", "보안 토큰을 다시 확인해 주세요.")
+
+
+def session_record(db: Session, raw: str | None, *, lock: bool = False) -> AuthSession | None:
+    if raw is None or not re.fullmatch(TOKEN_PATTERN, raw):
+        return None
+    statement = select(AuthSession).where(AuthSession.token_hash == token_hash(raw))
+    if lock:
+        statement = statement.with_for_update()
+    record = db.scalar(statement)
+    if record is None or min(utc(record.expires_at), utc(record.absolute_expires_at)) <= now():
+        return None
+    if record.user_id is not None:
+        user = db.get(User, record.user_id)
+        if user is None or not user.email_verified:
+            return None
+    return record
+
+
+def new_session(db: Session, user_id: str | None = None) -> tuple[str, AuthSession]:
+    raw = secrets.token_urlsafe(32)
+    time = now()
+    record = AuthSession(
+        token_hash=token_hash(raw),
+        user_id=user_id,
+        created_at=time,
+        expires_at=time + IDLE,
+        absolute_expires_at=time + (ABSOLUTE if user_id else IDLE),
+    )
+    db.add(record)
+    return raw, record
+
+
+def set_cookie(response: Response, raw: str, *, authenticated: bool) -> None:
+    response.set_cookie(
+        COOKIE,
+        raw,
+        max_age=86400 if authenticated else 1800,
+        httponly=True,
+        secure=auth_settings().cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+
+
+def rate_limit(scope: str, key: str, limit: int) -> None:
+    time = now().timestamp()
+    window = int(time // 60)
+    secret = auth_settings().csrf_secret_key.get_secret_value().encode()
+    bucket_key = hmac.digest(secret, f"rate:{scope}:{key}".encode(), "sha256").hex()
+    with transaction() as db:
+        insert = pg_insert if db.bind.dialect.name == "postgresql" else sqlite_insert
+        statement = insert(RateBucket).values(key=bucket_key, window=window, count=1)
+        count = db.scalar(
+            statement.on_conflict_do_update(
+                index_elements=["key"],
+                set_={
+                    "window": window,
+                    "count": case((RateBucket.window == window, RateBucket.count + 1), else_=1),
+                },
+            ).returning(RateBucket.count)
+        )
+        db.execute(delete(RateBucket).where(RateBucket.window < window - 1))
+    if count > limit:
+        raise ProblemError(
+            429,
+            "RATE_LIMITED",
+            "잠시 후 다시 시도해 주세요.",
+            headers={"Retry-After": str(max(1, 60 - int(time % 60)))},
+        )
+
+
+def prepare_request(request: Request, audience: str = "public") -> None:
+    raw = request.cookies.get(COOKIE)
+    request.state.auth_raw = raw
+    request.state.auth_user_id = None
+    record = None
+    if raw and re.fullmatch(TOKEN_PATTERN, raw):
+        with transaction() as db:
+            record = session_record(db, raw)
+            if record:
+                request.state.auth_user_id = record.user_id
+    if audience in ("member", "admin") and (record is None or record.user_id is None):
+        raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
+    if request.method in ("POST", "PATCH") and audience != "public":
+        origins = request.headers.getlist("origin")
+        tokens = request.headers.getlist("x-csrf-token")
+        if (
+            record is None
+            or len(origins) != 1
+            or origins[0] not in auth_settings().allowed_origins
+            or len(tokens) != 1
+            or not re.fullmatch(TOKEN_PATTERN, tokens[0])
+            or not hmac.compare_digest(tokens[0], csrf_token(raw))
+        ):
+            raise fail_csrf()
+    if audience == "admin":
+        with transaction() as db:
+            user = db.get(User, record.user_id)
+            if user is None or user.role != "content_admin":
+                raise ProblemError(403, "FORBIDDEN", "권한이 없습니다.")
+    ip = request.client.host if request.client else "unknown"
+    # IP는 ASGI 서버의 신뢰 proxy 설정을 거친 peer만 사용한다.
+    if request.url.path == "/api/v1/auth/csrf":
+        rate_limit("csrf-ip", ip, 60)
+    elif request.url.path == "/api/v1/auth/login":
+        rate_limit("login-ip", ip, 10)
+    elif request.url.path == "/api/v1/auth/logout":
+        rate_limit("logout-ip", ip, 60)
+    elif request.method == "GET" and record is not None and record.user_id is not None:
+        if request.url.path != "/api/v1/health":
+            rate_limit("member-get", record.user_id, 120)
+
+
+def refresh_idle(request: Request, response: Response) -> None:
+    if (
+        not 200 <= response.status_code < 300
+        or not request.state.auth_user_id
+        or request.url.path
+        in {"/api/v1/auth/csrf", "/api/v1/health", "/api/v1/auth/login", "/api/v1/auth/logout"}
+    ):
+        return
+    time = now()
+    candidate = time + IDLE
+    with transaction() as db:
+        # 폐기/만료된 세션을 되살리거나 동시 요청으로 기한을 뒤로 줄이지 않는다.
+        db.execute(
+            update(AuthSession)
+            .where(
+                AuthSession.token_hash == token_hash(request.state.auth_raw),
+                AuthSession.expires_at > time,
+                AuthSession.absolute_expires_at > time,
+                AuthSession.expires_at < candidate,
+            )
+            .values(
+                expires_at=case(
+                    (AuthSession.absolute_expires_at < candidate, AuthSession.absolute_expires_at),
+                    else_=candidate,
+                )
+            )
+        )
