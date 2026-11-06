@@ -16,10 +16,10 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재는 CI/CD 기반과 `GET /api/v1/health`만 구현되어 있습니다.
+현재 CI/CD 기반, health와 공개 콘텐츠 조회 API 3개가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
-참고합니다. `openapi.draft.json`은 health·공통 오류만 담은 승인 전 부분 계약입니다.
+참고합니다. `openapi.draft.json`은 health·공개 콘텐츠 조회·공통 오류를 담은 승인 전 부분 계약입니다.
 현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
 
 ## 기술 스택
@@ -66,6 +66,24 @@ uv run uvicorn app.main:app --reload
 ```
 
 `http://localhost:8000/api/v1/health`에서 동작을 확인할 수 있습니다.
+
+### 공개 콘텐츠 조회와 개발 샘플
+
+마이그레이션 후 개발 DB에만 샘플을 넣습니다. 자동 배포에서는 seed를 실행하지 않습니다.
+
+```bash
+uv run python -m app.db.seed --development
+```
+
+카테고리 2개와 공개 콘텐츠 2개를 추가하며, 재실행해도 기존 행을 수정하거나 삭제하지 않습니다.
+
+- `GET /api/v1/content-categories`: 카테고리 정렬 목록
+- `GET /api/v1/contents?kind=word&page=1&pageSize=20`: 공개 목록
+- `GET /api/v1/contents/33333333-3333-4333-8333-333333333333`: 샘플 상세/가이드
+
+목록은 `categoryId`, `kind`, `difficulty`, `q`를 AND로 결합합니다. 검색 대상은 제목 또는
+연습 텍스트이며 `%`, `_`도 일반 문자로 검색합니다. 비공개·미존재 상세는 동일한 404입니다.
+`pronunciationText` 의미는 합의 전이며 샘플은 `null`입니다. 자동 발음 변환을 수행하지 않습니다.
 
 ### 검사
 
