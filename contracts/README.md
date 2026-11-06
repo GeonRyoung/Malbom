@@ -1,0 +1,57 @@
+# API 계약 기반
+
+기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
+
+- `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
+- `openapi.draft.json`: health와 공통 오류를 담은 OpenAPI 3.1 부분 초안.
+  전체 API 계약이나 Mock 서버용 완성본이 아니다.
+- 현재 구현 API는 `getHealth` 하나다. 미구현 API를 CI에서 호출하지 않는다.
+
+공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
+원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
+확보해 승인된 SHA를 고정하면 이 부분 초안과 대조하고 원본으로 전환한다.
+health의 `contractVersion`은 기존 채택값 0.2.5를 유지한다. 문서 버전 갱신만으로
+미확정 계약 전체를 채택했다고 표시하지 않는다.
+
+## 이번에 적용한 공통 규칙
+
+| 규칙 | 처리 |
+| --- | --- |
+| 실제 수신 본문 64KiB 초과 | 413, Content-Length가 없거나 작게 와도 검사 |
+| 본문 없는 operation에 비어 있지 않은 본문 | 400 |
+| 본문이 있는데 application/json이 아님 | 415 |
+| UTF-8/JSON 구문 오류, NaN/Infinity | 400 |
+| 스키마 타입·범위 위반, 알 수 없는 필드 | 422 |
+| query 중복·알 수 없는 필드 | 422 |
+| JSON 입력 필드명 | camelCase, snake_case 별칭 입력 거부 |
+| JSON 정수 | 문자열·실수·bool 자동 변환 금지 |
+| 페이지 query | ASCII 숫자만 허용, page 1~100000 / pageSize 1~100 |
+| 리소스 ID | 소문자 UUID v4 문자열 |
+| 공통 오류 | application/problem+json, 입력값·내부 예외 비노출 |
+
+## 새 라우터 작성
+
+`APIRouter(route_class=ContractRoute)`를 사용한다. 본문 스키마는 `RequestModel`을
+상속하고, `parse_query(request, QueryModel)`로 query를 검증한다. 파라미터가 없는
+public API에는 `Depends(no_query)`를 붙인다. 페이지 목록은 `pagination_query`를
+기반으로 필터가 포함된 모델을 확장한다.
+
+크기 → 본문/매체/구문 → 인증·CSRF → 파라미터/본문 스키마 순서를 유지한다.
+인증·CSRF 구현 시 query dependency보다 먼저 실행되도록 배치하고 테스트한다.
+`ContractRoute`가 아닌 라우터를 제품 코드에 추가하면 계약 범위 테스트가 실패한다.
+
+문자열 정규화·HTML 금지·UTC 출력, 인증·CSRF·멱등성·ETag 등은 각 기능 구현에서
+관련 스키마와 함께 추가한다. 현재 health 통과를 해당 규칙 전체의 구현으로 보지 않는다.
+
+## 검사
+
+`uv run pytest`가 OpenAPI 규격, API 목록 중복, 실제 라우터와 구현 목록의 일치,
+health 응답 JSON Schema와 헤더, 공통 입력 경계값을 검사한다.
+미구현 operation의 status를 implemented로 바꾸면 해당 라우트와 부분 계약도 함께
+추가해야 한다. 실제 업무 동작 검사는 API별 테스트로 별도 작성한다.
+
+## 다음 작업
+
+1. 공통 원본 계약 확보·0.3.0 반영·승인 및 SHA 고정.
+2. 카테고리·콘텐츠 조회 3개와 테이블/seed 구현.
+3. 계정 → 연습 순으로 확장. 분석 위치와 요약의 제안값은 조사/합의 후 반영.
