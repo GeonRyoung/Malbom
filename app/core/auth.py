@@ -181,6 +181,10 @@ def prepare_request(request: Request, audience: str = "public") -> None:
         rate_limit("login-ip", ip, 10)
     elif request.url.path == "/api/v1/auth/logout":
         rate_limit("logout-ip", ip, 60)
+    elif request.url.path in {"/api/v1/auth/registrations", "/api/v1/auth/email-verifications"}:
+        rate_limit("mail-request-ip", ip, 10)
+    elif request.url.path == "/api/v1/auth/email-verifications/confirm":
+        rate_limit("mail-confirm-ip", ip, 10)
     elif request.method == "GET" and record is not None and record.user_id is not None:
         if request.url.path != "/api/v1/health":
             rate_limit("member-get", record.user_id, 120)

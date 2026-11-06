@@ -26,6 +26,8 @@ class User(Base):
     )
     terms_version: Mapped[str | None] = mapped_column(String(64))
     privacy_version: Mapped[str | None] = mapped_column(String(64))
+    verification_generation: Mapped[int] = mapped_column(default=0, server_default="0")
+    registration_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revision: Mapped[int] = mapped_column(default=1)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)

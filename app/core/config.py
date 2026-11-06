@@ -1,5 +1,6 @@
+from datetime import datetime
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
@@ -19,6 +20,19 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     current_terms_version: str | None = Field(default=None, min_length=1, max_length=64)
     current_privacy_version: str | None = Field(default=None, min_length=1, max_length=64)
+    registration_enabled: bool = False
+    terms_document_url: str | None = None
+    privacy_document_url: str | None = None
+    terms_effective_at: datetime | None = None
+    privacy_effective_at: datetime | None = None
+    password_blocklist_path: str | None = None
+    mail_web_origin: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "tls", "plain"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from: str | None = None
 
     @field_validator("allowed_origins", mode="before")
     @classmethod
@@ -45,7 +59,21 @@ class Settings(BaseSettings):
                 raise ValueError("Origin은 명시적인 http(s) origin이어야 합니다.")
         return values
 
-    @field_validator("current_terms_version", "current_privacy_version", mode="before")
+    @field_validator(
+        "current_terms_version",
+        "current_privacy_version",
+        "terms_document_url",
+        "privacy_document_url",
+        "terms_effective_at",
+        "privacy_effective_at",
+        "password_blocklist_path",
+        "mail_web_origin",
+        "smtp_host",
+        "smtp_username",
+        "smtp_password",
+        "smtp_from",
+        mode="before",
+    )
     @classmethod
     def empty_policy_is_unconfigured(cls, value: object) -> object:
         return None if value == "" else value
