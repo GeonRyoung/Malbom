@@ -13,45 +13,106 @@ Malbom 프론트엔드 저장소입니다.
 
 ## 프로젝트 소개
 
-<!-- 추가 예정 -->
+MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 가이드와 시각 피드백으로 말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
+
+이 저장소는 MalBom의 웹 프론트엔드입니다. 백엔드(MalBom-was)와는 API 계약을 기준으로 병렬 개발합니다.
+
+> 기능 범위와 상세 요구사항은 기능명세서(0.3.0, 승인 전)를 따릅니다.
 
 ## 기술 스택
 
-<!-- 추가 예정 -->
-
+| 구분           | 사용 기술  |
+| -------------- | ---------- |
+| 언어           | TypeScript |
+| UI 라이브러리  | React 19   |
+| 빌드/개발 서버 | Vite 8     |
+| 린트           | oxlint     |
+| 포맷터         | Prettier   |
+| 패키지 매니저  | npm        |
 
 ## 실행 방법
 
 ### 요구 사항
 
-<!-- 추가 예정 -->
+- Node.js 22 이상 (권장: 24, `.nvmrc` 참고)
+- npm 10 이상
+- 백엔드(MalBom-was) API 서버 주소
 
 ### 설치 및 실행
 
-<!-- ```bash
+```bash
 # 저장소 클론
-git clone <repository-url>
+git clone https://github.com/MoMuSE-AI/MalBom-web.git
 cd MalBom-web
 
 # 의존성 설치
 npm install
 
-# 개발 서버 실행
+# 환경 변수 파일 준비 (아래 '환경 변수' 참고)
+cp .env.example .env.local
+
+# 개발 서버 실행 (http://localhost:5173)
 npm run dev
 
 # 프로덕션 빌드
 npm run build
-``` -->
+```
+
+### 스크립트
+
+| 명령어                 | 설명                                 |
+| ---------------------- | ------------------------------------ |
+| `npm run dev`          | 개발 서버 실행                       |
+| `npm run build`        | 타입 검사 후 프로덕션 빌드 (`dist/`) |
+| `npm run preview`      | 빌드 결과물을 로컬에서 미리보기      |
+| `npm run lint`         | oxlint로 코드 검사                   |
+| `npm run typecheck`    | TypeScript 타입 검사                 |
+| `npm run format`       | Prettier로 전체 파일 포맷팅          |
+| `npm run format:check` | Prettier 포맷 검사 (수정하지 않음)   |
 
 ### 환경 변수
 
-<!-- > 필요한 환경 변수 목록 (실제 값은 저장소에 커밋하지 않습니다.)
->
-> 예: `VITE_API_BASE_URL` - 백엔드(MalBom-was) API 서버 주소 -->
+> 실제 값은 저장소에 커밋하지 않습니다. `.env.local`에 작성하세요. (`.env.local`은 `.gitignore`에 포함되어 있습니다.)
+
+| 변수                    | 설명                                                     | 예시                    |
+| ----------------------- | -------------------------------------------------------- | ----------------------- |
+| `VITE_API_PROXY_TARGET` | 개발 서버가 `/api` 요청을 전달할 백엔드(MalBom-was) 주소 | `http://localhost:8080` |
+
+### API 연동
+
+API는 동일 origin의 `/api/v1`을 기준으로 합니다. 백엔드에 CORS 설정이 없으므로 개발 중에는 Vite 개발 서버가 `/api` 요청을 `VITE_API_PROXY_TARGET`으로 프록시합니다. 프론트 코드에서는 `fetch('/api/v1/...')`처럼 상대 경로로 호출합니다.
+
+연결 확인 예시:
+
+```bash
+curl http://localhost:5173/api/v1/health
+```
+
+> 백엔드는 쓰기 요청의 Origin을 검사합니다(`ALLOWED_ORIGINS`). 개발 서버 포트를 `5173`으로 고정했으므로, 연결하는 백엔드의 `ALLOWED_ORIGINS`에 `http://localhost:5173`이 포함되어 있어야 합니다. 5173 포트가 이미 사용 중이면 개발 서버가 실행되지 않습니다.
+
+> 프록시는 `npm run dev`에서만 동작합니다. 배포 환경에서는 같은 origin으로 묶이도록 별도 설정이 필요합니다.
 
 ## 프로젝트 구조
 
-<!-- 추가 예정 -->
+```text
+MalBom-web/
+├── public/              # 정적 파일 (favicon 등)
+├── src/
+│   ├── assets/          # 이미지 등 정적 리소스
+│   ├── App.tsx          # 최상위 컴포넌트
+│   ├── main.tsx         # 앱 진입점
+│   └── index.css        # 전역 스타일
+├── index.html           # HTML 진입점
+├── vite.config.ts       # Vite 설정 (React 플러그인, /api 프록시)
+├── tsconfig*.json       # TypeScript 설정
+├── .oxlintrc.json       # oxlint 설정
+├── .prettierrc          # Prettier 설정
+├── .editorconfig        # 에디터 공통 설정
+├── .nvmrc               # Node.js 버전
+└── .env.example         # 환경 변수 예시
+```
+
+> 화면·기능이 추가되면 `src/` 하위 구조를 이 문서에 함께 갱신합니다.
 
 ## Branch Convention
 
@@ -59,31 +120,31 @@ npm run build
 
 예시: `feature/user-login`, `refactor/header-component`
 
-| 브랜치 | 설명 |
-| --- | --- |
-| `feature` | 기능 개발 브랜치 |
-| `refactor` | 코드 리팩토링 브랜치 |
-| `test` | 테스트 코드 추가/보강 브랜치 |
-| `chore` | 빌드 설정, 의존성 등 기타 변경 브랜치 |
-| `ci` | CI/CD 설정 변경 브랜치 |
+| 브랜치     | 설명                                  |
+| ---------- | ------------------------------------- |
+| `feature`  | 기능 개발 브랜치                      |
+| `refactor` | 코드 리팩토링 브랜치                  |
+| `test`     | 테스트 코드 추가/보강 브랜치          |
+| `chore`    | 빌드 설정, 의존성 등 기타 변경 브랜치 |
+| `ci`       | CI/CD 설정 변경 브랜치                |
 
 ## Commit Convention
 
 형식: `type: 한글 설명`
 
-| type | 설명 |
-| --- | --- |
-| `feat` | 새로운 기능 및 화면 추가 |
-| `fix` | 버그 수정 |
-| `docs` | 문서 수정 (README 등) |
+| type       | 설명                                          |
+| ---------- | --------------------------------------------- |
+| `feat`     | 새로운 기능 및 화면 추가                      |
+| `fix`      | 버그 수정                                     |
+| `docs`     | 문서 수정 (README 등)                         |
 | `refactor` | 코드 리팩터링 (기능 변경 없이 코드 구조 개선) |
-| `test` | 테스트 코드 추가 및 수정 |
-| `chore` | 기타 설정 및 유지보수 작업 |
-| `style` | 코드 포맷팅, 세미콜론 등 (로직 변경 없음) |
-| `design` | UI/CSS 디자인 변경 |
-| `build` | 빌드 설정 및 의존성 관리 |
-| `ci` | CI/CD 파이프라인 설정 및 수정 |
-| `merge` | 브랜치 병합 |
+| `test`     | 테스트 코드 추가 및 수정                      |
+| `chore`    | 기타 설정 및 유지보수 작업                    |
+| `style`    | 코드 포맷팅, 세미콜론 등 (로직 변경 없음)     |
+| `design`   | UI/CSS 디자인 변경                            |
+| `build`    | 빌드 설정 및 의존성 관리                      |
+| `ci`       | CI/CD 파이프라인 설정 및 수정                 |
+| `merge`    | 브랜치 병합                                   |
 
 ### 규칙
 
