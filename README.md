@@ -18,6 +18,10 @@ Malbom 백엔드 저장소입니다.
 
 현재는 CI/CD 기반과 `GET /api/v1/health`만 구현되어 있습니다.
 
+API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
+참고합니다. `openapi.draft.json`은 health·공통 오류만 담은 승인 전 부분 계약입니다.
+현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
+
 ## 기술 스택
 
 | 구분 | 사용 기술 |

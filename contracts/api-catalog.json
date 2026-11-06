@@ -1,0 +1,304 @@
+{
+  "documentVersion": "0.3.0",
+  "approval": "draft",
+  "source": "MalBom_API목록_v1.pdf",
+  "operations": [
+    {
+      "number": 1,
+      "operationId": "getHealth",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "title": "서비스 준비 상태",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 2,
+      "operationId": "getCsrfToken",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "title": "CSRF 토큰 발급/조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 3,
+      "operationId": "getCurrentPolicies",
+      "method": "GET",
+      "path": "/api/v1/policies/current",
+      "title": "회원가입 정책 버전 조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 4,
+      "operationId": "registerUser",
+      "method": "POST",
+      "path": "/api/v1/auth/registrations",
+      "title": "회원가입 및 인증 메일 요청",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 5,
+      "operationId": "requestEmailVerification",
+      "method": "POST",
+      "path": "/api/v1/auth/email-verifications",
+      "title": "인증 메일 재요청",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 6,
+      "operationId": "confirmEmailVerification",
+      "method": "POST",
+      "path": "/api/v1/auth/email-verifications/confirm",
+      "title": "이메일 인증 완료",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 7,
+      "operationId": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "title": "로그인",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 8,
+      "operationId": "logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "title": "현재 기기 로그아웃",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 9,
+      "operationId": "requestPasswordReset",
+      "method": "POST",
+      "path": "/api/v1/auth/password-resets",
+      "title": "비밀번호 재설정 메일 요청",
+      "priority": "P1·필수",
+      "status": "planned"
+    },
+    {
+      "number": 10,
+      "operationId": "confirmPasswordReset",
+      "method": "POST",
+      "path": "/api/v1/auth/password-resets/confirm",
+      "title": "비밀번호 재설정 확정",
+      "priority": "P1·필수",
+      "status": "planned"
+    },
+    {
+      "number": 11,
+      "operationId": "getMe",
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "title": "내 프로필 조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 12,
+      "operationId": "updateMe",
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "title": "표시 이름/접근성 선호 수정",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 13,
+      "operationId": "changePassword",
+      "method": "POST",
+      "path": "/api/v1/users/me/password",
+      "title": "비밀번호 변경",
+      "priority": "P1·필수",
+      "status": "planned"
+    },
+    {
+      "number": 14,
+      "operationId": "deleteMyAccount",
+      "method": "POST",
+      "path": "/api/v1/users/me/deletion",
+      "title": "본인 계정 및 학습 기록 삭제",
+      "priority": "P1·필수",
+      "status": "planned"
+    },
+    {
+      "number": 33,
+      "operationId": "acceptCurrentPolicies",
+      "method": "POST",
+      "path": "/api/v1/users/me/policy-consents",
+      "title": "현재 정책 재동의",
+      "priority": "P1·필수",
+      "status": "planned"
+    },
+    {
+      "number": 15,
+      "operationId": "listContentCategories",
+      "method": "GET",
+      "path": "/api/v1/content-categories",
+      "title": "학습 카테고리 조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 16,
+      "operationId": "listContents",
+      "method": "GET",
+      "path": "/api/v1/contents",
+      "title": "공개 콘텐츠 목록",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 17,
+      "operationId": "getContent",
+      "method": "GET",
+      "path": "/api/v1/contents/{contentId}",
+      "title": "공개 콘텐츠 상세/가이드",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 18,
+      "operationId": "createPracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions",
+      "title": "연습 세션 시작",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 20,
+      "operationId": "getPracticeSession",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}",
+      "title": "내 연습 세션 상세",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 21,
+      "operationId": "listPracticeAttempts",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts",
+      "title": "세션의 시도 목록",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 22,
+      "operationId": "createPracticeAttempt",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts",
+      "title": "연습 시도 저장 (녹음 1회 + 분석 요약)",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 23,
+      "operationId": "completePracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/complete",
+      "title": "연습 세션 완료",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 24,
+      "operationId": "abandonPracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/abandon",
+      "title": "연습 세션 중단",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 32,
+      "operationId": "getPracticeAttempt",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}",
+      "title": "연습 시도 단건 조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 19,
+      "operationId": "listPracticeSessions",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions",
+      "title": "내 학습 이력 조회",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "number": 25,
+      "operationId": "getPracticeStatistics",
+      "method": "GET",
+      "path": "/api/v1/users/me/practice-statistics",
+      "title": "기간별 학습량 통계",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 26,
+      "operationId": "adminListContents",
+      "method": "GET",
+      "path": "/api/v1/admin/contents",
+      "title": "관리용 콘텐츠 목록",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 27,
+      "operationId": "adminCreateContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents",
+      "title": "콘텐츠 초안 생성",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 28,
+      "operationId": "adminGetContent",
+      "method": "GET",
+      "path": "/api/v1/admin/contents/{contentId}",
+      "title": "관리용 콘텐츠 상세",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 29,
+      "operationId": "adminUpdateContent",
+      "method": "PATCH",
+      "path": "/api/v1/admin/contents/{contentId}",
+      "title": "콘텐츠 수정",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 30,
+      "operationId": "adminPublishContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents/{contentId}/publish",
+      "title": "콘텐츠 게시",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "number": 31,
+      "operationId": "adminArchiveContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents/{contentId}/archive",
+      "title": "콘텐츠 보관/신규 학습 차단",
+      "priority": "P1",
+      "status": "planned"
+    }
+  ]
+}
