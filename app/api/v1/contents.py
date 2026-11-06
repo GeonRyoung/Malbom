@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import (
-    BaseModel,
     ConfigDict,
     Field,
     TypeAdapter,
@@ -14,46 +13,19 @@ from pydantic import (
     field_serializer,
     field_validator,
 )
-from pydantic.alias_generators import to_camel
-from sqlalchemy import func, or_, select, true
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ProblemError
 from app.core.requests import ContractRoute, PaginationQuery, ResourceId, no_query, parse_query
+from app.core.schemas import OutputModel, PageMeta
 from app.db.content import Category, Content
+from app.db.pagination import page_rows
 from app.db.session import read_session
 
 router = APIRouter(route_class=ContractRoute)
 Kind = Literal["word", "sentence"]
 Difficulty = Literal["beginner", "intermediate", "advanced"]
-
-
-class OutputModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
-
-    @field_validator(
-        "name",
-        "display_name",
-        "description",
-        "title",
-        "practice_text",
-        "pronunciation_text",
-        "summary",
-        "instruction",
-        "alt_text",
-        mode="wrap",
-        check_fields=False,
-    )
-    @classmethod
-    def display_text(cls, value, handler):
-        value = handler(value)
-        if value is None:
-            return None
-        if any(unicodedata.category(char).startswith("C") for char in value):
-            raise ValueError("제어문자는 허용하지 않습니다.")
-        if re.search(r"<[^>]*>", value):
-            raise ValueError("HTML markup은 허용하지 않습니다.")
-        return handler(unicodedata.normalize("NFC", value).strip())
 
 
 class CategoryOutput(OutputModel):
@@ -114,13 +86,6 @@ class ContentDetail(ContentSummary):
         if value.tzinfo is None:
             value = value.replace(tzinfo=UTC)
         return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
-
-
-class PageMeta(OutputModel):
-    page: int = Field(ge=1)
-    page_size: int = Field(ge=1, le=100)
-    total_items: int = Field(ge=0)
-    total_pages: int = Field(ge=0)
 
 
 class ContentList(OutputModel):
@@ -184,27 +149,15 @@ def contents(
         )
     # 단일 SQL로 총수와 페이지를 읽어 READ COMMITTED에서도 같은 스냅샷을 보장한다.
     # 빈 페이지에서도 총수를 반환하도록 집계 결과에서 페이지를 LEFT JOIN한다.
-    filtered = select(Content).where(*filters).cte("filtered_contents")
-    totals = select(func.count().label("total_items")).select_from(filtered).cte("totals")
-    page = (
-        select(filtered)
-        .order_by(filtered.c.sort_order, filtered.c.id)
-        .offset((query.page - 1) * query.page_size)
-        .limit(query.page_size)
-        .cte("page_items")
+    rows, total = page_rows(
+        session,
+        select(Content).where(*filters),
+        order=(("sort_order", False), ("id", False)),
+        page=query.page,
+        page_size=query.page_size,
     )
-    rows = (
-        session.execute(
-            select(totals.c.total_items, *page.c)
-            .select_from(totals.outerjoin(page, true()))
-            .order_by(page.c.sort_order, page.c.id)
-        )
-        .mappings()
-        .all()
-    )
-    total = rows[0]["total_items"]
     return ContentList(
-        items=[ContentSummary.model_validate(row) for row in rows if row["id"] is not None],
+        items=[ContentSummary.model_validate(row) for row in rows],
         page=PageMeta(
             page=query.page,
             page_size=query.page_size,

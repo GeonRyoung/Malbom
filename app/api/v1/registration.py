@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, Response
 from pydantic import Field, field_validator
 from sqlalchemy import select
 
-from app.api.v1.auth import LoginRequest, Timestamp, Token
-from app.api.v1.contents import OutputModel
+from app.api.v1.auth import LoginRequest, Token
 from app.core import auth, signup
 from app.core.errors import ProblemError
 from app.core.passwords import hasher, verify_password
 from app.core.requests import ContractRoute, RequestModel, no_query
+from app.core.schemas import EmailAddress, OutputModel, Timestamp
 from app.db.auth import User
 from app.db.registration import ActionToken, PolicyConsent
 
@@ -55,14 +55,7 @@ class RegistrationRequest(LoginRequest):
 
 
 class EmailRequest(RequestModel):
-    email: str = Field(
-        max_length=254, pattern=r"^[\x21-\x7E]+$", json_schema_extra={"format": "email"}
-    )
-
-    @field_validator("email")
-    @classmethod
-    def normalized_email(cls, value: str) -> str:
-        return LoginRequest.normalized_email(value)
+    email: EmailAddress
 
 
 class EmailVerificationConfirmRequest(RequestModel):
