@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -16,6 +17,8 @@ class Settings(BaseSettings):
     csrf_secret_key: SecretStr = Field(min_length=32)
     allowed_origins: Annotated[list[str], NoDecode] = []
     cookie_secure: bool = True
+    current_terms_version: str | None = Field(default=None, min_length=1, max_length=64)
+    current_privacy_version: str | None = Field(default=None, min_length=1, max_length=64)
 
     @field_validator("allowed_origins", mode="before")
     @classmethod
@@ -23,6 +26,29 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator("allowed_origins")
+    @classmethod
+    def explicit_origins(cls, values: list[str]) -> list[str]:
+        for value in values:
+            parts = urlsplit(value)
+            if (
+                parts.scheme not in {"http", "https"}
+                or not parts.hostname
+                or parts.path
+                or parts.query
+                or parts.fragment
+                or parts.username
+                or "*" in value
+                or any(char.isspace() for char in value)
+            ):
+                raise ValueError("Origin은 명시적인 http(s) origin이어야 합니다.")
+        return values
+
+    @field_validator("current_terms_version", "current_privacy_version", mode="before")
+    @classmethod
+    def empty_policy_is_unconfigured(cls, value: object) -> object:
+        return None if value == "" else value
 
 
 @lru_cache

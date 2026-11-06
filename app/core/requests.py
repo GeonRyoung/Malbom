@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 from pydantic.alias_generators import to_camel
+from starlette.concurrency import run_in_threadpool
 
 from app.core.errors import ProblemError
 
@@ -99,6 +100,12 @@ class ContractRoute(APIRoute):
                     json.loads(body.decode("utf-8"), parse_constant=_reject_constant)
                 except (ValueError, RecursionError):
                     raise ProblemError(400, "BAD_REQUEST", "JSON 형식을 확인해 주세요.") from None
-            return await handler(request)
+            from app.core.auth import prepare_request, refresh_idle
+
+            audience = (self.openapi_extra or {}).get("x-audience", "public")
+            await run_in_threadpool(prepare_request, request, audience)
+            response = await handler(request)
+            await run_in_threadpool(refresh_idle, request, response)
+            return response
 
         return checked

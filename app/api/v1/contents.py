@@ -33,6 +33,7 @@ class OutputModel(BaseModel):
 
     @field_validator(
         "name",
+        "display_name",
         "description",
         "title",
         "practice_text",

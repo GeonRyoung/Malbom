@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 API는 `getHealth`, `listContentCategories`, `listContents`, `getContent`다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 API는 `getHealth`, `listContentCategories`, `listContents`, `getContent`, `getCsrfToken`, `login`, `logout`, `getMe`다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -63,3 +63,18 @@ health 응답 JSON Schema와 헤더, 공통 입력 경계값을 검사한다.
 표시 문자열은 원문 길이 검사 후 NFC/trim을 적용하며 제어문자·HTML을 거부한다.
 목록과 개수는 단일 SQL 문으로 읽는다. PostgreSQL CI 및 dev 연동 결과는 별도 확인한다.
 `pronunciationText` 의미와 공통 원본 계약 승인은 아직 보류이며, 개발 샘플은 null로 유지한다.
+
+
+## 인증 구현 상태 (이슈 #8)
+
+4개 인증 operation, User/AuthSession/RateBucket 모델과 마이그레이션 0003을 추가했다.
+본문 크기·매체/구문 검사 뒤 세션 → CSRF/Origin → 역할 → query/body 검증 순서다.
+일반 공개 조회에서도 유효한 로그인 세션의 성공 요청만 유휴 시간을 연장한다.
+회원가입 전 계정은 테스트 fixture 전용이며 공개 계정 생성/우회 경로는 없다.
+
+- 계약 원본 승인/SHA는 계속 #6에서 관리한다. 이 구현으로 승인 완료를 뜻하지 않는다.
+- 정책 버전 미설정은 동의 필요로 처리하며 임의의 승인 버전을 만들지 않는다.
+- 호출 제한은 공유 DB 원자적 UPSERT + RETURNING 기반 분 단위 고정 창이다.
+- PostgreSQL 동시 세션 회전은 같은 이전 쿠키로 성공 1개만 허용하도록 행 잠금을 사용한다.
+- 세션/비밀번호 원문과 SQL 파라미터·예외 메시지를 로그에 남기지 않는다.
+- 브라우저/Vite 프록시 및 dev 통합 검증은 별도 확인한다.
