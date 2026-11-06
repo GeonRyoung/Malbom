@@ -82,9 +82,12 @@ def seed_development(engine: Engine) -> dict[str, int]:
     with engine.begin() as connection:
         for table, rows in [(Category.__table__, categories), (Content.__table__, contents)]:
             inserted = connection.execute(
-                insert(table).values(rows).on_conflict_do_nothing(index_elements=["id"])
+                insert(table)
+                .values(rows)
+                .on_conflict_do_nothing(index_elements=["id"])
+                .returning(table.c.id)
             )
-            result[table.name] = inserted.rowcount
+            result[table.name] = len(inserted.scalars().all())
     return result
 
 

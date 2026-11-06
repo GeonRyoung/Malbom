@@ -7,9 +7,11 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from jsonschema import Draft202012Validator
+from pydantic import ValidationError
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
+from app.api.v1.contents import GuideStep
 from app.db.base import Base
 from app.db.content import Content
 from app.db.engine import get_engine
@@ -224,7 +226,7 @@ def test_content_responses_match_contract(populated, client):
         Draft202012Validator({**schema, "components": spec["components"]}).validate(response.json())
 
 
-@pytest.mark.parametrize("title", ["<b>bad</b>", "bad\x00", "   "])
+@pytest.mark.parametrize("title", ["<b>bad</b>", "bad\x01", "   "])
 def test_invalid_stored_display_text_is_not_exposed(populated, client, title):
     with Session(get_engine()) as session, session.begin():
         session.get(Content, CONTENT_ID).title = title
@@ -236,3 +238,8 @@ def test_stored_display_text_normalization(populated, client):
     with Session(get_engine()) as session, session.begin():
         session.get(Content, CONTENT_ID).title = "  나무  "
     assert client.get(f"{PATH}/{CONTENT_ID}").json()["title"] == "나무"
+
+
+def test_display_text_rejects_nul_before_database():
+    with pytest.raises(ValidationError):
+        GuideStep.model_validate({"order": 1, "instruction": "bad\x00", "image": None})
