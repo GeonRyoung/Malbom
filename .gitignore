@@ -11,6 +11,8 @@ htmlcov/
 .env
 .env.*
 !.env.example
+signup.env
+signup-config/
 
 # 인증키
 *.pem

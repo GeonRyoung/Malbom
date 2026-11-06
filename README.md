@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 CI/CD 기반, health, 공개 콘텐츠 조회 API 3개와 인증 API 4개가 구현되어 있습니다.
+현재 CI/CD 기반, health, 공개 콘텐츠 조회 API 3개와 인증 API 4개와 가입·정책·이메일 인증 API 4개가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 health·공개 콘텐츠 조회·인증·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -93,7 +93,7 @@ uv run python -m app.db.seed --development
 4. `GET /api/v1/users/me`로 프로필과 ETag를 조회합니다.
 5. `POST /api/v1/auth/logout`에 현재 쿠키·Origin·CSRF를 보내면 현재 기기 세션만 폐기합니다.
 
-회원가입·메일 인증은 다음 단계입니다. 계정은 테스트 fixture에서만 준비하고,
+회원가입·메일 인증은 아래 설정을 갖춘 경우에만 활성화됩니다.
 배포 seed에는 계정이나 공개 로그인 우회 기능을 넣지 않습니다.
 
 로컬 서버에서 익명 흐름만 확인하려면 PowerShell에서 실행합니다.
@@ -123,6 +123,55 @@ IP는 ASGI peer 기준이며 배포 Nginx가 전달 IP를 덮어쓰는 기존 �
 비밀번호는 [argon2-cffi](https://argon2-cffi.readthedocs.io/en/stable/api.html)의
 Argon2id RFC 9106 low-memory 프로필을 사용합니다. 실제 서버 해시 비용 벤치마크는 별도입니다.
 
+### 회원가입·이메일 인증 (기본 비활성화)
+
+- `GET /api/v1/policies/current`: 현재 정책 URL·버전·시행 시각
+- `POST /api/v1/auth/registrations`: 가입 및 인증 메일 예약 (202)
+- `POST /api/v1/auth/email-verifications`: 인증 메일 재요청 (202)
+- `POST /api/v1/auth/email-verifications/confirm`: 토큰과 가입 비밀번호 확인 (204)
+
+대상 연령과 보호자 절차, 실제 정책 문서가 미정인 현재는 가입을 공개하지 않습니다.
+`REGISTRATION_ENABLED=false`가 기본이며 미설정 정책/메일/차단 목록은 안전한 503을 반환합니다.
+토큰은 회원가입 응답에 넣지 않으며 SMTP 수신함에서 확인합니다. 인증 성공은 자동 로그인이 아닙니다.
+
+로컬 실행은 `.env`에 `deploy/signup.env.example`의 항목을 추가합니다. 실제 승인된 정책 URL은 HTTPS,
+시행 시각은 timezone을 포함해야 합니다. `example.invalid`는 허용하지 않습니다.
+`MAIL_WEB_ORIGIN`은 `ALLOWED_ORIGINS`의 한 값이며 메일 링크는 고정 경로
+`/verify-email#token=...`입니다. 프런트는 fragment를 메모리로 옮긴 뒤 주소에서 지우고,
+가입 비밀번호와 함께 인증 완료 API에 POST해야 합니다. 토큰을 query/로그/분석 도구로 보내지 않습니다.
+
+개발 메일함은 [Mailpit](https://mailpit.axllent.org/docs/install/docker/)을 사용합니다.
+
+```bash
+docker compose -f deploy/compose.mailpit.yml up -d
+# 로컬 .env: SMTP_HOST=127.0.0.1, SMTP_PORT=1025, SMTP_SECURITY=plain
+# SMTP_FROM과 허용된 MAIL_WEB_ORIGIN도 설정
+uv run python -m app.mail_worker
+```
+
+메일함은 http://localhost:8025 에서 확인하며 외부로 메일을 전달하지 않습니다.
+평문 SMTP는 localhost 또는 개발용 mailpit 호스트만 허용합니다. 실제 공급자는 인증서 검증이 있는
+STARTTLS 또는 TLS를 사용합니다. 공급자/발신 주소 설정은 아직 미완료입니다.
+
+신규 비밀번호는 15~128자 원문 그대로 검사합니다. `PASSWORD_BLOCKLIST_PATH`는 승인된
+유출/일반 암호 차단 목록의 SHA-256 해시 파일(줄마다 64자리 hex, # 주석 허용)입니다.
+경로 없음·빈 파일·형식 오류는 가입을 차단합니다. 테스트의 작은 목록은 운영용 목록이 아닙니다.
+
+워커는 DB lease, 사용자/세대 잠금, 해시 토큰 발급 후 커밋, SMTP 전송 순서로 동작합니다.
+SMTP 실패는 최대 5회 시도하고 재시도 시 같은 작업의 이전 토큰만 무효화합니다.
+재가입·재요청은 세대를 증가시켜 이전 토큰/대기 작업을 취소합니다.
+주소별 15분 3회 예약/전송 제한은 재시도에도 적용됩니다. 202는 메일 도착 보장이 아닙니다.
+프로세스 종료 직전 전송 여부가 불명확하면 메일이 중복 도착할 수 있으며 최신 유효 링크를 사용합니다.
+
+`uv run python -m app.mail_worker --once`는 한 작업, `--cleanup`은 마지막 가입 요청 후
+7일이 지난 미인증 계정·동의·토큰·메일 작업을 정리합니다. 상시 워커는 1시간마다 정리도 실행합니다.
+
+서버에서는 승인 후 배포 폴더에 `signup.env`를 별도 작성하고 `signup-config/`에 차단 목록을 둡니다.
+이 파일들은 이미지/저장소에 포함되지 않으며 배포 워크플로가 덮어쓰지 않습니다.
+`REGISTRATION_ENABLED=true`, `MAIL_WORKER_ENABLED=true`와 필요한 설정을 갖춘 뒤 배포하면
+API와 mail-worker가 함께 갱신됩니다. 워커 옵션을 끄면 기존 워커도 중지합니다.
+실제 승인되지 않은 예제 정책이나 임의의 연령 기준으로 활성화하지 않습니다.
+
 ### 검사
 
 CI와 같은 검사를 로컬에서 실행합니다.
@@ -134,6 +183,25 @@ uv run pytest
 ```
 
 `TEST_DATABASE_URL`을 지정하면 해당 PostgreSQL로 테스트하고, 없으면 임시 SQLite를 사용합니다. 테스트가 해당 DB의 마이그레이션을 되돌리므로 테스트 전용 DB만 지정합니다.
+`TEST_MAILPIT_URL=http://localhost:8025`, `TEST_SMTP_PORT=1025`를 함께 지정하면 실제 SMTP 수신부터 인증·로그인까지 검증합니다. CI는 PostgreSQL 17과 Mailpit 서비스를 함께 사용합니다.
+
+### 브라우저 프록시 통합 검사
+
+격리된 로컬 스택에서 승인값을 모사한 테스트 정책, Mailpit 및 테스트 차단 목록을 설정한 뒤
+Nginx를 `http://127.0.0.1:18081`, Mailpit UI를 `http://127.0.0.1:18026`으로 실행합니다.
+SMTP 호스트는 Docker 네트워크의 `mailpit:1025`이며 worker도 실행되어야 합니다.
+테스트 API는 `ALLOWED_ORIGINS=http://localhost:5173`, `COOKIE_SECURE=false`를 사용합니다.
+
+```bash
+# 별도 터미널: 테스트용 Vite 화면과 /api 프록시
+npx --yes vite@8.3.6 --config tests/browser/vite.config.mjs
+# Chrome 설치가 필요하며 운영 주소에는 실행되지 않는 테스트입니다.
+uv run --with playwright python scripts/check_browser_signup.py
+```
+
+이 스크립트는 테스트 계정을 생성하고 실제 브라우저의 HttpOnly 쿠키, CSRF/세션 회전,
+SMTP 수신 링크 인증, 로그인·내 정보·로그아웃 및 쿠키 삭제를 확인합니다.
+제품 프런트 화면이나 실제 정책/메일 공급자 검증을 대신하지 않습니다.
 
 ### 환경 변수
 

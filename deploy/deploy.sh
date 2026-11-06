@@ -21,7 +21,13 @@ compose() {
 }
 
 start_services() {
-  compose up --detach --wait --wait-timeout 90 api nginx
+  if [[ -f signup.env ]] && grep -Eq $'^MAIL_WORKER_ENABLED=true\r?$' signup.env; then
+    compose --profile mail up --detach --wait --wait-timeout 90 api nginx mail-worker
+  else
+    compose up --detach --wait --wait-timeout 90 api nginx
+    # 가입 비활성화 시 이전 배포에서 실행했던 워커도 멈춘다.
+    compose --profile mail stop mail-worker
+  fi
 }
 
 check_health() {

@@ -28,7 +28,7 @@
       "path": "/api/v1/policies/current",
       "title": "회원가입 정책 버전 조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 4,
@@ -37,7 +37,7 @@
       "path": "/api/v1/auth/registrations",
       "title": "회원가입 및 인증 메일 요청",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 5,
@@ -46,7 +46,7 @@
       "path": "/api/v1/auth/email-verifications",
       "title": "인증 메일 재요청",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 6,
@@ -55,7 +55,7 @@
       "path": "/api/v1/auth/email-verifications/confirm",
       "title": "이메일 인증 완료",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 7,

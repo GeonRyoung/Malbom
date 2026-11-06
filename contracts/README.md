@@ -3,7 +3,7 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
 - 현재 구현 API는 `getHealth`, `listContentCategories`, `listContents`, `getContent`, `getCsrfToken`, `login`, `logout`, `getMe`다. 미구현 API를 CI에서 호출하지 않는다.
 
@@ -78,3 +78,17 @@ health 응답 JSON Schema와 헤더, 공통 입력 경계값을 검사한다.
 - PostgreSQL 동시 세션 회전은 같은 이전 쿠키로 성공 1개만 허용하도록 행 잠금을 사용한다.
 - 세션/비밀번호 원문과 SQL 파라미터·예외 메시지를 로그에 남기지 않는다.
 - 브라우저/Vite 프록시 및 dev 통합 검증은 별도 확인한다.
+
+
+## 가입 구현 상태 (이슈 #9)
+
+getCurrentPolicies/registerUser/requestEmailVerification/confirmEmailVerification을 추가했다.
+구현 operation은 총 12개이며 전체 33개 계약의 승인/SHA 고정은 여전히 #6에서 별도 처리한다.
+User의 인증 세대, PolicyConsent, SignupAddress, ActionToken, MailJob과 마이그레이션 0004를 포함한다.
+
+- 등록/재등록은 이메일 잠금 → 사용자 잠금 순서로 직렬화한다. 정책 동의·계정·세대·outbox는 같은 트랜잭션이다.
+- 주소별 제한으로 생략하면 계정/세대/토큰/메일 작업을 바꾸지 않고 동일한 202를 반환한다.
+- 워커는 현재 세대·lease를 확인하며 발급된 토큰 원문/수신자를 outbox에 저장하지 않는다.
+- 인증 실패 횟수는 오류 응답 전에 커밋하고 5회 실패 토큰을 폐기한다. 성공 토큰은 한 번만 소비한다.
+- 실제 약관/개인정보 문서, 대상 연령, 메일 공급자와 운영 차단 목록은 미확정이다. 기본 설정으로 가입은 비활성화된다.
+- 테스트는 승인값을 모사한 fixture와 SMTP sink를 사용하며 실제 정책 승인이나 실제 수신자 배달을 뜻하지 않는다.
