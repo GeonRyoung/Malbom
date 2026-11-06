@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://localhost:5173")
     parser.add_argument("--mailpit-url", default="http://127.0.0.1:18026")
+    parser.add_argument("--practice", action="store_true", help="Also check seeded practice APIs")
     args = parser.parse_args()
     for url in (args.base_url, args.mailpit_url):
         if urlsplit(url).hostname not in {"localhost", "127.0.0.1", "::1"}:
@@ -31,18 +32,19 @@ def main():
         page = context.new_page()
         page.goto(args.base_url)
 
-        def request(path, method="GET", body=None, token=None):
+        def request(path, method="GET", body=None, token=None, extra_headers=None):
             return page.evaluate(
-                """async ({path,method,body,token}) => {
-                const headers = {};
+                """async ({path,method,body,token,extra_headers}) => {
+                const headers = {...extra_headers};
                 if (body !== null) headers['Content-Type'] = 'application/json';
                 if (token) headers['X-CSRF-Token'] = token;
                 const r = await fetch('/api/v1'+path, {method, headers,
                   credentials:'same-origin',
                   body: body === null ? undefined : JSON.stringify(body)});
-                return {status:r.status, body:r.status === 204 ? null : await r.json()};
+                return {status:r.status, headers:Object.fromEntries(r.headers),
+                  body:r.status === 204 ? null : await r.json()};
             }""",
-                dict(path=path, method=method, body=body, token=token),
+                dict(path=path, method=method, body=body, token=token, extra_headers=extra_headers),
             )
 
         policy = request("/policies/current")
@@ -102,6 +104,36 @@ def main():
         assert current["value"] != old["value"]
         assert login["body"]["csrfToken"] != csrf["body"]["csrfToken"]
         assert request("/users/me")["status"] == 200
+        if args.practice:
+            token = login["body"]["csrfToken"]
+            contents = request("/contents")
+            assert contents["status"] == 200 and contents["body"]["items"], (
+                "Seed test contents first"
+            )
+            content = contents["body"]["items"][0]
+            body = {"contentId": content["id"], "contentRevision": content["revision"]}
+            headers = {"Idempotency-Key": str(uuid4())}
+            started = request("/practice-sessions", "POST", body, token, headers)
+            assert started["status"] == 201
+            replay = request("/practice-sessions", "POST", body, token, headers)
+            assert replay["body"] == started["body"]
+            assert replay["headers"]["idempotency-replayed"] == "true"
+            path = "/practice-sessions/" + started["body"]["id"]
+            page.reload()
+            assert request(path)["body"] == started["body"]
+            assert (
+                request("/practice-sessions?status=in_progress")["body"]["items"][0]
+                == started["body"]
+            )
+            end_headers = {"Idempotency-Key": str(uuid4()), "If-Match": started["headers"]["etag"]}
+            empty = request(path + "/complete", "POST", token=token, extra_headers=end_headers)
+            assert empty["status"] == 409 and empty["body"]["code"] == "NO_ATTEMPTS"
+            ended = request(path + "/abandon", "POST", token=token, extra_headers=end_headers)
+            assert ended["status"] == 200 and ended["body"]["status"] == "abandoned"
+            assert ended["headers"]["etag"] != started["headers"]["etag"]
+            assert (
+                request("/practice-sessions?status=abandoned")["body"]["items"][0] == ended["body"]
+            )
         assert request("/auth/logout", "POST", token=login["body"]["csrfToken"])["status"] == 204
         assert request("/users/me")["status"] == 401
         assert not any(c["name"] == "malbom_session" for c in context.cookies())
@@ -109,6 +141,11 @@ def main():
         browser.close()
     print("PASS: Chrome/Vite/Nginx signup -> SMTP -> verification -> login -> me -> logout")
     print("PASS: HttpOnly cookie, session/CSRF rotation, logout cookie removal, no localStorage")
+    if args.practice:
+        print(
+            "PASS: practice start -> replay -> reload/recover "
+            "-> empty completion 409 -> abandon -> history"
+        )
 
 
 if __name__ == "__main__":

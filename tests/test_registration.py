@@ -361,7 +361,10 @@ def test_cleanup_only_stale_unverified_accounts(signup_env, client):
         assert db.scalar(select(func.count()).select_from(PolicyConsent)) == 1
 
 
-def test_combined_mail_request_ip_limit(signup_env, client):
+def test_combined_mail_request_ip_limit(signup_env, client, monkeypatch):
+    # Keep all requests in one fixed window even if the test crosses a wall-clock minute.
+    fixed = auth.now()
+    monkeypatch.setattr(auth, "now", lambda: fixed)
     for _ in range(10):
         assert (
             post(client, "/email-verifications", {"email": "missing@example.com"}).status_code
