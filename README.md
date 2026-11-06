@@ -16,11 +16,71 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 CI/CD 기반, health, 공개 콘텐츠 조회 API 3개와 인증 API 4개와 가입·정책·이메일 인증 API 4개가 구현되어 있습니다.
+현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개로 총 17개 API가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
-참고합니다. `openapi.draft.json`은 health·공개 콘텐츠 조회·인증·공통 오류를 담은 승인 전 부분 계약입니다.
+참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
 현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
+
+## 연습 세션 API 확인 (이슈 #10)
+
+마이그레이션 `0005` 적용 후, 현재 정책에 동의한 인증 회원과 published 콘텐츠가 필요합니다.
+가입 활성화에 필요한 승인 설정은 기존 #9에서 별도로 관리합니다. API 검증을 위해 운영 가입 제한을 해제하지 않습니다.
+
+| API | 기능 |
+| --- | --- |
+| `POST /api/v1/practice-sessions` | 콘텐츠 ID·revision으로 연습 시작 |
+| `GET /api/v1/practice-sessions` | 내 이력·진행 중 복구 |
+| `GET /api/v1/practice-sessions/{sessionId}` | 콘텐츠 사본·상태·ETag 조회 |
+| `POST /api/v1/practice-sessions/{sessionId}/complete` | 저장된 시도가 있는 세션 완료 |
+| `POST /api/v1/practice-sessions/{sessionId}/abandon` | 연습 중단, 기록 보존 |
+
+프런트 Vite 프록시 또는 동일 origin `/api` 환경에서 로그인한 뒤 아래 예제를 실행합니다.
+Origin은 브라우저가 자동으로 보냅니다. POST 주소를 브라우저 주소창에서 여는 것은 검증 방법이 아닙니다.
+
+```javascript
+const csrf = await fetch('/api/v1/auth/csrf').then(r => r.json());
+const list = await fetch('/api/v1/contents').then(r => r.json());
+const content = list.items[0]; // published 콘텐츠가 있는 개발 환경
+const key = crypto.randomUUID(); // 같은 작업의 네트워크 재시도에는 재사용
+const started = await fetch('/api/v1/practice-sessions', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRF-Token': csrf.csrfToken,
+    'Idempotency-Key': key,
+  },
+  body: JSON.stringify({contentId: content.id, contentRevision: content.revision}),
+});
+if (started.status !== 201) throw await started.json();
+const session = await started.json();
+const path = `/api/v1/practice-sessions/${session.id}`;
+const detail = await fetch(path);
+const ended = await fetch(`${path}/abandon`, {
+  method: 'POST', // 본문 없음
+  headers: {
+    'X-CSRF-Token': csrf.csrfToken,
+    'Idempotency-Key': crypto.randomUUID(),
+    'If-Match': detail.headers.get('ETag'),
+  },
+});
+console.log(ended.status, await ended.json());
+console.log(await fetch('/api/v1/practice-sessions?status=abandoned').then(r => r.json()));
+```
+
+- 활성 세션 충돌: `409 ACTIVE_SESSION_EXISTS`, 본인 기존 ID가 `resourceId`에 포함됩니다.
+- 상세/이력은 원본 콘텐츠 수정·보관 후에도 시작 당시 사본을 반환합니다.
+- 생성 시각부터 24시간 만료이며, GET은 세션 저장 상태·revision을 변경하지 않습니다.
+- 완료/중단은 최신 강한 ETag가 필요합니다. 누락 428, 형식 오류 400, 오래된 값 412입니다.
+- 동일 멱등 키·본문·If-Match는 최초 성공 응답을 24시간 재생합니다. 다른 요청에 키를 재사용하면 409입니다.
+- #11의 시도 저장 API는 아직 미구현입니다. 따라서 새 세션의 완료는 현재 `409 NO_ATTEMPTS`가 정상입니다.
+  완료 성공 테스트는 DB에 시도 합계를 구성해 상태 전환만 검증하며, 실제 시도 저장→완료 E2E는 후속 작업입니다.
+- 쓰기는 사용자당 60회/분으로 제한합니다. 동시성 검증은 PostgreSQL 테스트로 수행합니다.
+
+로컬 브라우저 재현은 기존 가입 테스트 환경에 개발 콘텐츠 seed를 넣은 후
+`uv run --with playwright python scripts/check_browser_signup.py --practice`를 실행합니다.
+가입·인증·로그인 다음 세션 생성→멱등 재전송→새로고침 복구→빈 세션 완료 거절→중단→이력을 검사합니다.
+이 스크립트는 localhost 전용이며 제품 프런트 UI 검증을 대신하지 않습니다.
 
 ## 기술 스택
 

@@ -172,7 +172,7 @@
       "path": "/api/v1/practice-sessions",
       "title": "연습 세션 시작",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 20,
@@ -181,7 +181,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}",
       "title": "내 연습 세션 상세",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 21,
@@ -208,7 +208,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}/complete",
       "title": "연습 세션 완료",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 24,
@@ -217,7 +217,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}/abandon",
       "title": "연습 세션 중단",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 32,
@@ -235,7 +235,7 @@
       "path": "/api/v1/practice-sessions",
       "title": "내 학습 이력 조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 25,

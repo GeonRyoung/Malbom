@@ -25,13 +25,20 @@ class ProblemError(Exception):
     """계약에 정의된 오류 코드로 응답할 때 사용한다."""
 
     def __init__(
-        self, status: int, code: str, detail: str, *, headers: Mapping[str, str] | None = None
+        self,
+        status: int,
+        code: str,
+        detail: str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        resource_id: str | None = None,
     ) -> None:
         super().__init__(code)
         self.status = status
         self.code = code
         self.detail = detail
         self.headers = headers
+        self.resource_id = resource_id
 
 
 def problem_response(
@@ -43,6 +50,7 @@ def problem_response(
     request_id: str,
     errors: list[dict[str, str]] | None = None,
     headers: Mapping[str, str] | None = None,
+    resource_id: str | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status,
@@ -57,7 +65,7 @@ def problem_response(
             "code": code,
             "requestId": request_id,
             "errors": errors or [],
-            "resourceId": None,
+            "resourceId": resource_id,
         },
     )
 
@@ -92,6 +100,7 @@ def register_error_handlers(app: FastAPI) -> None:
             status=exc.status,
             code=exc.code,
             detail=exc.detail,
+            resource_id=exc.resource_id,
             instance=request.url.path,
             request_id=request.state.request_id,
             headers={

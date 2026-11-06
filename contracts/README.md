@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 API는 `getHealth`, `listContentCategories`, `listContents`, `getContent`, `getCsrfToken`, `login`, `logout`, `getMe`다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 17개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -14,6 +14,14 @@ health의 `contractVersion`은 기존 채택값 0.2.5를 유지한다. 문서 �
 미확정 계약 전체를 채택했다고 표시하지 않는다.
 
 ## 이번에 적용한 공통 규칙
+
+연습 세션은 #10의 생성/목록/상세/완료/중단을 포함한다. 시도 저장은 #11로 분리되어 있으며
+전체 연습 E2E 완료를 뜻하지 않는다. 분석 위치·요약 제안값은 이 변경에서 확정하지 않는다.
+쓰기의 잠금 순서는 멱등 키 → 사용자 → 콘텐츠(생성) 또는 세션(종료)이다.
+후속 시도 저장도 사용자 → 세션 순서를 유지해 종료와 동일하게 직렬화해야 한다.
+PostgreSQL에서는 transaction advisory lock으로 동일 멱등 키의 진행 중 요청에 409를 반환한다.
+SQLite는 단일 writer 잠금으로 직렬화하므로 PostgreSQL 동시성 테스트를 대체하지 않는다.
+성공 응답과 업무 변경은 한 트랜잭션에 저장하며, 성공 재생은 현재 ETag 비교보다 먼저 수행한다.
 
 | 규칙 | 처리 |
 | --- | --- |
