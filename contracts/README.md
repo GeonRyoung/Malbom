@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health와 공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 API는 `getHealth` 하나다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 API는 `getHealth`, `listContentCategories`, `listContents`, `getContent`다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -53,5 +53,13 @@ health 응답 JSON Schema와 헤더, 공통 입력 경계값을 검사한다.
 ## 다음 작업
 
 1. 공통 원본 계약 확보·0.3.0 반영·승인 및 SHA 고정.
-2. 카테고리·콘텐츠 조회 3개와 테이블/seed 구현.
+2. 공개 콘텐츠 조회의 PostgreSQL CI·dev 배포·프론트 연동 확인.
 3. 계정 → 연습 순으로 확장. 분석 위치와 요약의 제안값은 조사/합의 후 반영.
+
+
+## D1 구현 상태
+
+공개 조회 3개, 모델·마이그레이션 `0002`, 반복 실행 가능한 개발 seed와 로컬 테스트를 추가했다.
+표시 문자열은 원문 길이 검사 후 NFC/trim을 적용하며 제어문자·HTML을 거부한다.
+목록과 개수는 단일 SQL 문으로 읽는다. PostgreSQL CI 및 dev 연동 결과는 별도 확인한다.
+`pronunciationText` 의미와 공통 원본 계약 승인은 아직 보류이며, 개발 샘플은 null로 유지한다.

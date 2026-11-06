@@ -145,7 +145,7 @@
       "path": "/api/v1/content-categories",
       "title": "학습 카테고리 조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 16,
@@ -154,7 +154,7 @@
       "path": "/api/v1/contents",
       "title": "공개 콘텐츠 목록",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 17,
@@ -163,7 +163,7 @@
       "path": "/api/v1/contents/{contentId}",
       "title": "공개 콘텐츠 상세/가이드",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 18,
