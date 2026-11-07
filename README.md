@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개로 총 23개 API가 구현되어 있습니다.
+현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개로 총 24개 API가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -24,8 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
-[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 23개 API의
-성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 72개 요청으로 검사합니다.
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 24개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 79개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
 
 Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
@@ -553,7 +553,7 @@ Content-Type: application/json이 필요합니다. 로그인하지 않은 상태
 브라우저: Vite 프록시 실행 후
 `uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset`.
 실제 SMTP는 Mailpit으로만 보내며 제품 UI·운영 메일 공급자·dev 배포 검증과 구분합니다.
-로그인 상태 비밀번호 변경은 아래 PR에서 추가했습니다. 탈퇴·재동의는 #12의 후속 PR입니다.
+로그인 상태 비밀번호 변경은 아래 PR에서 추가했습니다. 탈퇴는 아래 PR에서 추가했습니다. 정책 재동의는 #12의 후속 PR입니다.
 
 
 ## 로그인 상태의 비밀번호 변경 (#12)
@@ -585,3 +585,33 @@ X-CSRF-Token, Content-Type: application/json을 보냅니다. If-Match는 필요
 브라우저: 로컬 Vite 프록시를 실행한 뒤
 `uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset --password-change`.
 전용 로컬 DB/Mailpit을 사용하며 제품 프런트 화면·dev 배포 검증은 별도입니다.
+
+
+## 본인 계정 및 학습 기록 삭제 (#12)
+
+`POST /api/v1/users/me/deletion` (`deleteMyAccount`)에 로그인 Cookie, Origin,
+X-CSRF-Token, Content-Type: application/json을 보냅니다. If-Match는 필요하지 않습니다.
+
+```json
+{"currentPassword": "current account passphrase", "confirmation": "DELETE"}
+```
+
+- 현재 비밀번호(1~128자)와 정확한 문자열 DELETE가 필수입니다. 다른 사용자의 ID를 받지 않습니다.
+- 비밀번호 변경과 사용자별 실패 5회/15분 제한을 공유합니다. 실패는 403 CURRENT_PASSWORD_INVALID,
+  차단 중에는 429 RATE_LIMITED와 Retry-After를 반환합니다. 형식 오류는 422입니다.
+- 주소 → 사용자 → 하위 데이터 순서로 잠그고 로그인 세션을 다시 확인합니다.
+- 사용자·모든 기기 세션·동의·인증/복구 토큰·메일 outbox·비밀번호 실패 카운터·학습 세션/시도/분석 요약·
+  개인 멱등성 기록과 주소 예약 레코드를 한 트랜잭션에서 삭제합니다. 실패하면 전체를 롤백합니다.
+- 성공 시 204와 현재 Cookie 삭제를 반환합니다. 이후 이전 Cookie로 개인 API를 호출하면 401입니다.
+  공용 콘텐츠와 다른 회원 데이터는 보존합니다. 같은 이메일로 재가입해도 새로운 계정 ID를 사용합니다.
+- 삭제 전에 확보한 메일 작업은 계정/세대 확인 때문에 새 토큰을 발급할 수 없습니다.
+  이미 외부 SMTP에 전달된 메일 자체를 회수하지는 않지만, 그 토큰으로 복구할 수 없습니다.
+- 비밀번호 변경/복구가 먼저 끝났다면 탈퇴 요청은 만료된 세션 때문에 401이 될 수 있습니다.
+  최신 비밀번호로 다시 로그인하여 탈퇴합니다. 시도 저장과 경합해도 삭제 후 개인 기록이 남지 않습니다.
+- 삭제 대상은 주 DB의 계정 데이터입니다. 공유 호출 제한용 해시 카운터는 기존 만료 정리를 따릅니다.
+  운영 로그·백업의 보관/삭제 정책은 기존 명세대로 공개 전 별도 승인 대상입니다.
+
+로컬 검증: `uv run python scripts/run_postman.py --label account-deletion`.
+브라우저: Vite 프록시 실행 후
+`uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset --password-change --account-deletion`.
+컬렉션이 생성한 로컬 테스트 계정만 삭제합니다. 제품 프런트 탈퇴 화면·dev 배포 확인은 별도입니다.
