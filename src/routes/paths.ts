@@ -1,0 +1,32 @@
+/** 화면 경로 상수. 번호는 Figma 화면 번호(00~16)입니다. */
+export const PATHS = {
+  home: '/',
+  // 01 로그인
+  login: '/login',
+  // 02 회원가입
+  signup: '/signup',
+  // 03 메일 인증
+  verifyEmail: '/verify-email',
+  // 04·05 단어 선택·연습 (정면/측면은 화면 안의 토글)
+  practice: '/practice',
+  // 06·07 입모양 가이드 3컷 (정면/측면은 화면 안의 토글)
+  guide: '/practice/guide',
+  // 08 녹음 중 (09 연습 중단 확인은 모달이라 경로가 없음)
+  recording: '/practice/recording',
+  // 10 연습 중단됨
+  stopped: '/practice/stopped',
+  // 11 분석 중
+  analyzing: '/practice/analyzing',
+  // 12 결과·피드백
+  result: '/practice/result',
+  // 13 입모양 비교
+  compare: '/practice/result/compare',
+  // 14 소리 그래프·기록
+  graph: '/practice/result/graph',
+  // 15 연습 완료
+  complete: '/practice/complete',
+  // 16 샘플 체험·한계 안내
+  sample: '/sample',
+  // 샘플 체험에서 보는 결과·피드백 (비로그인 접근)
+  sampleResult: '/sample/result',
+} as const
