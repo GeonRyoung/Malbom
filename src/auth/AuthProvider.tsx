@@ -12,20 +12,6 @@ interface Session {
 const LOADING: Session = { status: 'loading', user: null }
 const SIGNED_OUT: Session = { status: 'unauthenticated', user: null }
 
-// 서버 없이 보호 화면을 볼 때 쓰는 개발용 사용자입니다. 개발 모드 빌드에만 포함됩니다.
-const DEV_USER: User = {
-  id: '00000000-0000-4000-8000-000000000000',
-  email: 'dev@example.com',
-  displayName: '개발용',
-  role: 'member',
-  emailVerified: true,
-  preferences: { largeText: false, highContrast: false, reducedMotion: false },
-  policyConsentRequired: false,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-  revision: 1,
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>(LOADING)
 
@@ -68,9 +54,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: session.status === 'authenticated',
       signIn,
       signOut,
-      devSignIn: import.meta.env.DEV
-        ? () => setSession({ status: 'authenticated', user: DEV_USER })
-        : undefined,
     }),
     [session, signIn, signOut],
   )

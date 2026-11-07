@@ -1,0 +1,38 @@
+/* 최소 레이아웃만 둡니다. 색상·간격·글꼴은 Figma 값 확정 후 디자인 토큰(#5)으로 교체합니다. */
+.login {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.login__field input {
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.login__error,
+.login__field-error {
+  margin: 0;
+  color: #b3261e;
+}
+
+.login__field-error {
+  font-size: 0.875rem;
+}
+
+.login__links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
