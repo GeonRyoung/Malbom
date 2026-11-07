@@ -24,13 +24,19 @@
   background: var(--brand-primary-dark);
 }
 
-.btn--secondary {
+.btn--secondary,
+.btn--danger {
   color: var(--text-primary);
   background: var(--bg-surface);
   border-color: var(--border-default);
 }
 
-.btn--secondary:hover:not(:disabled) {
+.btn--danger {
+  color: var(--status-sub);
+}
+
+.btn--secondary:hover:not(:disabled),
+.btn--danger:hover:not(:disabled) {
   background: var(--bg-subtle);
 }
 

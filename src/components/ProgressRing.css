@@ -1,0 +1,38 @@
+.ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  /* 선이 12시 방향에서 시작하도록 돌립니다. */
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+}
+
+.ring__track {
+  stroke: var(--bg-subtle);
+}
+
+.ring__value {
+  stroke: var(--brand-primary);
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.ring__label {
+  position: relative;
+  font: var(--font-heading-1);
+  color: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring__value {
+    transition: none;
+  }
+}

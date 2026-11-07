@@ -1,0 +1,27 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 48px;
+  text-align: center;
+}
+
+.empty-state__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.empty-state__description {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  /* Figma(10 · 연습 중단됨)는 위 내용과 버튼 사이에 4px 빈 칸이 있어 간격 16에 20을 더합니다. */
+  margin-top: 20px;
+}

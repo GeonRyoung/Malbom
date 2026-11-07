@@ -1,0 +1,83 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 18px;
+  list-style: none;
+  background: var(--bg-app);
+  border-radius: var(--radius-card-sm);
+}
+
+.steps__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.steps__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+}
+
+.steps__item--done .steps__mark {
+  background: var(--status-ok);
+}
+
+.steps__item--active .steps__mark {
+  background: var(--brand-primary);
+}
+
+.steps__pulse {
+  width: 8px;
+  height: 8px;
+  background: var(--text-inverse);
+  border-radius: 4px;
+  animation: steps-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes steps-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps__pulse {
+    animation: none;
+  }
+}
+
+.steps__label {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+/* 대기 중인 단계는 글자를 연하게 보여 줍니다. */
+.steps__item--pending .steps__label {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.steps__badge {
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+/* 화면에는 보이지 않지만 스크린리더는 읽는 글자 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
