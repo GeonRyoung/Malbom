@@ -1,0 +1,111 @@
+.auth {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-surface);
+}
+
+.auth__brand {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 22px;
+  width: 620px;
+  padding: 56px;
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+}
+
+.auth__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth__logo-mark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.auth__logo-mark img {
+  position: absolute;
+  top: -5px;
+  left: -8px;
+}
+
+.auth__logo-name {
+  font: var(--font-heading-1);
+}
+
+.auth__hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  background: var(--brand-primary-dark);
+  border-radius: var(--radius-panel);
+}
+
+.auth__headline {
+  font: var(--font-display-score);
+}
+
+.auth__description {
+  font: var(--font-body-l);
+  color: var(--text-on-dark-sub);
+}
+
+.auth__points {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--font-body-m);
+}
+
+.auth__points li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 남는 공간을 채워 안내 문구를 패널 맨 아래로 보냅니다. */
+.auth__notice {
+  margin-top: auto;
+  font: var(--font-caption);
+  color: var(--text-on-dark-sub);
+}
+
+.auth__form-side {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 32px;
+}
+
+/* 좁은 화면(Figma에는 없는 크기): 브랜드 패널은 로고와 안내 문구만 남겨 위에 둡니다. */
+@media (max-width: 960px) {
+  .auth {
+    flex-direction: column;
+  }
+
+  .auth__brand {
+    width: auto;
+    padding: 24px;
+  }
+
+  .auth__hero,
+  .auth__headline,
+  .auth__description,
+  .auth__points {
+    display: none;
+  }
+
+  .auth__notice {
+    margin-top: 0;
+  }
+}

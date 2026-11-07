@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client.ts'
 import { useAuth } from '../auth/useAuth.ts'
+import { Button, ButtonLink } from '../components/Button.tsx'
+import { TextField } from '../components/TextField.tsx'
 import { PATHS } from '../routes/paths.ts'
 import './LoginPage.css'
 
@@ -105,7 +107,8 @@ export function LoginPage() {
 
   return (
     <section className="login">
-      <h1>로그인</h1>
+      <h1 className="login__title">로그인</h1>
+      <p className="login__lead">계정으로 로그인하면 연습 기록을 이어서 볼 수 있어요.</p>
 
       <form className="login__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {formError && (
@@ -120,55 +123,45 @@ export function LoginPage() {
           </p>
         )}
 
-        <div className="login__field">
-          <label htmlFor="login-email">이메일</label>
-          <input
-            ref={emailRef}
-            id="login-email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={fieldErrors.email ? true : undefined}
-            aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-          />
-          {fieldErrors.email && (
-            <p id="login-email-error" className="login__field-error">
-              {fieldErrors.email}
-            </p>
-          )}
-        </div>
+        <TextField
+          ref={emailRef}
+          label="이메일"
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="example@email.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={fieldErrors.email}
+        />
 
-        <div className="login__field">
-          <label htmlFor="login-password">비밀번호</label>
-          <input
-            ref={passwordRef}
-            id="login-password"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={fieldErrors.password ? true : undefined}
-            aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-          />
-          {fieldErrors.password && (
-            <p id="login-password-error" className="login__field-error">
-              {fieldErrors.password}
-            </p>
-          )}
-        </div>
+        <TextField
+          ref={passwordRef}
+          label="비밀번호"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={fieldErrors.password}
+        />
 
-        <button type="submit" disabled={submitting}>
+        <Button type="submit" fullWidth disabled={submitting}>
           {submitting ? '로그인하는 중…' : '로그인'}
-        </button>
+        </Button>
       </form>
 
-      <p className="login__links">
-        <Link to={PATHS.signup}>회원가입</Link>
-        <Link to={PATHS.sample}>로그인 없이 샘플 체험</Link>
+      <div className="login__divider" aria-hidden="true">
+        <span>또는</span>
+      </div>
+
+      <ButtonLink to={PATHS.sample} variant="secondary" fullWidth>
+        로그인 없이 샘플 체험
+      </ButtonLink>
+
+      <p className="login__signup">
+        처음이신가요? <Link to={PATHS.signup}>회원가입</Link>
       </p>
     </section>
   )

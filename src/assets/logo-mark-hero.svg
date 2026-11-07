@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="132" height="132" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo Mark">
+<path id="mesh inner" d="M47.4375 54.6562L30.9375 61.875L12.375 66L30.9375 71.1562L47.4375 78.375M30.9375 61.875L24.75 51.5625M30.9375 61.875L41.25 38.1562L47.4375 54.6562M47.4375 54.6562L66 52.5938M47.4375 54.6562L54.6562 33L66 52.5938M66 52.5938L84.5625 54.6562M66 52.5938V40.2188M66 52.5938L77.3438 33L84.5625 54.6562M84.5625 78.375L101.062 71.1562L119.625 66L101.062 61.875L84.5625 54.6562M84.5625 54.6562L90.75 38.1562L101.062 61.875M101.062 61.875L107.25 51.5625M101.062 71.1562L107.25 80.4375M101.062 71.1562L90.75 93.8438L84.5625 78.375M84.5625 78.375L66 80.4375M84.5625 78.375L76.3125 102.094L66 80.4375M66 80.4375L47.4375 78.375M66 80.4375V104.156M66 80.4375L55.6875 102.094L47.4375 78.375M47.4375 78.375L41.25 93.8438L30.9375 71.1562M30.9375 71.1562L24.75 80.4375" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.6"/>
+<path id="mesh outline" d="M12.375 66L24.75 51.5625L41.25 38.1562L54.6562 33L66 40.2188L77.3438 33L90.75 38.1562L107.25 51.5625L119.625 66L107.25 80.4375L90.75 93.8438L76.3125 102.094L66 104.156L55.6875 102.094L41.25 93.8438L24.75 80.4375L12.375 66Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<circle id="node" cx="12.375" cy="66" r="3.3" fill="white"/>
+<circle id="node_2" cx="24.75" cy="51.5625" r="3.3" fill="white"/>
+<circle id="node_3" cx="41.25" cy="38.1563" r="3.3" fill="white"/>
+<circle id="node_4" cx="54.6563" cy="33" r="3.3" fill="white"/>
+<circle id="node_5" cx="66" cy="40.2188" r="3.3" fill="white"/>
+<circle id="node_6" cx="77.3438" cy="33" r="3.3" fill="white"/>
+<circle id="node_7" cx="90.75" cy="38.1563" r="3.3" fill="white"/>
+<circle id="node_8" cx="107.25" cy="51.5625" r="3.3" fill="white"/>
+<circle id="node_9" cx="119.625" cy="66" r="3.3" fill="white"/>
+<circle id="node_10" cx="107.25" cy="80.4375" r="3.3" fill="white"/>
+<circle id="node_11" cx="90.75" cy="93.8438" r="3.3" fill="white"/>
+<circle id="node_12" cx="76.3125" cy="102.094" r="3.3" fill="white"/>
+<circle id="node_13" cx="66" cy="104.156" r="3.3" fill="white"/>
+<circle id="node_14" cx="55.6875" cy="102.094" r="3.3" fill="white"/>
+<circle id="node_15" cx="41.25" cy="93.8438" r="3.3" fill="white"/>
+<circle id="node_16" cx="24.75" cy="80.4375" r="3.3" fill="white"/>
+<circle id="node_17" cx="30.9375" cy="61.875" r="3.3" fill="white"/>
+<circle id="node_18" cx="47.4375" cy="54.6563" r="3.3" fill="white"/>
+<circle id="node_19" cx="66" cy="52.5938" r="3.3" fill="white"/>
+<circle id="node_20" cx="84.5625" cy="54.6563" r="3.3" fill="white"/>
+<circle id="node_21" cx="101.063" cy="61.875" r="3.3" fill="white"/>
+<circle id="node_22" cx="101.063" cy="71.1563" r="3.3" fill="white"/>
+<circle id="node_23" cx="84.5625" cy="78.375" r="3.3" fill="white"/>
+<circle id="node_24" cx="66" cy="80.4375" r="3.3" fill="white"/>
+<circle id="node_25" cx="47.4375" cy="78.375" r="3.3" fill="white"/>
+<circle id="node_26" cx="30.9375" cy="71.1563" r="3.3" fill="white"/>
+<path id="sound wave" d="M35.0625 62.9062V69.0938M41.6625 58.7812V73.2188M48.2625 55.6875V76.3125M54.8625 57.75V74.25M61.4625 52.5938V79.4062M68.0625 56.7188V75.2812M74.6625 52.5938V79.4062M81.2625 57.75V74.25M87.8625 55.6875V76.3125M94.4625 58.7812V73.2188M101.062 62.9062V69.0938" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke="#FFC83D"/>
+</g>
+</svg>

@@ -1,38 +1,58 @@
-/* 최소 레이아웃만 둡니다. 색상·간격·글꼴은 Figma 값 확정 후 디자인 토큰(#5)으로 교체합니다. */
+/* Figma 01 · 로그인 폼 영역: 너비 420, 요소 간격 18 */
 .login {
-  max-width: 400px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.login__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.login__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
 }
 
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
-.login__field {
+.login__error {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+.login__divider {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
 }
 
-.login__field input {
-  padding: 8px 12px;
-  font: inherit;
+.login__divider::before,
+.login__divider::after {
+  flex: 1;
+  height: 1px;
+  content: '';
+  background: var(--border-default);
 }
 
-.login__error,
-.login__field-error {
-  margin: 0;
-  color: #b3261e;
+.login__signup {
+  text-align: center;
+  font: var(--font-body-m);
+  color: var(--text-secondary);
 }
 
-.login__field-error {
-  font-size: 0.875rem;
-}
-
-.login__links {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 16px;
+.login__signup a {
+  font: var(--font-label-m);
 }

@@ -1,4 +1,8 @@
-/* 색상·타이포 토큰은 #5(디자인 토큰과 공통 UI 컴포넌트)에서 정의합니다. */
+@import '@fontsource/noto-sans-kr/400.css';
+@import '@fontsource/noto-sans-kr/500.css';
+@import '@fontsource/noto-sans-kr/700.css';
+@import './styles/tokens.css';
+
 *,
 *::before,
 *::after {
@@ -7,6 +11,24 @@
 
 body {
   margin: 0;
-  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  line-height: 1.5;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--brand-primary);
+}
+
+/* 키보드로 이동할 때 현재 위치가 보이도록 합니다. */
+:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
 }
