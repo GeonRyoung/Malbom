@@ -3,10 +3,10 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, field_validator
-from sqlalchemy import and_, case, func, select, true, update
+from sqlalchemy import and_, case, select, update
 
-from app.api.v1.auth import Timestamp, user_output
-from app.api.v1.contents import ContentDetail, Difficulty, GuideStep, Kind, OutputModel, PageMeta
+from app.api.v1.auth import user_output
+from app.api.v1.contents import ContentDetail, Difficulty, GuideStep, Kind
 from app.core.auth import timestamp, transaction, utc
 from app.core.errors import ProblemError
 from app.core.practice import (
@@ -15,8 +15,8 @@ from app.core.practice import (
     not_found,
     owned_session,
     save_result,
-    write_headers,
 )
+from app.core.preconditions import require_idempotency_key, require_if_match
 from app.core.requests import (
     ContractRoute,
     PaginationQuery,
@@ -25,7 +25,9 @@ from app.core.requests import (
     no_query,
     parse_query,
 )
+from app.core.schemas import OutputModel, PageMeta, Timestamp
 from app.db.content import Content
+from app.db.pagination import page_rows
 from app.db.practice import PracticeSession
 
 router = APIRouter(route_class=ContractRoute)
@@ -129,7 +131,7 @@ def etag(value):
     status_code=201,
     response_model=PracticeSessionOutput,
     openapi_extra={"x-audience": "member"},
-    dependencies=[Depends(write_headers), Depends(no_query)],
+    dependencies=[Depends(require_idempotency_key), Depends(no_query)],
 )
 def create_session(request: Request, body: PracticeSessionCreateRequest):
     with transaction() as db:
@@ -230,27 +232,15 @@ def list_sessions(request: Request, query: Annotated[PracticeQuery, Depends(prac
             filters.append(PracticeSession.created_at >= datetime.fromisoformat(query.created_from))
         if query.created_to:
             filters.append(PracticeSession.created_at < datetime.fromisoformat(query.created_to))
-        filtered = select(PracticeSession).where(*filters).cte("filtered_sessions")
-        totals = select(func.count().label("total_items")).select_from(filtered).cte("totals")
-        page = (
-            select(filtered)
-            .order_by(filtered.c.created_at.desc(), filtered.c.id.desc())
-            .offset((query.page - 1) * query.page_size)
-            .limit(query.page_size)
-            .cte("page_items")
+        rows, total = page_rows(
+            db,
+            select(PracticeSession).where(*filters),
+            order=(("created_at", True), ("id", True)),
+            page=query.page,
+            page_size=query.page_size,
         )
-        rows = (
-            db.execute(
-                select(totals.c.total_items, *page.c)
-                .select_from(totals.outerjoin(page, true()))
-                .order_by(page.c.created_at.desc(), page.c.id.desc())
-            )
-            .mappings()
-            .all()
-        )
-        total = rows[0]["total_items"]
         return PracticeSessionList(
-            items=[session_output(dict(row), time) for row in rows if row["id"] is not None],
+            items=[session_output(dict(row), time) for row in rows],
             page=PageMeta(
                 page=query.page,
                 page_size=query.page_size,
@@ -310,7 +300,7 @@ def finish_session(request, session_id, target):
     operation_id="completePracticeSession",
     response_model=PracticeSessionOutput,
     openapi_extra={"x-audience": "member"},
-    dependencies=[Depends(write_headers), Depends(no_query)],
+    dependencies=[Depends(require_if_match), Depends(require_idempotency_key), Depends(no_query)],
 )
 def complete_session(request: Request, sessionId: ResourceId):
     return finish_session(request, sessionId, "completed")
@@ -321,7 +311,7 @@ def complete_session(request: Request, sessionId: ResourceId):
     operation_id="abandonPracticeSession",
     response_model=PracticeSessionOutput,
     openapi_extra={"x-audience": "member"},
-    dependencies=[Depends(write_headers), Depends(no_query)],
+    dependencies=[Depends(require_if_match), Depends(require_idempotency_key), Depends(no_query)],
 )
 def abandon_session(request: Request, sessionId: ResourceId):
     return finish_session(request, sessionId, "abandoned")

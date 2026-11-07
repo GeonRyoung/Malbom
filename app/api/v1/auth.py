@@ -1,11 +1,9 @@
 from typing import Annotated, Literal
 
-from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import Field, field_validator
+from pydantic import Field
 from sqlalchemy import delete, select
 
-from app.api.v1.contents import OutputModel
 from app.core.auth import (
     COOKIE,
     TOKEN_PATTERN,
@@ -24,29 +22,18 @@ from app.core.config import get_settings
 from app.core.errors import ProblemError
 from app.core.passwords import hasher, verify_password
 from app.core.requests import ContractRoute, RequestModel, ResourceId, no_query
+from app.core.schemas import EmailAddress, OutputModel, Timestamp
 from app.db.auth import AuthSession, User
 
 router = APIRouter(route_class=ContractRoute)
 Token = Annotated[str, Field(pattern=TOKEN_PATTERN, min_length=43, max_length=43)]
-Timestamp = Annotated[str, Field(pattern="Z$")]
 
 
 class LoginRequest(RequestModel):
-    email: str = Field(
-        max_length=254, pattern=r"^[\x21-\x7E]+$", json_schema_extra={"format": "email"}
-    )
+    email: EmailAddress
     password: str = Field(
         min_length=1, max_length=128, repr=False, json_schema_extra={"writeOnly": True}
     )
-
-    @field_validator("email")
-    @classmethod
-    def normalized_email(cls, value: str) -> str:
-        try:
-            validate_email(value, check_deliverability=False, allow_smtputf8=False)
-        except EmailNotValidError:
-            raise ValueError("이메일 형식을 확인해 주세요.") from None
-        return value.lower()
 
 
 class Preferences(OutputModel):

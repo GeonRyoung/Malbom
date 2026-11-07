@@ -22,6 +22,47 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
 현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
 
+## Postman 전체 회귀 테스트
+
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 17개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 41개 요청으로 검사합니다.
+가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
+
+Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
+
+```bash
+docker compose -f tests/integration/compose.yml up --build --detach
+uv run python scripts/run_postman.py --label local
+# 검사 후 이번 테스트의 컨테이너와 임시 DB만 정리
+docker compose -f tests/integration/compose.yml down --volumes
+```
+
+실행기는 Newman 6.2.1을 사용하고 실행마다 별도 회원과 완료 검증용 fixture를 준비합니다.
+API는 `127.0.0.1:18081`, 메일함은 `127.0.0.1:18026`에만 열립니다.
+DB는 이 Compose 환경 전용이며 컨테이너 종료 후 보존하지 않습니다. 운영 배포 설정·계정은 변경하지 않습니다.
+연속 실행에도 실제 호출 제한이 적용됩니다. 독립 실행 결과가 필요하면 테스트 스택을 정리한 뒤 다시 띄웁니다.
+
+결과는 `.artifacts/postman/local.summary.json`에, 상세 실행 기록과 임시 환경은 같은 폴더에 저장합니다.
+상세 기록에는 테스트 전용 비밀번호·쿠키·토큰이 들어갈 수 있으므로 해당 폴더는 Git에서 제외했습니다.
+컬렉션에는 고정 자격 증명을 넣지 않으며, 모든 구현 operation의 성공 응답이 없으면 실행기가 실패합니다.
+
+Postman 데스크톱에서 컬렉션과 생성된 `local.postman_environment.json`을 import하여 실행할 수도 있습니다.
+현재 확인한 비로그인 Lightweight 모드는 컬렉션 실행이 제한되어 있으므로 로그인 없이 일괄 검사할 때는
+위 실행기를 사용합니다. [Postman의 컬렉션 실행 흐름 문서](https://learning.postman.com/v11/docs/tests-and-scripts/running-collections/building-workflows/)
+와 같은 컬렉션 스크립트를 사용합니다.
+
+검증 범위:
+
+- 리팩토링 전후 각각 17/17 API, 41개 요청, 167개 assertion 성공. 생성 OpenAPI도 전후 동일.
+- PostgreSQL 기존 회귀 207개와 컬렉션 누락 검사 1개 통과. SQLite 201개 통과·PostgreSQL 전용 7개 제외.
+- 완료 성공은 DB에 준비한 시도 합계 fixture로 확인합니다. #11의 실제 시도 저장→완료 E2E를 뜻하지 않습니다.
+- dev 익명 점검에서는 health·CSRF·콘텐츠 목록 응답을 확인했습니다. 콘텐츠는 비어 있고 정책 조회는 503입니다.
+  인증 API의 익명 요청 거절 확인과, 승인 정책·가입 활성화 후 성공 흐름 검증은 구분합니다.
+- 제품 프런트 UI, 계약 SHA 고정, 배포 게이트와 운영 정책·SMTP 활성화는 별도 미완료 항목입니다.
+
+공통 응답/이메일 검증은 `app/core/schemas.py`, 필수 헤더는 `app/core/preconditions.py`,
+목록과 개수를 같은 SQL로 읽는 처리는 `app/db/pagination.py`에서 관리합니다.
+
 ## 연습 세션 API 확인 (이슈 #10)
 
 마이그레이션 `0005` 적용 후, 현재 정책에 동의한 인증 회원과 published 콘텐츠가 필요합니다.
