@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "MalBom - 22 API local regression",
+    "name": "MalBom - 23 API local regression",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Disposable localhost regression for all 22 implemented APIs. Actual attempt saves drive completion; summary values are synthetic fixtures, not an analysis engine test. Includes password reset SMTP delivery, confirmation and login."
+    "description": "Disposable localhost regression for all 23 implemented APIs. Actual attempt saves drive completion; summary values are synthetic fixtures, not an analysis engine test. Includes password reset SMTP delivery, confirmation and login. Current-password change and session revocation included."
   },
   "variable": [
     {
@@ -2189,7 +2189,241 @@
       ]
     },
     {
-      "name": "65 Reset account logout",
+      "name": "65 Reject incorrect current password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"incorrect-password\", \"newPassword\": \"different password for change\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "pm.test('Current password error',()=>pm.expect(pm.response.json().code).to.eql('CURRENT_PASSWORD_INVALID')); "
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "66 Reject unchanged password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{newPassword}}\", \"newPassword\": \"{{newPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));",
+              "pm.test('Same password error',()=>pm.expect(pm.response.json().code).to.eql('PASSWORD_NOT_ALLOWED')); pm.variables.set('changedPassword','changed passphrase '+pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "67 Change password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "operationId: changePassword",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{newPassword}}\", \"newPassword\": \"{{changedPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));",
+              "pm.test('Cookie cleared',()=>pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "68 Changed session revoked",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/me",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "69 Fresh CSRF after change",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "70 Changed password login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{changedPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "71 History after password change",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice-sessions?status=completed",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('History preserved',()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "72 Final logout",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/auth/logout",

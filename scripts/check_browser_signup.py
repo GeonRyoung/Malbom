@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--mailpit-url", default="http://127.0.0.1:18026")
     parser.add_argument("--practice", action="store_true", help="Also check seeded practice APIs")
     parser.add_argument("--password-reset", action="store_true")
+    parser.add_argument("--password-change", action="store_true")
     args = parser.parse_args()
     for url in (args.base_url, args.mailpit_url):
         if urlsplit(url).hostname not in {"localhost", "127.0.0.1", "::1"}:
@@ -231,6 +232,44 @@ def main():
                     request("/practice-sessions?status=completed")["body"]["items"][0]
                     == completed["body"]
                 )
+        if args.password_change:
+            current_password = new_password if args.password_reset else password
+            changed_password = "changed browser password " + uuid4().hex
+            wrong = request(
+                "/users/me/password",
+                "POST",
+                {"currentPassword": "incorrect", "newPassword": changed_password},
+                login["body"]["csrfToken"],
+            )
+            assert wrong["status"] == 403 and wrong["body"]["code"] == "CURRENT_PASSWORD_INVALID"
+            changed = request(
+                "/users/me/password",
+                "POST",
+                {"currentPassword": current_password, "newPassword": changed_password},
+                login["body"]["csrfToken"],
+            )
+            assert changed["status"] == 204
+            assert not any(c["name"] == "malbom_session" for c in context.cookies())
+            assert request("/users/me")["status"] == 401
+            fresh_csrf = request("/auth/csrf")["body"]["csrfToken"]
+            assert (
+                request(
+                    "/auth/login",
+                    "POST",
+                    {"email": email, "password": current_password},
+                    fresh_csrf,
+                )["status"]
+                == 401
+            )
+            login = request(
+                "/auth/login", "POST", {"email": email, "password": changed_password}, fresh_csrf
+            )
+            assert login["status"] == 200
+            if args.practice:
+                assert (
+                    request("/practice-sessions?status=completed")["body"]["items"][0]
+                    == completed["body"]
+                )
         assert request("/auth/logout", "POST", token=login["body"]["csrfToken"])["status"] == 204
         assert request("/users/me")["status"] == 401
         assert not any(c["name"] == "malbom_session" for c in context.cookies())
@@ -238,6 +277,11 @@ def main():
         browser.close()
     print("PASS: Chrome/Vite/Nginx signup -> SMTP -> verification -> login -> me -> logout")
     print("PASS: HttpOnly cookie, session/CSRF rotation, logout cookie removal, no localStorage")
+    if args.password_change:
+        print(
+            "PASS: current password check -> change -> cookie removal "
+            "-> new login -> history retained"
+        )
     if args.password_reset:
         print(
             "PASS: reset SMTP -> confirm -> cookie cleared "

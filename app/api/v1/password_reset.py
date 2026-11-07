@@ -5,8 +5,9 @@ from sqlalchemy import delete, select
 from app.api.v1.auth import Token
 from app.api.v1.registration import AcceptedMessage, EmailRequest, invalid_token
 from app.core import auth, signup
+from app.core.account_security import replace_password
 from app.core.errors import ProblemError
-from app.core.passwords import hasher, verify_password
+from app.core.passwords import verify_password
 from app.core.requests import ContractRoute, RequestModel, no_query
 from app.db.auth import AuthSession, User
 from app.db.registration import ActionToken
@@ -71,12 +72,8 @@ def confirm_reset(body: PasswordResetRequest, request: Request) -> Response:
             raise invalid_token()
         if verify_password(user.password_hash, body.new_password):
             raise ProblemError(422, "PASSWORD_NOT_ALLOWED", "다른 비밀번호를 사용해 주세요.")
-        user.password_hash = hasher.hash(body.new_password)
-        user.revision += 1
-        user.updated_at = auth.now()
         token.consumed_at = auth.now()
-        signup.invalidate_action(db, user, purpose=signup.RESET_PURPOSE)
-        db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        replace_password(db, user, body.new_password)
         # Also remove this browser's anonymous session; never log in automatically.
         db.execute(
             delete(AuthSession).where(
