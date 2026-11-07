@@ -1,0 +1,55 @@
+import type { CsrfResponse, LoginResponse, Preferences, User } from './types.ts'
+
+/**
+ * 서버 응답 본문의 모양을 확인하는 타입 가드입니다.
+ * 연결된 서버가 우리 백엔드가 아닌데 200+JSON으로 답해도 성공으로 취급하지 않도록, 필요한 필드를 모두 검사합니다.
+ */
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isPreferences(value: unknown): value is Preferences {
+  return (
+    isRecord(value) &&
+    typeof value.largeText === 'boolean' &&
+    typeof value.highContrast === 'boolean' &&
+    typeof value.reducedMotion === 'boolean'
+  )
+}
+
+export function isUser(value: unknown): value is User {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.email === 'string' &&
+    typeof value.displayName === 'string' &&
+    (value.role === 'member' || value.role === 'content_admin') &&
+    value.emailVerified === true &&
+    isPreferences(value.preferences) &&
+    typeof value.policyConsentRequired === 'boolean' &&
+    typeof value.createdAt === 'string' &&
+    typeof value.updatedAt === 'string' &&
+    typeof value.revision === 'number'
+  )
+}
+
+export function isCsrfResponse(value: unknown): value is CsrfResponse {
+  return (
+    isRecord(value) &&
+    typeof value.csrfToken === 'string' &&
+    typeof value.authenticated === 'boolean' &&
+    (value.userId === null || typeof value.userId === 'string') &&
+    typeof value.expiresAt === 'string'
+  )
+}
+
+export function isLoginResponse(value: unknown): value is LoginResponse {
+  return (
+    isRecord(value) &&
+    isUser(value.user) &&
+    typeof value.csrfToken === 'string' &&
+    typeof value.sessionExpiresAt === 'string' &&
+    typeof value.absoluteExpiresAt === 'string'
+  )
+}
