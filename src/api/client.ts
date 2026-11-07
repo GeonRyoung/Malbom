@@ -1,4 +1,5 @@
-import type { CsrfResponse, FieldError } from './types.ts'
+import { isCsrfResponse } from './guards.ts'
+import type { FieldError } from './types.ts'
 
 /** 개발 서버는 /api를 백엔드로 프록시하고, 운영에서도 같은 출처의 /api를 전제로 합니다. */
 const API_BASE = '/api/v1'
@@ -37,6 +38,11 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+}
+
+interface ValidatedRequestOptions<T> extends RequestOptions {
+  /** 응답 본문이 기대한 모양인지 확인하는 타입 가드. 통과하지 못하면 INVALID_RESPONSE 오류입니다. */
+  validate: (value: unknown) => value is T
 }
 
 // CSRF 토큰은 세션과 짝이라 로그인·로그아웃 때마다 바뀝니다. 저장소에 두지 않고 메모리에만 보관합니다.
@@ -80,6 +86,32 @@ async function toApiError(response: Response): Promise<ApiError> {
   }
 }
 
+function invalidResponseError(response: Response): ApiError {
+  return new ApiError({
+    status: response.status,
+    code: 'INVALID_RESPONSE',
+    detail: '서버 응답 형식이 올바르지 않아요. 연결된 서버를 확인해 주세요.',
+  })
+}
+
+/** 성공 응답의 본문을 JSON으로 읽고 validate로 확인합니다. 어느 하나라도 어긋나면 INVALID_RESPONSE를 던집니다. */
+async function parseValidated<T>(
+  response: Response,
+  validate: (value: unknown) => value is T,
+): Promise<T> {
+  const contentType = response.headers.get('Content-Type') ?? ''
+  if (!contentType.toLowerCase().includes('json')) throw invalidResponseError(response)
+
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw invalidResponseError(response)
+  }
+  if (!validate(data)) throw invalidResponseError(response)
+  return data
+}
+
 async function send(path: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(`${API_BASE}${path}`, init)
@@ -99,7 +131,7 @@ async function ensureCsrfToken(): Promise<string> {
   csrfInFlight ??= send('/auth/csrf', { headers: { Accept: 'application/json' } })
     .then(async (response) => {
       if (!response.ok) throw await toApiError(response)
-      const data: CsrfResponse = await response.json()
+      const data = await parseValidated(response, isCsrfResponse)
       csrfToken = data.csrfToken
       return data.csrfToken
     })
@@ -110,11 +142,11 @@ async function ensureCsrfToken(): Promise<string> {
 }
 
 /**
- * 백엔드 API를 호출하고 JSON 응답을 돌려줍니다. 204는 undefined입니다.
+ * 요청을 보내고 성공(2xx) 응답을 그대로 돌려줍니다. 본문은 읽지 않습니다.
  * - 쓰기 요청(GET 외)에는 X-CSRF-Token을 붙이고, CSRF_FAILED면 토큰을 새로 받아 한 번 다시 시도합니다.
  * - 오류 응답은 ApiError로 던집니다.
  */
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function request(path: string, options: RequestOptions): Promise<Response> {
   const method = options.method ?? 'GET'
   const isWrite = method !== 'GET'
 
@@ -130,9 +162,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       signal: options.signal,
     })
 
-    if (response.ok) {
-      return (response.status === 204 ? undefined : await response.json()) as T
-    }
+    if (response.ok) return response
 
     const error = await toApiError(response)
 
@@ -145,4 +175,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
     throw error
   }
+}
+
+/**
+ * 백엔드 API를 호출하고 JSON 응답을 validate로 확인한 뒤 돌려줍니다.
+ * 본문이 JSON이 아니거나 validate를 통과하지 못하면 INVALID_RESPONSE ApiError를 던집니다.
+ */
+export async function apiRequest<T>(path: string, options: ValidatedRequestOptions<T>): Promise<T> {
+  const response = await request(path, options)
+  return parseValidated(response, options.validate)
+}
+
+/** 본문이 없는 엔드포인트(예: 로그아웃)용입니다. 성공 여부만 확인하고 본문은 읽지 않습니다. */
+export async function apiRequestVoid(path: string, options: RequestOptions = {}): Promise<void> {
+  await request(path, options)
 }
