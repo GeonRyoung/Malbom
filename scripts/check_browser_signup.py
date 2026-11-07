@@ -128,6 +128,42 @@ def main():
             end_headers = {"Idempotency-Key": str(uuid4()), "If-Match": started["headers"]["etag"]}
             empty = request(path + "/complete", "POST", token=token, extra_headers=end_headers)
             assert empty["status"] == 409 and empty["body"]["code"] == "NO_ATTEMPTS"
+            attempt_body = {
+                "practiceDurationMs": 2000,
+                "analysisStatus": "succeeded",
+                "analysisSummary": {
+                    "feedbackCards": [{"title": "Fixture", "message": "Synthetic feedback"}],
+                    "soundGraph": None,
+                },
+            }
+            attempt_headers = {"Idempotency-Key": str(uuid4())}
+            saved = request(path + "/attempts", "POST", attempt_body, token, attempt_headers)
+            assert saved["status"] == 201 and saved["body"]["ordinal"] == 1
+            replay = request(path + "/attempts", "POST", attempt_body, token, attempt_headers)
+            assert replay["status"] == 201 and replay["body"] == saved["body"]
+            assert replay["headers"]["idempotency-replayed"] == "true"
+            page.reload()
+            assert request(path + "/attempts")["body"]["items"] == [saved["body"]]
+            assert request(path + "/attempts/" + saved["body"]["id"])["body"] == saved["body"]
+            latest = request(path)
+            assert latest["body"]["attemptCount"] == 1
+            assert latest["body"]["totalPracticeDurationMs"] == 2000
+            assert latest["headers"]["etag"] != started["headers"]["etag"]
+            end_headers = {"Idempotency-Key": str(uuid4()), "If-Match": latest["headers"]["etag"]}
+            completed = request(path + "/complete", "POST", token=token, extra_headers=end_headers)
+            assert completed["status"] == 200 and completed["body"]["status"] == "completed"
+            assert (
+                request("/practice-sessions?status=completed")["body"]["items"][0]
+                == completed["body"]
+            )
+            replay = request(path + "/attempts", "POST", attempt_body, token, attempt_headers)
+            assert replay["status"] == 201 and replay["body"] == saved["body"]
+            started = request(
+                "/practice-sessions", "POST", body, token, {"Idempotency-Key": str(uuid4())}
+            )
+            assert started["status"] == 201
+            path = "/practice-sessions/" + started["body"]["id"]
+            end_headers = {"Idempotency-Key": str(uuid4()), "If-Match": started["headers"]["etag"]}
             ended = request(path + "/abandon", "POST", token=token, extra_headers=end_headers)
             assert ended["status"] == 200 and ended["body"]["status"] == "abandoned"
             assert ended["headers"]["etag"] != started["headers"]["etag"]
@@ -144,7 +180,7 @@ def main():
     if args.practice:
         print(
             "PASS: practice start -> replay -> reload/recover "
-            "-> empty completion 409 -> abandon -> history"
+            "-> empty completion 409 -> save/list/detail/replay -> complete -> abandon -> history"
         )
 
 

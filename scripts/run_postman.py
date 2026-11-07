@@ -113,7 +113,7 @@ def main():
             "requests": data["run"]["stats"]["requests"],
             "assertions": data["run"]["stats"]["assertions"],
             "failures": len(data["run"]["failures"]),
-            "completion": "seeded aggregate; attempt API E2E pending",
+            "completion": "real attempt API -> completion; synthetic analysis summary only",
         }
         (artifacts / f"{args.label}.summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

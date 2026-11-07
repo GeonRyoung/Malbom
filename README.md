@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개로 총 17개 API가 구현되어 있습니다.
+현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개로 총 20개 API가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -24,8 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
-[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 17개 API의
-성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 41개 요청으로 검사합니다.
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 20개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 51개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
 
 Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
@@ -37,7 +37,7 @@ uv run python scripts/run_postman.py --label local
 docker compose -f tests/integration/compose.yml down --volumes
 ```
 
-실행기는 Newman 6.2.1을 사용하고 실행마다 별도 회원과 완료 검증용 fixture를 준비합니다.
+실행기는 Newman 6.2.1을 사용하고 실행마다 별도 회원과 타인 소유권 검증용 빈 세션 fixture를 준비합니다.
 API는 `127.0.0.1:18081`, 메일함은 `127.0.0.1:18026`에만 열립니다.
 DB는 이 Compose 환경 전용이며 컨테이너 종료 후 보존하지 않습니다. 운영 배포 설정·계정은 변경하지 않습니다.
 연속 실행에도 실제 호출 제한이 적용됩니다. 독립 실행 결과가 필요하면 테스트 스택을 정리한 뒤 다시 띄웁니다.
@@ -53,9 +53,10 @@ Postman 데스크톱에서 컬렉션과 생성된 `local.postman_environment.jso
 
 검증 범위:
 
-- 리팩토링 전후 각각 17/17 API, 41개 요청, 167개 assertion 성공. 생성 OpenAPI도 전후 동일.
+- 이전 리팩토링(4058118) 전후 각각 17/17 API, 41개 요청, 167개 assertion 성공. 생성 OpenAPI도 전후 동일.
 - PostgreSQL 기존 회귀 207개와 컬렉션 누락 검사 1개 통과. SQLite 201개 통과·PostgreSQL 전용 7개 제외.
-- 완료 성공은 DB에 준비한 시도 합계 fixture로 확인합니다. #11의 실제 시도 저장→완료 E2E를 뜻하지 않습니다.
+- 현재 컬렉션은 실제 시도 저장 API로 성공/실패 시도를 만든 뒤 합계·완료·이력을 확인합니다.
+  분석 요약 값은 합성 fixture이며 실제 분석 엔진 검증은 아닙니다.
 - dev 익명 점검에서는 health·CSRF·콘텐츠 목록 응답을 확인했습니다. 콘텐츠는 비어 있고 정책 조회는 503입니다.
   인증 API의 익명 요청 거절 확인과, 승인 정책·가입 활성화 후 성공 흐름 검증은 구분합니다.
 - 제품 프런트 UI, 계약 SHA 고정, 배포 게이트와 운영 정책·SMTP 활성화는 별도 미완료 항목입니다.
@@ -114,8 +115,8 @@ console.log(await fetch('/api/v1/practice-sessions?status=abandoned').then(r => 
 - 생성 시각부터 24시간 만료이며, GET은 세션 저장 상태·revision을 변경하지 않습니다.
 - 완료/중단은 최신 강한 ETag가 필요합니다. 누락 428, 형식 오류 400, 오래된 값 412입니다.
 - 동일 멱등 키·본문·If-Match는 최초 성공 응답을 24시간 재생합니다. 다른 요청에 키를 재사용하면 409입니다.
-- #11의 시도 저장 API는 아직 미구현입니다. 따라서 새 세션의 완료는 현재 `409 NO_ATTEMPTS`가 정상입니다.
-  완료 성공 테스트는 DB에 시도 합계를 구성해 상태 전환만 검증하며, 실제 시도 저장→완료 E2E는 후속 작업입니다.
+- 시도 저장 전 완료는 `409 NO_ATTEMPTS`입니다. 아래 API로 시도를 저장하고 세션을 다시 조회해
+  최신 ETag로 완료합니다. 저장/완료 경합은 PostgreSQL에서 직렬화합니다.
 - 쓰기는 사용자당 60회/분으로 제한합니다. 동시성 검증은 PostgreSQL 테스트로 수행합니다.
 
 로컬 브라우저 재현은 기존 가입 테스트 환경에 개발 콘텐츠 seed를 넣은 후
@@ -461,3 +462,54 @@ feat: 회원가입 API 구현
 
 #12
 ```
+
+
+## 연습 시도 저장·조회 (#11)
+
+| API 이름 | Method / Path |
+| --- | --- |
+| createPracticeAttempt | POST /api/v1/practice-sessions/{sessionId}/attempts |
+| listPracticeAttempts | GET /api/v1/practice-sessions/{sessionId}/attempts?page=1&pageSize=20 |
+| getPracticeAttempt | GET /api/v1/practice-sessions/{sessionId}/attempts/{attemptId} |
+
+로그인 쿠키가 필요합니다. POST에는 Origin, X-CSRF-Token, UUID v4 Idempotency-Key,
+Content-Type: application/json을 보냅니다. If-Match는 시도 저장에는 필요하지 않습니다.
+성공 응답은 201이며 Location으로 단건 조회 주소를 반환합니다.
+
+```json
+{
+  "practiceDurationMs": 2000,
+  "selfRating": "normal",
+  "analysisStatus": "succeeded",
+  "analysisSummary": {
+    "feedbackCards": [{"title": "피드백 예시", "message": "API 검증용 합성 요약입니다."}],
+    "soundGraph": {"intervalMs": 100, "levels": [20, 60, 30]}
+  }
+}
+```
+
+- 0.3.0 문서의 **승인 전 제안 스키마**를 개발 기준으로 구현했습니다. 최종 합의와 분석 위치/엔진은 별도입니다.
+- 녹음 길이는 정수 1000~300000ms, 세션당 최대 100회입니다. 본문 제한은 64KiB입니다.
+- succeeded는 요약 객체가 필수이고 failed는 analysisSummary: null이어야 합니다. 실패 시도도 집계합니다.
+- 취소는 API를 호출하지 않습니다. cancelled/pending 상태와 score/audio/video/원본 좌표·미정의 필드는 422입니다.
+- 카드 1~5개, 제목 1~40자·메시지 1~200자입니다. NFC/trim 후 HTML·제어문자를 거부합니다.
+- soundGraph는 null 또는 intervalMs 10~1000, levels 1~600개(각 정수 0~100)입니다.
+- 시도·ordinal·횟수·시간·세션 revision·멱등 응답은 하나의 트랜잭션으로 저장합니다.
+- 목록은 ordinal 오름차순입니다. 종료/만료된 본인 세션도 조회할 수 있고 타인 자료는 404입니다.
+
+401이면 동일 사용자로 다시 로그인해 새로운 CSRF 토큰과 **기존 키·기존 본문**으로 재전송합니다.
+24시간 내 최초 성공 응답은 세션 종료 후에도 재생되며 집계가 늘지 않습니다. 다른 사용자는 404입니다.
+키의 유효 기간이 지난 뒤에는 이전 응답 재생을 보장하지 않습니다. 재시도 전에 목록에서 저장 여부를 확인합니다.
+422는 입력을 수정하고, SESSION_NOT_ACTIVE/ATTEMPT_LIMIT_REACHED는 현재 작업을 종료합니다.
+IDEMPOTENCY_KEY_REUSED는 다른 요청에 같은 키를 사용한 오류입니다. 진행 중 충돌/네트워크 장애는
+동일 요청으로 재시도합니다. 프런트의 sessionStorage 복구 UI 구현은 별도 작업입니다.
+
+재현: `docker compose -f tests/integration/compose.yml up --build -d` 후
+`uv run python scripts/run_postman.py --label attempts`.
+브라우저 검사는 로컬 Vite 프록시를 켠 뒤 `uv run --with playwright python scripts/check_browser_signup.py --practice`.
+제품 web UI·dev 배포 검증과 구분하며, 분석 실행·원본 미디어 업로드 API를 포함하지 않습니다.
+
+
+검증 결과: PostgreSQL 전체 256개 통과 후 저장/완료·중단 경합과 계약 검사를 추가로 통과했습니다.
+Newman 20/20 operation, 51 requests, 215 assertions가 성공했고 실제 Chrome/Vite/Nginx에서도
+가입→인증→로그인→시도 저장/재생/목록/단건→완료/중단→이력→로그아웃을 확인했습니다.

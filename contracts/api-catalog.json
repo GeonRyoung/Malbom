@@ -190,7 +190,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}/attempts",
       "title": "세션의 시도 목록",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 22,
@@ -199,7 +199,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}/attempts",
       "title": "연습 시도 저장 (녹음 1회 + 분석 요약)",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 23,
@@ -226,7 +226,7 @@
       "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}",
       "title": "연습 시도 단건 조회",
       "priority": "P0",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 19,
