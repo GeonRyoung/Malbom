@@ -41,3 +41,39 @@ export interface FieldError {
   field: string
   reason: string
 }
+
+/** GET /policies/current 의 문서 한 건 */
+export interface PolicyDocument {
+  version: string
+  /** https 주소만 내려옵니다(링크로 보여 줍니다). */
+  documentUrl: string
+  effectiveAt: string
+}
+
+/** GET /policies/current */
+export interface CurrentPolicies {
+  terms: PolicyDocument
+  privacy: PolicyDocument
+}
+
+/** POST /auth/registrations 요청의 약관·개인정보 동의 */
+export interface ConsentInput {
+  termsVersion: string
+  privacyVersion: string
+  termsAccepted: true
+  privacyAccepted: true
+}
+
+/** POST /auth/registrations 요청 */
+export interface RegistrationRequest {
+  email: string
+  password: string
+  displayName: string
+  consent: ConsentInput
+}
+
+/** POST /auth/registrations 응답(202) */
+export interface AcceptedResponse {
+  status: 'accepted'
+  message: string
+}

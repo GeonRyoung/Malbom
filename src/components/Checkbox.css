@@ -1,0 +1,82 @@
+/* Figma Checkbox: 상자 22, 상자·글 간격 10 */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.checkbox__main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* 화면에는 숨기되 상자 위치에 겹쳐 둬서 키보드 포커스와 터치가 그대로 닿도록 합니다. */
+.checkbox__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkbox__box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.checkbox__box img {
+  display: none;
+}
+
+.checkbox__input:checked + .checkbox__box {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.checkbox__input:checked + .checkbox__box img {
+  display: block;
+}
+
+.checkbox__input:focus-visible + .checkbox__box {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.checkbox__input:disabled + .checkbox__box {
+  opacity: 0.6;
+}
+
+.checkbox__label {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.checkbox__required {
+  flex: none;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+.checkbox__detail {
+  flex: none;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}

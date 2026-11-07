@@ -3,6 +3,7 @@ import alertIcon from '../assets/icons/alert.svg'
 import pauseIcon from '../assets/icons/pause.svg'
 import { Button } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
+import { Checkbox } from '../components/Checkbox.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { Modal } from '../components/Modal.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
@@ -44,6 +45,16 @@ export function ComponentGalleryPage() {
           <TextField label="입력됨" defaultValue="example@email.com" />
           <TextField label="오류" defaultValue="잘못된 값" error="형식을 확인해 주세요." />
           <TextField label="비밀번호" type="password" defaultValue="secret1234" />
+          <TextField label="안내 문구" helper="인증 메일이 이 주소로 전송돼요." />
+        </div>
+      </section>
+
+      <section>
+        <h2>Checkbox</h2>
+        <div className="gallery__row gallery__row--fields">
+          <Checkbox label="선택 안 됨" />
+          <Checkbox label="선택됨" defaultChecked />
+          <Checkbox label="필수 + 보기 링크" required detailHref="https://example.com" />
         </div>
       </section>
 

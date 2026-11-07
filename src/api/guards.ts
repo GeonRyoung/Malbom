@@ -1,4 +1,12 @@
-import type { CsrfResponse, LoginResponse, Preferences, User } from './types.ts'
+import type {
+  AcceptedResponse,
+  CsrfResponse,
+  CurrentPolicies,
+  LoginResponse,
+  PolicyDocument,
+  Preferences,
+  User,
+} from './types.ts'
 
 /**
  * 서버 응답 본문의 모양을 확인하는 타입 가드입니다.
@@ -52,4 +60,24 @@ export function isLoginResponse(value: unknown): value is LoginResponse {
     typeof value.sessionExpiresAt === 'string' &&
     typeof value.absoluteExpiresAt === 'string'
   )
+}
+
+function isPolicyDocument(value: unknown): value is PolicyDocument {
+  return (
+    isRecord(value) &&
+    typeof value.version === 'string' &&
+    value.version.length > 0 &&
+    // 화면에서 링크로 열기 때문에 https 주소만 받아들입니다(javascript: 같은 주소 차단).
+    typeof value.documentUrl === 'string' &&
+    value.documentUrl.startsWith('https://') &&
+    typeof value.effectiveAt === 'string'
+  )
+}
+
+export function isCurrentPolicies(value: unknown): value is CurrentPolicies {
+  return isRecord(value) && isPolicyDocument(value.terms) && isPolicyDocument(value.privacy)
+}
+
+export function isAcceptedResponse(value: unknown): value is AcceptedResponse {
+  return isRecord(value) && value.status === 'accepted' && typeof value.message === 'string'
 }
