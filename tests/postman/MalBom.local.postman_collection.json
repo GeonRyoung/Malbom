@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "MalBom - 17 API local regression",
+    "name": "MalBom - 20 API local regression",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Local disposable Compose stack only. Completion uses a seeded aggregate fixture; actual attempt API is not implemented. Use scripts/run_postman.py to create fixture environment. No production credentials."
+    "description": "Disposable localhost regression for all 20 implemented APIs. Actual attempt saves drive completion; summary values are synthetic fixtures, not an analysis engine test."
   },
   "variable": [
     {
@@ -1003,7 +1003,438 @@
       ]
     },
     {
-      "name": "30 Abandon",
+      "name": "30 Save attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "operationId: createPracticeAttempt",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('attemptKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.variables.set('attemptId',pm.response.json().id); pm.variables.set('attemptBody',pm.response.text()); pm.variables.set('completedSessionId',pm.variables.get('sessionId'));",
+              "pm.test(\"Ordinal\",()=>pm.expect(pm.response.json().ordinal).to.eql(1));",
+              "pm.test('Attempt Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('attemptId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Replay attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Same attempt\",()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('attemptBody')));",
+              "pm.test(\"Replay marker\",()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Failed analysis still counts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 1000, \"analysisStatus\": \"failed\", \"analysisSummary\": null}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Ordinal\",()=>pm.expect(pm.response.json().ordinal).to.eql(2));",
+              "pm.test(\"No summary\",()=>pm.expect(pm.response.json().analysisSummary).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 List attempts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "operationId: listPracticeAttempts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Two attempts\",()=>pm.expect(pm.response.json().page.totalItems).to.eql(2));",
+              "pm.test(\"Ordered ordinals\",()=>pm.expect(pm.response.json().items.map(x=>x.ordinal)).to.eql([1,2]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Attempt detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts/{{attemptId}}",
+        "description": "operationId: getPracticeAttempt"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Stored summary\",()=>pm.expect(pm.response.json()).to.eql(JSON.parse(pm.variables.get('attemptBody'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Refresh aggregate",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No replay double count\",()=>pm.expect(pm.response.json().attemptCount).to.eql(2));",
+              "pm.test(\"Duration\",()=>pm.expect(pm.response.json().totalPracticeDurationMs).to.eql(3000));",
+              "pm.test(\"Revision\",()=>pm.expect(pm.response.json().revision).to.eql(3));",
+              "pm.variables.set('completionTag',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Complete actual attempts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{completeKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{completionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "operationId: completePracticeSession"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('completeKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Completed',()=>pm.expect(pm.response.json().status).to.eql('completed')); pm.variables.set('completedBody',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Replay completion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{completeKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{completionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Completion replay',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('completedBody')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Replay attempt after completion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Same attempt\",()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('attemptBody')));",
+              "pm.test(\"Replay marker\",()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Completed history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions?status=completed",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Actual completion\",()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 New session to abandon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "operationId: createPracticeSession",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.variables.set('sessionId',pm.response.json().id); pm.variables.set('sessionTag',pm.response.headers.get('ETag')); pm.variables.set('firstBody',pm.response.text()); pm.test('Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('sessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Abandon",
       "request": {
         "method": "POST",
         "header": [
@@ -1050,7 +1481,7 @@
       ]
     },
     {
-      "name": "31 Replay abandon",
+      "name": "42 Replay abandon",
       "request": {
         "method": "POST",
         "header": [
@@ -1088,7 +1519,7 @@
       ]
     },
     {
-      "name": "32 Abandoned history",
+      "name": "43 Abandoned history",
       "request": {
         "method": "GET",
         "header": [],
@@ -1109,7 +1540,7 @@
       ]
     },
     {
-      "name": "33 Other users session",
+      "name": "44 Other users session",
       "request": {
         "method": "GET",
         "header": [],
@@ -1130,7 +1561,7 @@
       ]
     },
     {
-      "name": "34 Logout",
+      "name": "45 Logout",
       "request": {
         "method": "POST",
         "header": [
@@ -1159,7 +1590,7 @@
       ]
     },
     {
-      "name": "35 Revoked session",
+      "name": "46 Revoked session",
       "request": {
         "method": "GET",
         "header": [],
@@ -1180,7 +1611,7 @@
       ]
     },
     {
-      "name": "36 Fresh CSRF",
+      "name": "47 Fresh CSRF",
       "request": {
         "method": "GET",
         "header": [],
@@ -1201,7 +1632,7 @@
       ]
     },
     {
-      "name": "37 Fixture login",
+      "name": "48 Fixture login",
       "request": {
         "method": "POST",
         "header": [
@@ -1244,7 +1675,7 @@
       ]
     },
     {
-      "name": "38 Fixture session",
+      "name": "49 Fixture session",
       "request": {
         "method": "GET",
         "header": [],
@@ -1257,83 +1688,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.variables.set('completionTag',pm.response.headers.get('ETag')); pm.test('Fixture aggregate',()=>pm.expect(pm.response.json().attemptCount).to.eql(1));"
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Empty foreign fixture\",()=>pm.expect(pm.response.json().attemptCount).to.eql(0));"
             ]
           }
         }
       ]
     },
     {
-      "name": "39 Complete fixture",
+      "name": "50 Foreign attempt hidden",
       "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-CSRF-Token",
-            "value": "{{csrf}}"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{completeKey}}"
-          },
-          {
-            "key": "If-Match",
-            "value": "{{completionTag}}"
-          }
-        ],
-        "url": "{{baseUrl}}/practice-sessions/{{completionSessionId}}/complete",
-        "description": "operationId: completePracticeSession"
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.variables.set('completeKey',pm.variables.replaceIn('{{$guid}}'));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test('Completed',()=>pm.expect(pm.response.json().status).to.eql('completed')); pm.variables.set('completedBody',pm.response.text());"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "40 Replay completion",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-CSRF-Token",
-            "value": "{{csrf}}"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{completeKey}}"
-          },
-          {
-            "key": "If-Match",
-            "value": "{{completionTag}}"
-          }
-        ],
-        "url": "{{baseUrl}}/practice-sessions/{{completionSessionId}}/complete",
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{completedSessionId}}/attempts/{{attemptId}}",
         "description": "Regression scenario"
       },
       "event": [
@@ -1342,15 +1709,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test('Completion replay',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('completedBody')));"
+              "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+              "pm.test(\"NOT_FOUND\",()=>pm.expect(pm.response.json().code).to.eql('NOT_FOUND'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "41 Fixture logout",
+      "name": "51 Fixture logout",
       "request": {
         "method": "POST",
         "header": [

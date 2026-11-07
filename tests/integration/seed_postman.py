@@ -1,4 +1,4 @@
-"""Disposable stack only; fixture aggregate tests completion without claiming attempt E2E."""
+"""Disposable ownership fixture. Completion is tested through real attempt APIs."""
 
 import json
 import sys
@@ -53,9 +53,9 @@ def main():
             content=snapshot.model_dump(by_alias=True),
             created_at=time,
             expires_at=time + timedelta(hours=24),
-            attempt_count=1,
-            total_practice_duration_ms=2000,
-            revision=2,
+            attempt_count=0,
+            total_practice_duration_ms=0,
+            revision=1,
         )
         db.add(row)
         db.flush()
