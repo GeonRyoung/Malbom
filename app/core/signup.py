@@ -17,6 +17,11 @@ from app.db.auth import User
 from app.db.registration import ActionToken, MailJob, SignupAddress
 
 PURPOSE = "email_verification"
+RESET_PURPOSE = "password_reset"
+
+
+def generation_field(purpose: str) -> str:
+    return {PURPOSE: "verification_generation", RESET_PURPOSE: "reset_generation"}[purpose]
 
 
 def policy_settings():
@@ -121,13 +126,14 @@ def reserve_mail(address: SignupAddress) -> bool:
     return True
 
 
-def invalidate_verification(db: Session, user: User) -> None:
-    user.verification_generation += 1
+def invalidate_action(db: Session, user: User, *, purpose: str = PURPOSE) -> None:
+    field = generation_field(purpose)
+    setattr(user, field, getattr(user, field) + 1)
     db.execute(
         update(ActionToken)
         .where(
             ActionToken.user_id == user.id,
-            ActionToken.purpose == PURPOSE,
+            ActionToken.purpose == purpose,
             ActionToken.consumed_at.is_(None),
             ActionToken.revoked_at.is_(None),
         )
@@ -137,21 +143,21 @@ def invalidate_verification(db: Session, user: User) -> None:
         update(MailJob)
         .where(
             MailJob.user_id == user.id,
-            MailJob.purpose == PURPOSE,
+            MailJob.purpose == purpose,
             MailJob.status.in_(["pending", "processing", "retry"]),
         )
         .values(status="cancelled", lease_id=None, lease_until=None)
     )
 
 
-def queue_verification(db: Session, user: User) -> None:
-    invalidate_verification(db, user)
+def queue_action(db: Session, user: User, *, purpose: str = PURPOSE) -> None:
+    invalidate_action(db, user, purpose=purpose)
     time = auth.now()
     db.add(
         MailJob(
             user_id=user.id,
-            purpose=PURPOSE,
-            request_generation=user.verification_generation,
+            purpose=purpose,
+            request_generation=getattr(user, generation_field(purpose)),
             status="pending",
             attempts=0,
             available_at=time,

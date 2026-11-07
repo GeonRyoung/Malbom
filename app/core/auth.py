@@ -181,9 +181,16 @@ def prepare_request(request: Request, audience: str = "public") -> None:
         rate_limit("login-ip", ip, 10)
     elif request.url.path == "/api/v1/auth/logout":
         rate_limit("logout-ip", ip, 60)
-    elif request.url.path in {"/api/v1/auth/registrations", "/api/v1/auth/email-verifications"}:
+    elif request.url.path in {
+        "/api/v1/auth/registrations",
+        "/api/v1/auth/email-verifications",
+        "/api/v1/auth/password-resets",
+    }:
         rate_limit("mail-request-ip", ip, 10)
-    elif request.url.path == "/api/v1/auth/email-verifications/confirm":
+    elif request.url.path in {
+        "/api/v1/auth/email-verifications/confirm",
+        "/api/v1/auth/password-resets/confirm",
+    }:
         rate_limit("mail-confirm-ip", ip, 10)
     elif request.method in ("POST", "PATCH") and audience in ("member", "admin"):
         rate_limit("member-write", record.user_id, 30 if audience == "admin" else 60)

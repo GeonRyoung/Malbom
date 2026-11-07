@@ -82,7 +82,7 @@
       "path": "/api/v1/auth/password-resets",
       "title": "비밀번호 재설정 메일 요청",
       "priority": "P1·필수",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 10,
@@ -91,7 +91,7 @@
       "path": "/api/v1/auth/password-resets/confirm",
       "title": "비밀번호 재설정 확정",
       "priority": "P1·필수",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 11,

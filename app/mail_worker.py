@@ -27,6 +27,7 @@ class Delivery:
     lease_id: str
     recipient: str
     token: str
+    purpose: str = signup.PURPOSE
 
 
 def claim_job() -> tuple[str, str, str] | None:
@@ -35,7 +36,7 @@ def claim_job() -> tuple[str, str, str] | None:
         job = db.scalar(
             select(MailJob)
             .where(
-                MailJob.purpose == signup.PURPOSE,
+                MailJob.purpose.in_([signup.PURPOSE, signup.RESET_PURPOSE]),
                 or_(
                     and_(MailJob.status.in_(["pending", "retry"]), MailJob.available_at <= now),
                     and_(MailJob.status == "processing", MailJob.lease_until <= now),
@@ -72,9 +73,9 @@ def prepare_delivery(claim: tuple[str, str, str]) -> Delivery | None:
             return None
         if (
             user is None
-            or user.email_verified
-            or job.purpose != signup.PURPOSE
-            or job.request_generation != user.verification_generation
+            or job.purpose not in (signup.PURPOSE, signup.RESET_PURPOSE)
+            or user.email_verified != (job.purpose == signup.RESET_PURPOSE)
+            or job.request_generation != getattr(user, signup.generation_field(job.purpose))
         ):
             job.status = "cancelled"
             job.lease_id = None
@@ -110,18 +111,31 @@ def prepare_delivery(claim: tuple[str, str, str]) -> Delivery | None:
                 token_hash=auth.token_hash(raw),
                 user_id=user.id,
                 job_id=job.id,
-                purpose=signup.PURPOSE,
+                purpose=job.purpose,
                 request_generation=job.request_generation,
-                expires_at=auth.now() + timedelta(hours=24),
+                expires_at=auth.now()
+                + (
+                    timedelta(minutes=15)
+                    if job.purpose == signup.RESET_PURPOSE
+                    else timedelta(hours=24)
+                ),
                 password_failures=0,
             )
         )
         job.attempts += 1
-        delivery = Delivery(job.id, lease, user.email, raw)
+        delivery = Delivery(job.id, lease, user.email, raw, job.purpose)
     return delivery
 
 
 def send_verification(recipient: str, token: str) -> None:
+    send_action(recipient, token, signup.PURPOSE)
+
+
+def send_reset(recipient: str, token: str) -> None:
+    send_action(recipient, token, signup.RESET_PURPOSE)
+
+
+def send_action(recipient: str, token: str, purpose: str) -> None:
     settings = signup.mail_settings()
     message = EmailMessage()
     message["From"] = settings.smtp_from
@@ -132,6 +146,13 @@ def send_verification(recipient: str, token: str) -> None:
         "아래 링크에서 가입할 때 설정한 비밀번호로 이메일을 인증해 주세요.\n\n"
         f"{link}\n\n링크는 24시간 동안 유효합니다. 요청하지 않았다면 무시해 주세요."
     )
+    if purpose == signup.RESET_PURPOSE:
+        message.replace_header("Subject", "MalBom 비밀번호 재설정")
+        link = f"{settings.mail_web_origin}/reset-password#token={token}"
+        message.set_content(
+            "아래 링크에서 비밀번호를 재설정해 주세요. 링크는 15분 동안 유효합니다.\n\n"
+            f"{link}\n\n요청하지 않았다면 무시해 주세요."
+        )
     context = ssl.create_default_context()
     smtp_class = smtplib.SMTP_SSL if settings.smtp_security == "tls" else smtplib.SMTP
     options = {"context": context} if settings.smtp_security == "tls" else {}
@@ -156,7 +177,7 @@ def finish_delivery(delivery: Delivery, succeeded: bool) -> None:
         job.lease_until = None
 
 
-def run_once(sender=send_verification) -> bool:
+def run_once(sender=None) -> bool:
     signup.mail_settings()
     claim = claim_job()
     if claim is None:
@@ -165,7 +186,10 @@ def run_once(sender=send_verification) -> bool:
     if delivery is None:
         return True
     try:
-        sender(delivery.recipient, delivery.token)
+        send = sender or (
+            send_reset if delivery.purpose == signup.RESET_PURPOSE else send_verification
+        )
+        send(delivery.recipient, delivery.token)
     except (OSError, smtplib.SMTPException, ProblemError):
         # SMTP 예외 메시지에는 수신자/메일 내용이 섞일 수 있어 기록하지 않는다.
         finish_delivery(delivery, False)

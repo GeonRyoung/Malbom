@@ -128,10 +128,10 @@ def login(body: LoginRequest, request: Request, response: Response) -> LoginResp
     rate_limit("login-email", body.email, 5)
     with transaction() as db:
         # 같은 브라우저의 동시 로그인을 직렬화하여 폐기된 세션을 재사용하지 않는다.
+        user = db.scalar(select(User).where(User.email == body.email).with_for_update())
         previous = session_record(db, request.state.auth_raw, lock=True)
         if previous is None:
             raise fail_csrf()
-        user = db.scalar(select(User).where(User.email == body.email).with_for_update())
         if not verify_password(user.password_hash if user else None, body.password):
             raise ProblemError(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호를 확인해 주세요.")
         if not user.email_verified:
