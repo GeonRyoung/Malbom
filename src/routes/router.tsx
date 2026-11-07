@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from '../layouts/AppLayout.tsx'
+import { AuthLayout } from '../layouts/AuthLayout.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
@@ -25,9 +26,6 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to={PATHS.practice} replace /> },
 
       // 로그인 없이 접근할 수 있는 화면
-      { path: PATHS.login, element: <LoginPage /> },
-      { path: PATHS.signup, element: <SignupPage /> },
-      { path: PATHS.verifyEmail, element: <VerifyEmailPage /> },
       { path: PATHS.sample, element: <SamplePage /> },
       { path: PATHS.sampleResult, element: <ResultPage /> },
 
@@ -48,6 +46,16 @@ export const router = createBrowserRouter([
       },
 
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+
+  // 로그인·회원가입·메일 인증(01~03)은 앱 헤더 없이 브랜드 패널과 함께 보여 줍니다.
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: PATHS.login, element: <LoginPage /> },
+      { path: PATHS.signup, element: <SignupPage /> },
+      { path: PATHS.verifyEmail, element: <VerifyEmailPage /> },
     ],
   },
 ])

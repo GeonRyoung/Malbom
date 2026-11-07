@@ -1,10 +1,11 @@
-/* 색상·간격은 #5(디자인 토큰)에서 토큰으로 교체합니다. */
+/* 앱 헤더·푸터의 실제 디자인(Figma 04~16 공통 Header/Footer)은 연습 화면 구현 때 맞춥니다. */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 24px;
-  border-bottom: 1px solid #d9d9d9;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .app-header__brand {
