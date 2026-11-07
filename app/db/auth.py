@@ -57,3 +57,15 @@ class RateBucket(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     window: Mapped[int]
     count: Mapped[int]
+
+
+class PasswordFailure(Base):
+    __tablename__ = "password_failures"
+    __table_args__ = (
+        CheckConstraint("failures BETWEEN 0 AND 5", name="ck_password_failures_count"),
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    failures: Mapped[int]
+    window_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

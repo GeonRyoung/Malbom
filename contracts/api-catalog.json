@@ -118,7 +118,7 @@
       "path": "/api/v1/users/me/password",
       "title": "비밀번호 변경",
       "priority": "P1·필수",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 14,

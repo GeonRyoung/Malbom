@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개로 총 22개 API가 구현되어 있습니다.
+현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개로 총 23개 API가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -24,8 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
-[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 22개 API의
-성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 65개 요청으로 검사합니다.
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 23개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 72개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
 
 Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
@@ -553,4 +553,35 @@ Content-Type: application/json이 필요합니다. 로그인하지 않은 상태
 브라우저: Vite 프록시 실행 후
 `uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset`.
 실제 SMTP는 Mailpit으로만 보내며 제품 UI·운영 메일 공급자·dev 배포 검증과 구분합니다.
-로그인 상태 비밀번호 변경·탈퇴·재동의는 #12의 후속 PR입니다.
+로그인 상태 비밀번호 변경은 아래 PR에서 추가했습니다. 탈퇴·재동의는 #12의 후속 PR입니다.
+
+
+## 로그인 상태의 비밀번호 변경 (#12)
+
+`POST /api/v1/users/me/password` (`changePassword`)에 로그인 Cookie, Origin,
+X-CSRF-Token, Content-Type: application/json을 보냅니다. If-Match는 필요하지 않습니다.
+
+```json
+{
+  "currentPassword": "current account passphrase",
+  "newPassword": "a different secure passphrase"
+}
+```
+
+- 현재 비밀번호는 1~128자, 새 비밀번호는 15~128자입니다. 새 비밀번호는 기존과 달라야 하며 차단 목록 검사를 통과해야 합니다.
+- 잘못된 현재 비밀번호는 403 CURRENT_PASSWORD_INVALID입니다. 실패 횟수를 커밋한 뒤 오류를 반환합니다.
+- 첫 실패부터 15분 동안 사용자별 5회 실패를 허용하고, 이후 확인 요청은 올바른 비밀번호여도
+  429 RATE_LIMITED와 남은 Retry-After 초를 반환합니다. 15분 경계부터 새 확인이 가능합니다.
+- 마이그레이션 0008의 password_failures에 사용자별 실패 횟수/시각만 저장합니다.
+  모든 기기에서 공유하고 재로그인으로 초기화되지 않습니다. 변경/탈퇴용 공통 확인 로직입니다.
+- 성공 시 204와 현재 Cookie 삭제를 반환합니다. 비밀번호 저장, revision 증가, 모든 기기 세션 폐기,
+  reset_generation 증가, 복구 토큰·미완료 메일 무효화 및 실패 카운터 삭제를 한 트랜잭션으로 수행합니다.
+- 이메일 복구 재설정에 성공해도 실패 카운터가 삭제됩니다. 로그인 상태 비밀번호 변경과 복구 재설정이
+  같은 비밀번호 교체 로직을 사용합니다. 학습 세션·시도·분석 요약은 보존합니다.
+- DB 장애 시 비밀번호·세션·토큰·카운터 변경을 모두 롤백합니다. 잠금 후 로그인 세션을 재확인하므로
+  다른 요청이 먼저 로그아웃/재설정/로그인 회전을 완료했다면 만료된 세션으로 변경할 수 없습니다.
+
+검증 명령: `uv run python scripts/run_postman.py --label password-change`.
+브라우저: 로컬 Vite 프록시를 실행한 뒤
+`uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset --password-change`.
+전용 로컬 DB/Mailpit을 사용하며 제품 프런트 화면·dev 배포 검증은 별도입니다.
