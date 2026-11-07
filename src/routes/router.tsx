@@ -45,6 +45,18 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // 개발 서버에서만 공통 컴포넌트 갤러리를 연다. 운영 빌드에서는 이 줄과 갤러리 코드가 제외된다.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: '/dev/components',
+              lazy: async () => ({
+                Component: (await import('../pages/ComponentGalleryPage.tsx')).ComponentGalleryPage,
+              }),
+            },
+          ]
+        : []),
+
       { path: '*', element: <NotFoundPage /> },
     ],
   },

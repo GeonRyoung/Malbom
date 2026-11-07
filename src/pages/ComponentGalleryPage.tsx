@@ -1,0 +1,145 @@
+import { useState } from 'react'
+import alertIcon from '../assets/icons/alert.svg'
+import pauseIcon from '../assets/icons/pause.svg'
+import { Button } from '../components/Button.tsx'
+import { Card } from '../components/Card.tsx'
+import { EmptyState } from '../components/EmptyState.tsx'
+import { Modal } from '../components/Modal.tsx'
+import { ProgressRing } from '../components/ProgressRing.tsx'
+import { SegmentedToggle } from '../components/SegmentedToggle.tsx'
+import { LoadingState, Spinner } from '../components/Spinner.tsx'
+import { StepList } from '../components/StepList.tsx'
+import { TextField } from '../components/TextField.tsx'
+import './ComponentGalleryPage.css'
+
+type View = 'front' | 'side'
+
+/**
+ * 공통 컴포넌트를 한 화면에서 확인하는 개발용 페이지입니다(/dev/components).
+ * 개발 서버에서만 라우터에 등록되고 운영 빌드에는 포함되지 않습니다.
+ */
+export function ComponentGalleryPage() {
+  const [view, setView] = useState<View>('front')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [progress, setProgress] = useState(62)
+
+  return (
+    <div className="gallery">
+      <h1>공통 컴포넌트</h1>
+
+      <section>
+        <h2>Button</h2>
+        <div className="gallery__row">
+          <Button>primary</Button>
+          <Button variant="secondary">secondary</Button>
+          <Button variant="danger">danger</Button>
+          <Button disabled>disabled</Button>
+        </div>
+      </section>
+
+      <section>
+        <h2>TextField</h2>
+        <div className="gallery__row gallery__row--fields">
+          <TextField label="기본" placeholder="입력해 주세요" />
+          <TextField label="입력됨" defaultValue="example@email.com" />
+          <TextField label="오류" defaultValue="잘못된 값" error="형식을 확인해 주세요." />
+          <TextField label="비밀번호" type="password" defaultValue="secret1234" />
+        </div>
+      </section>
+
+      <section>
+        <h2>SegmentedToggle</h2>
+        <SegmentedToggle
+          label="입모양 보기 방향"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'front', label: '정면' },
+            { value: 'side', label: '측면 단면' },
+          ]}
+        />
+        <p>선택: {view}</p>
+      </section>
+
+      <section>
+        <h2>Card</h2>
+        <div className="gallery__row">
+          <Card radius="sm" padding="18px">
+            sm · 20
+          </Card>
+          <Card radius="md" padding="18px">
+            md · 24
+          </Card>
+          <Card radius="lg">lg · 28</Card>
+          <Card radius="xl" padding="36px 40px">
+            xl · 32
+          </Card>
+          <Card radius="sm" variant="subtle" padding="18px">
+            subtle · 20
+          </Card>
+        </div>
+      </section>
+
+      <section>
+        <h2>Modal</h2>
+        <Button onClick={() => setModalOpen(true)}>연습 중단 확인 열기</Button>
+        <Modal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          icon={alertIcon}
+          title="연습을 중단할까요?"
+          description="지금까지 녹음한 소리는 분석되지 않고, 연습 기록에도 저장되지 않아요."
+          actions={
+            <>
+              <Button fullWidth onClick={() => setModalOpen(false)}>
+                계속 연습하기
+              </Button>
+              <Button variant="danger" fullWidth onClick={() => setModalOpen(false)}>
+                중단하고 나가기
+              </Button>
+            </>
+          }
+        />
+      </section>
+
+      <section>
+        <h2>로딩</h2>
+        <div className="gallery__row gallery__row--center">
+          <Spinner />
+          <LoadingState message="불러오는 중…" />
+          <ProgressRing value={progress} label="음성 분석 진행률" />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={progress}
+            onChange={(event) => setProgress(Number(event.target.value))}
+            aria-label="진행률 조절"
+          />
+        </div>
+        <div className="gallery__steps">
+          <StepList
+            steps={[
+              { label: '소리를 음소 단위로 인식', status: 'done' },
+              { label: '정답 발음과 정렬 · 음소별 판정', status: 'done' },
+              { label: '피치 · 세기 · 모음 · 입모양 분석', status: 'active' },
+              { label: '피드백 카드 만들기', status: 'pending' },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2>EmptyState</h2>
+        <Card radius="xl" padding="0">
+          <EmptyState
+            icon={pauseIcon}
+            title="아직 연습 기록이 없어요"
+            description="단어를 하나 골라 연습하면 이곳에 기록이 쌓여요."
+            actions={<Button fullWidth>단어 고르러 가기</Button>}
+          />
+        </Card>
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,34 @@
+/* 링 모양은 Figma 분석 링(트랙 bg/subtle, 진행 brand/primary)과 같은 색을 씁니다. */
+.spinner {
+  display: inline-block;
+  border: 4px solid var(--bg-subtle);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: spinner-rotate 0.9s linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 동작 줄이기를 켠 사용자에게는 회전하지 않고, 같은 자리에 고정된 링으로 보여 줍니다. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 24px;
+}
+
+.loading-state__message {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}

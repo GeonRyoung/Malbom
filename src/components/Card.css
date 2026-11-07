@@ -1,0 +1,28 @@
+.card {
+  padding: var(--card-padding, 24px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+}
+
+.card--sm {
+  --card-radius: var(--radius-card-sm);
+}
+
+.card--md {
+  --card-radius: var(--radius-card-md);
+}
+
+.card--lg {
+  --card-radius: var(--radius-card-lg);
+}
+
+.card--xl {
+  --card-radius: var(--radius-card-xl);
+}
+
+/* 카드 안에서 내용을 묶는 연한 박스(분석 단계, 정보 목록 등)는 테두리가 없습니다. */
+.card--subtle {
+  background: var(--bg-app);
+  border-color: transparent;
+}

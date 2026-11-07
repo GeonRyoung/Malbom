@@ -2,7 +2,8 @@ import type { ComponentPropsWithRef } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import './Button.css'
 
-type Variant = 'primary' | 'secondary'
+/** danger: 흰 배경에 빨간 글자(되돌릴 수 없거나 기록이 사라지는 선택, 예: 중단하고 나가기) */
+type Variant = 'primary' | 'secondary' | 'danger'
 
 interface ButtonStyleProps {
   variant?: Variant

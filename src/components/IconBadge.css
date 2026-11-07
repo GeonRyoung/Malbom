@@ -1,0 +1,35 @@
+.icon-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.icon-badge--md {
+  width: 64px;
+  height: 64px;
+}
+
+.icon-badge--md img {
+  width: 30px;
+  height: 30px;
+}
+
+.icon-badge--lg {
+  width: 76px;
+  height: 76px;
+}
+
+.icon-badge--lg img {
+  width: 34px;
+  height: 34px;
+}
+
+.icon-badge--warning {
+  background: var(--status-weak-bg);
+}
+
+.icon-badge--neutral {
+  background: var(--bg-subtle);
+}

@@ -43,6 +43,14 @@
   --radius-input: 14px;
   --radius-button: 16px;
   --radius-panel: 32px;
+  /* 카드 크기별 모서리: 하위 박스 20, 입모양 가이드 24, 단어 카드·모달 28, 큰 카드 32 */
+  --radius-card-sm: 20px;
+  --radius-card-md: 24px;
+  --radius-card-lg: 28px;
+  --radius-card-xl: 32px;
+
+  /* 모달 뒤 어두운 배경: bg-dark 60% (09 연습 중단 확인 화면에서 측정) */
+  --scrim: rgb(15 20 38 / 0.6);
 
   /* typography */
   --font-sans: 'Noto Sans KR', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
