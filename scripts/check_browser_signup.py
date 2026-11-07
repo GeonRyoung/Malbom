@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--base-url", default="http://localhost:5173")
     parser.add_argument("--mailpit-url", default="http://127.0.0.1:18026")
     parser.add_argument("--practice", action="store_true", help="Also check seeded practice APIs")
+    parser.add_argument("--password-reset", action="store_true")
     args = parser.parse_args()
     for url in (args.base_url, args.mailpit_url):
         if urlsplit(url).hostname not in {"localhost", "127.0.0.1", "::1"}:
@@ -170,6 +171,66 @@ def main():
             assert (
                 request("/practice-sessions?status=abandoned")["body"]["items"][0] == ended["body"]
             )
+        if args.password_reset:
+            reset = request(
+                "/auth/password-resets", "POST", {"email": email}, login["body"]["csrfToken"]
+            )
+            assert reset["status"] == 202
+            assert request("/users/me")["status"] == 200
+            deadline = time.monotonic() + 30
+            reset_token = None
+            while time.monotonic() < deadline:
+                with urllib.request.urlopen(args.mailpit_url + "/api/v1/messages", timeout=5) as r:
+                    messages = json.load(r)["messages"]
+                found = next(
+                    (m for m in messages if any(t["Address"] == email for t in m["To"])), None
+                )
+                if found:
+                    with urllib.request.urlopen(
+                        args.mailpit_url + "/view/" + found["ID"] + ".txt", timeout=5
+                    ) as r:
+                        text = r.read().decode("utf-8")
+                    match = re.search(r"/reset-password#token=([A-Za-z0-9_-]{43})", text)
+                    if match:
+                        reset_token = match.group(1)
+                        break
+                time.sleep(1)
+            assert reset_token, "Reset mail did not arrive"
+            new_password = "reset browser password " + uuid4().hex
+            confirmed = request(
+                "/auth/password-resets/confirm",
+                "POST",
+                {"token": reset_token, "newPassword": new_password},
+                login["body"]["csrfToken"],
+            )
+            assert confirmed["status"] == 204
+            assert not any(c["name"] == "malbom_session" for c in context.cookies())
+            assert request("/users/me")["status"] == 401
+            fresh_csrf = request("/auth/csrf")["body"]["csrfToken"]
+            assert (
+                request(
+                    "/auth/password-resets/confirm",
+                    "POST",
+                    {"token": reset_token, "newPassword": new_password},
+                    fresh_csrf,
+                )["status"]
+                == 400
+            )
+            assert (
+                request("/auth/login", "POST", {"email": email, "password": password}, fresh_csrf)[
+                    "status"
+                ]
+                == 401
+            )
+            login = request(
+                "/auth/login", "POST", {"email": email, "password": new_password}, fresh_csrf
+            )
+            assert login["status"] == 200
+            if args.practice:
+                assert (
+                    request("/practice-sessions?status=completed")["body"]["items"][0]
+                    == completed["body"]
+                )
         assert request("/auth/logout", "POST", token=login["body"]["csrfToken"])["status"] == 204
         assert request("/users/me")["status"] == 401
         assert not any(c["name"] == "malbom_session" for c in context.cookies())
@@ -177,6 +238,11 @@ def main():
         browser.close()
     print("PASS: Chrome/Vite/Nginx signup -> SMTP -> verification -> login -> me -> logout")
     print("PASS: HttpOnly cookie, session/CSRF rotation, logout cookie removal, no localStorage")
+    if args.password_reset:
+        print(
+            "PASS: reset SMTP -> confirm -> cookie cleared "
+            "-> used token/old password rejected -> new login"
+        )
     if args.practice:
         print(
             "PASS: practice start -> replay -> reload/recover "

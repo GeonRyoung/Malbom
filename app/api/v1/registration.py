@@ -147,7 +147,7 @@ def register(body: RegistrationRequest) -> AcceptedMessage:
                 accepted_at=time,
             )
         )
-        signup.queue_verification(db, user)
+        signup.queue_action(db, user)
     return AcceptedMessage()
 
 
@@ -165,7 +165,7 @@ def resend(body: EmailRequest) -> AcceptedMessage:
         address = signup.lock_address(db, body.email)
         user = db.scalar(select(User).where(User.email == body.email).with_for_update())
         if user is not None and not user.email_verified and signup.reserve_mail(address):
-            signup.queue_verification(db, user)
+            signup.queue_action(db, user)
     return AcceptedMessage()
 
 
@@ -215,7 +215,7 @@ def confirm(body: EmailVerificationConfirmRequest) -> Response:
             user.email_verified = True
             user.revision += 1
             user.updated_at = auth.now()
-            signup.invalidate_verification(db, user)
+            signup.invalidate_action(db, user)
     # 실패 횟수도 커밋한 뒤 오류 응답을 보낸다.
     if error:
         raise error

@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개로 총 20개 API가 구현되어 있습니다.
+현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개로 총 22개 API가 구현되어 있습니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -24,8 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
-[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 20개 API의
-성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 51개 요청으로 검사합니다.
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 22개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 65개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
 
 Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
@@ -513,3 +513,44 @@ IDEMPOTENCY_KEY_REUSED는 다른 요청에 같은 키를 사용한 오류입니�
 검증 결과: PostgreSQL 전체 256개 통과 후 저장/완료·중단 경합과 계약 검사를 추가로 통과했습니다.
 Newman 20/20 operation, 51 requests, 215 assertions가 성공했고 실제 Chrome/Vite/Nginx에서도
 가입→인증→로그인→시도 저장/재생/목록/단건→완료/중단→이력→로그아웃을 확인했습니다.
+
+
+## 비밀번호 재설정 (#12, 첫 번째 PR)
+
+| API 이름 | Method / Path | 성공 응답 |
+| --- | --- | --- |
+| requestPasswordReset | POST /api/v1/auth/password-resets | 202 AcceptedMessage |
+| confirmPasswordReset | POST /api/v1/auth/password-resets/confirm | 204, 현재 브라우저 Cookie 삭제 |
+
+두 API 모두 `/auth/csrf`로 받은 Cookie와 X-CSRF-Token, 허용된 Origin 및
+Content-Type: application/json이 필요합니다. 로그인하지 않은 상태에서도 사용할 수 있습니다.
+
+```json
+{"email": "learner@example.com"}
+```
+
+메일의 `/reset-password#token=...`에서 fragment 토큰을 읽어 아래 본문으로 확정합니다.
+토큰을 query string이나 로그에 남기지 않습니다. 실제 프런트 재설정 화면은 별도 구현입니다.
+
+```json
+{"token": "메일에서 받은 43자 토큰", "newPassword": "a different safe passphrase"}
+```
+
+- 인증 완료 계정에만 발송합니다. 없는 계정·미인증 계정·주소별 발송 제한은 같은 202를 반환합니다.
+- 가입/인증/복구 요청은 합산 IP당 10회/분, 실제 발송 예약은 주소당 합산 3회/15분입니다.
+  발송 생략 시 기존 세대·토큰·작업을 유지하며, 요청만으로 로그인 세션을 폐기하지 않습니다.
+- 마이그레이션 0007의 reset_generation으로 이메일 인증과 복구 토큰의 목적·세대를 분리합니다.
+  워커 발급 시점부터 15분 유효한 일회용 토큰이며 DB에는 해시만 저장합니다.
+- 새 비밀번호는 15~128자, 기존 비밀번호와 달라야 하고 설정된 차단 목록 검사를 통과해야 합니다.
+- 성공 시 비밀번호·토큰 소비·세대 증가·모든 기기 인증 세션 폐기·다른 복구 토큰/미완료 작업 취소를
+  하나의 트랜잭션으로 처리합니다. 실패하면 모두 롤백합니다. 학습 기록은 보존합니다.
+- 자동 로그인하지 않습니다. 브라우저 Cookie도 지우므로 `/auth/csrf`를 새로 요청하고 로그인합니다.
+- 만료/사용/폐기/다른 목적 토큰은 400 INVALID_OR_EXPIRED_TOKEN,
+  같은 비밀번호/차단 비밀번호는 422 PASSWORD_NOT_ALLOWED입니다.
+- 가입 공개 여부나 현재 정책 버전과 독립적으로 동작하며 SMTP·메일 origin·비밀번호 차단 목록 설정은 필요합니다.
+
+로컬 재현: Compose 시작 후 `uv run python scripts/run_postman.py --label password-reset`.
+브라우저: Vite 프록시 실행 후
+`uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset`.
+실제 SMTP는 Mailpit으로만 보내며 제품 UI·운영 메일 공급자·dev 배포 검증과 구분합니다.
+로그인 상태 비밀번호 변경·탈퇴·재동의는 #12의 후속 PR입니다.

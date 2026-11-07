@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 범위는 `api-catalog.json`의 `implemented` 20개다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 22개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -107,3 +107,13 @@ User의 인증 세대, PolicyConsent, SignupAddress, ActionToken, MailJob과 마
 PracticeAttemptCreateRequest/Output의 상태와 요약 null 조합을 JSON Schema에도 표현했다.
 succeeded는 요약 필수, failed는 null이며 실패도 집계한다. 취소는 저장하지 않는다.
 원본 미디어/점수는 허용하지 않는다. 실제 분석 실행 위치와 엔진은 이번 범위 밖이다.
+
+
+## 비밀번호 복구 (#12 일부)
+
+API 09/10 requestPasswordReset·confirmPasswordReset을 추가했다. 본문은 기존 EmailRequest와
+PasswordResetRequest(token, newPassword)이며 응답은 각각 202와 Cookie 삭제를 포함한 204다.
+15분 일회용 토큰은 password_reset 목적 및 reset_generation으로 검증한다.
+재설정 성공은 모든 기기의 인증 세션과 다른 복구 토큰·미완료 작업을 원자적으로 무효화한다.
+공통 IP 제한은 가입/인증과 합산한다. 로그인/재설정 모두 사용자 → 세션/토큰 잠금 순서다.
+전체 공통 계약의 최종 승인/SHA 및 나머지 #12 API 완료를 뜻하지 않는다.
