@@ -31,7 +31,7 @@ def main():
             password_hash=hasher.hash(password),
             display_name="완료 검증용",
             email_verified=True,
-            terms_version="fixture-terms-1",
+            terms_version="fixture-terms-0",
             privacy_version="fixture-privacy-1",
         )
         db.add(user)

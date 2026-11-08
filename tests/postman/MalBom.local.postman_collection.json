@@ -658,6 +658,176 @@
       ]
     },
     {
+      "name": "Accept current policies",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "operationId: acceptCurrentPolicies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat current consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject stale policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"old-version\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject implicit consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": false}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "21 Duplicate verified signup",
       "request": {
         "method": "POST",
@@ -1711,6 +1881,205 @@
             "exec": [
               "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
               "pm.test(\"NOT_FOUND\",()=>pm.expect(pm.response.json().code).to.eql('NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outdated policy profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Consent required',()=>pm.expect(pm.response.json().policyConsentRequired).to.eql(true));",
+              "pm.variables.set('policyBefore',JSON.stringify(pm.response.json())); pm.variables.set('policyTagBefore',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policy blocks new practice",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "pm.test('Policy required',()=>pm.expect(pm.response.json().code).to.eql('POLICY_CONSENT_REQUIRED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept updated policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconsent changes only policy flag",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const before=JSON.parse(pm.variables.get('policyBefore')); before.policyConsentRequired=false;",
+              "pm.test('Profile preserved',()=>pm.expect(pm.response.json()).to.eql(before));",
+              "pm.test('Policy ETag changes',()=>pm.expect(pm.response.headers.get('ETag')).not.to.eql(pm.variables.get('policyTagBefore')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policy allows normal active-session check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+              "pm.test('Policy gate cleared',()=>pm.expect(pm.response.json().code).to.eql('ACTIVE_SESSION_EXISTS'));"
             ]
           }
         }

@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·재동의 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 범위는 `api-catalog.json`의 `implemented` 24개다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 25개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -138,3 +138,17 @@ API 14 deleteMyAccount, AccountDeletionRequest(currentPassword, confirmation=DEL
 본인 계정·학습 기록·요약·멱등성 기록·세션·동의·메일/토큰 데이터를 제거하고 공용 콘텐츠는 보존한다.
 재호출은 폐기된 인증 상태이므로 401이며 탈퇴를 위한 멱등 키는 요구하지 않는다.
 로그/백업 보관 정책과 제품 프런트 화면은 이 API 계약 범위 밖이다.
+
+
+## 현재 정책 재동의 (#12)
+
+`POST /api/v1/users/me/policy-consents` / `acceptCurrentPolicies`를 추가했다.
+가입과 같은 ConsentInput을 사용하며 로그인 Cookie, Origin, X-CSRF-Token이 필요하다.
+If-Match와 Idempotency-Key는 요구하지 않는다. 정확한 현재 버전과 명시적인 true 동의만 받는다.
+
+- 현재 버전 불일치는 409 POLICY_VERSION_MISMATCH, 정책 설정 미비는 503이다.
+- 사용자 행 잠금 후 세션을 재확인하고 동의 이력과 사용자 정책 버전을 한 트랜잭션에 저장한다.
+- 최신 버전 반복 요청은 204 no-op으로 이력을 추가하지 않는다. 가입 활성화 및 SMTP 설정에 의존하지 않는다.
+- 프로필 revision/updatedAt은 유지한다. policyConsentRequired가 true→false로 바뀌면 GET /users/me의 ETag가 바뀐다.
+- 재동의 전에는 새 연습 시작만 차단하며 진행 중 연습의 저장/종료와 계정 보안 기능은 유지한다.
+- 새 테이블/마이그레이션은 없다. 정책 문구·적용 대상·법률 검토의 확정을 의미하지 않는다.
