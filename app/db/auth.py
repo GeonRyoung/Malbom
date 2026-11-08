@@ -55,7 +55,7 @@ class RateBucket(Base):
     __table_args__ = (CheckConstraint("count >= 1", name="ck_rate_count"),)
 
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
-    window: Mapped[int]
+    window: Mapped[int] = mapped_column(index=True)
     count: Mapped[int]
 
 
