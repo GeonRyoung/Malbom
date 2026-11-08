@@ -21,11 +21,10 @@ const PASSWORD_MAX = 128
 type FieldName = 'displayName' | 'email' | 'password' | 'passwordConfirm'
 type FieldErrors = Partial<Record<FieldName, string>>
 
+/** 백엔드(MalBom-was) 가입 계약의 동의 항목: 이용약관, 개인정보 수집·이용 */
 interface Consents {
   terms: boolean
   privacy: boolean
-  /** 음성·입모양 영상 처리 안내 확인. 화면에서만 받고 서버에는 보내지 않습니다. */
-  media: boolean
 }
 
 type PolicyState =
@@ -92,7 +91,7 @@ export function SignupPage() {
     password: '',
     passwordConfirm: '',
   })
-  const [consents, setConsents] = useState<Consents>({ terms: false, privacy: false, media: false })
+  const [consents, setConsents] = useState<Consents>({ terms: false, privacy: false })
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [consentError, setConsentError] = useState<string>()
   const [formError, setFormError] = useState<string>()
@@ -193,7 +192,7 @@ export function SignupPage() {
       email: values.email.trim(),
     }
     const errors = validate(trimmed)
-    const missingConsent = !(consents.terms && consents.privacy && consents.media)
+    const missingConsent = !(consents.terms && consents.privacy)
     setFieldErrors(errors)
     setConsentError(missingConsent ? '필수 항목에 모두 동의해 주세요.' : undefined)
     setFormError(undefined)
@@ -324,12 +323,6 @@ export function SignupPage() {
             checked={consents.privacy}
             onChange={(event) => setConsent('privacy', event.target.checked)}
             detailHref={policies?.privacy.documentUrl}
-          />
-          <Checkbox
-            label="음성·입모양 영상 처리 안내 확인"
-            required
-            checked={consents.media}
-            onChange={(event) => setConsent('media', event.target.checked)}
           />
 
           {consentError && (
