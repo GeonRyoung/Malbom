@@ -19,6 +19,12 @@ export interface User {
   revision: number
 }
 
+/**
+ * GET /health
+ * 응답 필드는 백엔드 계약에서 확인되지 않아 JSON 객체라는 것만 가정합니다. 준비되지 않은 상태는 오류 응답(ApiError)으로 옵니다.
+ */
+export type HealthResponse = Record<string, unknown>
+
 /** GET /auth/csrf */
 export interface CsrfResponse {
   csrfToken: string
