@@ -209,6 +209,8 @@ def test_list_count_and_page_use_one_statement(populated, client):
     finally:
         event.remove(engine, "before_cursor_execute", collect)
     assert len(statements) == 1
+    # Large guides belong to the detail endpoint, not the count/page materialization.
+    assert "guide_steps" not in statements[0]
 
 
 def test_content_responses_match_contract(populated, client):

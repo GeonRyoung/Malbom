@@ -1,8 +1,6 @@
 import hashlib
 import hmac
-import re
 from datetime import timedelta
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from email_validator import EmailNotValidError, validate_email
@@ -12,6 +10,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.core import auth
+from app.core.blocklist import password_hashes
 from app.core.errors import ProblemError, service_unavailable
 from app.db.auth import User
 from app.db.registration import ActionToken, MailJob, SignupAddress
@@ -84,16 +83,10 @@ def validate_new_password(password: str) -> None:
     if not path:
         raise service_unavailable()
     try:
-        hashes = {
-            line.strip().lower()
-            for line in Path(path).read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.startswith("#")
-        }
-        if not hashes or any(not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
-            raise ValueError("Invalid blocklist")
+        hashes = password_hashes(path)
     except (OSError, UnicodeError, ValueError):
         raise service_unavailable() from None
-    if hashlib.sha256(password.encode("utf-8")).hexdigest() in hashes:
+    if hashlib.sha256(password.encode("utf-8")).digest() in hashes:
         raise ProblemError(422, "PASSWORD_NOT_ALLOWED", "다른 비밀번호를 사용해 주세요.")
 
 
