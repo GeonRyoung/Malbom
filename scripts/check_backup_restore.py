@@ -12,6 +12,11 @@ from scripts.db_backup import backup, restore_drill, sql
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
 def fingerprints(container, database):
     tables = sql(
         container,
@@ -38,13 +43,22 @@ def main():
     if not container:
         raise RuntimeError("Start the disposable regression stack first")
     info = json.loads(subprocess.check_output(["docker", "inspect", container]))[0]
-    assert info["Config"]["Labels"]["com.docker.compose.project"] == "malbom-api-regression"
-    assert "POSTGRES_DB=malbom_regression" in info["Config"]["Env"]
+    require(
+        info["Config"]["Labels"].get("com.docker.compose.project") == "malbom-api-regression",
+        "Only the disposable Compose project is allowed",
+    )
+    require(
+        "POSTGRES_DB=malbom_regression" in info["Config"]["Env"],
+        "Only the disposable fixture database is allowed",
+    )
     # Caller must stop writers first; reject a live API/worker rather than stopping it implicitly.
     for service in ("api", "worker", "nginx"):
-        assert not subprocess.check_output(
-            [*compose, "ps", "--status", "running", "-q", service], cwd=ROOT
-        ).strip(), "Stop fixture writers before comparing the snapshot"
+        require(
+            not subprocess.check_output(
+                [*compose, "ps", "--status", "running", "-q", service], cwd=ROOT
+            ).strip(),
+            "Stop fixture writers before comparing the snapshot",
+        )
     # The HTTP suite deletes its main user. Keep a synthetic attempt so restore coverage
     # includes a nonempty nested analysis summary and its session aggregate, not empty tables.
     sql(
@@ -68,25 +82,32 @@ def main():
         COMMIT;
     """,
     )
-    assert int(sql(container, "malbom_regression", "SELECT count(*) FROM practice_attempts")) > 0
+    require(
+        int(sql(container, "malbom_regression", "SELECT count(*) FROM practice_attempts")) > 0,
+        "Missing attempt fixture",
+    )
     before = fingerprints(container, "malbom_regression")
-    assert int(sql(container, "malbom_regression", "SELECT count(*) FROM users")) > 0
+    require(
+        int(sql(container, "malbom_regression", "SELECT count(*) FROM users")) > 0,
+        "Missing user fixture",
+    )
     folder = backup(container, "malbom_regression", ROOT / ".artifacts/backups")
     revision = ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
 
     def verify_rows(restored):
-        assert fingerprints(restored, "malbom_restore") == before, "Restored data mismatch"
-        assert (
+        require(fingerprints(restored, "malbom_restore") == before, "Restored data mismatch")
+        require(
             sql(
                 restored,
                 "malbom_restore",
                 "SELECT count(*) FROM pg_constraint WHERE NOT convalidated",
             )
-            == "0"
+            == "0",
+            "Unvalidated constraints after restore",
         )
 
     report = restore_drill(folder, revision, inspect_restored=verify_rows)
-    assert fingerprints(container, "malbom_regression") == before, "Source data changed"
+    require(fingerprints(container, "malbom_regression") == before, "Source data changed")
     report["allPublicTableDataMatched"] = True
     report["sourceUnchanged"] = True
     summary.write_text(json.dumps(report, indent=2), encoding="utf-8")
