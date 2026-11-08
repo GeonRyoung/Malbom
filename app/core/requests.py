@@ -1,4 +1,5 @@
 import json
+import math
 import re
 from collections.abc import Awaitable, Callable
 from typing import Annotated
@@ -77,6 +78,43 @@ def _reject_constant(value: str) -> None:
     raise ValueError("JSON 상수가 아닙니다.")
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON property")
+        result[key] = value
+    return result
+
+
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite JSON number")
+    return number
+
+
+def validate_json(body):
+    value = json.loads(
+        body.decode("utf-8"),
+        parse_constant=_reject_constant,
+        parse_float=_finite_float,
+        object_pairs_hook=_unique_object,
+    )
+    # Escaped lone surrogates pass json.loads but fail UTF-8 encoding in responses,
+    # password hashing or DB drivers. Valid surrogate pairs have already been combined.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            item.encode("utf-8")
+        elif isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+
+
 class ContractRoute(APIRoute):
     """인증 dependency 전에 본문 유무, 매체 유형, JSON 구문을 검사한다.
 
@@ -97,7 +135,7 @@ class ContractRoute(APIRoute):
                 if media_type.lower() != "application/json":
                     raise ProblemError(415, "UNSUPPORTED_MEDIA_TYPE", "JSON 본문만 허용합니다.")
                 try:
-                    json.loads(body.decode("utf-8"), parse_constant=_reject_constant)
+                    validate_json(body)
                 except (ValueError, RecursionError):
                     raise ProblemError(400, "BAD_REQUEST", "JSON 형식을 확인해 주세요.") from None
             from app.core.auth import prepare_request, refresh_idle

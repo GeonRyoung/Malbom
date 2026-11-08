@@ -22,6 +22,10 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
 현재 health는 query와 본문을 받지 않으며 잘못된 입력은 공통 문제 응답으로 거부합니다.
 
+중복 JSON 속성, 짝 없는 Unicode surrogate 및 비유한 수는 업무 처리 전 400으로 거부합니다.
+Nginx 자체 본문 제한도 공통 413 형식을 사용합니다. upstream 장애 시 JSON에 안전하지 않은
+비정상 경로의 `instance`는 `/api/`로 표시하고 정상 API 경로는 그대로 보존합니다.
+
 ## Postman 전체 회귀 테스트
 
 DB 백업 및 격리 복원 명령과 운영 시 남은 결정은 [백업·복원 절차](deploy/BACKUP.md)를 참고합니다.
