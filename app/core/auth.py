@@ -130,8 +130,10 @@ def rate_limit(scope: str, key: str, limit: int) -> None:
             statement.on_conflict_do_update(
                 index_elements=["key"],
                 set_={
-                    "window": window,
-                    "count": case((RateBucket.window == window, RateBucket.count + 1), else_=1),
+                    # A request timestamped before a minute boundary may acquire the
+                    # row after a newer request. Never rewind/reset that newer bucket.
+                    "window": case((RateBucket.window > window, RateBucket.window), else_=window),
+                    "count": case((RateBucket.window >= window, RateBucket.count + 1), else_=1),
                 },
             ).returning(RateBucket.count)
         )

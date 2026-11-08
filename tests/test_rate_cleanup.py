@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from threading import Barrier
 
 import pytest
@@ -55,3 +56,20 @@ def test_cleanup_is_bounded_and_current_limit_still_enforced(migrated_env):
     with auth.transaction() as db:
         rows = db.scalars(select(RateBucket)).all()
         assert len(rows) == 1 and rows[0].count == 2
+
+
+def test_delayed_previous_window_request_cannot_reset_current_limit(migrated_env, monkeypatch):
+    current = auth.now()
+    monkeypatch.setattr(auth, "now", lambda: current)
+    auth.rate_limit("window-order", "same", 1)
+    # An earlier request can reach the upsert after a newer request at a minute boundary.
+    monkeypatch.setattr(auth, "now", lambda: current - timedelta(minutes=1))
+    with pytest.raises(auth.ProblemError) as error:
+        auth.rate_limit("window-order", "same", 1)
+    assert error.value.code == "RATE_LIMITED"
+    monkeypatch.setattr(auth, "now", lambda: current)
+    with pytest.raises(auth.ProblemError):
+        auth.rate_limit("window-order", "same", 1)
+    with auth.transaction() as db:
+        row = db.scalar(select(RateBucket))
+        assert row.window == int(current.timestamp() // 60) and row.count == 3
