@@ -136,7 +136,7 @@
       "path": "/api/v1/users/me/policy-consents",
       "title": "현재 정책 재동의",
       "priority": "P1·필수",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 15,

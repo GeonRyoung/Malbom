@@ -7,6 +7,7 @@ from app.api.v1.contents import router as contents_router
 from app.api.v1.health import router as health_router
 from app.api.v1.password_change import router as password_change_router
 from app.api.v1.password_reset import router as password_reset_router
+from app.api.v1.policy_consents import router as policy_consents_router
 from app.api.v1.practice import router as practice_router
 from app.api.v1.registration import router as registration_router
 from app.core.errors import register_error_handlers
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     app.include_router(password_reset_router, prefix="/api/v1")
     app.include_router(password_change_router, prefix="/api/v1")
     app.include_router(account_deletion_router, prefix="/api/v1")
+    app.include_router(policy_consents_router, prefix="/api/v1")
     return app
 
 

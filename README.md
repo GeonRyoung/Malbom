@@ -615,3 +615,23 @@ X-CSRF-Token, Content-Type: application/json을 보냅니다. If-Match는 필요
 브라우저: Vite 프록시 실행 후
 `uv run --with playwright python scripts/check_browser_signup.py --practice --password-reset --password-change --account-deletion`.
 컬렉션이 생성한 로컬 테스트 계정만 삭제합니다. 제품 프런트 탈퇴 화면·dev 배포 확인은 별도입니다.
+
+
+### 현재 정책 재동의
+
+1. 로그인 후 `GET /api/v1/users/me`의 `policyConsentRequired`를 확인한다.
+2. `GET /api/v1/policies/current`에서 현재 버전과 문서 URL을 조회하고 사용자에게 동의를 받는다.
+3. 로그인 Cookie, Origin, X-CSRF-Token과 함께 아래 본문을 `POST /api/v1/users/me/policy-consents`로 보낸다.
+   버전에는 조회한 실제 값을 넣는다. If-Match는 필요 없다.
+
+```json
+{"termsVersion":"조회한 약관 버전","privacyVersion":"조회한 개인정보 버전","termsAccepted":true,"privacyAccepted":true}
+```
+
+성공·동일 버전 반복 요청은 204다. 이전 버전 요청은 409이므로 현재 정책을 다시 조회한다.
+성공 후 프로필을 다시 조회하면 `policyConsentRequired=false`이고 새 연습을 시작할 수 있다.
+revision/updatedAt은 그대로이며 재동의 필요 여부가 바뀌면 프로필 ETag가 바뀐다.
+
+로컬 재현: `uv run pytest tests/test_policy_consents.py` (PostgreSQL 경합 검증은 TEST_DATABASE_URL 필요).
+전체 API HTTP 회귀 검사는 기존 전용 Compose 스택에서 `uv run python scripts/run_postman.py --label policy-consents`로 실행한다.
+제품 프런트 재동의 화면·정책 문구 승인·dev 배포 검증은 별도다.
