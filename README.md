@@ -635,3 +635,27 @@ revision/updatedAt은 그대로이며 재동의 필요 여부가 바뀌면 프�
 로컬 재현: `uv run pytest tests/test_policy_consents.py` (PostgreSQL 경합 검증은 TEST_DATABASE_URL 필요).
 전체 API HTTP 회귀 검사는 기존 전용 Compose 스택에서 `uv run python scripts/run_postman.py --label policy-consents`로 실행한다.
 제품 프런트 재동의 화면·정책 문구 승인·dev 배포 검증은 별도다.
+
+
+### 프로필 수정 및 학습량 통계
+
+프로필 수정은 `GET /api/v1/users/me`에서 받은 ETag를 If-Match에 넣어
+`PATCH /api/v1/users/me`로 보냅니다. 로그인 Cookie, Origin, X-CSRF-Token이 필요합니다.
+
+```json
+{"displayName":"새 이름","preferences":{"largeText":true,"highContrast":false,"reducedMotion":true}}
+```
+
+둘 중 하나만 보내도 됩니다. preferences를 보내면 세 항목을 모두 보내야 합니다.
+빈 객체/null은 422, If-Match 누락은 428, 오래된 ETag는 412입니다.
+412이면 프로필을 다시 조회해 사용자에게 변경 내용을 확인시킨 후 새 ETag로 재요청합니다.
+같은 값을 보내면 revision/updatedAt이 바뀌지 않습니다.
+
+`GET /api/v1/users/me/practice-statistics?from=2026-11-01&to=2026-11-08`은 로그인한 본인의 통계입니다.
+Asia/Seoul 기준 양끝 포함 1~366일, 활동이 없는 날짜도 0으로 반환합니다.
+시작/완료/시도 시각 기준이 서로 다르며, 기간 전체 고유 콘텐츠 수는 일별 고유 수의 합과 다를 수 있습니다.
+분석 실패와 중단/만료 세션에 저장된 시도도 포함하며 취소되어 저장하지 않은 시도는 포함하지 않습니다.
+
+검증: `uv run pytest tests/test_profile.py tests/test_statistics.py`.
+전체 HTTP 회귀: 전용 Compose 스택에서 `uv run python scripts/run_postman.py --label profile-statistics`.
+제품 프런트 UI 및 실제 분석 엔진 검증과는 구분합니다.

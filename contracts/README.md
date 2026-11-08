@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·재동의 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·재동의 1개·프로필 수정 1개·통계 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 범위는 `api-catalog.json`의 `implemented` 25개다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 27개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -152,3 +152,16 @@ If-Match와 Idempotency-Key는 요구하지 않는다. 정확한 현재 버전�
 - 프로필 revision/updatedAt은 유지한다. policyConsentRequired가 true→false로 바뀌면 GET /users/me의 ETag가 바뀐다.
 - 재동의 전에는 새 연습 시작만 차단하며 진행 중 연습의 저장/종료와 계정 보안 기능은 유지한다.
 - 새 테이블/마이그레이션은 없다. 정책 문구·적용 대상·법률 검토의 확정을 의미하지 않는다.
+
+
+## 프로필 수정·학습량 통계 (#13)
+
+- updateMe: PATCH /users/me. 강한 If-Match 필수. displayName 및 세 필드를 모두 갖춘 preferences만 허용한다.
+  생략한 필드는 유지하고 null/빈 객체/임의 속성은 422다. NFC/trim 후 값이 같으면 revision/updatedAt/ETag를 유지한다.
+  오래된 ETag는 같은 값을 보내도 412다. 사용자 잠금 후 세션 및 정책 동의 여부가 포함된 프로필 ETag를 재확인한다.
+- getPracticeStatistics: GET /users/me/practice-statistics?from=YYYY-MM-DD&to=YYYY-MM-DD.
+  Asia/Seoul의 포함 날짜 1~366일. 세션 시작은 createdAt, 완료는 completed 상태의 finishedAt,
+  시도·시간·고유 콘텐츠는 recordedAt 기준이다. 저장된 분석 실패·중단/만료 세션의 시도도 포함한다.
+- 한 SQL 문에서 일별/기간 전체를 집계하므로 한 스냅샷을 사용한다. 기간 고유 콘텐츠 수를 일별 고유 수 합으로 계산하지 않는다.
+  비활동 날짜는 0으로 채운다. timezone 데이터와 UTC 경계를 사용해 SQLite/PostgreSQL의 날짜 처리를 맞춘다.
+- 기존 테이블을 사용한다. 원본 미디어·점수·정확도·향상률은 통계에 포함하지 않는다.

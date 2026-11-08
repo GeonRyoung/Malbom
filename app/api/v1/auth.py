@@ -57,6 +57,10 @@ class UserOutput(OutputModel):
     revision: int = Field(ge=1)
 
 
+def profile_etag(output: UserOutput) -> str:
+    return f'"profile:{output.id}:r{output.revision}:pc{int(output.policy_consent_required)}"'
+
+
 def user_output(user: User) -> UserOutput:
     settings = get_settings()
     consent_required = (
@@ -183,7 +187,5 @@ def get_me(request: Request, response: Response) -> UserOutput:
         if record is None or record.user_id is None:
             raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
         output = user_output(db.get(User, record.user_id))
-    response.headers["ETag"] = (
-        f'"profile:{output.id}:r{output.revision}:pc{int(output.policy_consent_required)}"'
-    )
+    response.headers["ETag"] = profile_etag(output)
     return output
