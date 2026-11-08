@@ -23,6 +23,7 @@ COOKIE = "malbom_session"
 IDLE = timedelta(minutes=30)
 ABSOLUTE = timedelta(hours=24)
 TOKEN_PATTERN = r"^[A-Za-z0-9_-]{43}$"
+RATE_CLEANUP_BATCH = 500
 
 
 def now() -> datetime:
@@ -129,12 +130,24 @@ def rate_limit(scope: str, key: str, limit: int) -> None:
             statement.on_conflict_do_update(
                 index_elements=["key"],
                 set_={
-                    "window": window,
-                    "count": case((RateBucket.window == window, RateBucket.count + 1), else_=1),
+                    # A request timestamped before a minute boundary may acquire the
+                    # row after a newer request. Never rewind/reset that newer bucket.
+                    "window": case((RateBucket.window > window, RateBucket.window), else_=window),
+                    "count": case((RateBucket.window >= window, RateBucket.count + 1), else_=1),
                 },
             ).returning(RateBucket.count)
         )
-        db.execute(delete(RateBucket).where(RateBucket.window < window - 1))
+        # Another request can be refreshing a different expired bucket. Waiting for
+        # that row after locking our own creates an A->B / B->A deadlock. Cleanup is
+        # best-effort: skip in-use rows and cap work without weakening the counter.
+        expired = (
+            select(RateBucket.key)
+            .where(RateBucket.window < window - 1)
+            .order_by(RateBucket.key)
+            .limit(RATE_CLEANUP_BATCH)
+            .with_for_update(skip_locked=True)
+        )
+        db.execute(delete(RateBucket).where(RateBucket.key.in_(expired)))
     if count > limit:
         raise ProblemError(
             429,
