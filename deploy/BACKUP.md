@@ -57,6 +57,8 @@ CI는 실제 API 회귀 후 쓰기를 중지한 전용 가상 DB에서 백업/�
 모든 public 테이블 데이터의 정렬된 해시가 원본과 같은지, 제약 조건 검증과 원본 불변성을 확인한다.
 행 데이터·비밀번호·덤프는 artifact로 보내지 않고 `backup-restore.summary.json`만 보관한다.
 실패 시 CI/배포도 실패한다. 운영 백업 스케줄·별도 장애 영역 보관·실서비스 복구는 미완료다.
+프로젝트/DB 격리, writer 중지, 데이터 일치 검증은 명시적인 실패 조건으로 처리하므로
+`python -O`에서도 생략되지 않는다. 프록시 검증 역시 최적화 모드에서 오류 판정을 유지한다.
 
 참고: [pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html),
 [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html).
