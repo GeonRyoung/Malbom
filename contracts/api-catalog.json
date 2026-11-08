@@ -127,7 +127,7 @@
       "path": "/api/v1/users/me/deletion",
       "title": "본인 계정 및 학습 기록 삭제",
       "priority": "P1·필수",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 33,

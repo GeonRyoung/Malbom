@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 범위는 `api-catalog.json`의 `implemented` 23개다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 24개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -127,4 +127,14 @@ API 13 changePassword를 추가했다. PasswordChangeRequest(currentPassword, ne
 사용자 잠금 안에서 세션 유효성과 현재 비밀번호를 확인하고 DB 기반 실패 횟수를 공유한다.
 첫 실패부터 15분 내 5회 실패 후 추가 확인을 차단하며, 변경/복구 성공 시 카운터를 지운다.
 공통 비밀번호 교체 로직은 모든 인증 세션과 이전 복구 토큰/작업도 같은 트랜잭션으로 폐기한다.
-탈퇴·재동의는 별도 API로 남아 있다.
+탈퇴는 아래 변경에서 추가했으며 정책 재동의는 남아 있다.
+
+
+## 회원 탈퇴 (#12 일부)
+
+API 14 deleteMyAccount, AccountDeletionRequest(currentPassword, confirmation=DELETE)를 추가했다.
+로그인/CSRF와 비밀번호 변경에 공통인 실패 제한을 적용하며 성공은 Cookie 삭제를 포함한 204다.
+주소→사용자 잠금과 하위 데이터부터의 명시적 삭제를 한 트랜잭션으로 처리한다.
+본인 계정·학습 기록·요약·멱등성 기록·세션·동의·메일/토큰 데이터를 제거하고 공용 콘텐츠는 보존한다.
+재호출은 폐기된 인증 상태이므로 401이며 탈퇴를 위한 멱등 키는 요구하지 않는다.
+로그/백업 보관 정책과 제품 프런트 화면은 이 API 계약 범위 밖이다.

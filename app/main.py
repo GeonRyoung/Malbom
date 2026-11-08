@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.v1.account_deletion import router as account_deletion_router
 from app.api.v1.attempts import router as attempts_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.contents import router as contents_router
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(attempts_router, prefix="/api/v1")
     app.include_router(password_reset_router, prefix="/api/v1")
     app.include_router(password_change_router, prefix="/api/v1")
+    app.include_router(account_deletion_router, prefix="/api/v1")
     return app
 
 

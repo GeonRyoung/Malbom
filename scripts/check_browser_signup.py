@@ -22,6 +22,7 @@ def main():
     parser.add_argument("--practice", action="store_true", help="Also check seeded practice APIs")
     parser.add_argument("--password-reset", action="store_true")
     parser.add_argument("--password-change", action="store_true")
+    parser.add_argument("--account-deletion", action="store_true")
     args = parser.parse_args()
     for url in (args.base_url, args.mailpit_url):
         if urlsplit(url).hostname not in {"localhost", "127.0.0.1", "::1"}:
@@ -270,13 +271,38 @@ def main():
                     request("/practice-sessions?status=completed")["body"]["items"][0]
                     == completed["body"]
                 )
-        assert request("/auth/logout", "POST", token=login["body"]["csrfToken"])["status"] == 204
+        if args.account_deletion:
+            current_password = (
+                changed_password
+                if args.password_change
+                else (new_password if args.password_reset else password)
+            )
+            deleted = request(
+                "/users/me/deletion",
+                "POST",
+                {"currentPassword": current_password, "confirmation": "DELETE"},
+                login["body"]["csrfToken"],
+            )
+            assert deleted["status"] == 204
+            assert request("/contents")["status"] == 200
+            if args.practice:
+                assert request("/practice-sessions/" + completed["body"]["id"])["status"] == 401
+                assert request("/contents/" + content["id"])["status"] == 200
+        else:
+            assert (
+                request("/auth/logout", "POST", token=login["body"]["csrfToken"])["status"] == 204
+            )
         assert request("/users/me")["status"] == 401
         assert not any(c["name"] == "malbom_session" for c in context.cookies())
         assert page.evaluate("localStorage.length") == 0
         browser.close()
-    print("PASS: Chrome/Vite/Nginx signup -> SMTP -> verification -> login -> me -> logout")
-    print("PASS: HttpOnly cookie, session/CSRF rotation, logout cookie removal, no localStorage")
+    print("PASS: Chrome/Vite/Nginx signup -> SMTP -> verification -> login -> me -> session ended")
+    print("PASS: HttpOnly cookie, session/CSRF rotation, session cookie removal, no localStorage")
+    if args.account_deletion:
+        print(
+            "PASS: own account deleted -> cookie removed "
+            "-> private history denied -> public content retained"
+        )
     if args.password_change:
         print(
             "PASS: current password check -> change -> cookie removal "
