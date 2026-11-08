@@ -16,6 +16,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  api-http:
+    name: 실제 HTTP API 회귀
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: 전용 PostgreSQL·메일·API·Nginx 실행
+        run: docker compose -f tests/integration/compose.yml up --build --detach --wait --wait-timeout 180
+      - name: 구현된 전체 API HTTP 검사
+        run: uv run --frozen python scripts/run_postman.py --label ci
+      # 원문 Newman 보고서/환경 파일에는 가상 계정 비밀번호와 쿠키가 포함될 수 있다.
+      - name: 비밀값 없는 검증 요약 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-http-summary
+          path: .artifacts/postman/ci.summary.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: 전용 테스트 환경 정리
+        if: always()
+        run: docker compose -f tests/integration/compose.yml down --volumes --remove-orphans
+
   test:
     name: 린트와 테스트
     runs-on: ubuntu-latest
