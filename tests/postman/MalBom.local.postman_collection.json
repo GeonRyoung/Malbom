@@ -651,7 +651,196 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Self only\",()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get(\"userId\"))); pm.test(\"Profile ETag\",()=>pm.expect(pm.response.headers.get(\"ETag\")).to.match(/^\"profile:/));"
+              "pm.test(\"Self only\",()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get(\"userId\"))); pm.test(\"Profile ETag\",()=>pm.expect(pm.response.headers.get(\"ETag\")).to.match(/^\"profile:/));",
+              "pm.variables.set('profileTag',pm.response.headers.get('ETag')); pm.variables.set('oldProfileTag',pm.response.headers.get('ETag'));",
+              "pm.variables.set('profileRevision',pm.response.json().revision);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "operationId: updateMe",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Changed profile',()=>pm.expect(pm.response.json().displayName).to.eql('Updated profile')); pm.test('Preferences',()=>pm.expect(pm.response.json().preferences).to.eql({largeText:true,highContrast:false,reducedMotion:true}));",
+              "pm.test('Revision',()=>pm.expect(pm.response.json().revision).to.eql(Number(pm.variables.get('profileRevision'))+1)); pm.variables.set('profileTag',pm.response.headers.get('ETag')); pm.variables.set('profileBody',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat identical profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('No-op',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('profileBody'))); pm.test('Stable ETag',()=>pm.expect(pm.response.headers.get('ETag')).to.eql(pm.variables.get('profileTag')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject stale profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{oldProfileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 412\",()=>pm.response.to.have.status(412));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject partial preferences",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"preferences\": {\"largeText\": false}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));"
             ]
           }
         }
@@ -919,7 +1108,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "pm.variables.set('sessionId',pm.response.json().id); pm.variables.set('sessionTag',pm.response.headers.get('ETag')); pm.variables.set('firstBody',pm.response.text()); pm.test('Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('sessionId')));"
+              "pm.variables.set('sessionId',pm.response.json().id); pm.variables.set('sessionTag',pm.response.headers.get('ETag')); pm.variables.set('firstBody',pm.response.text()); pm.test('Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('sessionId')));",
+              "pm.variables.set('statsFrom',new Date(Date.parse(pm.response.json().createdAt)+9*3600000).toISOString().slice(0,10));"
             ]
           }
         }
@@ -1231,6 +1421,37 @@
       ]
     },
     {
+      "name": "Statistics after first attempt",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "operationId: getPracticeStatistics"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 0, \"attemptsRecorded\": 1, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 2000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "31 Replay attempt",
       "request": {
         "method": "POST",
@@ -1273,6 +1494,37 @@
               "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
               "pm.test(\"Same attempt\",()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('attemptBody')));",
               "pm.test(\"Replay marker\",()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics unchanged after replay",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 0, \"attemptsRecorded\": 1, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 2000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
             ]
           }
         }
@@ -1542,6 +1794,37 @@
             "exec": [
               "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
               "pm.test(\"Actual completion\",()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics after completion and failed analysis",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 1, \"attemptsRecorded\": 2, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 3000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
             ]
           }
         }

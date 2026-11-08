@@ -109,7 +109,7 @@
       "path": "/api/v1/users/me",
       "title": "표시 이름/접근성 선호 수정",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 13,
@@ -244,7 +244,7 @@
       "path": "/api/v1/users/me/practice-statistics",
       "title": "기간별 학습량 통계",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 26,
