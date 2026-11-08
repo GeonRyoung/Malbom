@@ -361,6 +361,32 @@ def test_cleanup_only_stale_unverified_accounts(signup_env, client):
         assert db.scalar(select(func.count()).select_from(PolicyConsent)) == 1
 
 
+def test_cleanup_scans_all_batches_without_skipping_deleted_rows(migrated_env, monkeypatch):
+    monkeypatch.setattr(mail_worker, "CLEANUP_SCAN_BATCH", 2)
+    old = auth.now() - timedelta(days=8)
+    with Session(get_engine()) as db, db.begin():
+        for index in range(8):
+            db.add(
+                User(
+                    email=f"batch-{index}@example.com",
+                    password_hash="unused",
+                    display_name="Cleanup",
+                    email_verified=index == 5,
+                    registration_requested_at=(
+                        None if index == 7 else auth.now() if index == 6 else old
+                    ),
+                )
+            )
+    assert mail_worker.cleanup_unverified() == 5
+    with Session(get_engine()) as db:
+        assert set(db.scalars(select(User.email))) == {
+            "batch-5@example.com",
+            "batch-6@example.com",
+            "batch-7@example.com",
+        }
+    assert mail_worker.cleanup_unverified() == 0
+
+
 def test_combined_mail_request_ip_limit(signup_env, client, monkeypatch):
     # Keep all requests in one fixed window even if the test crosses a wall-clock minute.
     fixed = auth.now()

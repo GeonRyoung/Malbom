@@ -19,6 +19,7 @@ from app.db.registration import ActionToken, MailJob, PolicyConsent, SignupAddre
 
 MAX_ATTEMPTS = 5
 LEASE_SECONDS = 120
+CLEANUP_SCAN_BATCH = 100
 
 
 @dataclass(repr=False)
@@ -198,18 +199,31 @@ def run_once(sender=None) -> bool:
     return True
 
 
+def unverified_candidates(cutoff):
+    cursor = None
+    while True:
+        statement = (
+            select(User.id, User.email)
+            .where(User.email_verified.is_(False), User.registration_requested_at <= cutoff)
+            .order_by(User.id)
+            .limit(CLEANUP_SCAN_BATCH)
+        )
+        if cursor is not None:
+            statement = statement.where(User.id > cursor)
+        with auth.transaction() as db:
+            batch = list(db.execute(statement))
+        if not batch:
+            return
+        # Keyset pagination remains stable while earlier candidates are deleted.
+        # Release the scan connection before taking per-account locks.
+        cursor = batch[-1].id
+        yield from batch
+
+
 def cleanup_unverified() -> int:
     cutoff = auth.now() - timedelta(days=7)
-    with auth.transaction() as db:
-        candidates = list(
-            db.execute(
-                select(User.id, User.email).where(
-                    User.email_verified.is_(False), User.registration_requested_at <= cutoff
-                )
-            )
-        )
     deleted = 0
-    for user_id, email in candidates:
+    for user_id, email in unverified_candidates(cutoff):
         with auth.transaction() as db:
             signup.lock_address(db, email)
             user = db.scalar(select(User).where(User.id == user_id).with_for_update())
