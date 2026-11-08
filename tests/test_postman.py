@@ -1,5 +1,10 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from scripts import run_postman
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,3 +28,50 @@ def test_postman_covers_every_implemented_operation():
     assert defaults["mailpitUrl"] == "http://127.0.0.1:18026"
     # No shared cookies, passwords or tokens are saved in the committed artifact.
     assert set(defaults) == {"baseUrl", "mailpitUrl", "origin"}
+
+
+@pytest.mark.parametrize("failure", ["missing_operation", "assertion", "runner_exit", "no_report"])
+def test_http_runner_fails_closed_and_replaces_stale_summary(tmp_path, monkeypatch, failure):
+    monkeypatch.setattr(run_postman, "ROOT", tmp_path)
+    monkeypatch.setattr(run_postman, "revision_evidence", lambda: {"webSha": None})
+    monkeypatch.setattr(run_postman.shutil, "which", lambda _: "npx")
+    monkeypatch.setattr("sys.argv", ["run_postman.py", "--label", "test"])
+    (tmp_path / "contracts").mkdir()
+    (tmp_path / "contracts/api-catalog.json").write_text(
+        json.dumps({"operations": [{"operationId": "health", "status": "implemented"}]}),
+        encoding="utf-8",
+    )
+    artifacts = tmp_path / ".artifacts/postman"
+    artifacts.mkdir(parents=True)
+    summary = artifacts / "test.summary.json"
+    summary.write_text('{"passed": true}', encoding="utf-8")
+
+    def run(command, **kwargs):
+        if command[0] == "docker":
+            assert not summary.exists()
+            return SimpleNamespace(stdout='{"fixturePassword":"private-test-value"}')
+        if failure != "no_report":
+            report = {
+                "run": {
+                    "executions": [
+                        {
+                            "item": {"request": {"description": "operationId: health"}},
+                            "response": {"code": 500 if failure == "missing_operation" else 200},
+                        }
+                    ],
+                    "stats": {"requests": {}, "assertions": {}},
+                    "failures": ["private-test-value"] if failure == "assertion" else [],
+                }
+            }
+            Path(command[-1]).write_text(json.dumps(report), encoding="utf-8")
+        return SimpleNamespace(returncode=1 if failure == "runner_exit" else 0)
+
+    monkeypatch.setattr(run_postman.subprocess, "run", run)
+    with pytest.raises(SystemExit) as error:
+        run_postman.main()
+    assert error.value.code == 1
+    if failure == "no_report":
+        assert not summary.exists()
+    else:
+        assert json.loads(summary.read_text(encoding="utf-8"))["passed"] is False
+        assert "private-test-value" not in summary.read_text(encoding="utf-8")

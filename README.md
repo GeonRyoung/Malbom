@@ -16,7 +16,7 @@ Malbom 백엔드 저장소입니다.
 
 청각장애인이 소리에 의존하지 않고 말하기를 연습하고 기록을 남기는 서비스 MalBom의 API 서버입니다.
 
-현재 health, 공개 콘텐츠 3개, 인증 4개, 가입·정책·이메일 인증 4개와 연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개로 총 24개 API가 구현되어 있습니다.
+현재 문서 기준 33개 API를 구현했습니다. 제품 프런트 연동, 승인된 공통 계약과 공개 운영 준비는 별도입니다.
 
 API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md](contracts/README.md)를
 참고합니다. `openapi.draft.json`은 구현된 API·공통 오류를 담은 승인 전 부분 계약입니다.
@@ -24,8 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
-[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 24개 API의
-성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 79개 요청으로 검사합니다.
+[Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 33개 API의
+성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 111개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
 
 Docker와 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
@@ -45,6 +45,14 @@ DB는 이 Compose 환경 전용이며 컨테이너 종료 후 보존하지 않�
 결과는 `.artifacts/postman/local.summary.json`에, 상세 실행 기록과 임시 환경은 같은 폴더에 저장합니다.
 상세 기록에는 테스트 전용 비밀번호·쿠키·토큰이 들어갈 수 있으므로 해당 폴더는 Git에서 제외했습니다.
 컬렉션에는 고정 자격 증명을 넣지 않으며, 모든 구현 operation의 성공 응답이 없으면 실행기가 실패합니다.
+
+PR CI의 `실제 HTTP API 회귀` 작업도 같은 전용 Compose와 실행기를 사용합니다.
+기존 Deploy의 재사용 CI에 포함되어 실패하면 이미지 게시와 서버 배포가 진행되지 않습니다.
+실패를 허용하거나 검사 대상을 skip하지 않습니다. 테스트 환경은 성공·실패 모두 정리합니다.
+GitHub artifact에는 비밀값 없는 `ci.summary.json`만 14일간 보관하며 원문 보고서/환경 파일은 올리지 않습니다.
+요약에는 WAS 커밋, 추적 파일 수정 여부, 계약 초안·컬렉션 SHA-256을 기록합니다.
+web을 실행하지 않으므로 `webSha=null`, 승인된 공통 계약이 아니므로 `contractSha=null`입니다.
+이 작업은 WAS HTTP 회귀 게이트이며 제품 web·was 전체 통합 게이트 완료를 뜻하지 않습니다.
 
 Postman 데스크톱에서 컬렉션과 생성된 `local.postman_environment.json`을 import하여 실행할 수도 있습니다.
 현재 확인한 비로그인 Lightweight 모드는 컬렉션 실행이 제한되어 있으므로 로그인 없이 일괄 검사할 때는
