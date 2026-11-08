@@ -2,6 +2,7 @@ import type {
   AcceptedResponse,
   CsrfResponse,
   CurrentPolicies,
+  HealthResponse,
   LoginResponse,
   PolicyDocument,
   Preferences,
@@ -40,6 +41,10 @@ export function isUser(value: unknown): value is User {
     typeof value.updatedAt === 'string' &&
     typeof value.revision === 'number'
   )
+}
+
+export function isHealthResponse(value: unknown): value is HealthResponse {
+  return isRecord(value)
 }
 
 export function isCsrfResponse(value: unknown): value is CsrfResponse {
