@@ -45,6 +45,30 @@ def main():
         assert not subprocess.check_output(
             [*compose, "ps", "--status", "running", "-q", service], cwd=ROOT
         ).strip(), "Stop fixture writers before comparing the snapshot"
+    # The HTTP suite deletes its main user. Keep a synthetic attempt so restore coverage
+    # includes a nonempty nested analysis summary and its session aggregate, not empty tables.
+    sql(
+        container,
+        "malbom_regression",
+        """
+        BEGIN;
+        INSERT INTO practice_attempts
+          (id, session_id, ordinal, practice_duration_ms, self_rating,
+           analysis_status, analysis_summary, recorded_at)
+        SELECT '00000000-0000-4000-8000-000000000001', id, 1, 2000, 'normal',
+          'succeeded', '{"feedbackCards":[{"title":"복원 검증","message":"합성 요약"}],
+                         "soundGraph":null}',
+          CURRENT_TIMESTAMP
+        FROM practice_sessions WHERE attempt_count=0 ORDER BY id LIMIT 1
+        ON CONFLICT DO NOTHING;
+        UPDATE practice_sessions SET attempt_count=1, total_practice_duration_ms=2000,
+          revision=revision+1
+        WHERE attempt_count=0 AND id IN (SELECT session_id FROM practice_attempts
+          WHERE id='00000000-0000-4000-8000-000000000001');
+        COMMIT;
+    """,
+    )
+    assert int(sql(container, "malbom_regression", "SELECT count(*) FROM practice_attempts")) > 0
     before = fingerprints(container, "malbom_regression")
     assert int(sql(container, "malbom_regression", "SELECT count(*) FROM users")) > 0
     folder = backup(container, "malbom_regression", ROOT / ".artifacts/backups")
