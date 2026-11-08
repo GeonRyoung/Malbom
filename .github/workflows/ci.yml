@@ -238,7 +238,7 @@ jobs:
           assert body['code'] == 'SERVICE_UNAVAILABLE'
           assert re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', body['requestId'])
           "
-          python3 scripts/check_proxy_errors.py --base-url "$BASE_URL"
+          python3 "$GITHUB_WORKSPACE/scripts/check_proxy_errors.py" --base-url "$BASE_URL"
 
       - name: 실패 시 컨테이너 로그 출력
         if: failure()
