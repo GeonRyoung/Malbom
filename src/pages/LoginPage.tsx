@@ -73,6 +73,8 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<FormError | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // 이메일 인증을 마치고 넘어온 경우(인증은 자동 로그인이 아니라서 안내를 보여 줍니다).
+  const justVerified = Boolean((location.state as { verified?: unknown } | null)?.verified)
 
   // 이미 로그인했거나 방금 로그인에 성공하면 원래 가려던 화면으로 보냅니다.
   if (status === 'authenticated') {
@@ -109,6 +111,12 @@ export function LoginPage() {
     <section className="login">
       <h1 className="login__title">로그인</h1>
       <p className="login__lead">계정으로 로그인하면 연습 기록을 이어서 볼 수 있어요.</p>
+
+      {justVerified && (
+        <p className="login__notice" role="status">
+          이메일 인증이 완료됐어요. 로그인해 주세요.
+        </p>
+      )}
 
       <form className="login__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {formError && (
