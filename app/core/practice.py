@@ -3,11 +3,11 @@ import json
 from datetime import datetime, timedelta
 
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 
-from app.core.auth import session_record, utc
+from app.core.account_security import authenticated_user_for_update
+from app.core.auth import utc
 from app.core.errors import ProblemError
-from app.db.auth import User
 from app.db.practice import IdempotencyResult, PracticeSession
 
 
@@ -55,13 +55,9 @@ def begin_write(db, request, body, *, admin=False):
                 "처리 중인 요청입니다.",
                 headers={"Retry-After": "1"},
             )
-    else:
-        # SQLite has a single writer; obtain its write lock before reading business state.
-        db.execute(update(User).where(User.id == user_id).values(revision=User.revision))
-    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
-    record = session_record(db, request.state.auth_raw)
-    if user is None or record is None or record.user_id != user_id:
-        raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
+    # Share the account-write lock and session revalidation with profile/password
+    # changes. The idempotency advisory lock must remain before this user lock.
+    user = authenticated_user_for_update(db, request)
     if admin and user.role != "content_admin":
         raise ProblemError(403, "FORBIDDEN", "관리자 권한이 필요합니다.")
     time = database_now(db)
