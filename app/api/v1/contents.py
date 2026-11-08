@@ -151,7 +151,7 @@ def contents(
     # 빈 페이지에서도 총수를 반환하도록 집계 결과에서 페이지를 LEFT JOIN한다.
     rows, total = page_rows(
         session,
-        select(Content).where(*filters),
+        select(*(getattr(Content, name) for name in ContentSummary.model_fields)).where(*filters),
         order=(("sort_order", False), ("id", False)),
         page=query.page,
         page_size=query.page_size,
