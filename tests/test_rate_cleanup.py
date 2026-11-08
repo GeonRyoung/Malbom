@@ -3,11 +3,34 @@ from datetime import timedelta
 from threading import Barrier
 
 import pytest
-from sqlalchemy import event, func, insert, select, update
+from alembic import command
+from sqlalchemy import event, func, insert, inspect, select, update
 
 from app.core import auth
 from app.db.auth import RateBucket
 from app.db.engine import get_engine
+from app.db.readiness import make_alembic_config
+
+
+def test_expiry_index_roundtrip_preserves_counters(migrated_env):
+    engine = get_engine()
+    with auth.transaction() as db:
+        db.add(RateBucket(key="a" * 64, window=123, count=7))
+
+    def indexes():
+        return {
+            item["name"]: item["column_names"]
+            for item in inspect(engine).get_indexes("rate_buckets")
+        }
+
+    assert indexes()["ix_rate_buckets_window"] == ["window"]
+    command.downgrade(make_alembic_config(), "0009")
+    assert "ix_rate_buckets_window" not in indexes()
+    command.upgrade(make_alembic_config(), "head")
+    assert indexes()["ix_rate_buckets_window"] == ["window"]
+    with auth.transaction() as db:
+        row = db.get(RateBucket, "a" * 64)
+        assert (row.window, row.count) == (123, 7)
 
 
 def test_different_expired_bucket_refreshes_do_not_deadlock(migrated_env):
