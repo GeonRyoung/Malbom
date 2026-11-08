@@ -29,6 +29,7 @@ SQLite는 단일 writer 잠금으로 직렬화하므로 PostgreSQL 동시성 테
 | 본문 없는 operation에 비어 있지 않은 본문 | 400 |
 | 본문이 있는데 application/json이 아님 | 415 |
 | UTF-8/JSON 구문 오류, NaN/Infinity | 400 |
+| 중복 JSON 속성, 비유한 수(1e999), 짝 없는 Unicode surrogate | 400 |
 | 스키마 타입·범위 위반, 알 수 없는 필드 | 422 |
 | query 중복·알 수 없는 필드 | 422 |
 | JSON 입력 필드명 | camelCase, snake_case 별칭 입력 거부 |

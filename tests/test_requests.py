@@ -99,6 +99,31 @@ def test_invalid_json_returns_safe_400(request_client, body):
     assert "secret" not in response.text
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'{"practiceDurationMs":1,"text":"\\ud800"}',
+        b'{"practiceDurationMs":1,"\\udfff":"secret"}',
+        b'{"practiceDurationMs":1,"text":"first","text":"second"}',
+        b'{"practiceDurationMs":1,"nested":{"itemId":"first","itemId":"second"}}',
+        b'{"practiceDurationMs":1,"text":1e999}',
+    ],
+)
+def test_ambiguous_or_unencodable_json_rejected(request_client, body):
+    response = request_client.post(PATH, content=body, headers={"Content-Type": "application/json"})
+    assert_problem(response, status=400, code="BAD_REQUEST", instance=PATH)
+
+
+def test_json_surrogate_pair_and_escaped_backslash_are_preserved(request_client):
+    response = request_client.post(
+        PATH,
+        content=b'{"practiceDurationMs":1,"text":"\\ud83d\\ude00 \\\\ud800"}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 200
+    assert response.json()["text"] == "😀 \\ud800"
+
+
 @pytest.mark.parametrize("media", [None, "text/plain", "application/merge-patch+json"])
 def test_non_json_media_rejected(request_client, media):
     headers = {} if media is None else {"Content-Type": media}
