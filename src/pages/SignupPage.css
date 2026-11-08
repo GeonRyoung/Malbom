@@ -1,0 +1,87 @@
+/* Figma 02 · 회원가입 폼: 요소 간격 14. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
+.signup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: var(--auth-form-width, 420px);
+}
+
+.signup__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.signup__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.signup__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.signup__error {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+/* 동의 목록: 위아래 여백 4, 항목 간격 8 */
+.signup__consents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+}
+
+.signup__consent-error,
+.signup__policy-status {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.signup__consent-error,
+.signup__policy-status--error {
+  color: var(--status-sub);
+}
+
+.signup__retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.signup__login {
+  text-align: center;
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.signup__login a {
+  font: var(--font-label-m);
+}
+
+/* 화면에는 보이지 않고 보조기기에만 읽히는 글 */
+.signup__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -60,7 +60,19 @@
   cursor: pointer;
 }
 
+.field__helper {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
 .field__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font: var(--font-caption);
   color: var(--status-sub);
+}
+
+.field__error img {
+  flex: none;
 }

@@ -4,6 +4,9 @@ import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from './auth/AuthProvider.tsx'
 import './index.css'
 import { router } from './routes/router.tsx'
+import { initViewportScale } from './styles/viewportScale.ts'
+
+initViewportScale()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

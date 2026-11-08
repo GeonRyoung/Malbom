@@ -3,6 +3,11 @@
 @import '@fontsource/noto-sans-kr/700.css';
 @import './styles/tokens.css';
 
+/* 화면 높이의 1%. 큰 화면 확대(viewportScale.ts)를 반영하려고 vh 대신 이 값을 씁니다. */
+:root {
+  --vh: 1vh;
+}
+
 *,
 *::before,
 *::after {
