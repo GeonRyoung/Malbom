@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     database_url: SecretStr
     csrf_secret_key: SecretStr = Field(min_length=32)
     allowed_origins: Annotated[list[str], NoDecode] = []
+    content_image_hosts: Annotated[list[str], NoDecode] = []
     cookie_secure: bool = True
     current_terms_version: str | None = Field(default=None, min_length=1, max_length=64)
     current_privacy_version: str | None = Field(default=None, min_length=1, max_length=64)
@@ -34,7 +35,7 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     smtp_from: str | None = None
 
-    @field_validator("allowed_origins", mode="before")
+    @field_validator("allowed_origins", "content_image_hosts", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
         if isinstance(value, str):

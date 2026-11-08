@@ -42,12 +42,24 @@ class PracticeSession(Base):
 
 class IdempotencyResult(Base):
     __tablename__ = "idempotency_results"
+    __table_args__ = (
+        CheckConstraint(
+            "(resource_id IS NOT NULL AND content_id IS NULL) OR "
+            "(resource_id IS NULL AND content_id IS NOT NULL)",
+            name="ck_idempotency_resource",
+        ),
+    )
     user_id: Mapped[str] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     key: Mapped[str] = mapped_column(String(36), primary_key=True)
     fingerprint: Mapped[str] = mapped_column(String(64))
-    resource_id: Mapped[str] = mapped_column(ForeignKey("practice_sessions.id", ondelete="CASCADE"))
+    resource_id: Mapped[str | None] = mapped_column(
+        ForeignKey("practice_sessions.id", ondelete="CASCADE")
+    )
+    content_id: Mapped[str | None] = mapped_column(
+        ForeignKey("contents.id", ondelete="CASCADE", name="fk_idempotency_content")
+    )
     status_code: Mapped[int]
     body: Mapped[dict] = mapped_column(JSON)
     headers: Mapped[dict] = mapped_column(JSON)
