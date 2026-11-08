@@ -241,8 +241,19 @@ def test_reregistration_does_not_restore_old_records_or_tokens(populated, client
     assert test_password_reset.confirm(client, token).status_code == 400
 
 
-@pytest.mark.parametrize("opponent", ["delete", "attempt", "change", "reset", "worker"])
-def test_postgresql_deletion_races(populated, client, opponent):
+@pytest.mark.parametrize(
+    ("opponent", "winner"),
+    [
+        ("delete", None),
+        ("attempt", None),
+        ("change", None),
+        ("reset", None),
+        ("worker", None),
+        pytest.param("delete", 0, id="first-delete-wins"),
+        pytest.param("delete", 1, id="second-delete-wins"),
+    ],
+)
+def test_postgresql_deletion_races(populated, client, opponent, winner):
     if get_engine().dialect.name != "postgresql":
         pytest.skip("PostgreSQL locks")
     user_id, path, _, token = populated
@@ -267,8 +278,16 @@ def test_postgresql_deletion_races(populated, client, opponent):
             return test_password_reset.confirm(other, token).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        deleting = pool.submit(run, "delete")
-        racing = pool.submit(run, opponent)
+        # Keep the uncontrolled races and also cover both deletion result orderings.
+        if winner == 1:
+            racing = pool.submit(run, opponent)
+            assert racing.result(timeout=30) == 204
+            deleting = pool.submit(run, "delete")
+        else:
+            deleting = pool.submit(run, "delete")
+            if winner == 0:
+                assert deleting.result(timeout=30) == 204
+            racing = pool.submit(run, opponent)
         deleted, other = deleting.result(timeout=30), racing.result(timeout=30)
     if opponent == "delete":
         assert sorted([deleted, other]) == [204, 401]
@@ -282,7 +301,7 @@ def test_postgresql_deletion_races(populated, client, opponent):
         assert (deleted, other) in [(204, 401), (401, 204)]
     else:
         assert (deleted, other) in [(204, 400), (401, 204)]
-    if deleted == 401:
+    if deleted == 401 and opponent in ("change", "reset"):
         # Password mutation won and revoked the deleting session; fresh authentication is required.
         password = test_password_change.NEW if opponent == "change" else test_password_reset.NEW
         assert sign_in(client, email=EMAIL, password=password).status_code == 200
