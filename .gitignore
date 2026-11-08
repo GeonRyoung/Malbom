@@ -7,6 +7,8 @@ __pycache__/
 .coverage
 htmlcov/
 .artifacts/
+*.dump
+*.dump.partial
 
 # 환경 변수 (실제 값은 커밋하지 않음)
 .env

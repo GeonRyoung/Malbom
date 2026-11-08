@@ -24,6 +24,8 @@ API 목록과 구현 범위, 공통 요청 검증 규칙은 [contracts/README.md
 
 ## Postman 전체 회귀 테스트
 
+DB 백업 및 격리 복원 명령과 운영 시 남은 결정은 [백업·복원 절차](deploy/BACKUP.md)를 참고합니다.
+
 [Postman 컬렉션](tests/postman/MalBom.local.postman_collection.json)은 현재 구현된 33개 API의
 성공 경로와 인증·CSRF·입력 오류·타인 자료·멱등 재전송·ETag 충돌을 111개 요청으로 검사합니다.
 가입과 인증은 실제 SMTP를 통해 로컬 Mailpit으로 전달합니다. 운영 서버나 외부 이메일로 발송하지 않습니다.
