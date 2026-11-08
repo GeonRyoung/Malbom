@@ -31,7 +31,7 @@ def owned_session(db, user_id, session_id, *, lock=False):
     return row
 
 
-def begin_write(db, request, body):
+def begin_write(db, request, body, *, admin=False):
     user_id = request.state.auth_user_id
     key = request.headers["idempotency-key"]
     fingerprint = hashlib.sha256(
@@ -62,6 +62,8 @@ def begin_write(db, request, body):
     record = session_record(db, request.state.auth_raw)
     if user is None or record is None or record.user_id != user_id:
         raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
+    if admin and user.role != "content_admin":
+        raise ProblemError(403, "FORBIDDEN", "관리자 권한이 필요합니다.")
     time = database_now(db)
     saved = db.get(IdempotencyResult, (user_id, key))
     if saved is not None and utc(saved.expires_at) <= time:
@@ -73,7 +75,8 @@ def begin_write(db, request, body):
             raise ProblemError(
                 409, "IDEMPOTENCY_KEY_REUSED", "다른 요청에는 새 멱등 키를 사용해 주세요."
             )
-        owned_session(db, user_id, saved.resource_id)
+        if saved.resource_id is not None:
+            owned_session(db, user_id, saved.resource_id)
         return (
             user,
             time,
@@ -87,13 +90,14 @@ def begin_write(db, request, body):
     return user, time, fingerprint, None
 
 
-def save_result(db, request, fingerprint, row, body, headers, status_code):
+def save_result(db, request, fingerprint, row, body, headers, status_code, *, content=False):
     db.add(
         IdempotencyResult(
-            user_id=row.user_id,
+            user_id=request.state.auth_user_id,
             key=request.headers["idempotency-key"],
             fingerprint=fingerprint,
-            resource_id=row.id,
+            resource_id=None if content else row.id,
+            content_id=row.id if content else None,
             body=body,
             headers=headers,
             status_code=status_code,

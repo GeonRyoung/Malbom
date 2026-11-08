@@ -35,6 +35,17 @@ def main():
             privacy_version="fixture-privacy-1",
         )
         db.add(user)
+        admin_password = "admin-fixture-only-" + uuid4().hex
+        admin = User(
+            email=f"admin-{uuid4().hex}@example.com",
+            password_hash=hasher.hash(admin_password),
+            display_name="Local content admin",
+            email_verified=True,
+            role="content_admin",
+            terms_version="fixture-terms-1",
+            privacy_version="fixture-privacy-1",
+        )
+        db.add(admin)
         db.flush()
         content = db.get(Content, CONTENT_ID)
         snapshot = ContentSnapshot(
@@ -63,6 +74,8 @@ def main():
             "fixtureEmail": user.email,
             "fixturePassword": password,
             "completionSessionId": row.id,
+            "adminEmail": admin.email,
+            "adminPassword": admin_password,
         }
     print(json.dumps(result))
 

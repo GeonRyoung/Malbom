@@ -659,3 +659,33 @@ Asia/Seoul 기준 양끝 포함 1~366일, 활동이 없는 날짜도 0으로 반
 검증: `uv run pytest tests/test_profile.py tests/test_statistics.py`.
 전체 HTTP 회귀: 전용 Compose 스택에서 `uv run python scripts/run_postman.py --label profile-statistics`.
 제품 프런트 UI 및 실제 분석 엔진 검증과는 구분합니다.
+
+
+### 관리자 콘텐츠 관리
+
+`GET/POST /api/v1/admin/contents`, `GET/PATCH /api/v1/admin/contents/{contentId}`,
+`POST /api/v1/admin/contents/{contentId}/publish`, `POST /api/v1/admin/contents/{contentId}/archive`를 제공한다.
+member는 403이며 미로그인은 401이다. 생성에는 Idempotency-Key, 수정/게시/보관에는 관리용 상세에서 받은 If-Match가 필요하다.
+쓰기에는 로그인 Cookie·Origin·X-CSRF-Token이 필요하다. 게시/보관에는 본문을 보내지 않는다.
+
+초안 가이드가 비어 있으면 게시할 수 없다. published 수정은 즉시 새 revision으로 공개되며 게시 요건을 계속 만족해야 한다.
+archived는 수정/복구/재게시하지 않는다. 기존 연습은 저장된 스냅샷을 사용한다.
+응답 유실 뒤 412이면 상세를 다시 조회하여 이미 반영됐는지 확인한다.
+
+이미지가 필요하면 서버의 `signup.env`에 `CONTENT_IMAGE_HOSTS=승인된호스트1,승인된호스트2`를 설정하고 재배포한다.
+호스트 미설정 상태에서도 image=null인 텍스트 가이드의 생성/게시는 가능하다.
+
+관리자 권한 부여/회수는 공개 API로 제공하지 않는다. 서버 운영자가 대상 환경과 기존 인증 완료 계정의 ID를 확인한 뒤,
+DB 트랜잭션에서 해당 users 행을 FOR UPDATE로 잠그고 role을 member/content_admin으로 변경한다.
+실제 역할 변경 시 revision을 1 증가시키고 updated_at을 서버 시각으로 갱신하며 해당 사용자의 auth_sessions를 삭제한다.
+대상·실행자·사유를 운영 기록에 남긴 뒤 재로그인으로 권한을 확인한다. 회원가입 입력으로 role을 부여하지 않는다.
+
+`uv run pytest tests/test_admin_contents.py`로 기능·권한·경합을 검증한다(PostgreSQL은 TEST_DATABASE_URL 필요).
+전체 HTTP 회귀는 전용 Compose 스택에서 `uv run python scripts/run_postman.py --label admin-contents`.
+관리자 fixture는 로컬 회귀 DB에만 생성되며 dev/main에 관리자나 테스트 계정을 자동 생성하지 않는다.
+
+
+0009 적용 후 0008 이미지로 되돌릴 때 기존 배포 스크립트는 DB를 자동 downgrade하지 않습니다.
+이전 이미지의 health는 마이그레이션 번호가 다르면 실패합니다. 수동 복구 시 새 이미지의 Alembic으로
+0008 downgrade를 실행한 뒤 이전 이미지로 복구해야 합니다. 이때 관리자 생성 멱등 캐시는 사라지지만
+콘텐츠와 기존 연습 세션/시도/세션 멱등 캐시는 보존됩니다. 정상 배포에는 downgrade를 실행하지 않습니다.

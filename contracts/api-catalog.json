@@ -253,7 +253,7 @@
       "path": "/api/v1/admin/contents",
       "title": "관리용 콘텐츠 목록",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 27,
@@ -262,7 +262,7 @@
       "path": "/api/v1/admin/contents",
       "title": "콘텐츠 초안 생성",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 28,
@@ -271,7 +271,7 @@
       "path": "/api/v1/admin/contents/{contentId}",
       "title": "관리용 콘텐츠 상세",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 29,
@@ -280,7 +280,7 @@
       "path": "/api/v1/admin/contents/{contentId}",
       "title": "콘텐츠 수정",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 30,
@@ -289,7 +289,7 @@
       "path": "/api/v1/admin/contents/{contentId}/publish",
       "title": "콘텐츠 게시",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "number": 31,
@@ -298,7 +298,7 @@
       "path": "/api/v1/admin/contents/{contentId}/archive",
       "title": "콘텐츠 보관/신규 학습 차단",
       "priority": "P1",
-      "status": "planned"
+      "status": "implemented"
     }
   ]
 }

@@ -3,9 +3,9 @@
 기준 자료는 MalBom 기능명세서·API 정의서·API 목록 PDF **0.3.0 (승인 전)**이다.
 
 - `api-catalog.json`: 33개 operation의 이름·메서드·경로·우선순위와 구현 범위.
-- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·재동의 1개·프로필 수정 1개·통계 1개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
+- `openapi.draft.json`: health·공개 콘텐츠 조회 3개·인증 4개·가입/정책 4개·연습 세션 5개·시도 3개·비밀번호 재설정 2개·변경 1개·탈퇴 1개·재동의 1개·프로필 수정 1개·통계 1개·관리자 콘텐츠 6개·공통 오류를 담은 OpenAPI 3.1 부분 초안.
   전체 API 계약이나 Mock 서버용 완성본이 아니다.
-- 현재 구현 범위는 `api-catalog.json`의 `implemented` 27개다. 미구현 API를 CI에서 호출하지 않는다.
+- 현재 구현 범위는 `api-catalog.json`의 `implemented` 33개다. 미구현 API를 CI에서 호출하지 않는다.
 
 공통 원본으로 지정된 `MoMuSE-demo/contracts/openapi.yaml`은 2026-11-06 확인한
 원격 main/dev에 없다. 따라서 `.contract-sha`를 임의로 만들지 않는다. 공통 원본을
@@ -165,3 +165,20 @@ If-Match와 Idempotency-Key는 요구하지 않는다. 정확한 현재 버전�
 - 한 SQL 문에서 일별/기간 전체를 집계하므로 한 스냅샷을 사용한다. 기간 고유 콘텐츠 수를 일별 고유 수 합으로 계산하지 않는다.
   비활동 날짜는 0으로 채운다. timezone 데이터와 UTC 경계를 사용해 SQLite/PostgreSQL의 날짜 처리를 맞춘다.
 - 기존 테이블을 사용한다. 원본 미디어·점수·정확도·향상률은 통계에 포함하지 않는다.
+
+
+## 관리자 콘텐츠 (#14)
+
+6개 admin operation을 추가해 목록의 33개 operation을 모두 구현했다. `openapi.draft.json`은 실제 구현의 로컬 계약 초안이며,
+공통 원본 계약의 승인/SHA 확정 및 제품 프런트 통합 완료를 뜻하지 않는다.
+
+- 권한은 content_admin만 허용. 관리자도 개인 연습 데이터는 자신의 기록만 조회한다.
+- 생성은 draft/revision=1. 본문은 전체 필드 필수이며 PATCH는 생략 유지, pronunciationText만 null 허용, guideSteps 전체 교체다.
+- 현재 강한 관리자 ETag를 비교한 뒤 수정/게시/보관한다. 동일 값·동일 상태는 no-op, stale ETag는 412.
+- draft는 가이드 0개 허용, published는 1개 이상과 유효한 카테고리/텍스트/이미지 요건을 요구한다.
+- CONTENT_IMAGE_HOSTS는 승인된 HTTPS 이미지 호스트의 쉼표 구분 목록. 기본값 빈 목록은 모든 이미지 URL을 거절한다.
+  호스트는 정확히 일치해야 하며 credentials/비표준 포트/fragment/제어문자를 거절한다. URL을 서버에서 다운로드하지 않는다.
+- 보관한 콘텐츠는 공개 조회/신규 시작에서 제외한다. 기존 세션 스냅샷과 시도 기록은 변경하지 않는다.
+- 생성 멱등 키는 연습 API와 같은 (userId, key) 공간에서 24시간 보장한다. 사용자→콘텐츠 잠금 순서를 지킨다.
+- 마이그레이션 0009: 기존 idempotency_results에 nullable content_id/FK 및 대상 하나만 존재하는 CHECK를 추가한다.
+  기존 세션 결과를 보존한다. downgrade는 관리자 생성 캐시만 제거하고 세션 캐시는 보존한다.
