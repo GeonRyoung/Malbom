@@ -85,6 +85,7 @@ jobs:
 
           install -m 644 deploy/compose.yml deploy/nginx.conf "$DEPLOY_DIR"/
           install -m 755 deploy/deploy.sh "$DEPLOY_DIR"/
+          install -m 755 scripts/db_backup.py "$DEPLOY_DIR"/db_backup.py
           umask 077
           {
             echo "PUBLIC_PORT=$public_port"

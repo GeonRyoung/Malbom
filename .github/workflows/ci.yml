@@ -30,13 +30,19 @@ jobs:
         run: docker compose -f tests/integration/compose.yml up --build --detach --wait --wait-timeout 180
       - name: 구현된 전체 API HTTP 검사
         run: uv run --frozen python scripts/run_postman.py --label ci
+      - name: 전용 DB 백업과 격리 복원 검증
+        run: |
+          docker compose -f tests/integration/compose.yml stop nginx api worker
+          uv run --frozen python -m scripts.check_backup_restore
       # 원문 Newman 보고서/환경 파일에는 가상 계정 비밀번호와 쿠키가 포함될 수 있다.
       - name: 비밀값 없는 검증 요약 보관
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: api-http-summary
-          path: .artifacts/postman/ci.summary.json
+          path: |
+            .artifacts/postman/ci.summary.json
+            .artifacts/backup-restore.summary.json
           if-no-files-found: ignore
           retention-days: 14
       - name: 전용 테스트 환경 정리
