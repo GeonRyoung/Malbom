@@ -1,4 +1,5 @@
 import logging
+from functools import lru_cache
 from pathlib import Path
 
 from alembic.config import Config
@@ -20,6 +21,13 @@ def make_alembic_config() -> Config:
     return config
 
 
+@lru_cache(maxsize=1)
+def expected_heads() -> frozenset[str]:
+    # Migration source files are immutable in a deployed image. Cache only this
+    # build metadata, never the live DB connection or applied migration state.
+    return frozenset(ScriptDirectory.from_config(make_alembic_config()).get_heads())
+
+
 def is_ready() -> bool:
     """필수 설정, DB 연결, 최신 마이그레이션 적용을 모두 만족하면 True를 반환한다."""
     try:
@@ -37,7 +45,7 @@ def is_ready() -> bool:
         logger.error("DB 연결 실패 %s", type(exc).__name__)
         return False
 
-    expected = set(ScriptDirectory.from_config(make_alembic_config()).get_heads())
+    expected = expected_heads()
     if applied != expected:
         logger.error("마이그레이션 미적용 applied=%s expected=%s", applied, expected)
         return False

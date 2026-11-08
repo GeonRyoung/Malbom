@@ -1,7 +1,10 @@
 import re
 
 import pytest
+from alembic import command
 from fastapi.testclient import TestClient
+
+from app.db import readiness
 
 UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 PATH = "/api/v1/health"
@@ -56,3 +59,28 @@ def test_short_csrf_secret_returns_503(monkeypatch: pytest.MonkeyPatch, client: 
     monkeypatch.setenv("CSRF_SECRET_KEY", "too-short")
 
     assert_unavailable(client.get(PATH))
+
+
+def test_build_metadata_cached_but_live_revision_is_always_checked(
+    migrated_env, client, monkeypatch
+):
+    readiness.expected_heads.cache_clear()
+    original = readiness.ScriptDirectory.from_config
+    discoveries = []
+
+    def discover(config):
+        discoveries.append(True)
+        return original(config)
+
+    monkeypatch.setattr(readiness.ScriptDirectory, "from_config", discover)
+    try:
+        assert client.get(PATH).status_code == 200
+        assert client.get(PATH).status_code == 200
+        assert len(discoveries) == 1
+        # A cached successful health result must never hide rollback/migration state.
+        command.downgrade(readiness.make_alembic_config(), "0008")
+        assert_unavailable(client.get(PATH))
+        command.upgrade(readiness.make_alembic_config(), "head")
+        assert client.get(PATH).status_code == 200
+    finally:
+        readiness.expected_heads.cache_clear()
