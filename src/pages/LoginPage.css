@@ -1,10 +1,10 @@
-/* Figma 01 · 로그인 폼 영역: 너비 420, 요소 간격 18 */
+/* Figma 01 · 로그인 폼: 요소 간격 18. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
 .login {
   display: flex;
   flex-direction: column;
   gap: 18px;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--auth-form-width, 420px);
 }
 
 .login__title {
