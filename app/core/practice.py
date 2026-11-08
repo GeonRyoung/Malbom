@@ -3,12 +3,14 @@ import json
 from datetime import datetime, timedelta
 
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.core.account_security import authenticated_user_for_update
 from app.core.auth import utc
 from app.core.errors import ProblemError
 from app.db.practice import IdempotencyResult, PracticeSession
+
+REPLAY_CLEANUP_BATCH = 100
 
 
 def database_now(db):
@@ -61,6 +63,19 @@ def begin_write(db, request, body, *, admin=False):
     if admin and user.role != "content_admin":
         raise ProblemError(403, "FORBIDDEN", "관리자 권한이 필요합니다.")
     time = database_now(db)
+    # The user lock serializes cleanup with every writer in this namespace.
+    # Remove only expired response copies, never the underlying practice data.
+    expired = (
+        select(IdempotencyResult.key)
+        .where(IdempotencyResult.user_id == user_id, IdempotencyResult.expires_at <= time)
+        .order_by(IdempotencyResult.expires_at, IdempotencyResult.key)
+        .limit(REPLAY_CLEANUP_BATCH)
+    )
+    db.execute(
+        delete(IdempotencyResult).where(
+            IdempotencyResult.user_id == user_id, IdempotencyResult.key.in_(expired)
+        )
+    )
     saved = db.get(IdempotencyResult, (user_id, key))
     if saved is not None and utc(saved.expires_at) <= time:
         db.delete(saved)
