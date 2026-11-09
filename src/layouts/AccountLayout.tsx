@@ -1,6 +1,8 @@
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router'
 import checkOkIcon from '../assets/icons/check-ok.svg'
 import chevronRightIcon from '../assets/icons/chevron-right.svg'
+import navUserActiveIcon from '../assets/icons/nav-user-active.svg'
+import navUserIcon from '../assets/icons/nav-user.svg'
 import navLockActiveIcon from '../assets/icons/nav-lock-active.svg'
 import navLockIcon from '../assets/icons/nav-lock.svg'
 import navLogoutIcon from '../assets/icons/nav-logout.svg'
@@ -43,6 +45,20 @@ export function AccountLayout() {
             </p>
           </div>
 
+          <NavLink to={PATHS.accountProfile} className="account-nav__item">
+            {({ isActive }) => (
+              <>
+                <img
+                  src={isActive ? navUserActiveIcon : navUserIcon}
+                  alt=""
+                  width={20}
+                  height={20}
+                />
+                <span>프로필 수정</span>
+                <img src={chevronRightIcon} alt="" width={16} height={16} />
+              </>
+            )}
+          </NavLink>
           <NavLink to={PATHS.accountPassword} className="account-nav__item">
             {({ isActive }) => (
               <>

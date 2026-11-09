@@ -1,6 +1,6 @@
-import { apiRequest, apiRequestVoid } from './client.ts'
-import { isPracticeStatistics } from './guards.ts'
-import type { PracticeStatistics } from './types.ts'
+import { apiRequest, apiRequestVoid, apiRequestWithEtag } from './client.ts'
+import { isPracticeStatistics, isUser } from './guards.ts'
+import type { PracticeStatistics, User } from './types.ts'
 
 /**
  * 기간(from~to, 양 끝 포함, Asia/Seoul 날짜 YYYY-MM-DD)의 연습량 합계와 일별 수치를 가져옵니다.
@@ -38,4 +38,34 @@ export async function deleteAccount(currentPassword: string): Promise<void> {
     method: 'POST',
     body: { currentPassword, confirmation: 'DELETE' },
   })
+}
+
+/** 프로필과 그 시점의 ETag. 프로필을 수정할 때 ETag를 If-Match로 보냅니다. */
+export interface ProfileSnapshot {
+  user: User
+  etag: string | null
+}
+
+/** 수정 전에 최신 프로필과 ETag를 가져옵니다. */
+export async function getProfile(signal?: AbortSignal): Promise<ProfileSnapshot> {
+  const { data, etag } = await apiRequestWithEtag('/users/me', { signal, validate: isUser })
+  return { user: data, etag }
+}
+
+/**
+ * 표시 이름을 바꿉니다. If-Match가 없으면 428(`PRECONDITION_REQUIRED`),
+ * 그 사이 다른 곳에서 프로필이 바뀌었으면 412(`REVISION_MISMATCH`)입니다.
+ * 수정된 프로필과 새 ETag를 돌려줍니다.
+ */
+export async function updateDisplayName(
+  displayName: string,
+  etag: string,
+): Promise<ProfileSnapshot> {
+  const { data, etag: nextEtag } = await apiRequestWithEtag('/users/me', {
+    method: 'PATCH',
+    body: { displayName },
+    headers: { 'If-Match': etag },
+    validate: isUser,
+  })
+  return { user: data, etag: nextEtag }
 }
