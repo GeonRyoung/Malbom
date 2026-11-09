@@ -4,12 +4,14 @@ import { AuthLayout } from '../layouts/AuthLayout.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.tsx'
 import { GraphPage } from '../pages/GraphPage.tsx'
 import { GuidePage } from '../pages/GuidePage.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
 import { PracticePage } from '../pages/PracticePage.tsx'
 import { RecordingPage } from '../pages/RecordingPage.tsx'
+import { ResetPasswordPage } from '../pages/ResetPasswordPage.tsx'
 import { ResultPage } from '../pages/ResultPage.tsx'
 import { SamplePage } from '../pages/SamplePage.tsx'
 import { SignupPage } from '../pages/SignupPage.tsx'
@@ -61,13 +63,15 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // 로그인·회원가입·메일 인증(01~03)은 앱 헤더 없이 브랜드 패널과 함께 보여 줍니다.
+  // 로그인·회원가입·메일 인증(01~03)과 비밀번호 재설정은 앱 헤더 없이 브랜드 패널과 함께 보여 줍니다.
   {
     element: <AuthLayout />,
     children: [
       { path: PATHS.login, element: <LoginPage /> },
       { path: PATHS.signup, element: <SignupPage /> },
       { path: PATHS.verifyEmail, element: <VerifyEmailPage /> },
+      { path: PATHS.forgotPassword, element: <ForgotPasswordPage /> },
+      { path: PATHS.resetPassword, element: <ResetPasswordPage /> },
     ],
   },
 ])
