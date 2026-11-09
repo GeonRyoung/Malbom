@@ -25,6 +25,11 @@ export const PATHS = {
   graph: '/practice/result/graph',
   // 15 연습 완료
   complete: '/practice/complete',
+  // 21 내 정보와 계정 관리(23 비밀번호 변경, 26 계정 삭제 확인, 27 계정 삭제 완료)
+  account: '/account',
+  accountPassword: '/account/password',
+  accountDelete: '/account/delete',
+  accountDeleted: '/account/deleted',
   // 16 샘플 체험·한계 안내
   sample: '/sample',
   // 샘플 체험에서 보는 결과·피드백 (비로그인 접근)
