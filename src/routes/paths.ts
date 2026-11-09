@@ -30,6 +30,7 @@ export const PATHS = {
   complete: '/practice/complete',
   // 21 내 정보와 계정 관리(23 비밀번호 변경, 26 계정 삭제 확인, 27 계정 삭제 완료)
   account: '/account',
+  accountProfile: '/account/profile',
   accountPassword: '/account/password',
   accountDelete: '/account/delete',
   accountDeleted: '/account/deleted',
