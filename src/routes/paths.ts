@@ -7,6 +7,9 @@ export const PATHS = {
   signup: '/signup',
   // 03 메일 인증
   verifyEmail: '/verify-email',
+  // 비밀번호 재설정(Figma 화면 없음): 요청 화면과, 메일 링크(`#token=`)가 여는 새 비밀번호 화면
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   // 04·05 단어 선택·연습 (정면/측면은 화면 안의 토글)
   practice: '/practice',
   // 06·07 입모양 가이드 3컷 (정면/측면은 화면 안의 토글)
