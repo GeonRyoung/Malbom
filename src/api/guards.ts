@@ -2,10 +2,13 @@ import type {
   AcceptedResponse,
   CsrfResponse,
   CurrentPolicies,
+  DailyPracticeCounts,
   HealthResponse,
   LoginResponse,
   PolicyDocument,
   Preferences,
+  PracticeCounts,
+  PracticeStatistics,
   User,
 } from './types.ts'
 
@@ -85,4 +88,35 @@ export function isCurrentPolicies(value: unknown): value is CurrentPolicies {
 
 export function isAcceptedResponse(value: unknown): value is AcceptedResponse {
   return isRecord(value) && value.status === 'accepted' && typeof value.message === 'string'
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
+function isPracticeCounts(value: unknown): value is PracticeCounts {
+  return (
+    isRecord(value) &&
+    isCount(value.sessionsStarted) &&
+    isCount(value.sessionsCompleted) &&
+    isCount(value.attemptsRecorded) &&
+    isCount(value.distinctContentsPracticed) &&
+    isCount(value.totalPracticeDurationMs)
+  )
+}
+
+function isDailyPracticeCounts(value: unknown): value is DailyPracticeCounts {
+  return isPracticeCounts(value) && typeof (value as { date?: unknown }).date === 'string'
+}
+
+export function isPracticeStatistics(value: unknown): value is PracticeStatistics {
+  return (
+    isRecord(value) &&
+    value.timezone === 'Asia/Seoul' &&
+    typeof value.from === 'string' &&
+    typeof value.to === 'string' &&
+    isPracticeCounts(value.totals) &&
+    Array.isArray(value.daily) &&
+    value.daily.every(isDailyPracticeCounts)
+  )
 }

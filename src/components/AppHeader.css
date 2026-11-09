@@ -1,0 +1,132 @@
+/* Figma 앱 헤더: 높이 72, 좌우 여백 32, 요소 간격 14 */
+.app-header {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  align-items: center;
+  min-height: 72px;
+  padding: 8px 32px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.app-header__brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.app-header__logo-mark {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.app-header__logo-mark img {
+  position: absolute;
+  top: -5px;
+  left: -8px;
+}
+
+.app-header__brand--small {
+  gap: 12px;
+}
+
+.app-header__brand--small .app-header__logo-mark {
+  width: 36px;
+  height: 36px;
+}
+
+.app-header__brand--small .app-header__logo-mark img {
+  top: -4px;
+  left: -8px;
+}
+
+.app-header__name {
+  font: var(--font-heading-1);
+}
+
+.app-header__tagline {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.app-header__spacer {
+  flex: 1;
+}
+
+/* 분석 모델 상태: 높이 36, 모서리 18 */
+.app-header__model {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  font: var(--font-caption-bold);
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+  border-radius: 18px;
+}
+
+.app-header__model--preparing {
+  color: var(--status-weak);
+  background: var(--status-weak-bg);
+}
+
+.app-header__dot {
+  width: 8px;
+  height: 8px;
+  background: currentcolor;
+  border-radius: 4px;
+}
+
+.app-header__sample.btn {
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+.app-header__sample.btn:hover {
+  background: var(--brand-primary-light);
+  filter: brightness(0.96);
+}
+
+/* 계정: 높이 40, 모서리 20 */
+.app-header__account {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--bg-subtle);
+  border-radius: 20px;
+}
+
+.app-header__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 15px;
+}
+
+@media (width <= 900px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+
+  .app-header__tagline {
+    display: none;
+  }
+}
