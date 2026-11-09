@@ -39,6 +39,16 @@
   border-radius: var(--radius-input);
 }
 
+.login__forgot {
+  text-align: center;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.login__forgot a {
+  font: var(--font-caption-bold);
+}
+
 .login__divider {
   display: flex;
   align-items: center;
