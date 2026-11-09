@@ -38,6 +38,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  /** 요청에 더할 헤더(예: 낙관적 잠금용 If-Match). */
+  headers?: Record<string, string>
 }
 
 interface ValidatedRequestOptions<T> extends RequestOptions {
@@ -151,7 +153,7 @@ async function request(path: string, options: RequestOptions): Promise<Response>
   const isWrite = method !== 'GET'
 
   for (let attempt = 0; ; attempt += 1) {
-    const headers: Record<string, string> = { Accept: 'application/json' }
+    const headers: Record<string, string> = { Accept: 'application/json', ...options.headers }
     if (options.body !== undefined) headers['Content-Type'] = 'application/json'
     if (isWrite) headers['X-CSRF-Token'] = await ensureCsrfToken()
 
@@ -184,6 +186,19 @@ async function request(path: string, options: RequestOptions): Promise<Response>
 export async function apiRequest<T>(path: string, options: ValidatedRequestOptions<T>): Promise<T> {
   const response = await request(path, options)
   return parseValidated(response, options.validate)
+}
+
+/**
+ * apiRequest와 같지만 응답의 ETag도 함께 돌려줍니다.
+ * 낙관적 잠금을 쓰는 수정 요청(If-Match)에 이 값을 그대로 보냅니다.
+ */
+export async function apiRequestWithEtag<T>(
+  path: string,
+  options: ValidatedRequestOptions<T>,
+): Promise<{ data: T; etag: string | null }> {
+  const response = await request(path, options)
+  const data = await parseValidated(response, options.validate)
+  return { data, etag: response.headers.get('ETag') }
 }
 
 /** 본문이 없는 엔드포인트(예: 로그아웃)용입니다. 성공 여부만 확인하고 본문은 읽지 않습니다. */
