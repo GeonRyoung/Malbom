@@ -83,3 +83,27 @@ export interface AcceptedResponse {
   status: 'accepted'
   message: string
 }
+
+/** 연습량 합계(기간 전체 또는 하루) */
+export interface PracticeCounts {
+  sessionsStarted: number
+  sessionsCompleted: number
+  attemptsRecorded: number
+  distinctContentsPracticed: number
+  totalPracticeDurationMs: number
+}
+
+/** GET /users/me/practice-statistics 의 하루 한 건 */
+export interface DailyPracticeCounts extends PracticeCounts {
+  /** YYYY-MM-DD (Asia/Seoul 기준) */
+  date: string
+}
+
+/** GET /users/me/practice-statistics */
+export interface PracticeStatistics {
+  timezone: 'Asia/Seoul'
+  from: string
+  to: string
+  totals: PracticeCounts
+  daily: DailyPracticeCounts[]
+}
