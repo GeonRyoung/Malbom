@@ -14,6 +14,8 @@ export interface AuthState {
   signOut: () => Promise<void>
   /** 서버가 이미 세션을 끝낸 경우(예: 계정 삭제)에 로그아웃 요청 없이 이 브라우저의 로그인 상태만 지웁니다. */
   clearSession: () => void
+  /** 프로필을 수정한 뒤 서버가 돌려준 최신 사용자 정보로 바꿉니다. */
+  updateUser: (user: User) => void
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
