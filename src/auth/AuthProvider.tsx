@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getMe, login, logout } from '../api/auth.ts'
-import { setUnauthorizedHandler } from '../api/client.ts'
+import { clearCsrfToken, setUnauthorizedHandler } from '../api/client.ts'
 import type { User } from '../api/types.ts'
 import { AuthContext, type AuthState, type AuthStatus } from './AuthContext.ts'
 
@@ -47,6 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const clearSession = useCallback(() => {
+    clearCsrfToken()
+    setSession(SIGNED_OUT)
+  }, [])
+
   const value = useMemo<AuthState>(
     () => ({
       status: session.status,
@@ -54,8 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: session.status === 'authenticated',
       signIn,
       signOut,
+      clearSession,
     }),
-    [session, signIn, signOut],
+    [session, signIn, signOut, clearSession],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>
