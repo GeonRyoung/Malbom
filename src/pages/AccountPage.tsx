@@ -22,9 +22,12 @@ export function AccountPage() {
   const { user } = useAuth()
   const location = useLocation()
   // 비밀번호 변경(23)을 마치고 넘어온 경우
-  const justChangedPassword = Boolean(
-    (location.state as { passwordChanged?: unknown } | null)?.passwordChanged,
-  )
+  const state = location.state as { passwordChanged?: unknown; profileSaved?: unknown } | null
+  const notice = state?.passwordChanged
+    ? '비밀번호를 바꿨어요.'
+    : state?.profileSaved
+      ? '프로필을 저장했어요.'
+      : undefined
   const [summary, setSummary] = useState<SummaryState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -62,9 +65,9 @@ export function AccountPage() {
         </ButtonLink>
       </div>
 
-      {justChangedPassword && (
+      {notice && (
         <p className="account-notice" role="status">
-          비밀번호를 바꿨어요.
+          {notice}
         </p>
       )}
 
@@ -75,6 +78,7 @@ export function AccountPage() {
             <div className="account-info__row">
               <dt>표시 이름</dt>
               <dd>{user.displayName}</dd>
+              <Link to={PATHS.accountProfile}>수정</Link>
             </div>
             <div className="account-info__row">
               <dt>이메일</dt>
