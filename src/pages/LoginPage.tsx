@@ -158,6 +158,10 @@ export function LoginPage() {
         <Button type="submit" fullWidth disabled={submitting}>
           {submitting ? '로그인하는 중…' : '로그인'}
         </Button>
+
+        <p className="login__forgot">
+          <Link to={PATHS.forgotPassword}>비밀번호를 잊으셨나요?</Link>
+        </p>
       </form>
 
       <div className="login__divider" aria-hidden="true">
