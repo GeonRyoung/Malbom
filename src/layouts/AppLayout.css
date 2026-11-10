@@ -1,7 +1,8 @@
 .app-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  /* 큰 화면에서는 페이지에 zoom이 걸려 dvh가 어긋나므로 --vh를 씁니다(styles/viewportScale.ts). */
+  min-height: calc(var(--vh) * 100);
 }
 
 .app-main {

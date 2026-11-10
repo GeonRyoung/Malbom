@@ -2,7 +2,7 @@
 .account-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(var(--vh) * 100);
   background: var(--bg-app);
 }
 
