@@ -1,4 +1,7 @@
 import type {
+  ContentCategoryList,
+  ContentDetail,
+  ContentList,
   AcceptedResponse,
   CsrfResponse,
   CurrentPolicies,
@@ -8,6 +11,7 @@ import type {
   PolicyDocument,
   Preferences,
   PracticeCounts,
+  PracticeSession,
   PracticeStatistics,
   User,
 } from './types.ts'
@@ -118,5 +122,108 @@ export function isPracticeStatistics(value: unknown): value is PracticeStatistic
     isPracticeCounts(value.totals) &&
     Array.isArray(value.daily) &&
     value.daily.every(isDailyPracticeCounts)
+  )
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0
+}
+
+const CONTENT_KINDS = ['word', 'sentence']
+const DIFFICULTIES = ['beginner', 'intermediate', 'advanced']
+const SESSION_STATUSES = ['in_progress', 'completed', 'abandoned', 'expired']
+
+function isGuideStep(value: unknown): boolean {
+  if (!isRecord(value) || !isCount(value.order) || !isNonEmptyString(value.instruction))
+    return false
+  if (value.image === null) return true
+  // 화면에서 이미지로 열기 때문에 https 주소만 받아들입니다.
+  return (
+    isRecord(value.image) &&
+    typeof value.image.url === 'string' &&
+    value.image.url.startsWith('https://') &&
+    isNonEmptyString(value.image.altText)
+  )
+}
+
+function isContentSummary(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isCount(value.revision) &&
+    isNonEmptyString(value.categoryId) &&
+    typeof value.kind === 'string' &&
+    CONTENT_KINDS.includes(value.kind) &&
+    typeof value.difficulty === 'string' &&
+    DIFFICULTIES.includes(value.difficulty) &&
+    isNonEmptyString(value.practiceText) &&
+    (value.pronunciationText === null || isNonEmptyString(value.pronunciationText)) &&
+    typeof value.summary === 'string' &&
+    isCount(value.estimatedSeconds) &&
+    isCount(value.sortOrder)
+  )
+}
+
+function isPageInfo(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isCount(value.page) &&
+    isCount(value.pageSize) &&
+    isCount(value.totalItems) &&
+    isCount(value.totalPages)
+  )
+}
+
+export function isContentCategoryList(value: unknown): value is ContentCategoryList {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    value.items.every(
+      (item) =>
+        isRecord(item) &&
+        isNonEmptyString(item.id) &&
+        isNonEmptyString(item.code) &&
+        isNonEmptyString(item.name) &&
+        isCount(item.sortOrder),
+    )
+  )
+}
+
+export function isContentList(value: unknown): value is ContentList {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    value.items.every(isContentSummary) &&
+    isPageInfo(value.page)
+  )
+}
+
+export function isContentDetail(value: unknown): value is ContentDetail {
+  return (
+    isContentSummary(value) &&
+    Array.isArray((value as { guideSteps?: unknown }).guideSteps) &&
+    (value as { guideSteps: unknown[] }).guideSteps.every(isGuideStep) &&
+    typeof (value as { updatedAt?: unknown }).updatedAt === 'string'
+  )
+}
+
+export function isPracticeSession(value: unknown): value is PracticeSession {
+  if (!isRecord(value) || !isRecord(value.content)) return false
+  const content = value.content
+  return (
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(content.contentId) &&
+    isCount(content.contentRevision) &&
+    isNonEmptyString(content.practiceText) &&
+    Array.isArray(content.guideSteps) &&
+    content.guideSteps.every(isGuideStep) &&
+    typeof value.status === 'string' &&
+    SESSION_STATUSES.includes(value.status) &&
+    isCount(value.attemptCount) &&
+    isCount(value.totalPracticeDurationMs) &&
+    typeof value.createdAt === 'string' &&
+    typeof value.expiresAt === 'string' &&
+    (value.finishedAt === null || typeof value.finishedAt === 'string') &&
+    isCount(value.revision)
   )
 }

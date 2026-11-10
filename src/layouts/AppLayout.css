@@ -1,5 +1,26 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  /* 큰 화면에서는 페이지에 zoom이 걸려 dvh가 어긋나므로 --vh를 씁니다(styles/viewportScale.ts). */
+  min-height: calc(var(--vh) * 100);
+}
+
 .app-main {
+  flex: 1;
+  width: 100%;
   max-width: 960px;
-  margin: 0 auto;
   padding: 24px;
+  margin: 0 auto;
+}
+
+/* 연습 화면: 전체 폭, 안쪽 여백 24/32 (Figma 04 본문) */
+.app-main--wide {
+  max-width: none;
+  padding: 24px 32px;
+}
+
+@media (width <= 900px) {
+  .app-main--wide {
+    padding: 16px;
+  }
 }

@@ -7,8 +7,8 @@ import navLockActiveIcon from '../assets/icons/nav-lock-active.svg'
 import navLockIcon from '../assets/icons/nav-lock.svg'
 import navLogoutIcon from '../assets/icons/nav-logout.svg'
 import navTrashIcon from '../assets/icons/nav-trash.svg'
-import shieldSmallIcon from '../assets/icons/shield-small.svg'
 import { useAuth } from '../auth/useAuth.ts'
+import { AppFooter } from '../components/AppFooter.tsx'
 import { AppHeader } from '../components/AppHeader.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { avatarInitial } from '../utils/user.ts'
@@ -92,10 +92,7 @@ export function AccountLayout() {
         </main>
       </div>
 
-      <footer className="account-footer">
-        <img src={shieldSmallIcon} alt="" width={16} height={16} />
-        <p>의료기기가 아니며 진단·치료에 사용할 수 없습니다 · 기록은 내 계정(서버)에 저장됩니다</p>
-      </footer>
+      <AppFooter />
     </div>
   )
 }

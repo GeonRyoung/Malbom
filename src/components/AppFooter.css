@@ -1,0 +1,26 @@
+/* Figma 앱 푸터: 높이 40, 좌우 여백 32 */
+.app-footer {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 32px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-default);
+}
+
+.app-footer img {
+  flex: none;
+}
+
+.app-footer p {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+@media (width <= 900px) {
+  .app-footer {
+    padding: 8px 16px;
+  }
+}
