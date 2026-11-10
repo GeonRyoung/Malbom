@@ -9,8 +9,8 @@ export function AppLayout() {
   const isSample = pathname.startsWith(PATHS.sample)
   // 연습 화면(Figma 04~15)은 가운데 몰린 폭이 아니라 화면 전체 폭을 씁니다.
   const isPractice = pathname.startsWith(PATHS.practice)
-  // 계정 삭제를 마친 화면(Figma 27)은 로그아웃된 상태라 로고만 보여 주고 푸터도 없습니다.
-  const isDeleted = pathname === PATHS.accountDeleted
+  // 계정 삭제를 마친 화면(Figma 27)과 약관 재동의 화면(25)은 로고만 보여 주고 푸터도 없습니다.
+  const isDeleted = pathname === PATHS.accountDeleted || pathname === PATHS.consent
 
   return (
     <div className="app-shell">

@@ -10,6 +10,7 @@ import { AccountProfilePage } from '../pages/AccountProfilePage.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
+import { ConsentPage } from '../pages/ConsentPage.tsx'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.tsx'
 import { GraphPage } from '../pages/GraphPage.tsx'
 import { GuidePage } from '../pages/GuidePage.tsx'
@@ -38,6 +39,12 @@ export const router = createBrowserRouter([
       { path: PATHS.sampleResult, element: <ResultPage /> },
       // 계정 삭제를 마친 뒤(이미 로그아웃된 상태)에 보는 화면
       { path: PATHS.accountDeleted, element: <AccountDeletedPage /> },
+
+      // 약관이 바뀐 사용자가 동의하는 화면(로그인 필요, 동의 전에도 들어올 수 있음)
+      {
+        element: <ProtectedRoute allowPendingConsent />,
+        children: [{ path: PATHS.consent, element: <ConsentPage /> }],
+      },
 
       // 로그인이 필요한 연습 화면
       {
@@ -73,7 +80,7 @@ export const router = createBrowserRouter([
 
   // 내 정보와 계정 관리(21~26)는 앱 헤더 + 왼쪽 계정 메뉴 틀을 씁니다.
   {
-    element: <ProtectedRoute />,
+    element: <ProtectedRoute allowPendingConsent />,
     children: [
       {
         element: <AccountLayout />,

@@ -28,6 +28,8 @@ export const PATHS = {
   graph: '/practice/result/graph',
   // 15 연습 완료
   complete: '/practice/complete',
+  // 25 약관 재동의(약관이 바뀐 사용자가 동의하기 전에는 연습 화면으로 갈 수 없음)
+  consent: '/consent',
   // 21 내 정보와 계정 관리(23 비밀번호 변경, 26 계정 삭제 확인, 27 계정 삭제 완료)
   account: '/account',
   accountProfile: '/account/profile',

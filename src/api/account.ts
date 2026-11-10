@@ -69,3 +69,14 @@ export async function updateDisplayName(
   })
   return { user: data, etag: nextEtag }
 }
+
+/**
+ * 현재 약관·개인정보 처리방침에 다시 동의합니다(204). 보낸 버전이 그사이 바뀌었으면
+ * 409(`POLICY_VERSION_MISMATCH`)이니 최신 약관을 다시 받아 동의를 받아야 합니다.
+ */
+export async function acceptPolicies(termsVersion: string, privacyVersion: string): Promise<void> {
+  await apiRequestVoid('/users/me/policy-consents', {
+    method: 'POST',
+    body: { termsVersion, privacyVersion, termsAccepted: true, privacyAccepted: true },
+  })
+}
