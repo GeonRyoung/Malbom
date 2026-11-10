@@ -1,0 +1,165 @@
+/* Figma 08 · 녹음 중: 가운데 카드(너비 720). 소리를 듣지 않고도 알 수 있게 진행 링·소리 크기 막대·글자로 상태를 보여 줍니다. */
+.recording {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.recording__card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  padding: 28px 40px 36px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.recording__card--center {
+  align-items: center;
+  text-align: center;
+}
+
+.recording__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "연습 중단"은 머리글 안의 작은 버튼 */
+.recording__head .btn {
+  height: 40px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+}
+
+.recording__state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: var(--font-label-l);
+  color: var(--text-secondary);
+}
+
+.recording__dot {
+  width: 12px;
+  height: 12px;
+  background: var(--status-sub);
+  border-radius: 50%;
+  animation: recording-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes recording-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.recording__word {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+
+.recording__text {
+  font: var(--font-display-word);
+  color: var(--text-primary);
+}
+
+.recording__pron {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.recording__meter {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 소리 크기 막대: 높이 96, 막대 6 × 40개 */
+.recording__levels {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  align-items: center;
+  max-width: 360px;
+  height: 96px;
+}
+
+.recording__bar {
+  flex: 1;
+  min-width: 3px;
+  background: var(--brand-primary);
+  border-radius: 3px;
+  transition: height 80ms linear;
+}
+
+.recording__hint {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.recording__blocked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 24px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  text-align: center;
+  background: var(--status-weak-bg);
+  border-radius: var(--radius-card-sm);
+}
+
+.recording__blocked-title {
+  font: var(--font-heading-2);
+  color: var(--status-weak);
+}
+
+.recording__error {
+  font: var(--font-body-m);
+  color: var(--status-sub);
+}
+
+.recording__actions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording__dot {
+    animation: none;
+  }
+
+  .recording__bar {
+    transition: none;
+  }
+}
+
+@media (width <= 900px) {
+  .recording__card {
+    padding: 20px 16px 24px;
+  }
+
+  .recording__meter {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .recording__levels {
+    width: 100%;
+    max-width: none;
+  }
+
+  .recording__text {
+    font: var(--font-heading-1);
+  }
+}

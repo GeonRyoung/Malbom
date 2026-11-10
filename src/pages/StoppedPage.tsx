@@ -1,5 +1,88 @@
-import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import pauseIcon from '../assets/icons/pause.svg'
+import { ApiError } from '../api/client.ts'
+import { createPracticeSession } from '../api/practice.ts'
+import { Button, ButtonLink } from '../components/Button.tsx'
+import { IconBadge } from '../components/IconBadge.tsx'
+import { PATHS } from '../routes/paths.ts'
+import { readStoppedState } from './practice/flow.ts'
+import './StoppedPage.css'
 
+function restartErrorMessage(error: unknown): string {
+  const fallback = '다시 시작하지 못했어요. 잠시 후 다시 시도해 주세요.'
+  if (!(error instanceof ApiError)) return fallback
+  switch (error.code) {
+    case 'CONTENT_REVISION_MISMATCH':
+      return '단어 내용이 바뀌었어요. 단어 목록에서 다시 골라 주세요.'
+    case 'ACTIVE_SESSION_EXISTS':
+      return '이미 진행 중인 연습이 있어요. 그 연습을 마치거나 중단한 뒤 다시 시작해 주세요.'
+    case 'POLICY_CONSENT_REQUIRED':
+      return '약관이 바뀌었어요. 새 약관에 동의한 뒤 연습할 수 있어요.'
+    case 'NETWORK_ERROR':
+    case 'SERVICE_UNAVAILABLE':
+    case 'INVALID_RESPONSE':
+      return error.message
+    default:
+      return fallback
+  }
+}
+
+/** Figma 10 · 연습 중단됨. 중단한 단어를 다시 시작하거나, 다른 단어를 고르러 갑니다. */
 export function StoppedPage() {
-  return <PagePlaceholder screen="10" title="연습 중단됨" />
+  const location = useLocation()
+  const navigate = useNavigate()
+  const word = readStoppedState(location.state)
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function restart() {
+    if (!word || starting) return
+    setStarting(true)
+    setError(undefined)
+    try {
+      const { session } = await createPracticeSession(
+        word.contentId,
+        word.contentRevision,
+        crypto.randomUUID(),
+      )
+      navigate(PATHS.recording, { replace: true, state: { sessionId: session.id } })
+    } catch (restartError) {
+      setError(restartErrorMessage(restartError))
+      setStarting(false)
+    }
+  }
+
+  return (
+    <section className="stopped" aria-labelledby="stopped-title">
+      <IconBadge src={pauseIcon} size="lg" tone="neutral" />
+      <h1 id="stopped-title" className="stopped__title">
+        연습을 중단했어요
+      </h1>
+      <p className="stopped__lead">
+        {word ? `‘${word.practiceText}’ 연습은 분석되지 않았고, ` : '이번 연습은 분석되지 않았고, '}
+        연습 기록에도 저장되지 않았어요.
+      </p>
+
+      {error && (
+        <p role="alert" className="stopped__error">
+          {error}
+        </p>
+      )}
+
+      <div className="stopped__actions">
+        {word && (
+          <Button fullWidth disabled={starting} onClick={restart}>
+            {starting ? '준비하는 중…' : '이 단어 다시 시작'}
+          </Button>
+        )}
+        <ButtonLink to={PATHS.practice} replace variant="secondary" fullWidth>
+          다른 단어 고르기
+        </ButtonLink>
+        <ButtonLink to={PATHS.practice} replace variant="secondary" fullWidth>
+          단어 목록으로
+        </ButtonLink>
+      </div>
+    </section>
+  )
 }
