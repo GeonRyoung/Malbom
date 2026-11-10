@@ -1,0 +1,388 @@
+/* Figma 04 · 단어 선택·연습(정면): 단어 선택 340 + 가운데(가변) + 녹음 준비 400, 칸 사이 24 */
+.practice {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.practice__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.practice-alert {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+.practice-link {
+  padding: 0;
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* 단어 선택: 모서리 24, 안쪽 여백 18/16, 요소 간격 12 */
+.word-picker {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 340px;
+  padding: 18px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.word-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.word-picker__head h2 {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.word-picker__head p {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.word-picker__label {
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+}
+
+.word-picker__empty {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+/* 카테고리 칩: 높이 40, 모서리 20, 좌우 16, 칩 사이 8 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 40px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.chip--selected {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+/* 단어 목록: 줄 높이 54, 모서리 14, 줄 사이 8 */
+.word-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.word-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 54px;
+  padding: 0 12px 0 14px;
+  text-align: left;
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-input);
+}
+
+.word-row--selected {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
+.word-row__text {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.word-row__pron {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+/* 단계 표시: 점 24, 줄 24×2 */
+.practice-stepper {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.practice-stepper__item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.practice-stepper__item + .practice-stepper__item::before {
+  width: 24px;
+  height: 2px;
+  margin-right: 6px;
+  content: '';
+  background: var(--border-default);
+}
+
+.practice-stepper__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font: var(--font-caption-bold);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.practice-stepper__item.is-active {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.practice-stepper__item.is-active .practice-stepper__dot {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+}
+
+/* 단어 카드: 모서리 28, 안쪽 여백 24, 요소 간격 8 */
+.word-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.word-card--empty {
+  min-height: 140px;
+  justify-content: center;
+}
+
+.word-card__caption {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.word-card__word {
+  font: var(--font-display-word);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.word-card__pron {
+  font: var(--font-heading-2);
+  color: var(--brand-primary);
+}
+
+/* 입모양 가이드: 모서리 24, 안쪽 여백 16/18, 요소 간격 12 */
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.guide-card__head h2 {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.guide-card__empty {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.guide-card__body {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* 그림 영역: 262×224, 모서리 18, 연한 파란 바탕 */
+.guide-card__stage {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 262px;
+  min-height: 224px;
+  padding: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #f7f9ff, #d3dcff);
+  border-radius: 18px;
+}
+
+.guide-card__stage img {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.guide-card__stage p {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.guide-steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-steps li {
+  display: flex;
+  flex: 1;
+}
+
+/* 단계: 모서리 14, 안쪽 여백 8/12/8/10, 번호 24 */
+.guide-step {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  background: var(--bg-app);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+}
+
+.guide-step--active {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
+.guide-step__num {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font: var(--font-caption-bold);
+  color: var(--text-secondary);
+  background: var(--border-default);
+  border-radius: 12px;
+}
+
+.guide-step--active .guide-step__num {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+}
+
+.guide-step__text {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.guide-card__controls {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 오른쪽 패널: 너비 400, 요소 간격 12 */
+.start-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 400px;
+}
+
+/* 카메라 미리보기 자리: 높이 340, 모서리 24, 어두운 바탕 */
+.start-panel__camera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 340px;
+  padding: 24px;
+  color: var(--text-on-dark-sub);
+  text-align: center;
+  background: var(--bg-dark);
+  border-radius: var(--radius-card-md);
+}
+
+.start-panel__camera p {
+  font: var(--font-body-m);
+}
+
+.start-panel__spacer {
+  flex: 1;
+}
+
+.start-panel__note {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (width <= 1200px) {
+  .practice {
+    flex-direction: column;
+  }
+
+  .word-picker,
+  .start-panel {
+    width: 100%;
+  }
+
+  .guide-card__body {
+    flex-direction: column;
+  }
+
+  .guide-card__stage {
+    width: 100%;
+  }
+}
