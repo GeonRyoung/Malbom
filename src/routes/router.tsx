@@ -7,6 +7,7 @@ import { AccountDeletePage } from '../pages/AccountDeletePage.tsx'
 import { AccountPage } from '../pages/AccountPage.tsx'
 import { AccountPasswordPage } from '../pages/AccountPasswordPage.tsx'
 import { AccountProfilePage } from '../pages/AccountProfilePage.tsx'
+import { AccountStatisticsPage } from '../pages/AccountStatisticsPage.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
           { path: PATHS.account, element: <AccountPage /> },
           { path: PATHS.accountProfile, element: <AccountProfilePage /> },
           { path: PATHS.accountPassword, element: <AccountPasswordPage /> },
+          { path: PATHS.accountStatistics, element: <AccountStatisticsPage /> },
           { path: PATHS.accountDelete, element: <AccountDeletePage /> },
         ],
       },

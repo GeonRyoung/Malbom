@@ -34,6 +34,8 @@ export const PATHS = {
   account: '/account',
   accountProfile: '/account/profile',
   accountPassword: '/account/password',
+  // 24 학습 통계
+  accountStatistics: '/account/statistics',
   accountDelete: '/account/delete',
   accountDeleted: '/account/deleted',
   // 16 샘플 체험·한계 안내

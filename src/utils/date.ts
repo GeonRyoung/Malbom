@@ -22,3 +22,13 @@ export function formatDate(iso: string): string {
   if (Number.isNaN(date.getTime())) return ''
   return toSeoulDate(date).replaceAll('-', '.')
 }
+
+/** `from`부터 `to`까지(양 끝 포함) 모든 날짜를 `YYYY-MM-DD`로 돌려줍니다. 순서가 거꾸로면 빈 목록입니다. */
+export function eachDate(from: string, to: string): string[] {
+  const dates: string[] = []
+  const end = Date.parse(`${to}T00:00:00Z`)
+  for (let time = Date.parse(`${from}T00:00:00Z`); time <= end; time += 24 * 60 * 60 * 1000) {
+    dates.push(new Date(time).toISOString().slice(0, 10))
+  }
+  return dates
+}
