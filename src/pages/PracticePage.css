@@ -1,8 +1,10 @@
 /* Figma 04 · 단어 선택·연습(정면): 단어 선택 340 + 가운데(가변) + 녹음 준비 400, 칸 사이 24 */
+/* 세 칸이 화면 높이를 채우고, 단어 목록처럼 긴 내용은 칸 안에서 스크롤합니다(머리글 73 + 푸터 40 + 위아래 여백 48). */
 .practice {
   display: flex;
   gap: 24px;
   align-items: stretch;
+  height: max(560px, calc(var(--vh) * 100 - 161px));
 }
 
 .practice__main {
@@ -11,6 +13,8 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .practice-alert {
@@ -37,7 +41,8 @@
   flex: none;
   flex-direction: column;
   gap: 12px;
-  width: 340px;
+  width: clamp(280px, 24%, 340px);
+  min-height: 0;
   padding: 18px 16px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -97,12 +102,18 @@
 /* 단어 목록: 줄 높이 54, 모서리 14, 줄 사이 8 */
 .word-list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
   padding: 0;
   margin: 0;
   overflow-y: auto;
   list-style: none;
+}
+
+.word-row {
+  flex: none;
 }
 
 .word-row {
@@ -249,7 +260,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 262px;
+  width: clamp(180px, 42%, 262px);
   min-height: 224px;
   padding: 12px;
   overflow: hidden;
@@ -338,7 +349,8 @@
   flex: none;
   flex-direction: column;
   gap: 12px;
-  width: 400px;
+  width: clamp(300px, 28%, 400px);
+  min-height: 0;
 }
 
 /* 카메라 미리보기 자리: 높이 340, 모서리 24, 어두운 바탕 */
@@ -368,9 +380,19 @@
   text-align: center;
 }
 
-@media (width <= 1200px) {
+/* 폭이 좁은 화면(태블릿·작은 창)에서는 세 칸을 세로로 쌓고 높이는 내용에 맞춥니다. */
+@media (width <= 1000px) {
   .practice {
     flex-direction: column;
+    height: auto;
+  }
+
+  .practice__main {
+    overflow-y: visible;
+  }
+
+  .word-list {
+    max-height: 420px;
   }
 
   .word-picker,
