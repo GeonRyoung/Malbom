@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getContent, getContentCategories, getContents } from '../api/content.ts'
 import { ApiError } from '../api/client.ts'
+import { getProfile } from '../api/account.ts'
 import { createPracticeSession } from '../api/practice.ts'
 import type { ContentCategory, ContentDetail, ContentSummary } from '../api/types.ts'
+import { useAuth } from '../auth/useAuth.ts'
 import { PATHS } from '../routes/paths.ts'
 import { GuideCard } from './practice/GuideCard.tsx'
 import { StartPanel } from './practice/StartPanel.tsx'
@@ -45,6 +47,7 @@ const STEPS = ['준비', '입모양 보정', '녹음']
 /** Figma 04 · 단어 선택·연습(정면): 왼쪽 단어 선택, 가운데 단어 카드와 입모양 가이드, 오른쪽 녹음 준비. */
 export function PracticePage() {
   const navigate = useNavigate()
+  const { updateUser } = useAuth()
   const [attempt, setAttempt] = useState(0)
   const [categories, setCategories] = useState<Load<ContentCategory[]>>({ status: 'loading' })
   const [totalCount, setTotalCount] = useState<number>()
@@ -147,6 +150,15 @@ export function PracticePage() {
       navigate(PATHS.recording, { state: { sessionId: session.id } })
     } catch (error) {
       setStartError(startErrorMessage(error))
+      // 약관이 바뀌어 동의가 필요하면 최신 사용자 정보로 바꿉니다. 그러면 보호 라우트가 약관 재동의 화면으로 보내고,
+      // 동의를 마치면 이 화면으로 돌아옵니다.
+      if (error instanceof ApiError && error.code === 'POLICY_CONSENT_REQUIRED') {
+        try {
+          updateUser((await getProfile()).user)
+        } catch {
+          // 사용자 정보를 받지 못하면 위의 안내 문구만 보여 줍니다.
+        }
+      }
       // 단어가 그사이 바뀌었으면 최신 내용을 다시 가져옵니다.
       if (error instanceof ApiError && error.code === 'CONTENT_REVISION_MISMATCH') {
         setDetailAttempt((count) => count + 1)
