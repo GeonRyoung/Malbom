@@ -3,6 +3,8 @@ import checkOkIcon from '../assets/icons/check-ok.svg'
 import chevronRightIcon from '../assets/icons/chevron-right.svg'
 import navUserActiveIcon from '../assets/icons/nav-user-active.svg'
 import navUserIcon from '../assets/icons/nav-user.svg'
+import navChartActiveIcon from '../assets/icons/nav-chart-active.svg'
+import navChartIcon from '../assets/icons/nav-chart.svg'
 import navLockActiveIcon from '../assets/icons/nav-lock-active.svg'
 import navLockIcon from '../assets/icons/nav-lock.svg'
 import navLogoutIcon from '../assets/icons/nav-logout.svg'
@@ -69,6 +71,20 @@ export function AccountLayout() {
                   height={20}
                 />
                 <span>비밀번호 변경</span>
+                <img src={chevronRightIcon} alt="" width={16} height={16} />
+              </>
+            )}
+          </NavLink>
+          <NavLink to={PATHS.accountStatistics} className="account-nav__item">
+            {({ isActive }) => (
+              <>
+                <img
+                  src={isActive ? navChartActiveIcon : navChartIcon}
+                  alt=""
+                  width={20}
+                  height={20}
+                />
+                <span>학습 통계</span>
                 <img src={chevronRightIcon} alt="" width={16} height={16} />
               </>
             )}

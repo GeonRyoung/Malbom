@@ -101,7 +101,10 @@ export function AccountPage() {
         </section>
 
         <section className="account-card account-card--gap" aria-labelledby="account-summary-title">
-          <h2 id="account-summary-title">학습 요약 · 최근 {SUMMARY_DAYS}일</h2>
+          <div className="account-card__head">
+            <h2 id="account-summary-title">학습 요약 · 최근 {SUMMARY_DAYS}일</h2>
+            <Link to={PATHS.accountStatistics}>통계 보기</Link>
+          </div>
           <SummaryTiles summary={summary} onRetry={reload} />
         </section>
       </div>

@@ -41,6 +41,18 @@
   gap: 12px;
 }
 
+.account-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account-card__head a {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
 .account-card h2 {
   font: var(--font-heading-2);
   color: var(--text-primary);
