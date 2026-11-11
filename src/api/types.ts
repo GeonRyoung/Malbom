@@ -199,3 +199,46 @@ export interface PracticeSession {
   /** 세션 변경 번호. 완료·중단 요청의 If-Match(ETag)와 짝입니다. */
   revision: number
 }
+
+export type SelfRating = 'easy' | 'normal' | 'hard'
+export type AnalysisStatus = 'succeeded' | 'failed'
+
+/** 분석 결과의 피드백 카드 한 장(제목 40자, 내용 200자 이내) */
+export interface FeedbackCard {
+  title: string
+  message: string
+}
+
+/** 소리 그래프: `intervalMs`마다 잰 소리 크기(0~100) */
+export interface SoundGraph {
+  intervalMs: number
+  levels: number[]
+}
+
+/** 시도 한 번의 분석 요약. 성공한 분석에만 있습니다. */
+export interface AttemptAnalysisSummary {
+  feedbackCards: FeedbackCard[]
+  soundGraph: SoundGraph | null
+}
+
+/** POST /practice-sessions/{id}/attempts 요청 */
+export interface PracticeAttemptRequest {
+  /** 1000~300000 */
+  practiceDurationMs: number
+  selfRating?: SelfRating | null
+  analysisStatus: AnalysisStatus
+  analysisSummary: AttemptAnalysisSummary | null
+}
+
+/** POST /practice-sessions/{id}/attempts 의 응답(저장된 연습 시도) */
+export interface PracticeAttempt {
+  id: string
+  sessionId: string
+  /** 세션 안에서 몇 번째 시도인지(1부터) */
+  ordinal: number
+  practiceDurationMs: number
+  selfRating: SelfRating | null
+  analysisStatus: AnalysisStatus
+  analysisSummary: AttemptAnalysisSummary | null
+  recordedAt: string
+}

@@ -93,15 +93,21 @@ function Recording({ sessionId }: { sessionId: string }) {
   const { result } = recorder
 
   useEffect(() => {
-    if (!result) return
+    if (!result || !session) return
     const next: AnalyzingState = {
       sessionId,
       durationMs: result.durationMs,
       intervalMs: result.intervalMs,
       levels: result.levels,
+      idempotencyKey: crypto.randomUUID(),
+      word: {
+        contentId: session.content.contentId,
+        contentRevision: session.content.contentRevision,
+        practiceText: session.content.practiceText,
+      },
     }
     navigate(PATHS.analyzing, { replace: true, state: next })
-  }, [result, sessionId, navigate])
+  }, [result, session, sessionId, navigate])
 
   if (load.status === 'loading') {
     return (
