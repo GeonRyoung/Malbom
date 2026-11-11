@@ -10,6 +10,7 @@ import type {
   LoginResponse,
   PolicyDocument,
   Preferences,
+  PracticeAttempt,
   PracticeCounts,
   PracticeSession,
   PracticeStatistics,
@@ -225,5 +226,36 @@ export function isPracticeSession(value: unknown): value is PracticeSession {
     typeof value.expiresAt === 'string' &&
     (value.finishedAt === null || typeof value.finishedAt === 'string') &&
     isCount(value.revision)
+  )
+}
+
+function isFeedbackCard(value: unknown): boolean {
+  return isRecord(value) && isNonEmptyString(value.title) && isNonEmptyString(value.message)
+}
+
+function isAnalysisSummary(value: unknown): boolean {
+  if (!isRecord(value) || !Array.isArray(value.feedbackCards)) return false
+  if (!value.feedbackCards.every(isFeedbackCard)) return false
+  const graph = value.soundGraph
+  return (
+    graph === null ||
+    (isRecord(graph) &&
+      isCount(graph.intervalMs) &&
+      Array.isArray(graph.levels) &&
+      graph.levels.every(isCount))
+  )
+}
+
+export function isPracticeAttempt(value: unknown): value is PracticeAttempt {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.sessionId) &&
+    isCount(value.ordinal) &&
+    isCount(value.practiceDurationMs) &&
+    (value.selfRating === null || ['easy', 'normal', 'hard'].includes(String(value.selfRating))) &&
+    (value.analysisStatus === 'succeeded' || value.analysisStatus === 'failed') &&
+    (value.analysisSummary === null || isAnalysisSummary(value.analysisSummary)) &&
+    typeof value.recordedAt === 'string'
   )
 }

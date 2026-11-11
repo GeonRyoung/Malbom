@@ -1,3 +1,5 @@
+import type { PracticeAttempt } from '../../api/types.ts'
+
 /**
  * 연습 화면(04~15)이 서로 넘기는 라우터 상태.
  * 새로고침하면 사라지므로, 읽는 쪽은 값이 없거나 모양이 다르면 연습 화면으로 돌려보내야 합니다.
@@ -14,6 +16,17 @@ export interface AnalyzingState {
   durationMs: number
   intervalMs: number
   levels: number[]
+  /** 시도 저장 요청의 Idempotency-Key. 새로고침·재시도에도 같은 시도가 두 번 저장되지 않게 녹음이 끝날 때 한 번 정합니다. */
+  idempotencyKey: string
+  /** 분석을 취소(중단)했을 때 중단 화면에 넘길 단어 */
+  word: StoppedState
+}
+
+/** 11 → 12: 저장된 시도 */
+export interface ResultState {
+  sessionId: string
+  attempt: PracticeAttempt
+  word: StoppedState
 }
 
 /** 09 → 10: 중단한 연습의 단어. 같은 단어를 다시 시작할 때 씁니다. */
@@ -45,5 +58,31 @@ export function readStoppedState(value: unknown): StoppedState | null {
     contentId: value.contentId,
     contentRevision: value.contentRevision,
     practiceText: value.practiceText,
+  }
+}
+
+export function readAnalyzingState(value: unknown): AnalyzingState | null {
+  if (!isRecord(value)) return null
+  const word = readStoppedState(value.word)
+  if (
+    typeof value.sessionId !== 'string' ||
+    !value.sessionId ||
+    typeof value.durationMs !== 'number' ||
+    typeof value.intervalMs !== 'number' ||
+    !Array.isArray(value.levels) ||
+    !value.levels.every((level) => typeof level === 'number') ||
+    typeof value.idempotencyKey !== 'string' ||
+    !value.idempotencyKey ||
+    !word
+  ) {
+    return null
+  }
+  return {
+    sessionId: value.sessionId,
+    durationMs: value.durationMs,
+    intervalMs: value.intervalMs,
+    levels: value.levels,
+    idempotencyKey: value.idempotencyKey,
+    word,
   }
 }

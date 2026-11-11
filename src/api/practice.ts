@@ -1,6 +1,6 @@
-import { apiRequestWithEtag } from './client.ts'
-import { isPracticeSession } from './guards.ts'
-import type { PracticeSession } from './types.ts'
+import { apiRequest, apiRequestWithEtag } from './client.ts'
+import { isPracticeAttempt, isPracticeSession } from './guards.ts'
+import type { PracticeAttempt, PracticeAttemptRequest, PracticeSession } from './types.ts'
 
 /** 세션과 그 시점의 ETag. 완료·중단 요청의 If-Match에 이 값을 그대로 보냅니다. */
 export interface SessionSnapshot {
@@ -59,4 +59,26 @@ export async function abandonPracticeSession(
     },
   )
   return data
+}
+
+/**
+ * 연습 시도 한 번을 저장합니다(201). 세션이 진행 중이 아니면 409(`SESSION_NOT_ACTIVE`),
+ * 세션당 100번을 넘으면 409(`ATTEMPT_LIMIT_REACHED`)입니다.
+ *
+ * `Idempotency-Key`는 필수이고 호출하는 쪽이 정합니다. 같은 시도를 다시 보낼 때(예: 네트워크 오류 뒤 재시도)
+ * 같은 키를 써야 시도가 두 번 저장되지 않습니다.
+ */
+export function createPracticeAttempt(
+  sessionId: string,
+  body: PracticeAttemptRequest,
+  idempotencyKey: string,
+  signal?: AbortSignal,
+): Promise<PracticeAttempt> {
+  return apiRequest(`/practice-sessions/${encodeURIComponent(sessionId)}/attempts`, {
+    method: 'POST',
+    body,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    signal,
+    validate: isPracticeAttempt,
+  })
 }

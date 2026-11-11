@@ -1,0 +1,53 @@
+/* Figma 11 · 분석 중: 가운데 카드(너비 560), 모서리 28, 요소 간격 20 */
+.analyzing {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.analyzing__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 44px;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.analyzing__word {
+  font: var(--font-heading-2);
+  color: var(--text-secondary);
+}
+
+.analyzing__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.analyzing__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.analyzing__problem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.analyzing .steps {
+  width: 100%;
+}
+
+@media (width <= 900px) {
+  .analyzing__card {
+    padding: 28px 20px;
+  }
+}
