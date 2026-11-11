@@ -5,6 +5,7 @@ import { Button } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
+import { ErrorState } from '../components/ErrorState.tsx'
 import { Modal } from '../components/Modal.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
 import { SegmentedToggle } from '../components/SegmentedToggle.tsx'
@@ -150,6 +151,42 @@ export function ComponentGalleryPage() {
             actions={<Button fullWidth>단어 고르러 가기</Button>}
           />
         </Card>
+      </section>
+      <section>
+        <h2>ErrorState</h2>
+        <div className="gallery__row gallery__row--fields">
+          <div>
+            <h3>inline · 입력창 아래</h3>
+            <TextField label="새 비밀번호 확인" type="password" error="두 비밀번호가 서로 달라요" />
+          </div>
+        </div>
+        <div className="gallery__stack">
+          <h3>banner · 화면 위쪽</h3>
+          <ErrorState
+            type="banner"
+            title="이메일 또는 비밀번호가 맞지 않아요"
+            description="입력한 내용을 다시 확인해 주세요."
+            action={<button type="button">비밀번호 찾기</button>}
+          />
+          <ErrorState
+            type="banner"
+            title="인터넷 연결이 불안정해요"
+            description="연결되면 자동으로 다시 시도해요."
+          />
+        </div>
+        <div className="gallery__row gallery__row--center">
+          <ErrorState
+            type="block"
+            title="소리를 분석하지 못했어요"
+            description="네트워크가 끊겼거나 서버가 바쁠 수 있어요. 녹음은 저장되지 않았으니 다시 녹음해 주세요."
+            actions={
+              <>
+                <Button>다시 시도</Button>
+                <Button variant="secondary">돌아가기</Button>
+              </>
+            }
+          />
+        </div>
       </section>
     </div>
   )

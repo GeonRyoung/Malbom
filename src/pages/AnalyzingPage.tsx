@@ -4,6 +4,7 @@ import { ApiError } from '../api/client.ts'
 import { createPracticeAttempt } from '../api/practice.ts'
 import type { PracticeAttempt } from '../api/types.ts'
 import { Button } from '../components/Button.tsx'
+import { ErrorState } from '../components/ErrorState.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
 import { StepList, type StepStatus } from '../components/StepList.tsx'
 import { analyzeSound } from '../practice/analyzeSound.ts'
@@ -162,72 +163,85 @@ function Analyzing({ state }: { state: AnalyzingState }) {
     navigate(PATHS.recording, { replace: true, state: next })
   }
 
-  const running = view.kind === 'running'
+  const modal = (
+    <StopPracticeModal
+      open={stopOpen}
+      onContinue={() => setStopOpen(false)}
+      sessionId={state.sessionId}
+      word={state.word}
+    />
+  )
+  const cancelButton = (
+    <Button variant="secondary" onClick={() => setStopOpen(true)}>
+      분석 취소
+    </Button>
+  )
+
+  // 분석하지 못하면 화면 전체를 오류 카드로 바꿉니다.
+  if (view.kind === 'silent') {
+    return (
+      <section className="analyzing">
+        <ErrorState
+          type="block"
+          title="소리가 거의 녹음되지 않았어요"
+          description="마이크에 조금 더 가까이 다가가서 다시 녹음해 주세요. 이번 녹음은 기록에 저장하지 않았어요."
+          actions={
+            <>
+              <Button onClick={recordAgain}>다시 녹음하기</Button>
+              {cancelButton}
+            </>
+          }
+        />
+        {modal}
+      </section>
+    )
+  }
+
+  if (view.kind === 'error') {
+    return (
+      <section className="analyzing">
+        <ErrorState
+          type="block"
+          title="기록을 저장하지 못했어요"
+          description={view.message}
+          actions={
+            <>
+              {view.retryable && <Button onClick={retry}>다시 시도</Button>}
+              {cancelButton}
+            </>
+          }
+        />
+        {modal}
+      </section>
+    )
+  }
+
   const statuses = stepStatuses(view)
-  const progress = !running ? 0 : view.phase === 'analyzing' ? 35 : 75
+  const progress = view.phase === 'analyzing' ? 35 : 75
 
   return (
     <section className="analyzing" aria-labelledby="analyzing-title">
       <div className="analyzing__card">
         <p className="analyzing__word">‘{state.word.practiceText}’</p>
 
-        {running && (
-          <>
-            <ProgressRing value={progress} label="음성 분석 진행률" />
-            <h1 id="analyzing-title" className="analyzing__title">
-              소리를 분석하고 있어요
-            </h1>
-            <p className="analyzing__lead" role="status">
-              {view.phase === 'analyzing'
-                ? '녹음한 소리의 크기와 길이를 확인하고 있어요.'
-                : '연습 기록을 내 계정에 저장하고 있어요.'}
-            </p>
-            <StepList
-              steps={STEP_LABELS.map((label, index) => ({ label, status: statuses[index]! }))}
-            />
-          </>
-        )}
-
-        {view.kind === 'silent' && (
-          <div className="analyzing__problem" role="alert">
-            <h1 id="analyzing-title" className="analyzing__title">
-              소리가 거의 녹음되지 않았어요
-            </h1>
-            <p className="analyzing__lead">
-              마이크에 조금 더 가까이 다가가서 다시 녹음해 주세요. 이번 녹음은 기록에 저장하지
-              않았어요.
-            </p>
-            <Button fullWidth onClick={recordAgain}>
-              다시 녹음하기
-            </Button>
-          </div>
-        )}
-
-        {view.kind === 'error' && (
-          <div className="analyzing__problem" role="alert">
-            <h1 id="analyzing-title" className="analyzing__title">
-              기록을 저장하지 못했어요
-            </h1>
-            <p className="analyzing__lead">{view.message}</p>
-            {view.retryable && (
-              <Button fullWidth onClick={retry}>
-                다시 시도
-              </Button>
-            )}
-          </div>
-        )}
+        <ProgressRing value={progress} label="음성 분석 진행률" />
+        <h1 id="analyzing-title" className="analyzing__title">
+          소리를 분석하고 있어요
+        </h1>
+        <p className="analyzing__lead" role="status">
+          {view.phase === 'analyzing'
+            ? '녹음한 소리의 크기와 길이를 확인하고 있어요.'
+            : '연습 기록을 내 계정에 저장하고 있어요.'}
+        </p>
+        <StepList
+          steps={STEP_LABELS.map((label, index) => ({ label, status: statuses[index]! }))}
+        />
 
         <Button variant="secondary" fullWidth onClick={() => setStopOpen(true)}>
           분석 취소
         </Button>
       </div>
-
-      <StopPracticeModal
-        open={stopOpen}
-        onContinue={() => setStopOpen(false)}
-        sessionId={state.sessionId}
-        word={state.word}
-      />
+      {modal}
     </section>
   )
 }

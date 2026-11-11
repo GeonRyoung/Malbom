@@ -34,14 +34,6 @@
   color: var(--text-secondary);
 }
 
-.analyzing__problem {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-}
-
 .analyzing .steps {
   width: 100%;
 }

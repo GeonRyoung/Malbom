@@ -1,4 +1,5 @@
 import { Button } from '../../components/Button.tsx'
+import { ErrorState } from '../../components/ErrorState.tsx'
 
 interface StartPanelProps {
   /** 단어를 골라 시작할 수 있는 상태 */
@@ -21,11 +22,7 @@ export function StartPanel({ canStart, starting, error, onStart }: StartPanelPro
 
       <div className="start-panel__spacer" />
 
-      {error && (
-        <p className="practice-alert" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState type="banner" title={error} />}
 
       <Button fullWidth disabled={!canStart || starting} onClick={onStart}>
         {starting ? '준비하는 중…' : '녹음 시작'}
