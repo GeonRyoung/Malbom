@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getContent, getContentCategories, getContents } from '../api/content.ts'
 import { ApiError } from '../api/client.ts'
+import { ErrorState } from '../components/ErrorState.tsx'
 import { getProfile } from '../api/account.ts'
 import { createPracticeSession } from '../api/practice.ts'
 import type { ContentCategory, ContentDetail, ContentSummary } from '../api/types.ts'
@@ -204,16 +205,15 @@ export function PracticePage() {
         </ol>
 
         {detailError && (
-          <p className="practice-alert" role="alert">
-            {detailError}{' '}
-            <button
-              type="button"
-              className="practice-link"
-              onClick={() => setDetailAttempt((count) => count + 1)}
-            >
-              다시 불러오기
-            </button>
-          </p>
+          <ErrorState
+            type="banner"
+            title={detailError}
+            action={
+              <button type="button" onClick={() => setDetailAttempt((count) => count + 1)}>
+                다시 불러오기
+              </button>
+            }
+          />
         )}
         <WordCard content={detail} categoryName={categoryName} />
         <GuideCard content={detail} />

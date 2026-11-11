@@ -33,3 +33,7 @@
 .icon-badge--neutral {
   background: var(--bg-subtle);
 }
+
+.icon-badge--error {
+  background: var(--status-sub-bg);
+}

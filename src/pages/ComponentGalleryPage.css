@@ -37,3 +37,10 @@
 .gallery__steps {
   max-width: 560px;
 }
+
+.gallery__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}

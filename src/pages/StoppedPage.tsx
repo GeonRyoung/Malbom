@@ -4,6 +4,7 @@ import pauseIcon from '../assets/icons/pause.svg'
 import { ApiError } from '../api/client.ts'
 import { createPracticeSession } from '../api/practice.ts'
 import { Button, ButtonLink } from '../components/Button.tsx'
+import { ErrorState } from '../components/ErrorState.tsx'
 import { IconBadge } from '../components/IconBadge.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { readStoppedState } from './practice/flow.ts'
@@ -64,11 +65,7 @@ export function StoppedPage() {
         연습 기록에도 저장되지 않았어요.
       </p>
 
-      {error && (
-        <p role="alert" className="stopped__error">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState type="banner" title={error} />}
 
       <div className="stopped__actions">
         {word && (

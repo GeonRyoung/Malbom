@@ -4,10 +4,10 @@ import alertIcon from '../../assets/icons/alert.svg'
 import { abandonPracticeSession, getPracticeSession } from '../../api/practice.ts'
 import { ApiError } from '../../api/client.ts'
 import { Button } from '../../components/Button.tsx'
+import { ErrorState } from '../../components/ErrorState.tsx'
 import { Modal } from '../../components/Modal.tsx'
 import { PATHS } from '../../routes/paths.ts'
 import type { StoppedState } from './flow.ts'
-import './StopPracticeModal.css'
 
 interface StopPracticeModalProps {
   open: boolean
@@ -72,11 +72,7 @@ export function StopPracticeModal({ open, onContinue, sessionId, word }: StopPra
         </>
       }
     >
-      {error && (
-        <p role="alert" className="stop-modal__error">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState type="banner" title={error} />}
     </Modal>
   )
 }

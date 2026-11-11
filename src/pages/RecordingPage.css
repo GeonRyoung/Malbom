@@ -17,11 +17,6 @@
   border-radius: var(--radius-card-lg);
 }
 
-.recording__card--center {
-  align-items: center;
-  text-align: center;
-}
-
 .recording__head {
   display: flex;
   align-items: center;
@@ -104,34 +99,6 @@
   font: var(--font-body-m);
   color: var(--text-secondary);
   text-align: center;
-}
-
-.recording__blocked {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: center;
-  padding: 24px;
-  font: var(--font-body-m);
-  color: var(--text-primary);
-  text-align: center;
-  background: var(--status-weak-bg);
-  border-radius: var(--radius-card-sm);
-}
-
-.recording__blocked-title {
-  font: var(--font-heading-2);
-  color: var(--status-weak);
-}
-
-.recording__error {
-  font: var(--font-body-m);
-  color: var(--status-sub);
-}
-
-.recording__actions {
-  display: flex;
-  gap: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 import { useId, useState, type ComponentPropsWithRef } from 'react'
-import alertCircleIcon from '../assets/icons/alert-circle.svg'
 import eyeIcon from '../assets/icons/eye.svg'
+import { ErrorState } from './ErrorState.tsx'
 import './TextField.css'
 
 interface TextFieldProps extends ComponentPropsWithRef<'input'> {
@@ -52,10 +52,7 @@ export function TextField({ label, error, helper, type, id, className, ...props 
         )}
       </div>
       {error ? (
-        <p id={errorId} className="field__error">
-          <img src={alertCircleIcon} alt="" width={14} height={14} />
-          {error}
-        </p>
+        <ErrorState id={errorId} title={error} />
       ) : (
         helper && (
           <p id={helperId} className="field__helper">

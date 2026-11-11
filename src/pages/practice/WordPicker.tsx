@@ -1,4 +1,5 @@
 import type { ContentCategory, ContentSummary } from '../../api/types.ts'
+import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 
 export type Load<T> =
@@ -43,12 +44,15 @@ export function WordPicker({
       {categories.status === 'loading' && <LoadingState message="단어를 불러오는 중…" />}
 
       {categories.status === 'error' && (
-        <p className="practice-alert" role="alert">
-          {categories.message}{' '}
-          <button type="button" className="practice-link" onClick={onRetry}>
-            다시 불러오기
-          </button>
-        </p>
+        <ErrorState
+          type="banner"
+          title={categories.message}
+          action={
+            <button type="button" onClick={onRetry}>
+              다시 불러오기
+            </button>
+          }
+        />
       )}
 
       {categories.status === 'ready' && categories.data.length === 0 && (
@@ -75,12 +79,15 @@ export function WordPicker({
 
           {contents.status === 'loading' && <LoadingState message="단어를 불러오는 중…" />}
           {contents.status === 'error' && (
-            <p className="practice-alert" role="alert">
-              {contents.message}{' '}
-              <button type="button" className="practice-link" onClick={onRetry}>
-                다시 불러오기
-              </button>
-            </p>
+            <ErrorState
+              type="banner"
+              title={contents.message}
+              action={
+                <button type="button" onClick={onRetry}>
+                  다시 불러오기
+                </button>
+              }
+            />
           )}
           {contents.status === 'ready' && contents.data.length === 0 && (
             <p className="word-picker__empty">이 카테고리에는 아직 단어가 없어요.</p>

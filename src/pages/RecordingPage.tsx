@@ -4,6 +4,7 @@ import { ApiError } from '../api/client.ts'
 import { getPracticeSession } from '../api/practice.ts'
 import type { PracticeSession } from '../api/types.ts'
 import { Button } from '../components/Button.tsx'
+import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/Spinner.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
 import {
@@ -120,17 +121,19 @@ function Recording({ sessionId }: { sessionId: string }) {
   if (load.status === 'error') {
     return (
       <section className="recording">
-        <div className="recording__card recording__card--center">
-          <p role="alert" className="recording__error">
-            {load.message}
-          </p>
-          <div className="recording__actions">
-            <Button onClick={() => setLoadAttempt((count) => count + 1)}>다시 불러오기</Button>
-            <Button variant="secondary" onClick={() => navigate(PATHS.practice)}>
-              단어 고르러 가기
-            </Button>
-          </div>
-        </div>
+        <ErrorState
+          type="block"
+          title="연습 정보를 불러오지 못했어요"
+          description={load.message}
+          actions={
+            <>
+              <Button onClick={() => setLoadAttempt((count) => count + 1)}>다시 불러오기</Button>
+              <Button variant="secondary" onClick={() => navigate(PATHS.practice)}>
+                단어 고르기
+              </Button>
+            </>
+          }
+        />
       </section>
     )
   }
@@ -152,6 +155,35 @@ function Recording({ sessionId }: { sessionId: string }) {
     ...Array<number>(Math.max(0, BAR_COUNT - recorder.liveLevels.length)).fill(0),
     ...recorder.liveLevels,
   ]
+
+  // 마이크를 쓸 수 없으면 화면 전체를 오류 카드로 바꿉니다. 이미 만든 연습 세션은 "연습 중단"으로 정리할 수 있어야 합니다.
+  if (blocked) {
+    return (
+      <section className="recording">
+        <ErrorState
+          type="block"
+          title={blocked.title}
+          description={blocked.body}
+          actions={
+            <>
+              {recorder.status !== 'unsupported' && (
+                <Button onClick={recorder.retry}>다시 시도</Button>
+              )}
+              <Button variant="secondary" onClick={() => setStopOpen(true)}>
+                연습 중단
+              </Button>
+            </>
+          }
+        />
+        <StopPracticeModal
+          open={stopOpen}
+          onContinue={() => setStopOpen(false)}
+          sessionId={sessionId}
+          word={word}
+        />
+      </section>
+    )
+  }
 
   return (
     <section className="recording" aria-labelledby="recording-word">
@@ -179,15 +211,7 @@ function Recording({ sessionId }: { sessionId: string }) {
           )}
         </div>
 
-        {blocked ? (
-          <div className="recording__blocked" role="alert">
-            <p className="recording__blocked-title">{blocked.title}</p>
-            <p>{blocked.body}</p>
-            {recorder.status !== 'unsupported' && (
-              <Button onClick={recorder.retry}>다시 시도</Button>
-            )}
-          </div>
-        ) : recorder.status === 'requesting' || recorder.status === 'idle' ? (
+        {recorder.status === 'requesting' || recorder.status === 'idle' ? (
           <LoadingState message="브라우저에서 마이크 사용을 허용해 주세요." />
         ) : (
           <>
