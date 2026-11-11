@@ -44,3 +44,12 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.btn--tonal {
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+.btn--tonal:hover:not(:disabled) {
+  background: var(--border-default);
+}

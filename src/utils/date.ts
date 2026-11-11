@@ -32,3 +32,21 @@ export function eachDate(from: string, to: string): string[] {
   }
   return dates
 }
+
+const TIME_FORMAT = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** ISO 시각을 `오늘 14:02`, 아니면 `11월 4일 14:02`(Asia/Seoul)로 바꿉니다. 올바르지 않은 값이면 빈 문자열입니다. */
+export function formatDateTime(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const time = TIME_FORMAT.format(date)
+  const day = toSeoulDate(date)
+  if (day === toSeoulDate(now)) return `오늘 ${time}`
+  const [, month, dayOfMonth] = day.split('-')
+  return `${Number(month)}월 ${Number(dayOfMonth)}일 ${time}`
+}
