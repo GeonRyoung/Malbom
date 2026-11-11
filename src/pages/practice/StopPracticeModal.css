@@ -1,0 +1,9 @@
+/* Figma 09 · 중단 확인 모달 안의 오류 문구 */
+.stop-modal__error {
+  width: 100%;
+  padding: 10px 14px;
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}

@@ -28,3 +28,35 @@ export async function createPracticeSession(
   })
   return { session: data, etag }
 }
+
+/** 연습 세션 하나를 조회합니다. 응답의 ETag는 완료·중단 요청의 If-Match에 씁니다. 내 세션이 아니면 404입니다. */
+export async function getPracticeSession(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<SessionSnapshot> {
+  const { data, etag } = await apiRequestWithEtag(
+    `/practice-sessions/${encodeURIComponent(sessionId)}`,
+    { signal, validate: isPracticeSession },
+  )
+  return { session: data, etag }
+}
+
+/**
+ * 진행 중인 연습을 중단합니다. `etag`는 방금 조회한 값이어야 하고(다르면 412 `REVISION_MISMATCH`),
+ * 이미 끝난 세션이면 409(`SESSION_NOT_ACTIVE`)입니다. 중단된 세션의 기록은 분석·저장되지 않습니다.
+ */
+export async function abandonPracticeSession(
+  sessionId: string,
+  etag: string,
+  idempotencyKey: string,
+): Promise<PracticeSession> {
+  const { data } = await apiRequestWithEtag(
+    `/practice-sessions/${encodeURIComponent(sessionId)}/abandon`,
+    {
+      method: 'POST',
+      headers: { 'If-Match': etag, 'Idempotency-Key': idempotencyKey },
+      validate: isPracticeSession,
+    },
+  )
+  return data
+}
