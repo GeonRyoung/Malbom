@@ -105,6 +105,7 @@ function Recording({ sessionId }: { sessionId: string }) {
         contentId: session.content.contentId,
         contentRevision: session.content.contentRevision,
         practiceText: session.content.practiceText,
+        pronunciationText: session.content.pronunciationText,
       },
     }
     navigate(PATHS.analyzing, { replace: true, state: next })
@@ -146,6 +147,7 @@ function Recording({ sessionId }: { sessionId: string }) {
     contentId: content.contentId,
     contentRevision: content.contentRevision,
     practiceText: content.practiceText,
+    pronunciationText: content.pronunciationText,
   }
   const blocked = BLOCKED_MESSAGES[recorder.status]
   const recording = recorder.status === 'recording'

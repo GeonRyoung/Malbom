@@ -1,0 +1,31 @@
+.sound-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+/* 막대 영역: 높이 140, 막대 사이 3 */
+.sound-graph__bars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 140px;
+  padding: 8px 10px;
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.sound-graph__bar {
+  flex: 1;
+  min-width: 2px;
+  background: var(--brand-primary);
+  border-radius: 2px;
+}
+
+.sound-graph__axis {
+  display: flex;
+  justify-content: space-between;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}

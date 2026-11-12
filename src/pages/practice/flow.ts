@@ -1,3 +1,4 @@
+import { isPracticeAttempt } from '../../api/guards.ts'
 import type { PracticeAttempt } from '../../api/types.ts'
 
 /**
@@ -34,6 +35,8 @@ export interface StoppedState {
   contentId: string
   contentRevision: number
   practiceText: string
+  /** 소리 나는 대로 적은 발음 표기. 없을 수 있습니다. */
+  pronunciationText: string | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,6 +61,7 @@ export function readStoppedState(value: unknown): StoppedState | null {
     contentId: value.contentId,
     contentRevision: value.contentRevision,
     practiceText: value.practiceText,
+    pronunciationText: typeof value.pronunciationText === 'string' ? value.pronunciationText : null,
   }
 }
 
@@ -85,4 +89,19 @@ export function readAnalyzingState(value: unknown): AnalyzingState | null {
     idempotencyKey: value.idempotencyKey,
     word,
   }
+}
+
+export function readResultState(value: unknown): ResultState | null {
+  if (!isRecord(value)) return null
+  const word = readStoppedState(value.word)
+  const attempt = value.attempt
+  if (
+    typeof value.sessionId !== 'string' ||
+    !value.sessionId ||
+    !word ||
+    !isPracticeAttempt(attempt)
+  ) {
+    return null
+  }
+  return { sessionId: value.sessionId, attempt, word }
 }

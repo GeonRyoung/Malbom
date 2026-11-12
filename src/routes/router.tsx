@@ -8,6 +8,7 @@ import { AccountPage } from '../pages/AccountPage.tsx'
 import { AccountPasswordPage } from '../pages/AccountPasswordPage.tsx'
 import { AccountProfilePage } from '../pages/AccountProfilePage.tsx'
 import { AccountStatisticsPage } from '../pages/AccountStatisticsPage.tsx'
+import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
@@ -37,7 +38,10 @@ export const router = createBrowserRouter([
 
       // 로그인 없이 접근할 수 있는 화면
       { path: PATHS.sample, element: <SamplePage /> },
-      { path: PATHS.sampleResult, element: <ResultPage /> },
+      {
+        path: PATHS.sampleResult,
+        element: <PagePlaceholder screen="16" title="샘플 결과·피드백" />,
+      },
       // 계정 삭제를 마친 뒤(이미 로그아웃된 상태)에 보는 화면
       { path: PATHS.accountDeleted, element: <AccountDeletedPage /> },
 

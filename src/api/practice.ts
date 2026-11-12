@@ -82,3 +82,24 @@ export function createPracticeAttempt(
     validate: isPracticeAttempt,
   })
 }
+
+/**
+ * 연습을 마칩니다(완료). 저장된 시도가 하나도 없으면 409(`NO_ATTEMPTS`), 이미 끝난 세션이면 409(`SESSION_NOT_ACTIVE`)입니다.
+ * 사용자당 진행 중인 세션은 하나라서, 다른 단어를 연습하려면 먼저 마쳐야 합니다.
+ * `etag`는 방금 조회한 값이어야 합니다(다르면 412 `REVISION_MISMATCH`).
+ */
+export async function completePracticeSession(
+  sessionId: string,
+  etag: string,
+  idempotencyKey: string,
+): Promise<PracticeSession> {
+  const { data } = await apiRequestWithEtag(
+    `/practice-sessions/${encodeURIComponent(sessionId)}/complete`,
+    {
+      method: 'POST',
+      headers: { 'If-Match': etag, 'Idempotency-Key': idempotencyKey },
+      validate: isPracticeSession,
+    },
+  )
+  return data
+}
