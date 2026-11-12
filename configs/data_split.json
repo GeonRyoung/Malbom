@@ -1,0 +1,104 @@
+{
+  "assignment_rule": "largest_two_validation_source_archives_for_validation",
+  "pairs": [
+    {
+      "source": "TS1.tar",
+      "label": "TL1.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS2.tar",
+      "label": "TL2.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS3.tar",
+      "label": "TL3.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS4.tar",
+      "label": "TL4.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS5.tar",
+      "label": "TL5.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS6.tar",
+      "label": "TL6.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS7.tar",
+      "label": "TL7.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS8.tar",
+      "label": "TL8.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS9.tar",
+      "label": "TL9.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS10.tar",
+      "label": "TL10.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS11.tar",
+      "label": "TL11.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "TS12.tar",
+      "label": "TL12.tar",
+      "official_split": "train",
+      "split": "train"
+    },
+    {
+      "source": "VS1.tar",
+      "label": "VL1.tar",
+      "official_split": "validation",
+      "split": "validation"
+    },
+    {
+      "source": "VS2.tar",
+      "label": "VL2.tar",
+      "official_split": "validation",
+      "split": "test"
+    },
+    {
+      "source": "VS3.tar",
+      "label": "VL3.tar",
+      "official_split": "validation",
+      "split": "test"
+    },
+    {
+      "source": "VS4.tar",
+      "label": "VL4.tar",
+      "official_split": "validation",
+      "split": "validation"
+    }
+  ],
+  "identity_basis": "archive_member_filenames; annotation identities not fully checked",
+  "independent_test_claim": false,
+  "requires_metadata_and_media_validation": true
+}

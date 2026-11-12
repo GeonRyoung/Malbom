@@ -1,0 +1,18 @@
+{
+  "status": "audio_ctc_pilot_verified_on_cpu",
+  "validation_source_archives": ["VS1.tar", "VS4.tar"],
+  "test_source_archives": ["VS2.tar", "VS3.tar"],
+  "sample_unit": "sentence_utterance",
+  "speaker_disjoint": true,
+  "initial_camera_views": ["A"],
+  "full_validation_every_epochs": 1,
+  "train_log_every_optimizer_steps": 10,
+  "intermediate_validation_every_optimizer_steps": null,
+  "primary_model_selection_metric": "validation/per",
+  "primary_metric_direction": "min",
+  "per_aggregation": "sum_substitutions_deletions_insertions_over_sum_reference_phones",
+  "reference_label_source": "weak_g2p_until_reviewed_phone_labels_are_available",
+  "test_used_for_model_selection": false,
+  "split_metadata_must_be_checked_before_training": true,
+  "unassessable_pronunciation_is_not_acceptable": true
+}

@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/IIP-Sogang/olkavs-avspeech",
+  "commit": "af2feda3e3ac91ff3fef2454fcee662366ce9f4b",
+  "sample_id": "038",
+  "video_features": {
+    "path": "data/olkavs_original_samples/038.npy",
+    "upstream_path": "sample_data/038.npy",
+    "size_bytes": 69760,
+    "git_blob_sha1": "677fb0e8a5df54c16341e0f42a67b0d158677448"
+  },
+  "audio": {
+    "path": "data/olkavs_original_samples/038.wav",
+    "upstream_path": "sample_data/038.wav",
+    "size_bytes": 214062,
+    "git_blob_sha1": "42eaad7d622359cdf0f786d4b2f6b2d7957cf9d8"
+  },
+  "reference_source": "third_party/olkavs/sample_data/eval.txt",
+  "reference_text": "어 그래요"
+}
