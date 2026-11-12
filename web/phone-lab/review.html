@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="기존 음성·입 영역 영상을 확인하고 발음 평가 학습용 라벨을 검수합니다.">
+  <title>MalBom · 라벨 검수</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/review.css">
+  <script src="/playback.js" defer></script>
+  <script src="/phonemes.js" defer></script>
+  <script src="/review.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <header class="app-header"><a class="brand" href="/review"><span class="brand-mark" aria-hidden="true">m</span><span>MalBom <span class="brand-detail">/ 라벨 검수</span></span></a><div class="header-state"><span class="local-label">REVIEW WORKSPACE</span><span id="review-connection" class="status-badge">연결 확인 중</span></div></header>
+  <nav class="lab-navigation" aria-label="실험실 메뉴"><a href="/">음소 테스트</a><a href="/review" aria-current="page">라벨 검수</a></nav>
+  <main id="main" class="page-shell review-shell">
+    <section class="review-intro"><div><p class="eyebrow">HUMAN REVIEW</p><h1>구간을 듣고 보고, 직접 판정하세요.</h1><p class="intro-copy">인식 차이는 참고 정보입니다. 실제 녹음과 허용 가능한 발음을 확인한 뒤 판단해 주세요.</p></div><div class="review-toolbar"><a class="secondary-button" href="/api/review/export.csv" download>검토 CSV 내려받기</a><button id="link-labels" class="secondary-button" type="button" disabled>검수 라벨 연결</button></div></section>
+    <div class="review-progress" aria-label="검수 진행률"><div><span>전체 후보</span><strong id="total-count">—</strong></div><div><span>검수 완료</span><strong id="reviewed-count">—</strong></div><div><span>검토 대기</span><strong id="pending-count">—</strong></div><div><span>초안</span><strong id="draft-count">—</strong></div></div>
+    <div id="review-global-error" class="alert" role="alert" hidden></div>
+    <div id="link-result" class="link-result" role="status" aria-live="polite" hidden></div>
+    <div class="review-workspace">
+      <aside class="panel review-sidebar" aria-labelledby="queue-heading"><div class="panel-heading"><h2 id="queue-heading">검토할 후보</h2><span id="visible-count" class="source-label"></span></div><div class="review-filters"><label class="search-box"><input id="review-search" type="search" maxlength="300" placeholder="문장·화자·문장 ID 검색" aria-label="검토 후보 검색"></label><div class="filter-row"><label>상태<select id="status-filter"><option value="all">전체</option><option value="pending">검토 대기·초안</option><option value="draft">초안</option><option value="reviewed">검수 완료</option></select></label><label>후보 유형<select id="operation-filter"><option value="all">전체</option><option value="match">일치</option><option value="substitution">대치</option><option value="deletion">생략</option><option value="insertion">삽입</option></select></label><label>자료<select id="split-filter"><option value="all">전체</option><option value="train">학습</option><option value="validation">검증</option></select></label></div></div><div id="review-list" class="review-list" aria-label="검토 후보 목록"><p class="muted">목록을 불러오고 있습니다.</p></div></aside>
+      <section class="panel review-detail" aria-labelledby="detail-heading">
+        <div id="review-empty" class="empty-result"><h2 id="detail-heading">검토할 후보를 선택하세요.</h2><p>저장된 녹음으로 검수합니다.<br>새로 촬영할 필요가 없습니다.</p></div>
+        <div id="review-content" hidden>
+          <div class="review-detail-heading"><div><span id="item-position" class="mini-label"></span><h2 id="review-text"></h2><p id="review-meta" class="field-hint"></p></div><span id="item-state" class="subtle-tag"></span></div>
+          <div class="review-phone-pair"><div><span>목표 음소 <small>문장 → G2P</small></span><strong id="target-phone">—</strong></div><span class="pair-arrow" aria-hidden="true">→</span><div><span>인식 음소 <small>CTC 예측</small></span><strong id="predicted-phone">—</strong></div></div><p id="candidate-note" class="field-hint"></p>
+          <section id="playback-section" class="playback-section" aria-labelledby="playback-heading" hidden><div class="result-section-heading"><h3 id="playback-heading">녹음과 입 영상 확인</h3><span class="source-label">시간은 분석 문장 기준</span></div><p id="playback-caption" class="field-hint">추정된 음소 전체 길이와 실제 발음 경계는 다를 수 있습니다.</p><div id="mouth-preview-wrap" class="mouth-preview-wrap" hidden><canvas id="result-mouth" width="96" height="96" aria-label="음성과 동기화된 입 영역 영상"></canvas><span>분석에 사용한 입 영역 영상</span></div><video id="result-video" class="result-video" controls playsinline preload="metadata" hidden></video><audio id="result-audio" controls preload="metadata" aria-label="검토할 녹음" hidden></audio><div class="review-listen-actions"><button id="play-context" class="secondary-button" type="button">후보 구간 재생</button><button id="play-utterance" class="secondary-button" type="button">문장 전체 재생</button></div><div class="playback-actions"><button id="replay-segment" class="text-button" type="button" disabled>선택 구간 다시 재생</button><button id="stop-segment" class="text-button" type="button">재생 정지</button></div><p id="selected-range" class="selected-range" role="status" aria-live="polite">재생할 구간을 선택하세요.</p><p id="playback-error" class="field-hint" role="status" hidden></p></section>
+          <form id="review-form" novalidate><fieldset id="decision-fields" class="decision-fields"><legend>이 구간의 발음은 어떤가요?</legend><label class="decision-card"><input type="radio" name="assessment-label" value="acceptable"><span><strong>목표에 가까움</strong><small>허용할 수 있는 발음으로 판단</small></span></label><label class="decision-card"><input type="radio" name="assessment-label" value="needs_practice"><span><strong>연습 권장</strong><small>목표 발음과의 차이가 명확함</small></span></label><label class="decision-card"><input type="radio" name="assessment-label" value="unassessable"><span><strong>판단 어려움</strong><small>잡음·겹침·불확실함 등으로 판정 보류</small></span></label></fieldset><p class="field-hint">판정은 자동으로 선택되지 않습니다. 선택·메모는 초안으로 저장되며 검수 완료 저장 후 라벨로 사용됩니다.</p>
+            <div class="review-form-row"><label class="field-label">평가자 ID<input id="annotator-id" type="text" maxlength="100" placeholder="예: reviewer01" autocomplete="off"></label><label class="field-label">차이 유형 <span class="optional">선택</span><select id="error-type"><option value="">지정하지 않음</option><option value="substitution">대치</option><option value="deletion">생략</option><option value="insertion">삽입</option><option value="distortion">왜곡</option><option value="unknown">불명확</option></select></label></div>
+            <label class="field-label" for="review-notes">검토 메모 <span class="optional">선택</span></label><textarea id="review-notes" rows="3" maxlength="4000" placeholder="실제로 들린 소리, 허용 발음, 판단을 보류한 이유 등을 적으세요."></textarea>
+            <details class="review-time-details"><summary>확인한 시각 기록 <span class="optional">선택</span></summary><p class="field-hint">모델 추정값을 자동으로 복사하지 않습니다. 직접 확인한 시각만 기록하세요. 기록한 시각은 기존 특징 구간을 바꾸지 않습니다.</p><div class="time-inputs"><label>확인 시작 (초)<input id="review-start" type="number" min="0" step="0.01"><button id="set-start" class="text-button" type="button">현재 재생 위치 사용</button></label><label>확인 종료 (초)<input id="review-end" type="number" min="0" step="0.01"><button id="set-end" class="text-button" type="button">현재 재생 위치 사용</button></label></div></details>
+            <div id="review-save-error" class="alert" role="alert" hidden></div><div class="review-save-state"><span id="save-status" role="status" aria-live="polite">저장할 판정을 선택하세요.</span><button id="reload-item" class="text-button" type="button">최신 저장 내용 불러오기</button><button id="restore-input" class="text-button" type="button" hidden>내 입력 다시 채우기</button></div>
+            <div class="review-save-actions"><button id="save-draft" class="secondary-button" type="button">초안 저장</button><button id="save-reviewed" class="primary-button" type="submit">검수 완료 저장</button></div><label class="auto-next"><input id="auto-next" type="checkbox" checked>검수 완료 저장 후 다음 후보로 이동</label>
+          </form><div class="review-pagination"><button id="previous-review" class="text-button" type="button">← 이전 후보</button><button id="next-review" class="text-button" type="button">다음 후보 →</button></div>
+        </div>
+      </section>
+    </div>
+    <footer class="page-footer"><span>검수 기록은 로컬 CSV와 이력에 저장됩니다.</span><span>라벨 연결은 모델 학습을 시작하지 않습니다.</span></footer>
+  </main>
+</body>
+</html>

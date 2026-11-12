@@ -3,144 +3,89 @@
   "configurations": [
     {
       "name": "MalBom: final AV test VS2 VS3 (GPU + W&B)",
-      "type": "debugpy",
-      "request": "launch",
+      "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
       "module": "scripts.run_av_evaluation",
-      "args": [
-        "--device",
-        "cuda",
-        "--wandb"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "args": ["--device", "cuda", "--wandb"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: full AV phone training (GPU + W&B)",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: phoneme test web", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
-      "module": "scripts.run_av_training",
-      "args": [],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "module": "scripts.phone_lab", "args": ["--device", "auto"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: AV phone pilot (GPU + W&B)",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: full AV phone training (GPU + W&B)", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
-      "module": "scripts.run_av_training",
-      "args": [
-        "--pilot"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "module": "scripts.run_av_training", "args": [],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: phone CTC pilot (GPU)",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: AV phone pilot (GPU + W&B)", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
-      "module": "scripts.train_phone_ctc",
-      "args": [
-        "--device",
-        "cuda"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "module": "scripts.run_av_training", "args": ["--pilot"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: phone CTC pilot (GPU + W&B)",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: phone CTC pilot (GPU)", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
-      "module": "scripts.train_phone_ctc",
-      "args": [
-        "--device",
-        "cuda",
-        "--wandb"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "module": "scripts.train_phone_ctc", "args": ["--device", "cuda"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "MalBom: phone CTC pilot (GPU + W&B)", "type": "debugpy", "request": "launch",
+      "python": "${workspaceFolder}/.venv-baseline/bin/python",
+      "module": "scripts.train_phone_ctc", "args": ["--device", "cuda", "--wandb"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
       "name": "MalBom: original AV sample inference (GPU + W&B)",
-      "type": "debugpy",
-      "request": "launch",
+      "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
       "module": "scripts.infer_baseline_sample",
-      "args": [
-        "--device",
-        "cuda",
-        "--wandb",
-        "--output",
-        "reports/local/baseline_sample_gpu.json"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "args": ["--device", "cuda", "--wandb", "--output",
+               "reports/local/baseline_sample_gpu.json"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
       "name": "MalBom: original AV sample inference (GPU)",
-      "type": "debugpy",
-      "request": "launch",
+      "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
       "module": "scripts.infer_baseline_sample",
-      "args": [
-        "--device",
-        "cuda",
-        "--output",
-        "reports/local/baseline_sample_gpu.json"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "args": ["--device", "cuda", "--output", "reports/local/baseline_sample_gpu.json"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: environment preflight",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: environment preflight", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
       "module": "scripts.preflight",
-      "args": [
-        "--output",
-        "reports/local/baseline_environment.json"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "args": ["--output", "reports/local/baseline_environment.json"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: audit AV-model weights",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: audit AV-model weights", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
       "module": "scripts.check_checkpoint",
-      "args": [
-        "--checkpoint",
-        "checkpoints/audio_visual.pt",
-        "--output",
-        "reports/local/checkpoint_audit.json"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "args": ["--checkpoint", "checkpoints/audio_visual.pt", "--output",
+               "reports/local/checkpoint_audit.json"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      "name": "MalBom: W&B preflight report",
-      "type": "debugpy",
-      "request": "launch",
+      "name": "MalBom: W&B preflight report", "type": "debugpy", "request": "launch",
       "python": "${workspaceFolder}/.venv-baseline/bin/python",
-      "module": "scripts.report_preflight",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "envFile": "${workspaceFolder}/.env"
+      "module": "scripts.report_preflight", "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal", "envFile": "${workspaceFolder}/.env"
     }
   ]
 }
