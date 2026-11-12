@@ -1,0 +1,6 @@
+# RTX 5070 Ti / Blackwell candidate, using official CUDA 12.8 wheels.
+# Original CPU checkpoint loading passed with torch 2.2.2+cu121.
+# GPU execution and original inference must still be checked with this profile.
+torch==2.7.1
+torchaudio==2.7.1
+-r common.txt

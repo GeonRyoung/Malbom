@@ -1,0 +1,13 @@
+[project]
+name = "malbom-ai"
+version = "0.1.0"
+description = "OLKAVS AV-model reproduction and phoneme assessment experiments"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+exclude = ["third_party"]

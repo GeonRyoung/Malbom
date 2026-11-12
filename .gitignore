@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv*/
+.env
+.env.*
+!.env.example
+.aws/
+*.local.json
+checkpoints/
+data/
+manifests/
+reports/local/
+.cache/
+wandb/
+.ipynb_checkpoints/

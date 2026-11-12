@@ -1,0 +1,4 @@
+# Install in .venv-visual-conversion using scripts/install_visual_conversion.sh.
+# CPU TensorFlow reads the official checkpoint and verifies the PyTorch conversion.
+tensorflow-cpu==2.16.2
+numpy==1.26.4

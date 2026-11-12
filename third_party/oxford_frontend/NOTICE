@@ -1,0 +1,16 @@
+The architecture and preprocessing in scripts/visual_frontend.py and the
+TensorFlow reference operations in scripts/convert_visual_frontend.py are
+adapted from Deep Lip Reading by Triantafyllos Afouras and contributors.
+
+Source https://github.com/afourast/deep_lip_reading
+Commit 8a391102c22c546373ccdf4bd496825ea3521443
+Original files lip_model/visual_frontend.py, lip_model/resnet.py,
+lip_model/preproc_and_aug.py, util/tf_util.py, config.py, data/load_video.py
+
+The upstream code is distributed under the Apache License, Version 2.0.
+See LICENSE in this directory. Local changes implement PyTorch inference,
+checkpoint conversion, and numerical comparison against TensorFlow operations.
+
+T. Afouras, J. S. Chung, A. Zisserman
+Deep Lip Reading: A comparison of models and an online application
+INTERSPEECH, 2018

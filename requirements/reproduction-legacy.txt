@@ -1,0 +1,5 @@
+# Upstream Docker version; GPU kernels do not support this machine's RTX 5070 Ti.
+# Preserved for original CPU reproduction, not Blackwell GPU training.
+torch==2.2.2
+torchaudio==2.2.2
+-r common.txt
