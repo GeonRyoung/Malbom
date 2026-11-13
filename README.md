@@ -17,13 +17,13 @@
 |---|---|
 | 표준 발음법 조문 → 규칙 대응표 | 완료. 30개 항, 규칙 ID 69개, 원문 예시 418개 전수 대조 |
 | 표준 발음법 청크 | 30개 생성. 적용 환경(`data/rules/`)은 전문가 검수 전 |
-| 특수교육 교육과정 고시 청크 | 원본 확보, 청크 미생성 |
+| 특수교육 교육과정 고시 청크 | 11개 생성 (성취기준 7, 교수·학습 유의점 4). 발췌는 원본 PDF 텍스트와 글자 단위로 대조 |
 | 샘터 지도서 | 기초편 확인, 청크화 보류 (이용조건 기관 확인 전) |
 | 조음 설명·연습법 | 계획 109개(음소 설명 46, 구별 31, 생략 9, 삽입 3, 연습 20), 시범 초안 5개 (모두 `draft`, 감수 전) |
 | 이용조건 기관 확인 | 문의문 초안 완료, 미발송 |
 | 감수자 섭외 | 계획 완료, 미착수 |
 | 평가용 질의셋 | 합성 842개 생성 (실제 질의·전문가 라벨은 없음) |
-| 데이터 점검 | `python scripts/check_all.py` — 통과 14 / 경고 10 / 실패 0. **색인 가능 청크 0개** (아래 "데이터 출처와 검증") |
+| 데이터 점검 | `python scripts/check_all.py` — 통과 17 / 경고 11 / 실패 0. **색인 가능 청크 0개** (아래 "데이터 출처와 검증") |
 | 검색·색인 모듈 | 미구현 |
 
 ## 데이터 출처와 검증
@@ -41,7 +41,7 @@ python scripts/check_all.py
 | 묶음 | 점검 내용 |
 |---|---|
 | 1 원문 | 원문 파일의 SHA-256이 `data/sources.json`에 등록된 값과 같은가. 원본 PDF는 파일이 있을 때만 확인 |
-| 2 대응표 | `docs/spr-mapping.md`가 원문과 일치하는가 (`verify_spr_mapping.py`) |
+| 2 대응표 | `docs/spr-mapping.md`가 원문과 일치하는가 (`verify_spr_mapping.py`). 교육과정 고시 발췌가 원본 PDF 텍스트와 글자 단위로 일치하는가 (`verify_ncic_excerpts.py`, 원본 텍스트가 있을 때) |
 | 3 재현성 | 청크·조음 계획표·평가 질의를 다시 생성하면 저장된 파일과 같은가 |
 | 4 청크 | `chunk_id`·`rule_id` 중복, 출처·부모(장) 연결, 본문이 해당 항으로 시작하는지 |
 | 5 조음 항목 | 항목이 계획표·표준 발음법 청크와 맞는가, 감수 없이 `reviewed`가 되지 않았는가 |
@@ -50,7 +50,7 @@ python scripts/check_all.py
 
 **점검이 실제로 문제를 잡는지 시험했습니다.** 임시 복사본에 원문 한 글자 변조, 청크의 출처 id 변조, 조음 항목의 연습 낱말 변조를 넣었더니 실패 5건이 나왔고 종료 코드가 1이었습니다.
 
-**마지막 점검 결과 (2026-11-13): 통과 14, 경고 10, 실패 0.** (경고 10개 중 아래 표는 같은 종류를 묶어 설명합니다.) 경고는 오류가 아니라 "아직 채워지지 않았거나 사람의 확인이 필요한 것"입니다.
+**마지막 점검 결과 (2026-11-13): 통과 17, 경고 11, 실패 0.** (경고 11개 중 아래 표는 같은 종류를 묶어 설명합니다.) 경고는 오류가 아니라 "아직 채워지지 않았거나 사람의 확인이 필요한 것"입니다.
 
 | 경고 | 뜻 |
 |---|---|
@@ -69,6 +69,8 @@ python scripts/check_all.py
 | `docs/spr-mapping.md` | 항별 규칙 ID 대응표 (규칙 69개) | 위 원문. 현상 태그·`requires`·요약은 AI가 분류 | AI 보조 작성 | 표의 예시 418개가 원문에 글자 그대로 있는지, 원문 예시가 빠짐없이 표에 있는지, 예시가 본문·다만·붙임 중 맞는 규칙에 배정됐는지, 태그 역색인이 맞는지 | 분류(현상 태그·`requires`·요약)는 원문에 없는 해석이며 **전문가 검수 전** |
 | `data/rules/nikl-spr-conditions.json` | 규칙별 적용 환경 (조건 75개) | 원문 조문을 읽고 AI가 작성 | AI 작성 | 조건이 원문 예시 418개와 어긋나지 않는지 | 조건이 규칙의 범위를 정확히 담았는지는 확인 못 함. **전문가 검수 전** |
 | `data/chunks/nikl-spr.jsonl` (30), `nikl-spr.parents.jsonl` (7) | 표준 발음법 청크, 장(章) | 위 세 파일 | `build_spr_chunks.py`로 생성 | 재생성 결과 동일, `chunk_id`·`rule_id` 중복 없음, 출처·부모 연결, 본문이 해당 항으로 시작, 규칙 합 69·예시 합 418 | 전부 `draft`. 이용조건 미확정이라 **색인 대상 아님** |
+| `data/source/ncic-spec-ed-2022-excerpts.json` | 특수교육 교육과정 [별책2]의 발음·말하기 관련 성취기준 7개와 교수·학습 유의점 4개의 원문 발췌 (구간 16개) | 국가교육과정정보센터(`ncic.re.kr`) 원문 및 해설서, 교육부 고시 제2022-34호 [별책 2] (국가교육위원회 고시 제2026-2호 일부개정 포함) | PDF에서 추출한 텍스트를 발췌. 줄바꿈 때문에 생긴 공백 오류만 바로잡음 | `verify_ncic_excerpts.py`: 각 구간이 해당 쪽에 글자 그대로 있는지, 성취기준 문장이 `[코드]` 바로 뒤에 이어지는지, 해설이 `[코드] 이 성취기준은 …`으로 시작하는지. 일부러 변조한 발췌 3건을 모두 잡음 | **원본 텍스트는 저장소에 없어 로컬에서 만들어야 대조된다(아래 "원본 자료 받기"). `topics`는 프로젝트가 붙인 태그.** 이용조건 기관 확인 전 |
+| `data/chunks/ncic-spec-ed-2022.jsonl` (11) | 교육과정 청크 (성취기준 7, 유의점 4) | 위 발췌 | `build_curriculum_chunks.py`로 생성. 본문은 발췌를 그대로 이어 붙임 | 재생성 결과 동일, 본문·쪽 번호 존재 | 전부 `draft`. 이용조건 미확정이라 **색인 대상 아님** |
 | `data/sources.json` | 출처 레지스트리 4건 | 각 기관 누리집의 저작권 정책 페이지 (2026-11-13 확인) | 직접 조사 | 원문·원본의 해시 일치, 필수 항목 채움 여부 | 이용조건 해석은 법률 자문이 아니다. `display_policy`가 대부분 비어 있음 |
 | `data/articulation/plan.csv` | 조음 자료 작성 계획 109개 | 자질표(`docs/metadata-schema.md` 5.2·5.3)와 표준 발음법 청크 | `plan_articulation.py`로 생성 | 재생성 결과 동일, `id` 중복 없음 | 우선순위는 **규범 쪽 빈도**이지 실제 오류 빈도가 아니다 |
 | `data/articulation/entries/*.json` (5) | 조음 항목 시범 초안 | 자질표, 표준 발음법 원문 예시, 샘터 기초편 지도서 14쪽(근거로 인용 1건) | AI 보조 작성 | 계획표와 일치, 연습 낱말 17개가 원문 예시와 같은지, 구별 종류가 자질표 계산과 같은지, 감수 없이 `reviewed`가 되지 않았는지 | **조음 설명의 정확성과 단서의 효과는 확인 못 함.** 감수자 0명, 모두 `draft`. 최소대립쌍 낱말 10개는 사전 미확인 |
@@ -84,7 +86,7 @@ python scripts/check_all.py
 |---|---|---|---|
 | 표준 발음법 (`nikl-spr`) | 30 | 모두 `draft`, 이용조건 미확정 | 국립국어원 답변 → `display_policy` 확정, 적용 환경 전문가 검수 |
 | 조음 자체 자료 (`own-artic`) | 5 | 모두 `draft` | 감수자 2인 승인, 감수자 기여분 저작권 합의 |
-| 특수교육 교육과정 고시 (`ncic-spec-ed-2022`) | 0 (청크 미생성) | — | 한국교육과정평가원 답변, 청크 생성 |
+| 특수교육 교육과정 고시 (`ncic-spec-ed-2022`) | 11 | 모두 `draft`, 이용조건 미확정 | 한국교육과정평가원 답변 → `display_policy` 확정 |
 | 샘터 기초편 지도서 (`kcenter-kiip-basic`) | 0 (청크화 보류) | 제4유형(변경 금지)과 바꿔 쓰기 충돌 | 국립국어원 답변(AI 학습용 예외가 RAG에 해당하는지) |
 
 ### 알려진 한계
@@ -107,7 +109,7 @@ docs/
   license-inquiry.md       기관 이용조건 확인 문의 계획·초안
   pilot-review-sheet.md    시범 5개 항목의 감수자용 시트 (자동 생성)
 data/
-  source/                  표준 발음법 조문 (해설 제외)
+  source/                  표준 발음법 조문 (해설 제외), 교육과정 고시 발췌
   rules/                   규칙별 적용 환경
   chunks/                  생성된 청크 (jsonl)
   articulation/            조음 자료 계획·양식·시범 항목
@@ -119,6 +121,8 @@ scripts/
   plan_articulation.py     조음 자료 작성 계획표 생성
   articulation_tools.py    조음 항목 검증, 감수자용 시트 생성
   build_eval_queries.py    평가용 합성 질의셋 생성
+  build_curriculum_chunks.py  교육과정 고시 청크 생성
+  verify_ncic_excerpts.py  고시 발췌를 원본 PDF 텍스트와 글자 단위로 대조
   check_all.py             데이터베이스 통합 점검 (원문 해시, 대응표, 재현성, 청크, 조음 항목, 출처, 색인 가능 여부)
 ```
 
@@ -129,7 +133,9 @@ scripts/
 ```bash
 python scripts/check_all.py               # 전체 점검 (먼저 이것부터)
 python scripts/verify_spr_mapping.py      # 대응표 ↔ 원문 전수 대조
-python scripts/build_spr_chunks.py        # 청크 생성
+python scripts/build_spr_chunks.py        # 표준 발음법 청크 생성
+python scripts/build_curriculum_chunks.py # 교육과정 고시 청크 생성
+python scripts/verify_ncic_excerpts.py    # 고시 발췌 ↔ 원본 PDF 텍스트 대조 (원본 텍스트가 있을 때)
 python scripts/plan_articulation.py       # 조음 자료 계획표
 python scripts/articulation_tools.py validate   # 조음 항목 검증
 python scripts/articulation_tools.py sheet      # 감수자용 시트 생성
@@ -149,6 +155,13 @@ python scripts/build_eval_queries.py            # 평가용 합성 질의셋 생
 | 2022 개정 … 국어과(청각장애) 시안 개발 연구 | 국립특수교육원(`nise.go.kr`) 교육과정 보고서 게시판 | `data/raw/nise/nise-2022-korean-hearing-draft.pdf` (2,883,965 B) | `0dd905ef8078863a6d801e50f25173fc162520bb8e25240b6c2ff2ea4a69333a` |
 
 - 국립특수교육원 시안은 같은 성취기준이 공식 고시에 있어 **사용하지 않습니다.** 공공누리 표시도 없습니다.
+- 고시 발췌를 원본과 대조하려면 PDF에서 텍스트를 뽑아 둡니다(`poppler`의 `pdftotext`가 필요). 이 파일은 `.gitignore` 대상이라 저장소에 올라가지 않습니다.
+
+  ```bash
+  mkdir -p data/extracted/ncic
+  pdftotext -enc UTF-8 data/raw/ncic/ncic-2022-special-ed-byeolchaek2-2026-2.pdf data/extracted/ncic/byeolchaek2.txt
+  python scripts/verify_ncic_excerpts.py
+  ```
 - 표준 발음법 조문은 국립국어원 「한국어 어문 규범」누리집에서 해설 없이 추출한 것이 `data/source/`에 있습니다.
 
 ## 이용조건 주의

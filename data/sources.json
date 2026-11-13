@@ -60,7 +60,7 @@
     "license_checked_at": "2026-11-13",
     "display_policy": null,
     "commercial_use": null,
-    "scope_note": "880쪽. 발음 관련은 국어(청각장애)·공통국어(청각장애) 성취기준과 교사 유의점뿐. 조음 연습법 없음",
+    "scope_note": "880쪽. 발음 관련은 국어(청각장애)·공통국어(청각장애) 성취기준과 교사 유의점뿐. 조음 연습법 없음. 발음·말하기 관련 성취기준 7개와 유의점 4개를 발췌해 청크 11개 생성(data/source/ncic-spec-ed-2022-excerpts.json, data/chunks/ncic-spec-ed-2022.jsonl)",
     "origin_url": "https://ncic.re.kr/inv/org/list.do?step1=_1&step2=_21&step3=_29",
     "file": "data/raw/ncic/ncic-2022-special-ed-byeolchaek2-2026-2.pdf",
     "file_hash": "sha256:fd8a7f3dec9441a73129e3ecc576888dd7395ac6ef540cd7a93fb7ff5e91cfac",

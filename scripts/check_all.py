@@ -71,8 +71,11 @@ def regen(group: str, name: str, script: str, files: list[Path]) -> None:
 def main() -> int:
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     src = json.loads(SOURCES.read_text(encoding="utf-8"))
-    chunks = [json.loads(l) for l in CHUNKS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # 청크 파일은 출처마다 하나. 장(章) 레코드(.parents.jsonl)는 따로 읽는다
+    chunk_files = sorted(p for p in CHUNKS.parent.glob("*.jsonl") if not p.name.endswith(".parents.jsonl"))
+    chunks = [json.loads(l) for p in chunk_files for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
     parents = [json.loads(l) for l in PARENTS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    rule_chunks = [c for c in chunks if c["chunk_role"] == "rule"]
 
     # 1. 원문
     for sid, s in src.items():
@@ -96,9 +99,14 @@ def main() -> int:
     # 2. 대응표
     rc, last = run("verify_spr_mapping.py")
     rec("2 대응표", "docs/spr-mapping.md ↔ 원문 (예시 전수 대조)", rc == 0, last)
+    rc, last = run("verify_ncic_excerpts.py")
+    skipped = rc == 0 and "건너뜀" in last
+    rec("2 대응표", "교육과정 고시 발췌 ↔ 원본 PDF 텍스트 (글자 단위)", None if skipped else rc == 0,
+        last + (" — data/extracted/ncic/byeolchaek2.txt 를 만들면 대조된다(README 참고)" if skipped else ""))
 
     # 3. 재현성
     regen("3 재현성", "청크 다시 생성", "build_spr_chunks.py", [CHUNKS, PARENTS])
+    regen("3 재현성", "교육과정 고시 청크 다시 생성", "build_curriculum_chunks.py", [CHUNKS.parent / "ncic-spec-ed-2022.jsonl"])
     regen("3 재현성", "조음 계획표 다시 생성", "plan_articulation.py", [ROOT / "data" / "articulation" / "plan.csv"])
     regen("3 재현성", "평가 질의 다시 생성", "build_eval_queries.py", [ROOT / "data" / "eval" / "queries.jsonl"])
 
@@ -110,13 +118,17 @@ def main() -> int:
     bad_src = sorted({c["source_id"] for c in chunks} - set(src))
     rec("4 청크", "모든 청크의 source_id가 출처 레지스트리에 있음", not bad_src, "" if not bad_src else f"없는 출처: {bad_src}")
     pmap = {p["chunk_id"]: p for p in parents}
-    bad_par = [c["chunk_id"] for c in chunks if c["parent_id"] not in pmap or c["chunk_id"] not in pmap[c["parent_id"]]["children"]]
-    rec("4 청크", "부모(장) 연결이 양방향으로 맞음", not bad_par, f"{len(parents)}개 장" if not bad_par else f"어긋남: {bad_par[:5]}")
-    bad_txt = [c["chunk_id"] for c in chunks if not c["text"].lstrip().startswith(f"제{c['locator']['article']}항")]
-    rec("4 청크", "본문이 해당 항으로 시작함", not bad_txt, "" if not bad_txt else f"{bad_txt[:5]}")
-    no_ex = [c["chunk_id"] for c in chunks if not c["examples"]]
-    rec("4 청크", "예시가 없는 청크", None if no_ex else True, f"{len(no_ex)}개: {no_ex}" if no_ex else "")
-    no_cond = [c["chunk_id"] for c in chunks if not c["conditions"] and not c["exceptions"]]
+    with_parent = [c for c in chunks if c.get("parent_id")]
+    bad_par = [c["chunk_id"] for c in with_parent if c["parent_id"] not in pmap or c["chunk_id"] not in pmap[c["parent_id"]]["children"]]
+    rec("4 청크", "부모(장) 연결이 양방향으로 맞음", not bad_par, f"{len(with_parent)}개 청크, {len(parents)}개 장" if not bad_par else f"어긋남: {bad_par[:5]}")
+    bad_txt = [c["chunk_id"] for c in rule_chunks if not c["text"].lstrip().startswith(f"제{c['locator']['article']}항")]
+    rec("4 청크", "규범 청크의 본문이 해당 항으로 시작함", not bad_txt, f"{len(rule_chunks)}개" if not bad_txt else f"{bad_txt[:5]}")
+    bad_cur = [c["chunk_id"] for c in chunks if c["chunk_role"] in ("standard", "guideline") and (not c["text"].strip() or not c["locator"].get("pdf_pages"))]
+    rec("4 청크", "교육과정 청크에 본문과 쪽 번호가 있음", not bad_cur,
+        f"{sum(c['chunk_role'] in ('standard', 'guideline') for c in chunks)}개" if not bad_cur else f"{bad_cur[:5]}")
+    no_ex = [c["chunk_id"] for c in rule_chunks if not c["examples"]]
+    rec("4 청크", "예시가 없는 규범 청크", None if no_ex else True, f"{len(no_ex)}개: {no_ex}" if no_ex else "")
+    no_cond = [c["chunk_id"] for c in rule_chunks if not c["conditions"] and not c["exceptions"]]
     rec("4 청크", "적용 조건이 없는 청크 (총칙·목록·음의 길이)", None if no_cond else True, f"{len(no_cond)}개: {no_cond}" if no_cond else "")
 
     # 5. 조음 항목

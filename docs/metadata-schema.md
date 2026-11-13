@@ -107,6 +107,9 @@
 | `practice` | 연습 활동·지도 방법 | `guide`, `curriculum` |
 | `articulation` | 조음 방법 설명 (혀·입술 위치, 기류 등) | `guide`, `curriculum` |
 | `standard` | 성취기준과 그 해설 | `curriculum` |
+| `guideline` | 교수·학습 유의점·적용 시 고려 사항 | `curriculum` |
+
+교육과정 청크(`standard`, `guideline`)는 음소·규칙 필드(`rule_ids`, `target_phonemes`, `conditions`)가 비어 있고, 대신 `topics`(검색용 주제 태그. 프로젝트가 부여), `audience`, `related_codes`, `usage`를 쓴다. `usage = tone_guideline`인 청크는 검색 결과에 의존하지 않고 설명 LLM의 시스템 프롬프트에도 반영한다. `locator`에는 `code`(성취기준 코드), `subject`, `band`, `pdf_pages`가 들어간다.
 
 ### 3.3 언어 태그 필드
 
