@@ -55,12 +55,20 @@
 
 ### 2.2 `display_policy`
 
-| 값 | 의미 |
-|---|---|
-| `verbatim` | 원문을 화면에 그대로 인용할 수 있고, 설명 LLM이 바꿔 써도 됨 |
-| `verbatim_only` | 원문 그대로만 보여 줄 수 있음. 설명 LLM이 요약하거나 바꿔 쓰면 안 됨 (공공누리 제3·4유형처럼 변경 금지 조건이 붙은 자료) |
-| `paraphrase_only` | 설명 LLM의 근거로 쓰되 원문 노출 없이 출처만 표기 |
-| `internal_only` | 검색·판단 보조에만 쓰고 사용자 화면에는 출처 포함 일체 노출하지 않음 |
+값마다 **사용자 화면에 원문을 보여 줄 수 있는지**, **설명 LLM의 입력(근거 텍스트)으로 줄 수 있는지**, **바꿔 쓰기를 해도 되는지**를 함께 정한다.
+
+| 값 | 화면에 원문 | LLM 입력 | 바꿔 쓰기 | 의미 |
+|---|---|---|---|---|
+| `verbatim` | ✔ 출처와 함께 | ✔ | ✔ | 원문 인용도, 설명 LLM의 바꿔 쓰기도 가능 |
+| `verbatim_only` | ✔ **원문 카드로만** | **✘ 금지** | ✘ | 변경 금지 조건이 붙은 자료(공공누리 제3·4유형). 원문을 바꾸지 않고 보여 주는 것만 허용. 원문을 LLM에 넣어 파생 문장을 만들 수 있는지 불분명하므로 입력도 막는다 |
+| `paraphrase_only` | ✘ 출처만 표기 | ✔ | ✔ | 설명 LLM의 근거로 쓰되 원문은 보여 주지 않음 |
+| `internal_only` | ✘ 출처 포함 일체 비노출 | ✔ (판단 보조에 한정) | 해당 없음 | 검색·판단 보조에만 쓰고, 응답에 그 내용을 쓰지 않음 |
+
+- **`verbatim_only` 자료는 LLM 입력에서 제외한다.** 이 자료는 설명 생성의 근거가 아니라 **원문 인용 카드**로만 쓴다. 카드는 LLM 없이 결정론적 방식(규칙 ID·키워드·성취기준 코드)으로 화면이 직접 붙인다. 이 구조가 "RAG의 생성(G)"을 쓰지 않고 검색·인용만 쓰는 것이다.
+- LLM 입력 가능 여부는 **청크마다 두지 않고 출처의 `display_policy`에서 정해진다.** 같은 출처의 청크는 같은 규칙을 따른다.
+- 근거 묶음(8.3)을 만들 때 `verbatim_only` 출처의 청크는 LLM 프롬프트용 `evidence`에 넣지 않고, 별도의 `quote_cards`로 분리한다 (8.3).
+- `verbatim_only`가 정말 필요한지(우리 사용자에게 도움이 되는 자료인지)는 자료마다 판단한다. 예를 들어 샘터 지도서는 청인 학습자용이라 원문 카드로도 가치가 낮다.
+- 이 정의는 **보수적 해석**이며 법률 자문이 아니다. LLM 입력이 허용되는지는 기관 답변(문의 질문 B, [license-inquiry.md](license-inquiry.md))으로 확정한다. 허용된다는 답이 오면 `verbatim_only`에서 `verbatim` 또는 `paraphrase_only`로 바꾼다.
 
 ### 2.3 등록 예정 출처
 
@@ -525,11 +533,25 @@
       "match": {"via": "rule_id", "condition_matched": true, "exception_hit": false}
     }
   ],
+  "quote_cards": [
+    {
+      "chunk_id": "…",
+      "cite_label": "…",
+      "text": "원문 그대로",
+      "display_policy": "verbatim_only",
+      "match": {"via": "code", "code": "…"}
+    }
+  ],
   "insufficient": false,
   "insufficient_reason": null,
   "conflicts": []
 }
 ```
+
+- `evidence`: 설명 LLM의 입력으로 줄 수 있는 청크 (`display_policy`가 `verbatim`, `paraphrase_only`, `internal_only`).
+- `quote_cards`: `verbatim_only` 출처의 청크. **LLM 프롬프트에 넣지 않고** 화면이 원문 그대로 카드로 붙인다 (2.2). 매칭은 규칙 ID·성취기준 코드·키워드 같은 결정론적 방식(`match.via`)으로 한다.
+- 두 목록을 섞지 않는다. `quote_cards`의 청크가 `evidence`에 들어 있으면 점검 대상이다.
+- `insufficient`는 `evidence` 기준으로 판단한다. `quote_cards`가 있어도 설명 근거가 없으면 "근거 부족"이다.
 
 `insufficient_reason` 통제 어휘:
 

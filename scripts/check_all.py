@@ -33,6 +33,7 @@ ENTRIES = ROOT / "data" / "articulation" / "entries"
 
 REQUIRED_SOURCE_FIELDS = ["title", "publisher", "source_type", "authority", "version", "license",
                           "license_checked_at", "display_policy", "file", "file_hash"]
+DISPLAY_POLICIES = {"verbatim", "verbatim_only", "paraphrase_only", "internal_only"}  # docs/metadata-schema.md 2.2
 results: list[tuple[str, str, str, str]] = []  # (묶음, 점검, 상태 ok|fail|warn, 설명)
 
 
@@ -144,6 +145,10 @@ def main() -> int:
         missing = [k for k in REQUIRED_SOURCE_FIELDS if s.get(k) in (None, "")]
         rec("6 출처", f"{sid}: 필수 항목", None if missing else True,
             f"비어 있음: {missing}" if missing else "모두 채워짐")
+        pol = s.get("display_policy")
+        if pol is not None:  # 값이 있으면 정의된 값이어야 한다 (오타가 이용조건 규칙을 무력화하지 않도록)
+            rec("6 출처", f"{sid}: display_policy 값", pol in DISPLAY_POLICIES,
+                f"{pol}" if pol in DISPLAY_POLICIES else f"'{pol}'은 정의되지 않은 값 (허용: {sorted(DISPLAY_POLICIES)})")
 
     # 7. 색인 가능
     def gate(sid: str) -> bool:
