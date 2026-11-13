@@ -142,6 +142,10 @@ def main() -> int:
 
     # 6. 출처
     for sid, s in src.items():
+        if s.get("status") == "excluded":  # 팀이 쓰지 않기로 한 출처: 이용조건 필드를 채울 필요 없음
+            rec("6 출처", f"{sid}: 제외 결정", bool(s.get("excluded_reason")),
+                f"{s.get('excluded_at')} — 쓰지 않음" if s.get("excluded_reason") else "status 가 excluded 인데 excluded_reason 이 없음")
+            continue
         missing = [k for k in REQUIRED_SOURCE_FIELDS if s.get(k) in (None, "")]
         rec("6 출처", f"{sid}: 필수 항목", None if missing else True,
             f"비어 있음: {missing}" if missing else "모두 채워짐")
@@ -153,6 +157,8 @@ def main() -> int:
     # 7. 색인 가능
     def gate(sid: str) -> bool:
         s = src.get(sid, {})
+        if s.get("status") == "excluded":
+            return False
         return bool(s.get("license")) and bool(s.get("display_policy")) and s.get("commercial_use") is not None
 
     per_src: dict[str, Counter] = {}
