@@ -195,7 +195,7 @@ def main() -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")  # 저장소는 LF로 고정(.gitattributes)
         w.writeheader()
         for r in sorted(rows, key=lambda r: (r["tier"], -r["spr_freq"], r["kind"], r["id"])):
             w.writerow(r)
