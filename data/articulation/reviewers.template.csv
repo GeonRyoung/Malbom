@@ -1,0 +1,4 @@
+reviewer_id,role,experience_band,affiliation_type,status,consent_date,ip_agreement_date,coi_declared,entries_assigned,entries_done,hours_logged
+R01,slp,,,candidate,,,,0,0,0
+R02,special_ed_teacher,,,candidate,,,,0,0,0
+R03,deaf_advisor,,,candidate,,,,0,0,0

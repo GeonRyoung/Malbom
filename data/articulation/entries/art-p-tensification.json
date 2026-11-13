@@ -1,0 +1,76 @@
+{
+  "id": "art-p-tensification",
+  "kind": "drill",
+  "target_phonemes": [],
+  "summary": "받침 뒤의 ㄱ·ㄷ·ㅂ·ㅅ·ㅈ을 된소리로 읽는 연습입니다.",
+  "description": "받침 ㄱ, ㄷ, ㅂ 소리 뒤에 오는 ㄱ, ㄷ, ㅂ, ㅅ, ㅈ은 된소리로 납니다. 예를 들어 '국밥'은 [국빱]으로 읽습니다. 이 연습은 규칙을 이해하고, 받침을 닫은 뒤 다음 자음을 힘주어 내는 순서를 익히는 것입니다.",
+  "cues": [
+    {
+      "modality": "tactile_airflow",
+      "instruction": "손바닥을 입 앞에 대고 된소리 부분을 말해 봅니다.",
+      "reveals": "된소리에서는 숨이 거의 나오지 않는다는 것.",
+      "cannot_reveal": "입과 목에 주는 힘의 크기.",
+      "requires_residual_hearing": false
+    }
+  ],
+  "self_check": "된소리가 나는 자리에서 손바닥에 숨이 거의 느껴지지 않으면 맞게 낸 것입니다.",
+  "cautions": [
+    "피동·사동 접미사 '-기-'는 된소리로 읽지 않습니다. 예: 안기다, 감기다, 굶기다, 옮기다 (SPR-24-d1).",
+    "관형사형 '-(으)ㄹ' 뒤는 끊어서 말할 때 예사소리로 읽습니다 (SPR-27-d1).",
+    "같은 한자가 겹쳐진 단어는 된소리로 읽지 않습니다. 예: 허허실실, 절절하다 (SPR-26-d1).",
+    "틀린 부분을 지적하기보다 잘한 부분을 먼저 칭찬하고, 다시 해 보도록 권합니다.",
+    "계속 잘 안 되면 언어재활사와 상의해 보세요. 이 안내는 치료가 아닙니다."
+  ],
+  "basis": [
+    {"type": "phonetics_table", "ref": "표준 발음법 제23~28항 (data/chunks/nikl-spr.jsonl). 연습 낱말은 원문 예시를 재사용"},
+    {"type": "expert_practice", "ref": "미확인. 감수자 확인 필요"}
+  ],
+  "audience": ["all"],
+  "unit_level": "word",
+  "error_origins": ["articulation"],
+  "related_rule_ids": ["SPR-23", "SPR-24", "SPR-25", "SPR-26", "SPR-27", "SPR-28"],
+  "open_questions": [
+    "H1, H2: 된소리를 '숨이 거의 나오지 않는 소리'로 안내하고 손바닥으로 확인하는 방법이 맞는가.",
+    "받침을 '닫은 채 끝낸다'는 단계(3단계)를 어떻게 설명하면 이해되는가.",
+    "낱말을 규칙별로 묶어 연습하는 순서가 적절한가. 한 번에 몇 개가 알맞은가.",
+    "문장 단계(5단계)의 연습 문장은 감수자가 제안해 주시기를 바랍니다."
+  ],
+  "drill": {
+    "phenomena": ["tensification"],
+    "rule_ids": ["SPR-23", "SPR-24", "SPR-25", "SPR-26", "SPR-27", "SPR-28"],
+    "practice_type": "word_drill",
+    "steps": [
+      "1단계: 규칙을 이해합니다. 받침 ㄱ, ㄷ, ㅂ 소리 뒤에 오는 ㄱ, ㄷ, ㅂ, ㅅ, ㅈ은 된소리가 됩니다.",
+      "2단계: 낱말을 음절로 나누어 받침을 확인합니다. 예: 국 / 밥.",
+      "3단계: 받침을 입을 닫은 채 끝냅니다.",
+      "4단계: 이어서 다음 자음을 힘주어 냅니다. 손바닥을 입 앞에 대면 숨이 거의 나오지 않아야 합니다.",
+      "5단계: 같은 규칙의 낱말을 묶어서 하나씩 연습한 뒤 문장 속에서 읽어 봅니다."
+    ],
+    "items": [
+      {"spelling": "국밥", "pronunciation": "국빱", "rule_id": "SPR-23"},
+      {"spelling": "깎다", "pronunciation": "깍따", "rule_id": "SPR-23"},
+      {"spelling": "옷고름", "pronunciation": "옫꼬름", "rule_id": "SPR-23"},
+      {"spelling": "있던", "pronunciation": "읻떤", "rule_id": "SPR-23"},
+      {"spelling": "꽃다발", "pronunciation": "꼳따발", "rule_id": "SPR-23"},
+      {"spelling": "옆집", "pronunciation": "엽찝", "rule_id": "SPR-23"},
+      {"spelling": "값지다", "pronunciation": "갑찌다", "rule_id": "SPR-23"},
+      {"spelling": "신고", "pronunciation": "신ː꼬", "rule_id": "SPR-24"},
+      {"spelling": "앉고", "pronunciation": "안꼬", "rule_id": "SPR-24"},
+      {"spelling": "삼고", "pronunciation": "삼ː꼬", "rule_id": "SPR-24"},
+      {"spelling": "젊지", "pronunciation": "점ː찌", "rule_id": "SPR-24"},
+      {"spelling": "넓게", "pronunciation": "널께", "rule_id": "SPR-25"},
+      {"spelling": "갈등", "pronunciation": "갈뜽", "rule_id": "SPR-26"},
+      {"spelling": "발전", "pronunciation": "발쩐", "rule_id": "SPR-26"},
+      {"spelling": "할 것을", "pronunciation": "할꺼슬", "rule_id": "SPR-27"},
+      {"spelling": "갈 곳", "pronunciation": "갈꼳", "rule_id": "SPR-27"},
+      {"spelling": "눈동자", "pronunciation": "눈똥자", "rule_id": "SPR-28"}
+    ],
+    "success_criterion": "표준 발음과 같게 읽는다. 서비스가 된소리 구간을 목표 음소(ㄲ ㄸ ㅃ ㅆ ㅉ)로 판정한다."
+  },
+  "review": {
+    "status": "draft",
+    "drafted_by": "ai_assisted",
+    "reviews": [],
+    "changelog": [{"date": "2026-11-13", "by": "ai_assisted", "change": "초안 작성"}]
+  }
+}
