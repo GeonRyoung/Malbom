@@ -3,7 +3,7 @@
 
   "common": {
     "id": "<plan.csv의 id. 예: art-x-phon-ㅂㅃㅍ>",
-    "kind": "<profile | contrast | drill>",
+    "kind": "<profile | contrast | deletion | insertion | drill>",
     "target_phonemes": ["<ㅂ@onset>", "<ㅃ@onset>", "<ㅍ@onset>"],
     "summary": "<한 줄 요약. 40자 이내>",
     "description": "<학습자용 쉬운 말. 조음 위치·방법. 문장당 한 가지 내용>",
@@ -42,6 +42,24 @@
     "diff_subtypes": ["<phonation | place | manner | nasality | vowel_height | vowel_backness | vowel_rounding>"],
     "how_to_tell": "<세 음소를 구별하는 방법. 학습자가 몸으로 확인할 수 있는 차이>",
     "minimal_pairs": [{"a": "<낱말>", "b": "<낱말>", "contrast": "<ㅂ/ㅍ>"}]
+  },
+
+  "deletion": {
+    "_help": "있어야 할 소리가 빠지는 오류(생략). kind 가 deletion 일 때 common 필드에 아래를 더한다. 규범상 소리 나지 않는 것이 맞는 경우(ㅎ 탈락, 겹받침 등)를 norm_exceptions 에 반드시 적어 오류와 구별한다.",
+    "missing": "<빠지는 소리와 자리. 예: 받침 ㅁ>",
+    "diff_subtypes": ["<coda_deletion | onset_deletion | glide>"],
+    "how_to_notice": "<학습자가 소리가 빠졌는지 알아차리는 방법. 듣지 않고 할 수 있는 단서로>",
+    "with_without_pairs": [{"with": "<소리가 있는 낱말>", "without": "<소리가 빠진 낱말>", "note": "<무엇이 빠졌는지>"}],
+    "norm_exceptions": ["<규범상 그 소리가 나지 않는 경우. 없으면 빈 배열 []>"]
+  },
+
+  "insertion": {
+    "_help": "없어야 할 소리가 끼어드는 오류(삽입). kind 가 insertion 일 때 common 필드에 아래를 더한다. 규범이 허용하거나 요구하는 삽입(ㄴ 첨가, 활음 [여] 허용)을 norm_exceptions 에 적는다.",
+    "extra": "<끼어드는 소리와 자리. 예: 받침 뒤 모음 ㅡ>",
+    "diff_subtypes": ["<vowel_insertion | consonant_insertion>"],
+    "how_to_notice": "<학습자가 소리가 덧붙었는지 알아차리는 방법>",
+    "with_without_pairs": [{"with": "<소리가 덧붙은 낱말>", "without": "<덧붙지 않은 낱말>", "note": "<무엇이 덧붙었는지>"}],
+    "norm_exceptions": ["<규범이 그 소리를 허용·요구하는 경우. 없으면 빈 배열 []>"]
   },
 
   "drill": {

@@ -2,25 +2,34 @@
 art-p-tensification,drill,경음화 연습,,11,1,todo,,,,phenomena=tensification
 art-x-manner-ㄸㅆ,contrast,ㄸ / ㅆ,ㄸ@onset ㅆ@onset,10,1,todo,,,,diff_subtype=manner
 art-x-phon-ㅅㅆ,contrast,ㅅ·ㅆ (평음·경음),ㅅ@onset ㅆ@onset,10,1,todo,,,,diff_subtype=phonation
+art-del-onset-fric-affric,deletion,초성 마찰음·파찰음 생략,ㅅ@onset ㅆ@onset ㅈ@onset ㅉ@onset ㅊ@onset,10,1,todo,,,,diff_subtype=onset_deletion; 경음화로 나는 ㅆ ㅉ가 빠지는 경우 포함; related_rules=SPR-23~28
 art-c-ㅆ-onset,profile,초성 ㅆ,ㅆ@onset,10,1,todo,,,,
 art-x-phon-ㄱㄲㅋ,contrast,ㄱ·ㄲ·ㅋ (평음·경음·격음),ㄱ@onset ㄲ@onset ㅋ@onset,7,1,todo,,,,diff_subtype=phonation
 art-x-phon-ㄷㄸㅌ,contrast,ㄷ·ㄸ·ㅌ (평음·경음·격음),ㄷ@onset ㄸ@onset ㅌ@onset,7,1,todo,,,,diff_subtype=phonation
 art-x-phon-ㅈㅉㅊ,contrast,ㅈ·ㅉ·ㅊ (평음·경음·격음),ㅈ@onset ㅉ@onset ㅊ@onset,7,1,todo,,,,diff_subtype=phonation
 art-x-place-stop-tense,contrast,파열음(tense) 위치 구별: ㅃ·ㄸ·ㄲ,ㅃ@onset ㄸ@onset ㄲ@onset,7,1,todo,,,,diff_subtype=place
+art-del-onset-stop,deletion,초성 파열음 생략,ㄱ@onset ㄲ@onset ㅋ@onset ㄷ@onset ㄸ@onset ㅌ@onset ㅂ@onset ㅃ@onset ㅍ@onset,7,1,todo,,,,diff_subtype=onset_deletion; 초성 자음이 빠져 모음으로 시작; related_rules=-
 art-c-ㄲ-onset,profile,초성 ㄲ,ㄲ@onset,7,1,todo,,,,
 art-c-ㄸ-onset,profile,초성 ㄸ,ㄸ@onset,7,1,todo,,,,
 art-c-ㅉ-onset,profile,초성 ㅉ,ㅉ@onset,7,1,todo,,,,
 art-x-manner-ㄴㄹ,contrast,ㄴ / ㄹ,ㄴ@onset ㄹ@onset,6,1,todo,,,,diff_subtype=manner
 art-x-nasality-coda-ㄷㄴ,contrast,받침 ㄷ / ㄴ,ㄷ@coda ㄴ@coda,6,1,todo,,,,diff_subtype=nasality; 제18항
 art-x-place-stop-lax,contrast,파열음(lax) 위치 구별: ㅂ·ㄷ·ㄱ,ㅂ@onset ㄷ@onset ㄱ@onset,6,1,todo,,,,diff_subtype=place
+art-del-coda-cluster,deletion,겹받침에서 소리를 잘못 남김·생략,ㄱ@coda ㄴ@coda ㄹ@coda ㅁ@coda ㅂ@coda,6,1,todo,,,,"diff_subtype=coda_deletion; 겹받침은 규범상 한쪽만 발음하므로 오류와 규범을 구별해야 함. 어느 쪽이 남는지는 단어마다 다름(lexical); related_rules=SPR-10,SPR-11,SPR-14"
+art-del-coda-nasal,deletion,받침 비음(ㄴ ㅁ ㅇ) 생략,ㄴ@coda ㅁ@coda ㅇ@coda,6,1,todo,,,,"diff_subtype=coda_deletion; 받침이 있어야 하는데 빠짐. 코로 숨이 나가는 소리가 빠지는지가 단서; related_rules=SPR-8,SPR-18"
+art-del-onset-nasal-liquid,deletion,초성 ㄴ·ㅁ·ㄹ 생략,ㄴ@onset ㅁ@onset ㄹ@onset,6,1,todo,,,,"diff_subtype=onset_deletion; ㄴ 첨가·유음화에서 나는 ㄴ·ㄹ이 빠지는 경우 포함; related_rules=SPR-19,SPR-20-2,SPR-29"
 art-p-cluster_simplification,drill,겹받침 발음 연습,,6,1,todo,,,,phenomena=cluster_simplification
 art-p-n_insertion,drill,ㄴ 첨가 연습,,6,1,todo,,,,phenomena=n_insertion
+art-ins-n,insertion,ㄴ 첨가 (규범과 과잉·누락 구별),ㄴ@onset ㄹ@onset,6,1,todo,,,,"diff_subtype=consonant_insertion; 첨가해야 할 환경에서 누락하는 것과 첨가하면 안 되는 단어에서 첨가하는 것(6·25, 등용문 등)을 모두 다룸; related_rules=SPR-29,SPR-30-3"
+art-ins-vowel-coda,insertion,받침 뒤 모음 삽입,ㄱ@coda ㄷ@coda ㅂ@coda ㄴ@coda ㅁ@coda ㅇ@coda ㄹ@coda,6,1,todo,,,,"diff_subtype=vowel_insertion; 받침 뒤에 ㅡ 같은 모음이 덧붙음. 연음(모음 앞에서 받침이 다음 음절로 넘어감)과 구별; related_rules=SPR-8,SPR-13"
 art-c-ㄱ-onset,profile,초성 ㄱ,ㄱ@onset,6,1,todo,,,,
 art-c-ㄴ-coda,profile,종성 ㄴ,ㄴ@coda,6,1,todo,,,,
 art-c-ㄴ-onset,profile,초성 ㄴ,ㄴ@onset,6,1,todo,,,,
 art-x-manner-ㄷㅅ,contrast,ㄷ / ㅅ,ㄷ@onset ㅅ@onset,5,1,todo,,,,diff_subtype=manner
 art-x-nasality-coda-ㅂㅁ,contrast,받침 ㅂ / ㅁ,ㅂ@coda ㅁ@coda,5,1,todo,,,,diff_subtype=nasality; 제18항
 art-x-phon-ㅂㅃㅍ,contrast,ㅂ·ㅃ·ㅍ (평음·경음·격음),ㅂ@onset ㅃ@onset ㅍ@onset,5,1,todo,,,,diff_subtype=phonation
+art-del-coda-liquid,deletion,받침 ㄹ 생략,ㄹ@coda,5,1,todo,,,,"diff_subtype=coda_deletion; ㄹ 받침이 빠짐; related_rules=SPR-8,SPR-20-1"
+art-del-glide,deletion,"이중 모음의 활음(j, w) 생략",ㅑ@nucleus ㅕ@nucleus ㅛ@nucleus ㅠ@nucleus ㅘ@nucleus ㅝ@nucleus,5,1,todo,,,,"diff_subtype=glide; ㅑ→ㅏ, ㅘ→ㅏ처럼 활음이 빠짐. 규범상 ㅢ·ㅖ·져쪄쳐 등은 따로 정해져 있음; related_rules=SPR-5"
 art-p-vowel_diphthong,drill,이중 모음 발음 연습,,5,1,todo,,,,phenomena=vowel_diphthong
 art-c-ㄹ-coda,profile,종성 ㄹ,ㄹ@coda,5,1,todo,,,,
 art-c-ㅁ-coda,profile,종성 ㅁ,ㅁ@coda,5,1,todo,,,,
@@ -28,6 +37,7 @@ art-c-ㅂ-onset,profile,초성 ㅂ,ㅂ@onset,5,1,todo,,,,
 art-c-ㅅ-onset,profile,초성 ㅅ,ㅅ@onset,5,1,todo,,,,
 art-c-ㅈ-onset,profile,초성 ㅈ,ㅈ@onset,5,1,todo,,,,
 art-x-nasality-coda-ㄱㅇ,contrast,받침 ㄱ / ㅇ,ㄱ@coda ㅇ@coda,4,1,todo,,,,diff_subtype=nasality; 제18항
+art-del-coda-stop,deletion,받침 ㄱ·ㄷ·ㅂ 생략,ㄱ@coda ㄷ@coda ㅂ@coda,4,1,todo,,,,"diff_subtype=coda_deletion; 불파음 받침이 빠짐. 받침 뒤 소리가 된소리가 되는 것(경음화)과 함께 나타남; related_rules=SPR-8,SPR-9,SPR-23"
 art-p-h_aspiration,drill,ㅎ과 결합한 거센소리 연습,,4,1,todo,,,,phenomena=h_aspiration
 art-p-lateralization,drill,유음화 연습,,4,1,todo,,,,phenomena=lateralization
 art-p-nasalization_obstruent,drill,장애음의 비음화 연습,,4,1,todo,,,,phenomena=nasalization_obstruent
@@ -46,6 +56,7 @@ art-p-coda_neutralization,drill,받침의 대표음 발음 연습,,3,2,todo,,,,p
 art-p-liaison_after_neutral,drill,대표음으로 바꾼 뒤 연음 연습,,3,2,todo,,,,phenomena=liaison_after_neutral
 art-p-nasalization_liquid,drill,ㄹ의 비음화 연습,,3,2,todo,,,,phenomena=nasalization_liquid
 art-p-sai_siot,drill,사이시옷 발음 연습,,3,2,todo,,,,phenomena=sai_siot
+art-ins-glide,insertion,활음 ㅣ(j) 삽입 (규범 허용과 구별),ㅓ@nucleus ㅕ@nucleus,3,2,todo,,,,diff_subtype=consonant_insertion; '되어→[되여]'처럼 규범이 허용하는 경우와 허용하지 않는 경우를 구별; related_rules=SPR-22
 art-c-ㅇ-coda,profile,종성 ㅇ,ㅇ@coda,3,2,todo,,,,
 art-c-ㅊ-onset,profile,초성 ㅊ,ㅊ@onset,3,2,todo,,,,
 art-c-ㅌ-onset,profile,초성 ㅌ,ㅌ@onset,3,2,todo,,,,
@@ -59,6 +70,7 @@ art-x-vowel_height-ㅣㅐ,contrast,ㅣ / ㅐ,ㅣ@nucleus ㅐ@nucleus,2,2,todo,,,
 art-x-vowel_height-ㅣㅔ,contrast,ㅣ / ㅔ,ㅣ@nucleus ㅔ@nucleus,2,2,todo,,,,diff_subtype=vowel_height
 art-x-vowel_rounding-ㅔㅚ,contrast,ㅔ / ㅚ,ㅔ@nucleus ㅚ@nucleus,2,2,todo,,,,diff_subtype=vowel_rounding
 art-x-vowel_rounding-ㅣㅟ,contrast,ㅣ / ㅟ,ㅣ@nucleus ㅟ@nucleus,2,2,todo,,,,diff_subtype=vowel_rounding
+art-del-onset-h,deletion,초성 ㅎ 생략 (규범 탈락과 구별),ㅎ@onset,2,2,todo,,,,"diff_subtype=onset_deletion; ㅎ 받침 뒤 모음 앞에서는 ㅎ을 발음하지 않는 것이 규범이므로, 오류인지 규범인지를 구별; related_rules=SPR-12-3-b1,SPR-12-4"
 art-p-glide_insertion_allowed,drill,'어'의 [여] 발음 허용 연습,,2,2,todo,,,,phenomena=glide_insertion_allowed
 art-p-h_deletion,drill,ㅎ을 발음하지 않음 연습,,2,2,todo,,,,phenomena=h_deletion
 art-p-liaison,drill,연음 연습,,2,2,todo,,,,phenomena=liaison

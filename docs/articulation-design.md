@@ -23,13 +23,17 @@
 
 ## 2. 무엇을 만드는가
 
-항목은 세 종류이고 [data/articulation/plan.csv](../data/articulation/plan.csv)에 97개로 정리했다 (`python scripts/plan_articulation.py`로 재생성).
+항목은 다섯 종류이고 [data/articulation/plan.csv](../data/articulation/plan.csv)에 109개로 정리했다 (`python scripts/plan_articulation.py`로 재생성).
 
 | 종류 | 청크 `chunk_role` | 내용 | 개수 |
 |---|---|---|---|
 | `profile` | `articulation` | 음소 하나의 조음 설명 (위치·방법·단서) | 46 (초성 18, 종성 7, 단모음 10, 이중 모음 11) |
-| `contrast` | `articulation` | 음소끼리 구별하는 방법 | 31 |
+| `contrast` | `articulation` | 음소끼리 구별하는 방법 (`diff_type = substitution`) | 31 |
+| `deletion` | `articulation` | 있어야 할 소리가 빠지는 오류 (`diff_type = deletion`) | 9 |
+| `insertion` | `articulation` | 없어야 할 소리가 끼어드는 오류 (`diff_type = insertion`) | 3 |
 | `drill` | `practice` | 음운 현상별 연습 활동 | 20 |
+
+생략·삽입 항목(12개)은 2026-11-13에 추가했다. 처음 계획에는 대치(`substitution`)만 있어서 `diff_type`의 나머지 두 값에 대한 근거가 비어 있었다.
 
 `contrast`의 31개는 자질표에서 기계적으로 뽑았다.
 
@@ -41,18 +45,51 @@
 | 받침 비음 | `nasality` | ㄱ/ㅇ, ㄷ/ㄴ, ㅂ/ㅁ (제18항의 결과 쌍) | 3 |
 | 모음 | `vowel_height` · `vowel_backness` · `vowel_rounding` | ㅣ/ㅔ, ㅡ/ㅓ, ㅡ/ㅜ 등 자질 하나만 다른 쌍 | 17 |
 
+### 2.0 생략·삽입 항목 12개
+
+구조(자리와 소리 부류)에서 기계적으로 나눈 목록이다. **어느 것이 청각장애 학습자에게 실제로 자주 일어나는지는 알지 못하며, 감수자가 정한다.**
+
+| 종류 | `id` | 내용 | `diff_subtype` |
+|---|---|---|---|
+| 생략 | `art-del-coda-nasal` | 받침 비음(ㄴ ㅁ ㅇ) 생략 | `coda_deletion` |
+| 생략 | `art-del-coda-stop` | 받침 ㄱ·ㄷ·ㅂ 생략 | `coda_deletion` |
+| 생략 | `art-del-coda-liquid` | 받침 ㄹ 생략 | `coda_deletion` |
+| 생략 | `art-del-coda-cluster` | 겹받침에서 소리를 잘못 남기거나 생략 | `coda_deletion` |
+| 생략 | `art-del-onset-stop` | 초성 파열음 생략 | `onset_deletion` |
+| 생략 | `art-del-onset-fric-affric` | 초성 마찰음·파찰음 생략 | `onset_deletion` |
+| 생략 | `art-del-onset-nasal-liquid` | 초성 ㄴ·ㅁ·ㄹ 생략 | `onset_deletion` |
+| 생략 | `art-del-onset-h` | 초성 ㅎ 생략 (규범 탈락과 구별) | `onset_deletion` |
+| 생략 | `art-del-glide` | 이중 모음의 활음(j, w) 생략 | `glide` |
+| 삽입 | `art-ins-vowel-coda` | 받침 뒤 모음 삽입 | `vowel_insertion` |
+| 삽입 | `art-ins-glide` | 활음 ㅣ 삽입 (규범 허용과 구별) | `consonant_insertion` |
+| 삽입 | `art-ins-n` | ㄴ 첨가 (규범과 과잉·누락 구별) | `consonant_insertion` |
+
+**생략·삽입이 규범에서 허용되거나 요구되는 경우가 있다.** 그래서 이 항목들은 "빠지면 틀림"이 아니라 **오류와 규범을 구별하는 것**이 핵심이고, 양식에 `norm_exceptions`(규범상 그렇게 소리 나는 경우)를 필수 필드로 두었다.
+
+| 항목 | 규범상 정상인 경우 |
+|---|---|
+| 초성 ㅎ 생략 | ㅎ 받침 뒤 모음으로 시작하는 어미·접미사 앞에서는 ㅎ을 발음하지 않음 (제12항 4, 낳은[나은]) |
+| 겹받침 | 어말·자음 앞에서는 한쪽만 발음 (제10·11항, 넋[넉]). 어느 쪽이 남는지는 단어마다 다름 |
+| 활음 삽입 | '되어, 피어'는 [되여, 피여]도 허용 (제22항) |
+| ㄴ 첨가 | 합성어·파생어의 일정한 환경에서는 첨가해야 함 (제29항). 6·25, 3·1절, 송별연, 등용문은 첨가하지 않음 |
+
+- 이 구별은 **규범 청크가 근거**다. 그러므로 질의 구성 단계에서 `rule_ids`가 넘어오면 규범 청크로, 그렇지 않으면 이 항목으로 가야 한다(스키마 6.3의 `error_origin` 분기와 연결).
+- 받침 뒤 모음 삽입은 연음(받침이 모음 앞에서 다음 음절로 넘어감)과 혼동되기 쉬워 항목에 구별을 적게 했다.
+- 음절 전체가 빠지거나 끼어드는 오류는 스키마에 유형이 없어 넣지 않았다. 필요한지는 감수자 의견과 판정 모델의 출력을 보고 정한다.
+
 ### 2.1 우선순위
 
-표준 발음법 청크에서 그 음소가 **대상 음소**로 몇 번 나오는지로 센다 (`spr_freq`). 4회 이상이면 1등급이다.
+표준 발음법 청크에서 그 음소가 **대상 음소**로 몇 번 나오는지로 센다 (`spr_freq`). 4회 이상이면 1등급이다. 생략·삽입은 관련 음운 현상의 규칙 수도 함께 보고 큰 쪽을 쓴다 (예: ㅎ 생략은 `h_deletion` 규칙 수).
 
-| 등급 | profile | contrast | drill | 합 |
-|---|---|---|---|---|
-| 1 | 18 | 13 | 7 | **38** |
-| 2 | 27 | 18 | 13 | 58 |
-| 3 | 1 | 0 | 0 | 1 |
+| 등급 | profile | contrast | deletion | insertion | drill | 합 |
+|---|---|---|---|---|---|---|
+| 1 | 18 | 13 | 8 | 2 | 7 | **48** |
+| 2 | 27 | 18 | 1 | 1 | 13 | 60 |
+| 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 
 - 1등급에는 된소리 ㄲ ㄸ ㅆ ㅉ(경음화), 받침 ㄴ ㅁ ㄹ ㄷ ㅂ(비음화·유음화), 평음·경음·격음 세트, 경음화·겹받침·ㄴ 첨가·이중 모음·비음화·유음화 연습이 들어간다.
 - **이 순위는 규범 쪽 빈도이지 청각장애 학습자의 실제 오류 빈도가 아니다.** 감수자가 첫 회의에서 조정한다. 조정 결과는 `plan.csv`의 `tier`에 반영한다.
+- 특히 생략·삽입 12개 중 10개가 1등급인데, 이는 규범의 대상 음소 빈도가 높기 때문이지 이 오류들이 실제로 많아서가 아니다. 감수자가 가장 먼저 걸러야 할 부분이다.
 
 ---
 
@@ -74,6 +111,8 @@
 
 - `profile`: `place`, `manner`, `phonation`, `position_note` (초성·종성 차이. 받침 ㄱㄷㅂ은 터지지 않는 소리)
 - `contrast`: `members`, `diff_subtypes`, `how_to_tell`, `minimal_pairs[]`
+- `deletion`: `missing`(빠지는 소리), `diff_subtypes`, `how_to_notice`(알아차리는 방법), `with_without_pairs[]`(있을 때·없을 때 낱말), `norm_exceptions[]`(규범상 그렇게 소리 나는 경우. 없으면 빈 배열)
+- `insertion`: `extra`(끼어드는 소리), 나머지는 `deletion`과 같다
 - `drill`: `phenomena`, `rule_ids`, `practice_type`, `steps[]`, `items[]`, `success_criterion`
 
 `drill`의 `items`는 **표준 발음법 원문의 예시를 재사용한다.** 예시는 고시 원문이라 이용조건 문제가 없고 `rule_id`로 규범 청크와 연결된다.
@@ -158,7 +197,7 @@ todo → draft → in_review → reviewed
 
 ### 7.1 시범 5개로 시작
 
-38개를 한꺼번에 시키지 않는다. 양식과 절차가 맞는지 보려고 먼저 5개를 감수한다.
+1등급 48개를 한꺼번에 시키지 않는다. 양식과 절차가 맞는지 보려고 먼저 5개를 감수한다.
 
 | # | 항목 | 고른 이유 |
 |---|---|---|

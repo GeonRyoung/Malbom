@@ -3,10 +3,12 @@
 입력  data/chunks/nikl-spr.jsonl  (표준 발음법 청크: 어떤 음소가 규칙에 얼마나 나오는지)
 출력  data/articulation/plan.csv   (작성할 항목 목록, 우선순위, 상태)
 
-항목은 세 종류다.
-  profile   음소 하나의 조음 설명 (chunk_role = articulation)
-  contrast  두 음소(또는 세 음소)를 구별하는 방법 (chunk_role = articulation)
-  drill     음운 현상별 연습 활동 (chunk_role = practice)
+항목은 다섯 종류다.
+  profile    음소 하나의 조음 설명 (chunk_role = articulation)
+  contrast   두 음소(또는 세 음소)를 구별하는 방법 (chunk_role = articulation)
+  deletion   있어야 할 소리가 빠지는 오류 (생략). diff_type = deletion (chunk_role = articulation)
+  insertion  없어야 할 소리가 끼어드는 오류 (삽입). diff_type = insertion (chunk_role = articulation)
+  drill      음운 현상별 연습 활동 (chunk_role = practice)
 
 우선순위는 표준 발음법 청크에서 그 음소가 '대상 음소'로 몇 번 나오는지로 센다.
 자주 나오는 음소일수록 설명 LLM이 근거를 찾을 일이 많다.
@@ -141,6 +143,50 @@ def main() -> int:
             note = "평가 범위 확인 필요(제16항)"
         add("drill", f"art-p-{p}", f"{name} 연습", [], phen_rules[p], f"phenomena={p}; {note}".strip("; "))
 
+    # 4. deletion / insertion: 목표 음소가 빠지거나 없는 소리가 끼어드는 오류 (docs/metadata-schema.md 6.1, 6.2)
+    #    구조(자리·소리 부류)에서 기계적으로 나눈 목록이다. 어느 것이 실제로 자주 일어나는지는 감수자가 정한다.
+    #    일부는 규범상 '소리 나지 않는 것이 맞는' 경우가 있어(ㅎ 탈락, 겹받침 등) 오류인지 규범인지의 구별이 항목의 핵심이다.
+    def related(*phens: str) -> int:
+        return max((phen_rules[p] for p in phens), default=0)
+
+    def add_dev(kind, ident, label, phonemes, subtype, rules, note, extra=0):
+        pri = max([freq[p] for p in phonemes] + [extra])
+        add(kind, ident, label, phonemes, pri, f"diff_subtype={subtype}; {note}; related_rules={rules}")
+
+    DEL = [
+        ("art-del-coda-nasal", "받침 비음(ㄴ ㅁ ㅇ) 생략", ["ㄴ@coda", "ㅁ@coda", "ㅇ@coda"], "coda_deletion", "SPR-8,SPR-18",
+         "받침이 있어야 하는데 빠짐. 코로 숨이 나가는 소리가 빠지는지가 단서", 0),
+        ("art-del-coda-stop", "받침 ㄱ·ㄷ·ㅂ 생략", ["ㄱ@coda", "ㄷ@coda", "ㅂ@coda"], "coda_deletion", "SPR-8,SPR-9,SPR-23",
+         "불파음 받침이 빠짐. 받침 뒤 소리가 된소리가 되는 것(경음화)과 함께 나타남", 0),
+        ("art-del-coda-liquid", "받침 ㄹ 생략", ["ㄹ@coda"], "coda_deletion", "SPR-8,SPR-20-1",
+         "ㄹ 받침이 빠짐", 0),
+        ("art-del-coda-cluster", "겹받침에서 소리를 잘못 남김·생략", ["ㄱ@coda", "ㄴ@coda", "ㄹ@coda", "ㅁ@coda", "ㅂ@coda"], "coda_deletion",
+         "SPR-10,SPR-11,SPR-14", "겹받침은 규범상 한쪽만 발음하므로 오류와 규범을 구별해야 함. 어느 쪽이 남는지는 단어마다 다름(lexical)",
+         related("cluster_simplification")),
+        ("art-del-onset-stop", "초성 파열음 생략", [f"{c}@onset" for c in "ㄱㄲㅋㄷㄸㅌㅂㅃㅍ"], "onset_deletion", "-",
+         "초성 자음이 빠져 모음으로 시작", 0),
+        ("art-del-onset-fric-affric", "초성 마찰음·파찰음 생략", [f"{c}@onset" for c in "ㅅㅆㅈㅉㅊ"], "onset_deletion", "SPR-23~28",
+         "경음화로 나는 ㅆ ㅉ가 빠지는 경우 포함", 0),
+        ("art-del-onset-nasal-liquid", "초성 ㄴ·ㅁ·ㄹ 생략", ["ㄴ@onset", "ㅁ@onset", "ㄹ@onset"], "onset_deletion", "SPR-19,SPR-20-2,SPR-29",
+         "ㄴ 첨가·유음화에서 나는 ㄴ·ㄹ이 빠지는 경우 포함", 0),
+        ("art-del-onset-h", "초성 ㅎ 생략 (규범 탈락과 구별)", ["ㅎ@onset"], "onset_deletion", "SPR-12-3-b1,SPR-12-4",
+         "ㅎ 받침 뒤 모음 앞에서는 ㅎ을 발음하지 않는 것이 규범이므로, 오류인지 규범인지를 구별", related("h_deletion")),
+        ("art-del-glide", "이중 모음의 활음(j, w) 생략", [f"{c}@nucleus" for c in "ㅑㅕㅛㅠㅘㅝ"], "glide", "SPR-5",
+         "ㅑ→ㅏ, ㅘ→ㅏ처럼 활음이 빠짐. 규범상 ㅢ·ㅖ·져쪄쳐 등은 따로 정해져 있음", related("vowel_diphthong")),
+    ]
+    INS = [
+        ("art-ins-vowel-coda", "받침 뒤 모음 삽입", ["ㄱ@coda", "ㄷ@coda", "ㅂ@coda", "ㄴ@coda", "ㅁ@coda", "ㅇ@coda", "ㄹ@coda"], "vowel_insertion", "SPR-8,SPR-13",
+         "받침 뒤에 ㅡ 같은 모음이 덧붙음. 연음(모음 앞에서 받침이 다음 음절로 넘어감)과 구별", 0),
+        ("art-ins-glide", "활음 ㅣ(j) 삽입 (규범 허용과 구별)", ["ㅓ@nucleus", "ㅕ@nucleus"], "consonant_insertion", "SPR-22",
+         "'되어→[되여]'처럼 규범이 허용하는 경우와 허용하지 않는 경우를 구별", related("glide_insertion_allowed")),
+        ("art-ins-n", "ㄴ 첨가 (규범과 과잉·누락 구별)", ["ㄴ@onset", "ㄹ@onset"], "consonant_insertion", "SPR-29,SPR-30-3",
+         "첨가해야 할 환경에서 누락하는 것과 첨가하면 안 되는 단어에서 첨가하는 것(6·25, 등용문 등)을 모두 다룸", related("n_insertion")),
+    ]
+    for ident, label, ph, sub, rules, note, extra in DEL:
+        add_dev("deletion", ident, label, ph, sub, rules, note, extra)
+    for ident, label, ph, sub, rules, note, extra in INS:
+        add_dev("insertion", ident, label, ph, sub, rules, note, extra)
+
     # 우선순위 등급: 빈도 상위 → 1, 중간 → 2, 0 → 3
     nonzero = sorted({r["spr_freq"] for r in rows if r["spr_freq"] > 0}, reverse=True)
     for r in rows:
@@ -157,7 +203,7 @@ def main() -> int:
     # 요약
     print(f"항목 {len(rows)}개 → {OUT.relative_to(ROOT)}")
     by = Counter((r["kind"], r["tier"]) for r in rows)
-    for kind in ("profile", "contrast", "drill"):
+    for kind in ("profile", "contrast", "deletion", "insertion", "drill"):
         print(kind, {t: by[(kind, t)] for t in (1, 2, 3)}, "합", sum(by[(kind, t)] for t in (1, 2, 3)))
     print("tier 합", {t: sum(v for (k, tt), v in by.items() if tt == t) for t in (1, 2, 3)})
     ids = [r["id"] for r in rows]

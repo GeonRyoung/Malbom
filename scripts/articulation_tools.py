@@ -32,10 +32,14 @@ MODALITIES = {"visual_lip", "visual_tongue", "tactile_vibration", "tactile_airfl
 BASIS_TYPES = {"phonetics_table", "expert_practice", "reference"}
 AUDIENCE = {"early_childhood", "elementary", "secondary", "adult", "all"}
 UNIT = {"phoneme", "syllable", "word", "sentence"}
-KINDS = {"profile", "contrast", "drill"}
+KINDS = {"profile", "contrast", "drill", "deletion", "insertion"}
+KIND_KO = {"profile": "조음 설명", "contrast": "음소 구별", "drill": "연습 활동", "deletion": "생략 오류", "insertion": "삽입 오류"}
+DEV_SUBTYPES = {"deletion": {"coda_deletion", "onset_deletion", "glide"},
+                "insertion": {"vowel_insertion", "consonant_insertion"}}
 STATUS = {"draft", "in_review", "revise", "reviewed", "rejected"}
 PRACTICE = {"articulation_placement", "minimal_pair", "syllable_drill", "word_drill", "sentence_drill", "rule_explanation"}
 DIFF = {"phonation", "place", "manner", "nasality", "vowel_height", "vowel_backness", "vowel_rounding"}
+DEV_FIELD = {"deletion": "missing", "insertion": "extra"}  # 빠지는 소리 / 끼어드는 소리를 설명하는 필드
 REQUIRED = ["id", "kind", "target_phonemes", "summary", "description", "cues", "self_check", "cautions", "basis",
             "audience", "unit_level", "error_origins", "open_questions", "review"]
 MAX_SUMMARY = 40  # 글자 (공백 포함). 한국어 한 줄 요약
@@ -196,6 +200,30 @@ def validate() -> int:
             for mp in ct.get("minimal_pairs", []):
                 if mp["a"] == mp["b"]:
                     err(f"최소대립쌍의 두 낱말이 같음: {mp['a']}")
+        if e["kind"] in DEV_SUBTYPES:
+            k = e["kind"]
+            blk = e.get(k)
+            if not blk:
+                err(f"{k} 블록 없음")
+                continue
+            for f in (DEV_FIELD[k], "how_to_notice"):
+                if not blk.get(f):
+                    err(f"{k}.{f} 없음")
+            if not blk.get("diff_subtypes"):
+                err(f"{k}.diff_subtypes 없음")
+            for d in blk.get("diff_subtypes", []):
+                if d not in DEV_SUBTYPES[k]:
+                    err(f"{k}.diff_subtypes: {d} (허용: {sorted(DEV_SUBTYPES[k])})")
+            m = re.search(r"diff_subtype=(\w+)", row["note"]) if row else None
+            if m and m.group(1) not in blk.get("diff_subtypes", []):
+                err(f"{k}.diff_subtypes {blk.get('diff_subtypes')} 에 계획표의 {m.group(1)} 가 없음")
+            if "norm_exceptions" not in blk:
+                err(f"{k}.norm_exceptions 없음 (규범상 그렇게 소리 나는 경우가 없으면 빈 배열로 둔다)")
+            if not blk.get("with_without_pairs"):
+                err(f"{k}.with_without_pairs 없음")
+            for p in blk.get("with_without_pairs", []):
+                if p["with"] == p["without"]:
+                    err(f"with/without 낱말이 같음: {p['with']}")
         if e["kind"] == "drill":
             dr = e.get("drill")
             if not dr:
@@ -264,7 +292,7 @@ def sheet() -> int:
     for _, e in load_entries():
         row = plan[e["id"]]
         L += ["---", "", f"## {row['label']}  (`{e['id']}`)", "",
-              f"- 종류: {'조음 설명' if e['kind']=='profile' else '음소 구별' if e['kind']=='contrast' else '연습 활동'}"
+              f"- 종류: {KIND_KO[e['kind']]}"
               f"  /  우선순위 {row['tier']}등급  /  대상 {', '.join(e['audience'])}  /  단위 {e['unit_level']}",
               f"- 작성: {'AI 보조 초안' if e['review']['drafted_by']=='ai_assisted' else '사람'}  /  상태: {e['review']['status']}", "",
               f"**요약**: {e['summary']}", "", "### 본문 (학습자에게 보여 줄 내용)", "", e["description"], ""]
@@ -272,6 +300,14 @@ def sheet() -> int:
             ct = e["contrast"]
             L += [f"**구별하는 방법**: {ct['how_to_tell']}", "", "**연습 낱말(최소대립쌍)**: "
                   + ", ".join(f"{p['a']} / {p['b']} ({p['contrast']})" for p in ct["minimal_pairs"]), ""]
+        if e["kind"] in DEV_SUBTYPES:
+            k = e["kind"]
+            blk = e[k]
+            L += [f"**{'빠지는 소리' if k == 'deletion' else '끼어드는 소리'}**: {blk[DEV_FIELD[k]]}", "",
+                  f"**알아차리는 방법**: {blk['how_to_notice']}", "",
+                  "**있을 때 / 없을 때 낱말**: " + ", ".join(f"{p['with']} / {p['without']} ({p['note']})" for p in blk["with_without_pairs"]), ""]
+            if blk["norm_exceptions"]:
+                L += ["**규범상 그렇게 소리 나는 경우 (오류가 아님)**", ""] + [f"- {x}" for x in blk["norm_exceptions"]] + [""]
         if e["kind"] == "drill":
             dr = e["drill"]
             L += ["**연습 순서**", ""] + [f"- {s}" for s in dr["steps"]] + [""]
