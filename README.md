@@ -22,6 +22,7 @@
 | 조음 설명·연습법 | 계획 109개(음소 설명 46, 구별 31, 생략 9, 삽입 3, 연습 20), 시범 초안 5개 (모두 `draft`, 감수 전) |
 | 이용조건 기관 확인 | 문의문 초안 완료, 미발송 |
 | 감수자 섭외 | 계획 완료, 미착수 |
+| 평가용 질의셋 | 합성 842개 생성 (실제 질의·전문가 라벨은 없음) |
 | 검색·색인 모듈 | 미구현 |
 
 ## 구조
@@ -32,6 +33,7 @@ docs/
   spr-mapping.md           표준 발음법 항별 규칙 ID 대응표
   source-survey.md         출처별 이용조건과 후보 자료 조사
   articulation-design.md   조음 자료(자체 작성) 설계와 감수 절차
+  eval-design.md           검색 평가 설계와 합성 질의셋의 한계
   reviewer-recruitment.md  감수자 섭외 계획
   license-inquiry.md       기관 이용조건 확인 문의 계획·초안
   pilot-review-sheet.md    시범 5개 항목의 감수자용 시트 (자동 생성)
@@ -40,12 +42,14 @@ data/
   rules/                   규칙별 적용 환경
   chunks/                  생성된 청크 (jsonl)
   articulation/            조음 자료 계획·양식·시범 항목
+  eval/                    검색 평가용 합성 질의셋 (queries.jsonl)
   sources.json             출처 레지스트리 (이용조건, 해시)
 scripts/
   verify_spr_mapping.py    대응표를 원문과 대조
   build_spr_chunks.py      표준 발음법 청크 생성
   plan_articulation.py     조음 자료 작성 계획표 생성
   articulation_tools.py    조음 항목 검증, 감수자용 시트 생성
+  build_eval_queries.py    평가용 합성 질의셋 생성
 ```
 
 ## 실행
@@ -58,6 +62,7 @@ python scripts/build_spr_chunks.py        # 청크 생성
 python scripts/plan_articulation.py       # 조음 자료 계획표
 python scripts/articulation_tools.py validate   # 조음 항목 검증
 python scripts/articulation_tools.py sheet      # 감수자용 시트 생성
+python scripts/build_eval_queries.py            # 평가용 합성 질의셋 생성
 ```
 
 위 스크립트는 `data/raw/`나 `data/extracted/` 없이 동작합니다.
