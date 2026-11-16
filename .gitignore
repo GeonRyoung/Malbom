@@ -16,3 +16,6 @@ __pycache__/
 .env.*
 .DS_Store
 Thumbs.db
+
+# 기관 문의문 내보내기(이름·연락처를 채운 사본이 올라가지 않게)
+outbox/

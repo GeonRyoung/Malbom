@@ -135,6 +135,7 @@ scripts/
   verify_ncic_excerpts.py  고시 발췌를 원본 PDF 텍스트와 글자 단위로 대조
   check_all.py             데이터베이스 통합 점검 (원문 해시, 대응표, 재현성, 청크, 조음 항목, 출처, 색인 가능 여부)
   persona_tools.py         페르소나 프롬프트 생성, 응답 점검, 점검 규칙 자체 시험
+  export_inquiries.py      기관 문의문을 이메일 붙여 넣기용 텍스트로 내보냄 (outbox/, git 제외)
 ```
 
 ## 실행
