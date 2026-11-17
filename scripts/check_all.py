@@ -69,6 +69,23 @@ def regen(group: str, name: str, script: str, files: list[Path]) -> None:
         f"{last}" if rc == 0 and same else ("스크립트 실패: " + last if rc != 0 else "다시 생성하면 저장된 파일과 달라짐 (파일은 원상 복구함)"))
 
 
+# reviewed 로 바꾸는 데 필요한 승인 인원: 해당 분야 전문가 1인 (docs/metadata-schema.md 3.1-1, 팀 결정 2026-11-17)
+REVIEW_MIN = 1
+
+
+def review_shortfall(chunks: list[dict]) -> list[str]:
+    """reviewed 인데 승인한 검수자가 요건보다 적은 청크의 id 를 돌려준다."""
+    short = []
+    for c in chunks:
+        if c.get("review_status") != "reviewed":
+            continue
+        by = c.get("reviewed_by")
+        who = {by} if isinstance(by, str) and by else set(by) if isinstance(by, list) else set()
+        if len(who) < REVIEW_MIN:
+            short.append(f"{c['chunk_id']}(승인 {len(who)}/{REVIEW_MIN})")
+    return short
+
+
 def main() -> int:
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     src = json.loads(SOURCES.read_text(encoding="utf-8"))
@@ -131,6 +148,11 @@ def main() -> int:
     rec("4 청크", "예시가 없는 규범 청크", None if no_ex else True, f"{len(no_ex)}개: {no_ex}" if no_ex else "")
     no_cond = [c["chunk_id"] for c in rule_chunks if not c["conditions"] and not c["exceptions"]]
     rec("4 청크", "적용 조건이 없는 청크 (총칙·목록·음의 길이)", None if no_cond else True, f"{len(no_cond)}개: {no_cond}" if no_cond else "")
+
+    short = review_shortfall(chunks)
+    n_rev = sum(c.get("review_status") == "reviewed" for c in chunks)
+    rec("4 청크", "reviewed 청크에 승인한 전문가가 있음 (1인 이상)", not short,
+        f"reviewed {n_rev}개, 승인 요건 충족" if not short else f"요건 미달: {short[:5]}")
 
     # 5. 조음 항목
     rc, last = run("articulation_tools.py", "validate")
