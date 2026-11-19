@@ -11,7 +11,8 @@ outbox/contact.json 형식 (UTF-8):
   {"project": "프로젝트 이름", "name": "담당자 이름", "signature": "성함 / 소속 / 연락처"}
 
 문의문과 함께 국어음운론 검수 요청서(docs/phonology-review-brief.md)도 같은 방식으로
-outbox/phonology-review-request.md 로 내보낸다.
+outbox/phonology-review-request.md 로 내보낸다. 먼저 보내는 짧은 1차 요청서(docs/phonology-review-brief-1st.md)는
+outbox/phonology-review-request-1st.md 로 내보낸다.
 
 사용: python scripts/export_inquiries.py
 """
@@ -23,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "license-inquiry.md"
 BRIEF = ROOT / "docs" / "phonology-review-brief.md"
+BRIEF_1ST = ROOT / "docs" / "phonology-review-brief-1st.md"
 OUT = ROOT / "outbox"
 CONTACT = OUT / "contact.json"
 PLACEHOLDERS = {
@@ -96,6 +98,7 @@ def main() -> int:
     pending = 0
     outputs = [(name, to_plain(section_body(text, header))) for header, name in SECTIONS]
     outputs.append(("phonology-review-request.md", BRIEF.read_text(encoding="utf-8")))
+    outputs.append(("phonology-review-request-1st.md", BRIEF_1ST.read_text(encoding="utf-8")))
     for name, body in outputs:
         body = fill(body, contact)
         (OUT / name).write_text(body, encoding="utf-8", newline="\n")

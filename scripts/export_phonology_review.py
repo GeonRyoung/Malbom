@@ -5,6 +5,8 @@
   2 자질표    자음 19개·단모음 10개의 조음 자질
   3 질문      검수자께 드리는 질문
   4 시범항목  조음 시범 항목의 최소대립쌍과 음성학적 설명
+  1차 규칙·질문  전체를 한꺼번에 맡기지 않고 먼저 보내는 최소 묶음: 허용 발음이 있는 규칙 행과 질문 1~3
+                 (시트 1의 '검수 순서' 열이 1차인 행. docs/review-package.md 3장)
 
 시트의 요약·태그·적용 환경은 **프로젝트가 조문을 읽고 작성한 것**이며 전문가 검수 전이다. 원문(조문)은 넣지 않는다.
 outbox/ 는 .gitignore 대상이다. 문구를 고칠 때는 이 스크립트를 고치고 다시 실행한다.
@@ -124,6 +126,11 @@ def write(name, header, rows):
     print(f"{name}: {len(rows)}행")
 
 
+FIRST_ROUND = "1차"   # 허용 발음이 있는 규칙. 판정에서 오류로 처리하면 안 되므로 가장 먼저 확인받는다
+LATER_ROUND = "2차"   # 나머지. 검색 필터(경로 B)를 쓰기 전에 확인받는다 (docs/review-package.md 3장)
+FIRST_ROUND_QUESTIONS = 3  # 1차 묶음의 질문은 QUESTIONS 의 앞 3개(ㅐ/ㅔ 방침, 근거 확인, 허용 발음)
+
+
 def sheet_rules():
     chunks = jl(CHUNKS)
     no_cond = json.loads(CONDS.read_text(encoding="utf-8"))["no_conditions"]
@@ -137,6 +144,7 @@ def sheet_rules():
             ex = ", ".join(f"{e['spelling']}[{'/'.join(e['pronunciations'])}]" if any(e["pronunciations"]) else e["spelling"]
                            for e in exs)
             rows.append([
+                FIRST_ROUND if r.get("variant") in ("variants", "disallowed") else LATER_ROUND,
                 ch["cite_label"].replace("표준 발음법 ", ""), rid, r["where"], r["summary"],
                 VARIANT.get(r.get("variant"), r.get("variant")),
                 "; ".join(f"{p} ({PHENOMENON.get(p, '')})" for p in r["phenomena"]),
@@ -148,7 +156,7 @@ def sheet_rules():
 def main():
     rows = sheet_rules()
     write("phonology-1-규칙.csv",
-          ["항", "규칙 ID", "위치", "프로젝트가 정리한 요약", "발음 유형", "음운 현상 태그(영문 + 임의 풀이)",
+          ["검수 순서", "항", "규칙 ID", "위치", "프로젝트가 정리한 요약", "발음 유형", "음운 현상 태그(영문 + 임의 풀이)",
            "판정에 필요한 정보", "적용 환경(프로젝트가 작성)", "원문 예시(최대 6)",
            "[기입] 적용 환경 정확성 (맞음/수정/모름)", "[기입] 현상 태그 적절성 (맞음/수정/모름)",
            "[기입] 필요한 정보 분류 (맞음/수정/모름)", "[기입] 의견·수정 제안"], rows)
@@ -177,6 +185,15 @@ def main():
                           "실재하는 낱말이고 해당 소리만 다른 쌍인가 (사전 미확인)", "", ""])
     write("phonology-4-시범항목.csv",
           ["항목 ID", "구분", "내용", "확인 요청", "[기입] 맞음/수정/모름", "[기입] 의견"], items)
+    # 1차 묶음: 허용 발음이 있는 규칙만, 질문 1~3만. 시트 1·3에서 뽑은 것이라 내용이 어긋나지 않는다.
+    first = [r for r in rows if r[0] == FIRST_ROUND]
+    write("phonology-1차-규칙.csv",
+          ["항", "규칙 ID", "위치", "프로젝트가 정리한 요약", "발음 유형", "적용 환경(프로젝트가 작성)", "원문 예시(최대 6)",
+           "[기입] 허용 발음 표시 (맞음/수정/모름)", "[기입] 의견·수정 제안"],
+          [[r[1], r[2], r[3], r[4], r[5], r[8], r[9], "", ""] for r in first])
+    write("phonology-1차-질문.csv", ["번호", "구분", "질문", "배경", "관련 시트", "[기입] 답변"],
+          [[i, a, b.replace("시트 1", "규칙 시트"), c, "규칙 시트" if d == "시트 1" else d, ""]
+           for i, (a, b, c, d) in enumerate(QUESTIONS[:FIRST_ROUND_QUESTIONS], 1)])
     print(f"→ {OUT}")
     return 0
 

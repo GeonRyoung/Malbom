@@ -122,6 +122,8 @@ docs/
   integration-design.md    음성 판단 모델(Malbom-ai)과 RAG·설명 LLM 연동 설계 (역할 분담, 인터페이스)
   source-candidates.md     부족한 자료를 보충할 후보 출처 조사표 (이용조건 확인 상태, 다음 행동)
   phonology-review-brief.md  국어음운론 전문가 검수 요청서 (검수 범위, 자료, 읽는 법)
+  phonology-review-brief-1st.md  같은 전문가께 먼저 보내는 짧은 1차 요청서 (허용 발음·ㅐ/ㅔ 방침만)
+  review-package.md          검수 자료 분량과 줄인 검수 순서(1차·2차·3차)
 data/
   source/                  표준 발음법 조문 (해설 제외), 교육과정 고시 발췌
   rules/                   규칙별 적용 환경
@@ -144,7 +146,7 @@ scripts/
   evidence.py              규칙 ID 직접 조회로 근거 묶음 만들기. 필드 규칙·출처 정책 규칙 강제와 자체 시험 (bundle, selftest)
   persona_tools.py         페르소나 프롬프트 생성, 응답 점검, 점검 규칙 자체 시험
   export_inquiries.py      기관 문의문과 국어음운론 검수 요청서를 붙여 넣기용으로 내보냄. 이름·연락처는 outbox/contact.json 에서 채움 (outbox/, git 제외)
-  export_phonology_review.py  국어음운론 검수용 시트(규칙·자질표·질문·시범 항목)를 CSV로 내보냄 (outbox/, git 제외)
+  export_phonology_review.py  국어음운론 검수용 시트(규칙·자질표·질문·시범 항목, 1차 묶음)를 CSV로 내보냄 (outbox/, git 제외)
 ```
 
 ## 실행
