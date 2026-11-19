@@ -34,6 +34,15 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_from: str | None = None
+    malbom_analysis_ai_url: str | None = None
+    malbom_analysis_token: SecretStr | None = Field(default=None, min_length=32)
+
+    @field_validator("malbom_analysis_ai_url")
+    @classmethod
+    def analysis_url(cls, value):
+        if value:
+            cls.explicit_origins([value])
+        return value
 
     @field_validator("allowed_origins", "content_image_hosts", mode="before")
     @classmethod

@@ -14839,6 +14839,880 @@
           }
         ]
       }
+    },
+    "/api/v1/practice-sessions/{sessionId}/phoneme-reviews": {
+      "post": {
+        "summary": "Create Review",
+        "operationId": "createPhonemeReview",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Sessionid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTHENTICATION_REQUIRED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "const": "Session"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "AUTHENTICATION_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_FAILED, POLICY_CONSENT_REQUIRED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "CSRF_FAILED",
+                            "POLICY_CONSENT_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "code": {
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 429
+                        },
+                        "code": {
+                          "enum": [
+                            "RATE_LIMITED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 500
+                        },
+                        "code": {
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "SERVICE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SESSION_NOT_ACTIVE, ATTEMPT_LIMIT_REACHED, IDEMPOTENCY_KEY_REUSED, IDEMPOTENCY_IN_PROGRESS",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "SESSION_NOT_ACTIVE",
+                            "ATTEMPT_LIMIT_REACHED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA_TYPE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-audience": "member"
+      }
+    },
+    "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/phoneme-review": {
+      "get": {
+        "summary": "Get Review",
+        "operationId": "getPhonemeReview",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Sessionid"
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Attemptid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTHENTICATION_REQUIRED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "const": "Session"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "AUTHENTICATION_REQUIRED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "code": {
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 429
+                        },
+                        "code": {
+                          "enum": [
+                            "RATE_LIMITED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 500
+                        },
+                        "code": {
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "SERVICE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-audience": "member"
+      }
     }
   },
   "components": {
@@ -16823,6 +17697,1003 @@
         ],
         "title": "AdminContentList",
         "type": "object"
+      },
+      "Observation": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$",
+            "title": "Token"
+          },
+          "startMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 300000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startms"
+          },
+          "endMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 300000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endms"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "Observation"
+      },
+      "PairContext": {
+        "properties": {
+          "word": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Word"
+          },
+          "wordIndex": {
+            "type": "integer",
+            "maximum": 199.0,
+            "minimum": 0.0,
+            "title": "Wordindex"
+          },
+          "charIndex": {
+            "type": "integer",
+            "maximum": 199.0,
+            "minimum": 0.0,
+            "title": "Charindex"
+          },
+          "syllableIndex": {
+            "type": "integer",
+            "maximum": 199.0,
+            "minimum": 0.0,
+            "title": "Syllableindex"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "onset",
+              "vowel",
+              "coda"
+            ],
+            "title": "Slot"
+          },
+          "previousWord": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousword"
+          },
+          "nextWord": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextword"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "word",
+          "wordIndex",
+          "charIndex",
+          "syllableIndex",
+          "slot",
+          "previousWord",
+          "nextWord"
+        ],
+        "title": "PairContext"
+      },
+      "PairEvidence": {
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Evidenceid"
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Ruleid"
+          },
+          "citeLabel": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Citelabel"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^https://korean\\.go\\.kr/kornorms/",
+            "title": "Url"
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Quote"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "reviewed"
+            ],
+            "title": "Reviewstatus"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "exact_word_position",
+              "phoneme_context"
+            ],
+            "title": "Scope"
+          },
+          "sourceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceid"
+          },
+          "sourceChunkId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcechunkid"
+          },
+          "sourceTextSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcetextsha256"
+          },
+          "textKind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "source_summary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Textkind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidenceId",
+          "ruleId",
+          "citeLabel",
+          "url",
+          "quote",
+          "reviewStatus",
+          "scope"
+        ],
+        "title": "PairEvidence"
+      },
+      "PairInput": {
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modelversion"
+          },
+          "practiceDurationMs": {
+            "type": "integer",
+            "maximum": 300000.0,
+            "minimum": 1000.0,
+            "title": "Practicedurationms"
+          },
+          "speechMode": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "free"
+            ],
+            "title": "Speechmode",
+            "default": "practice"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          },
+          "referenceSource": {
+            "type": "string",
+            "enum": [
+              "provided",
+              "confirmed_transcript",
+              "asr_hypothesis",
+              "none"
+            ],
+            "title": "Referencesource",
+            "default": "provided"
+          },
+          "referencePhones": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+                },
+                "type": "array",
+                "maxItems": 512,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencephones"
+          },
+          "referenceContexts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PhoneticContext"
+                },
+                "type": "array",
+                "maxItems": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencecontexts"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "maxItems": 512,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelVersion",
+          "practiceDurationMs",
+          "observations"
+        ],
+        "title": "PairInput"
+      },
+      "PairReport": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2"
+            ],
+            "title": "Schemaversion"
+          },
+          "referenceSource": {
+            "type": "string",
+            "enum": [
+              "provided",
+              "confirmed_transcript",
+              "asr_hypothesis",
+              "none"
+            ],
+            "title": "Referencesource",
+            "default": "provided"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Text"
+          },
+          "referenceText": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Referencetext"
+          },
+          "modelVersion": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Modelversion"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairResult"
+            },
+            "type": "array",
+            "maxItems": 1024,
+            "minItems": 1,
+            "title": "Pairs"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/PairEvidence"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "title": "Evidence"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 1024.0,
+              "minimum": 0.0
+            },
+            "propertyNames": {
+              "enum": [
+                "target_match",
+                "context_allowed",
+                "practice_candidate",
+                "deferred"
+              ]
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "experimental": {
+            "type": "boolean",
+            "title": "Experimental"
+          },
+          "notice": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Notice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "text",
+          "referenceText",
+          "modelVersion",
+          "pairs",
+          "evidence",
+          "counts",
+          "experimental",
+          "notice"
+        ],
+        "title": "PairReport"
+      },
+      "PairResult": {
+        "properties": {
+          "pairId": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]{0,3}$",
+            "title": "Pairid"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "targetIndex": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 511.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetindex"
+          },
+          "observedIndex": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 511.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observedindex"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "match",
+              "substitution",
+              "insertion",
+              "deletion"
+            ],
+            "title": "Operation"
+          },
+          "previousTarget": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previoustarget"
+          },
+          "nextTarget": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nexttarget"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phoneticContext": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneticContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pairKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pairkey"
+          },
+          "reasonCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoncode"
+          },
+          "missingConditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Missingconditions"
+          },
+          "knowledge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairKnowledge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 300000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startms"
+          },
+          "endMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 300000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endms"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "target_match",
+              "context_allowed",
+              "practice_candidate",
+              "deferred"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Evidenceids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pairId",
+          "target",
+          "observed",
+          "targetIndex",
+          "observedIndex",
+          "operation",
+          "previousTarget",
+          "nextTarget",
+          "context",
+          "startMs",
+          "endMs",
+          "confidence",
+          "uncertain",
+          "decision",
+          "reason",
+          "evidenceIds"
+        ],
+        "title": "PairResult"
+      },
+      "ReviewOutput": {
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/PracticeAttemptOutput"
+          },
+          "report": {
+            "$ref": "#/components/schemas/PairReport"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "report"
+        ],
+        "title": "ReviewOutput"
+      },
+      "PhoneticContext": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "onset",
+              "vowel",
+              "coda"
+            ],
+            "title": "Slot"
+          },
+          "left": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left"
+          },
+          "right": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right"
+          },
+          "leftBoundary": {
+            "type": "string",
+            "enum": [
+              "same_syllable",
+              "syllable",
+              "word",
+              "pause",
+              "unknown"
+            ],
+            "title": "Leftboundary",
+            "default": "unknown"
+          },
+          "rightBoundary": {
+            "type": "string",
+            "enum": [
+              "same_syllable",
+              "syllable",
+              "word",
+              "pause",
+              "unknown"
+            ],
+            "title": "Rightboundary",
+            "default": "unknown"
+          },
+          "onset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onset",
+            "default": "unknown"
+          },
+          "syllablePosition": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "noninitial",
+              "unknown"
+            ],
+            "title": "Syllableposition",
+            "default": "unknown"
+          },
+          "facts": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "verb_inflection",
+                "nasal_left_confirmed",
+                "lateralization_no_exception",
+                "single_coda_grammatical_liaison",
+                "possessive_particle_ui",
+                "non_particle_ui",
+                "underlying_coda_d",
+                "underlying_coda_t",
+                "particle_or_suffix_i",
+                "lexical_liaison_no_exception",
+                "ending_eo_after_i_oe",
+                "io_anio_ending",
+                "stem_ending_not_passive_causative",
+                "stem_cluster_lb_lt",
+                "sino_korean_non_reduplicated",
+                "adnominal_l_continuous",
+                "ending_l_initial",
+                "compound_saisiot_function"
+              ]
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Facts"
+          },
+          "reliable": {
+            "type": "boolean",
+            "title": "Reliable",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slot"
+        ],
+        "title": "PhoneticContext"
+      },
+      "PairConditionCheck": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Expected"
+          },
+          "actual": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Actual"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "missing",
+              "not_met"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "expected",
+          "actual",
+          "status"
+        ],
+        "title": "PairConditionCheck"
+      },
+      "PairKnowledge": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "applicable",
+              "conditions_missing",
+              "context_mismatch",
+              "source_unreviewed",
+              "no_evidence",
+              "sequence_required"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Version"
+          },
+          "ruleMatches": {
+            "items": {
+              "$ref": "#/components/schemas/PairRuleMatch"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Rulematches"
+          },
+          "unimplementedRuleIds": {
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "type": "array",
+            "maxItems": 80,
+            "title": "Unimplementedruleids"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "ruleMatches",
+          "unimplementedRuleIds",
+          "note"
+        ],
+        "title": "PairKnowledge"
+      },
+      "PairRuleMatch": {
+        "properties": {
+          "conditionId": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Conditionid"
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Ruleid"
+          },
+          "evidenceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidenceid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applicable",
+              "conditions_missing",
+              "context_mismatch",
+              "source_unreviewed"
+            ],
+            "title": "Status"
+          },
+          "expectedPhones": {
+            "items": {
+              "type": "string",
+              "pattern": "^(k0|kk|nn|t0|tt|rr|mm|p0|pp|s0|ss|c0|cc|ch|kh|th|ph|h0|aa|qq|ya|yq|vv|ee|yv|ye|oo|wa|wq|wo|yo|uu|wv|we|wi|yu|xx|xi|ii|kf|nf|tf|ll|mf|pf|ng)$"
+            },
+            "type": "array",
+            "maxItems": 46,
+            "minItems": 1,
+            "title": "Expectedphones"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "different",
+              "not_evaluated"
+            ],
+            "title": "Outcome"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PairConditionCheck"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conditionId",
+          "ruleId",
+          "status",
+          "expectedPhones",
+          "outcome",
+          "checks"
+        ],
+        "title": "PairRuleMatch"
       }
     },
     "securitySchemes": {

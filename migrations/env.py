@@ -1,6 +1,13 @@
 from alembic import context
 
-from app.db import attempt, auth, content, practice, registration  # noqa: F401
+from app.db import (  # noqa: F401
+    attempt,
+    auth,
+    content,
+    phoneme_review,  # noqa: F401
+    practice,
+    registration,
+)
 from app.db.base import Base
 from app.db.engine import get_engine
 
