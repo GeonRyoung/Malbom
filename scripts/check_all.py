@@ -12,6 +12,7 @@
   6. 출처      출처 레지스트리의 필수 항목과 색인 가능 여부
   7. 색인 가능 이용조건이 확정되고 감수를 통과한 청크가 몇 개인가 (색인에 넣을 수 있는 자료)
   8. 출시 목록 data/release/enabled.json 에 켜진 항목이 단계 진입 조건을 만족하는가 (release_tools.py)
+  9. 근거 묶음 규칙 ID 조회로 만든 근거 묶음이 필드 규칙·출처 정책 규칙을 지키는가 (evidence.py 자체 시험)
 
 검증하지 못하는 것: 조음 설명의 정확성, 규칙 적용 환경의 정확성, 이용조건의 법적 해석. 이는 사람이 확인한다.
 """
@@ -218,6 +219,10 @@ def main() -> int:
         rec("8 출시 목록", "켜진 항목 합계", True if n_on else None, f"{n_on}개" + ("" if n_on else " (아직 아무것도 켜지 않음)"))
     rc, last = run("release_tools.py", "selftest")
     rec("8 출시 목록", "점검 규칙 자체 시험 (일부러 틀린 목록을 넣어 잡히는지)", rc == 0, last)
+
+    # 9. 근거 묶음 (AI 작성 필드·verbatim_only 가 LLM 근거에 새지 않는가: release-plan G1-2)
+    rc, last = run("evidence.py", "selftest")
+    rec("9 근거 묶음", "필드 규칙·출처 정책 규칙·켜기 목록 자체 시험 (규칙을 일부러 어겨 보는 시험)", rc == 0, last)
 
     # 출력
     mark = {"ok": "✔", "fail": "✘", "warn": "⚠"}
