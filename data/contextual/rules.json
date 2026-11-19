@@ -1,0 +1,1897 @@
+{
+  "version": "2026-11-19.1",
+  "source": "data/chunks/nikl-spr.jsonl",
+  "facts": {
+    "verb_inflection": "용언 활용형의 져/쪄/쳐임을 형태 분석으로 확인",
+    "nasal_left_confirmed": "선행 받침의 연쇄 비음화가 확인됨",
+    "lateralization_no_exception": "제20항 예외에 해당하지 않음을 확인",
+    "single_coda_grammatical_liaison": "제13항: 기본 홑받침의 원래 음가와 문법 형태소 결합을 확인(중화 전 음가가 다른 받침 제외)",
+    "possessive_particle_ui": "관형격 조사 의임을 확인",
+    "underlying_coda_d": "중화 전 표기 받침이 ㄷ임을 확인",
+    "underlying_coda_t": "중화 전 표기 받침이 홑받침 ㅌ임을 확인(ㄾ 제외)",
+    "particle_or_suffix_i": "후행 ㅣ가 조사 또는 접미사의 첫 모음임을 확인",
+    "lexical_liaison_no_exception": "후행 실질 형태소 결합이며 제15항 예외·복합 연쇄가 아님을 확인",
+    "ending_eo_after_i_oe": "제22항의 ㅣ/ㅚ 뒤 어미 어 환경임을 확인",
+    "io_anio_ending": "제22항 붙임의 이오/아니오 어미 환경임을 확인",
+    "stem_ending_not_passive_causative": "ㄴ/ㅁ 받침 용언 어간 뒤 어미이며 피동·사동 -기-가 아님을 확인",
+    "stem_cluster_lb_lt": "용언 어간의 원래 겹받침이 ㄼ/ㄾ이고 후행 자음이 어미 첫소리임을 확인",
+    "sino_korean_non_reduplicated": "한자어 내부이며 같은 한자의 반복 예외가 아님을 확인",
+    "adnominal_l_continuous": "관형사형 -(으)ㄹ 뒤이고 끊지 않고 이어 발음함을 확인",
+    "ending_l_initial": "-(으)ㄹ로 시작하는 어미 내부임을 확인",
+    "compound_saisiot_function": "제28항 관형격 사이시옷 기능을 갖는 합성어임을 확인",
+    "non_particle_ui": "?? ?? ??? ?? ?? ??? ??"
+  },
+  "rules": [
+    {
+      "ruleId": "SPR-5-d2",
+      "target": "ye",
+      "allowed": [
+        "ye",
+        "ee"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "onset": [
+          "k0",
+          "kk",
+          "nn",
+          "t0",
+          "tt",
+          "mm",
+          "p0",
+          "pp",
+          "s0",
+          "ss",
+          "c0",
+          "cc",
+          "ch",
+          "kh",
+          "th",
+          "ph",
+          "h0"
+        ]
+      },
+      "conditionId": "SPR-5-d2:ye:001",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art05",
+      "sourceTextSha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+      "reviewStatus": "draft",
+      "summary": "'예, 례' 이외의 ㅖ는 [ㅔ]로도 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-5-d3",
+      "target": "xi",
+      "allowed": [
+        "ii"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "onset": [
+          "k0",
+          "kk",
+          "nn",
+          "t0",
+          "tt",
+          "rr",
+          "mm",
+          "p0",
+          "pp",
+          "s0",
+          "ss",
+          "c0",
+          "cc",
+          "ch",
+          "kh",
+          "th",
+          "ph",
+          "h0"
+        ]
+      },
+      "conditionId": "SPR-5-d3:xi:002",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art05",
+      "sourceTextSha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+      "reviewStatus": "draft",
+      "summary": "자음을 첫소리로 가진 음절의 ㅢ는 [ㅣ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-5-d4",
+      "target": "xi",
+      "allowed": [
+        "xi",
+        "ii"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "onset": [
+          null
+        ],
+        "syllablePosition": "noninitial",
+        "absentFact": "possessive_particle_ui",
+        "fact": "non_particle_ui"
+      },
+      "conditionId": "SPR-5-d4:xi:003",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art05",
+      "sourceTextSha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+      "reviewStatus": "draft",
+      "summary": "단어 첫음절 이외의 '의'는 [ㅣ]로, 조사 '의'는 [ㅔ]로 발음함도 허용",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-5-d1",
+      "target": "yv",
+      "allowed": [
+        "vv"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "onset": [
+          "c0",
+          "cc",
+          "ch"
+        ],
+        "fact": "verb_inflection"
+      },
+      "conditionId": "SPR-5-d1:yv:004",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art05",
+      "sourceTextSha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+      "reviewStatus": "draft",
+      "summary": "용언 활용형의 '져, 쪄, 쳐'는 [저, 쩌, 처]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-18",
+      "target": "kf",
+      "allowed": [
+        "ng"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "nn",
+          "mm"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ]
+      },
+      "conditionId": "SPR-18:kf:005",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art18",
+      "sourceTextSha256": "41b29e2dac47c67a09018e276876fd035369ed849912cfd72e609a414b7a158f",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ)' / 'ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ)' / 'ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)'은 'ㄴ, ㅁ' 앞에서 [ㅇ] / [ㄴ] / [ㅁ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-18",
+      "target": "tf",
+      "allowed": [
+        "nf"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "nn",
+          "mm"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ]
+      },
+      "conditionId": "SPR-18:tf:006",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art18",
+      "sourceTextSha256": "41b29e2dac47c67a09018e276876fd035369ed849912cfd72e609a414b7a158f",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ)' / 'ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ)' / 'ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)'은 'ㄴ, ㅁ' 앞에서 [ㅇ] / [ㄴ] / [ㅁ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-18",
+      "target": "pf",
+      "allowed": [
+        "mf"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "nn",
+          "mm"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ]
+      },
+      "conditionId": "SPR-18:pf:007",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art18",
+      "sourceTextSha256": "41b29e2dac47c67a09018e276876fd035369ed849912cfd72e609a414b7a158f",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ)' / 'ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ)' / 'ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)'은 'ㄴ, ㅁ' 앞에서 [ㅇ] / [ㄴ] / [ㅁ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-19",
+      "target": "rr",
+      "allowed": [
+        "nn"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ]
+      },
+      "conditionId": "SPR-19:rr:008",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art19",
+      "sourceTextSha256": "95fca7359a04850e3be558a6892c6c9fef6f94c77d1e9346e9562ba3f3d53d04",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㅁ, ㅇ' 뒤에 연결되는 'ㄹ'은 [ㄴ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-19-b1",
+      "target": "rr",
+      "allowed": [
+        "nn"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "nasal_left_confirmed"
+      },
+      "conditionId": "SPR-19-b1:rr:009",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art19",
+      "sourceTextSha256": "95fca7359a04850e3be558a6892c6c9fef6f94c77d1e9346e9562ba3f3d53d04",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ, ㅂ' 뒤에 연결되는 'ㄹ'도 [ㄴ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-20-2",
+      "target": "nn",
+      "allowed": [
+        "rr"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ]
+      },
+      "conditionId": "SPR-20-2:nn:010",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art20",
+      "sourceTextSha256": "d26f645861e929568cdeb1292c8d947b95ca162e4dc43e0518a3595644f9d6e2",
+      "reviewStatus": "draft",
+      "summary": "'ㄴ'은 'ㄹ'의 뒤에서 [ㄹ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-20-1",
+      "target": "nf",
+      "allowed": [
+        "ll"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "rr"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lateralization_no_exception"
+      },
+      "conditionId": "SPR-20-1:nf:011",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art20",
+      "sourceTextSha256": "d26f645861e929568cdeb1292c8d947b95ca162e4dc43e0518a3595644f9d6e2",
+      "reviewStatus": "draft",
+      "summary": "'ㄴ'은 'ㄹ'의 앞에서 [ㄹ]",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-23",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "tf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ]
+      },
+      "conditionId": "SPR-23:k0:012",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art23",
+      "sourceTextSha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-23",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "tf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ]
+      },
+      "conditionId": "SPR-23:t0:013",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art23",
+      "sourceTextSha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-23",
+      "target": "p0",
+      "allowed": [
+        "pp"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "tf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ]
+      },
+      "conditionId": "SPR-23:p0:014",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art23",
+      "sourceTextSha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-23",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "tf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ]
+      },
+      "conditionId": "SPR-23:s0:015",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art23",
+      "sourceTextSha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-23",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "kf",
+          "tf",
+          "pf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ]
+      },
+      "conditionId": "SPR-23:c0:016",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art23",
+      "sourceTextSha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "kf",
+      "allowed": [
+        "k0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison"
+      },
+      "conditionId": "SPR-13:kf:017",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "nf",
+      "allowed": [
+        "nn"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison"
+      },
+      "conditionId": "SPR-13:nf:018",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "tf",
+      "allowed": [
+        "t0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison",
+        "absentFact": "particle_or_suffix_i"
+      },
+      "conditionId": "SPR-13:tf:019",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "ll",
+      "allowed": [
+        "rr"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison"
+      },
+      "conditionId": "SPR-13:ll:020",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "mf",
+      "allowed": [
+        "mm"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison"
+      },
+      "conditionId": "SPR-13:mf:021",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-13",
+      "target": "pf",
+      "allowed": [
+        "p0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "qq",
+          "ya",
+          "yq",
+          "vv",
+          "ee",
+          "yv",
+          "ye",
+          "oo",
+          "wa",
+          "wq",
+          "wo",
+          "yo",
+          "uu",
+          "wv",
+          "we",
+          "wi",
+          "yu",
+          "xx",
+          "xi",
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "fact": "single_coda_grammatical_liaison"
+      },
+      "conditionId": "SPR-13:pf:022",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art13",
+      "sourceTextSha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+      "reviewStatus": "draft",
+      "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-5-d4",
+      "target": "xi",
+      "allowed": [
+        "xi",
+        "ee"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "onset": [
+          null
+        ],
+        "fact": "possessive_particle_ui"
+      },
+      "conditionId": "SPR-5-d4:xi:023",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art05",
+      "sourceTextSha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+      "reviewStatus": "draft",
+      "summary": "단어 첫음절 이외의 '의'는 [ㅣ]로, 조사 '의'는 [ㅔ]로 발음함도 허용",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-17",
+      "target": "tf",
+      "allowed": [
+        "c0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "facts": [
+          "underlying_coda_d",
+          "particle_or_suffix_i"
+        ]
+      },
+      "conditionId": "SPR-17:tf:024",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art17",
+      "sourceTextSha256": "bf32b6ba02d90c6dea96b46df16b42b7706b3bfa3c74dcdf51cef643b4c799cd",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄷ, ㅌ(ㄾ)'이 조사나 접미사의 모음 'ㅣ'와 결합되면 [ㅈ, ㅊ]으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-17",
+      "target": "tf",
+      "allowed": [
+        "ch"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "ii"
+        ],
+        "rightBoundary": [
+          "syllable"
+        ],
+        "facts": [
+          "underlying_coda_t",
+          "particle_or_suffix_i"
+        ]
+      },
+      "conditionId": "SPR-17:tf:025",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art17",
+      "sourceTextSha256": "bf32b6ba02d90c6dea96b46df16b42b7706b3bfa3c74dcdf51cef643b4c799cd",
+      "reviewStatus": "draft",
+      "summary": "받침 'ㄷ, ㅌ(ㄾ)'이 조사나 접미사의 모음 'ㅣ'와 결합되면 [ㅈ, ㅊ]으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "kf",
+      "allowed": [
+        "k0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:kf:026",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "nf",
+      "allowed": [
+        "nn"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:nf:027",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "tf",
+      "allowed": [
+        "t0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:tf:028",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "ll",
+      "allowed": [
+        "rr"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:ll:029",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "mf",
+      "allowed": [
+        "mm"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:mf:030",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-15",
+      "target": "pf",
+      "allowed": [
+        "p0"
+      ],
+      "conditions": {
+        "slot": "coda",
+        "right": [
+          "aa",
+          "vv",
+          "oo",
+          "uu",
+          "wi"
+        ],
+        "rightBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "lexical_liaison_no_exception"
+      },
+      "conditionId": "SPR-15:pf:031",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art15",
+      "sourceTextSha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+      "reviewStatus": "draft",
+      "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-22",
+      "target": "vv",
+      "allowed": [
+        "vv",
+        "yv"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "left": [
+          "ii",
+          "wo"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_eo_after_i_oe"
+      },
+      "conditionId": "SPR-22:vv:032",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art22",
+      "sourceTextSha256": "ae7b9d4b58d75bcc8e1a3a4361d8c0c52a0c4a58cba2be0927a1cada4bae2241",
+      "reviewStatus": "draft",
+      "summary": "일부 용언의 어미 '어'는 [어]가 원칙, [여]도 허용",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-22-b1",
+      "target": "oo",
+      "allowed": [
+        "oo",
+        "yo"
+      ],
+      "conditions": {
+        "slot": "vowel",
+        "left": [
+          "ii"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "io_anio_ending"
+      },
+      "conditionId": "SPR-22-b1:oo:033",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art22",
+      "sourceTextSha256": "ae7b9d4b58d75bcc8e1a3a4361d8c0c52a0c4a58cba2be0927a1cada4bae2241",
+      "reviewStatus": "draft",
+      "summary": "'이오, 아니오'도 [이요, 아니요]로 발음함을 허용",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-24",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "mf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_ending_not_passive_causative"
+      },
+      "conditionId": "SPR-24:k0:034",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art24",
+      "sourceTextSha256": "bd7935c08f021327a5e1daefc83878c4dd717fac2650e140428ff3a5996ab0eb",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄴ(ㄵ), ㅁ(ㄻ)' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-25",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_cluster_lb_lt"
+      },
+      "conditionId": "SPR-25:k0:035",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art25",
+      "sourceTextSha256": "0a42faaee0de875bad2d4722ead1845fa38f2e13c00cedd6a7a333feb18948e8",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄼ, ㄾ' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-24",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "mf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_ending_not_passive_causative"
+      },
+      "conditionId": "SPR-24:t0:036",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art24",
+      "sourceTextSha256": "bd7935c08f021327a5e1daefc83878c4dd717fac2650e140428ff3a5996ab0eb",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄴ(ㄵ), ㅁ(ㄻ)' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-25",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_cluster_lb_lt"
+      },
+      "conditionId": "SPR-25:t0:037",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art25",
+      "sourceTextSha256": "0a42faaee0de875bad2d4722ead1845fa38f2e13c00cedd6a7a333feb18948e8",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄼ, ㄾ' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-24",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "mf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_ending_not_passive_causative"
+      },
+      "conditionId": "SPR-24:s0:038",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art24",
+      "sourceTextSha256": "bd7935c08f021327a5e1daefc83878c4dd717fac2650e140428ff3a5996ab0eb",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄴ(ㄵ), ㅁ(ㄻ)' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-25",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_cluster_lb_lt"
+      },
+      "conditionId": "SPR-25:s0:039",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art25",
+      "sourceTextSha256": "0a42faaee0de875bad2d4722ead1845fa38f2e13c00cedd6a7a333feb18948e8",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄼ, ㄾ' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-24",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "mf"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_ending_not_passive_causative"
+      },
+      "conditionId": "SPR-24:c0:040",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art24",
+      "sourceTextSha256": "bd7935c08f021327a5e1daefc83878c4dd717fac2650e140428ff3a5996ab0eb",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄴ(ㄵ), ㅁ(ㄻ)' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-25",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "stem_cluster_lb_lt"
+      },
+      "conditionId": "SPR-25:c0:041",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art25",
+      "sourceTextSha256": "0a42faaee0de875bad2d4722ead1845fa38f2e13c00cedd6a7a333feb18948e8",
+      "reviewStatus": "draft",
+      "summary": "어간 받침 'ㄼ, ㄾ' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-26",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "sino_korean_non_reduplicated"
+      },
+      "conditionId": "SPR-26:t0:042",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art26",
+      "sourceTextSha256": "885291f54ee9d4ed3d2d42477e59e60d8137121df03606ac417bdf4ca2e04c7d",
+      "reviewStatus": "draft",
+      "summary": "한자어에서 'ㄹ' 받침 뒤의 'ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-26",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "sino_korean_non_reduplicated"
+      },
+      "conditionId": "SPR-26:s0:043",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art26",
+      "sourceTextSha256": "885291f54ee9d4ed3d2d42477e59e60d8137121df03606ac417bdf4ca2e04c7d",
+      "reviewStatus": "draft",
+      "summary": "한자어에서 'ㄹ' 받침 뒤의 'ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-26",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "sino_korean_non_reduplicated"
+      },
+      "conditionId": "SPR-26:c0:044",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art26",
+      "sourceTextSha256": "885291f54ee9d4ed3d2d42477e59e60d8137121df03606ac417bdf4ca2e04c7d",
+      "reviewStatus": "draft",
+      "summary": "한자어에서 'ㄹ' 받침 뒤의 'ㄷ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "adnominal_l_continuous"
+      },
+      "conditionId": "SPR-27:k0:045",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27-b1",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_l_initial"
+      },
+      "conditionId": "SPR-27-b1:k0:046",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-28",
+      "target": "k0",
+      "allowed": [
+        "kk"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "ll",
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "compound_saisiot_function"
+      },
+      "conditionId": "SPR-28:k0:047",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art28",
+      "sourceTextSha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+      "reviewStatus": "draft",
+      "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "adnominal_l_continuous"
+      },
+      "conditionId": "SPR-27:t0:048",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27-b1",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_l_initial"
+      },
+      "conditionId": "SPR-27-b1:t0:049",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-28",
+      "target": "t0",
+      "allowed": [
+        "tt"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "ll",
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "compound_saisiot_function"
+      },
+      "conditionId": "SPR-28:t0:050",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art28",
+      "sourceTextSha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+      "reviewStatus": "draft",
+      "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27",
+      "target": "p0",
+      "allowed": [
+        "pp"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "adnominal_l_continuous"
+      },
+      "conditionId": "SPR-27:p0:051",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27-b1",
+      "target": "p0",
+      "allowed": [
+        "pp"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_l_initial"
+      },
+      "conditionId": "SPR-27-b1:p0:052",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-28",
+      "target": "p0",
+      "allowed": [
+        "pp"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "ll",
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "compound_saisiot_function"
+      },
+      "conditionId": "SPR-28:p0:053",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art28",
+      "sourceTextSha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+      "reviewStatus": "draft",
+      "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "adnominal_l_continuous"
+      },
+      "conditionId": "SPR-27:s0:054",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27-b1",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_l_initial"
+      },
+      "conditionId": "SPR-27-b1:s0:055",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-28",
+      "target": "s0",
+      "allowed": [
+        "ss"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "ll",
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "compound_saisiot_function"
+      },
+      "conditionId": "SPR-28:s0:056",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art28",
+      "sourceTextSha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+      "reviewStatus": "draft",
+      "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable",
+          "word"
+        ],
+        "fact": "adnominal_l_continuous"
+      },
+      "conditionId": "SPR-27:c0:057",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-27-b1",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "ll"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "ending_l_initial"
+      },
+      "conditionId": "SPR-27-b1:c0:058",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art27",
+      "sourceTextSha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+      "reviewStatus": "draft",
+      "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    },
+    {
+      "ruleId": "SPR-28",
+      "target": "c0",
+      "allowed": [
+        "cc"
+      ],
+      "conditions": {
+        "slot": "onset",
+        "left": [
+          "nf",
+          "ll",
+          "mf",
+          "ng"
+        ],
+        "leftBoundary": [
+          "syllable"
+        ],
+        "fact": "compound_saisiot_function"
+      },
+      "conditionId": "SPR-28:c0:059",
+      "sourceId": "nikl-spr",
+      "chunkId": "nikl-spr:art28",
+      "sourceTextSha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+      "reviewStatus": "draft",
+      "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+      "interpretation": "공식 조문의 조건을 모델 토큰으로 옮긴 프로젝트 해석. 전문가 검수 전.",
+      "limitations": [
+        "인식·정렬·기준 문맥을 신뢰할 수 있을 때만 적용",
+        "여러 규칙의 연쇄 변환을 자동 확정하지 않음"
+      ]
+    }
+  ]
+}
