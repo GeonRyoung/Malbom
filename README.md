@@ -28,6 +28,7 @@
 | 아이 눈높이 페르소나 | 시험용 v0.1 ([docs/persona-design.md](docs/persona-design.md)). 프롬프트·시험 질의 8개·점검 스크립트 완료, **실제 모델로는 돌려 보지 않음.** 어린이 이해도는 확인 못 함 |
 | 음성 판단 모델 연동 | v0.2 초안 ([docs/integration-design.md](docs/integration-design.md)), 파이프라인 그림 기준. 판정은 ④ 판정 로직(코드), 설명은 LLM. **Malbom-ai 출력 샘플은 아직 못 봄.** ①이 규칙 ID를 넘기는지, 판정 로직 담당이 미정 |
 | 단계별 출시안 | 초안 완료 ([docs/release-plan.md](docs/release-plan.md)). 팀 결정 9건 대기. 변경 금지 자료(`verbatim_only`)는 LLM 입력에서 제외하고 원문 카드로만 사용 |
+| 단계별 켜기·끄기 목록 | 구현 (`data/release/enabled.json`, `scripts/release_tools.py`). 지금은 아무것도 켜지 않음. 내부 시험 단계(제안)는 팀 결정 대기 |
 | 검색·색인 모듈 | 미구현 |
 
 ## 데이터 출처와 검증
@@ -40,7 +41,7 @@
 python scripts/check_all.py
 ```
 
-7개 묶음을 점검합니다. 실패가 있으면 종료 코드 1을 돌려줍니다. 점검은 파일을 바꾸지 않습니다(다시 생성해 비교한 뒤 원래 파일로 되돌림).
+8개 묶음을 점검합니다. 실패가 있으면 종료 코드 1을 돌려줍니다. 점검은 파일을 바꾸지 않습니다(다시 생성해 비교한 뒤 원래 파일로 되돌림).
 
 | 묶음 | 점검 내용 |
 |---|---|
@@ -51,6 +52,7 @@ python scripts/check_all.py
 | 5 조음 항목 | 항목이 계획표·표준 발음법 청크와 맞는가, 감수 없이 `reviewed`가 되지 않았는가 |
 | 6 출처 | 출처 레지스트리의 필수 항목이 채워져 있는가 |
 | 7 색인 가능 | 이용조건이 확정되고 감수를 통과한 청크가 몇 개인가 |
+| 8 출시 목록 | `data/release/enabled.json`에 켜진 항목이 단계 진입 조건(감수·이용조건·제외 여부)을 만족하는가. 점검 규칙 자체 시험 23건 포함 (`release_tools.py`) |
 
 **점검이 실제로 문제를 잡는지 시험했습니다.** 임시 복사본에 원문 한 글자 변조, 청크의 출처 id 변조, 조음 항목의 연습 낱말 변조를 넣었더니 실패 5건이 나왔고 종료 코드가 1이었습니다.
 
@@ -126,6 +128,7 @@ data/
   articulation/            조음 자료 계획·양식·시범 항목
   eval/                    검색 평가용 합성 질의셋 (queries.jsonl)
   persona/                 페르소나 시스템 프롬프트, 시험 질의 8개, 점검 시험용 응답 예시, 생성된 프롬프트
+  release/enabled.json     단계별로 켠 청크·항목 목록 (이 파일에 없는 것은 색인하지 않음). 지금은 비어 있음
   sources.json             출처 레지스트리 (이용조건, 해시)
 scripts/
   verify_spr_mapping.py    대응표를 원문과 대조
@@ -135,7 +138,8 @@ scripts/
   build_eval_queries.py    평가용 합성 질의셋 생성
   build_curriculum_chunks.py  교육과정 고시 청크 생성
   verify_ncic_excerpts.py  고시 발췌를 원본 PDF 텍스트와 글자 단위로 대조
-  check_all.py             데이터베이스 통합 점검 (원문 해시, 대응표, 재현성, 청크, 조음 항목, 출처, 색인 가능 여부)
+  check_all.py             데이터베이스 통합 점검 (원문 해시, 대응표, 재현성, 청크, 조음 항목, 출처, 색인 가능 여부, 출시 목록)
+  release_tools.py         출시 단계별 켜기·끄기 목록 점검과 점검 규칙 자체 시험 (check, selftest)
   persona_tools.py         페르소나 프롬프트 생성, 응답 점검, 점검 규칙 자체 시험
   export_inquiries.py      기관 문의문과 국어음운론 검수 요청서를 붙여 넣기용으로 내보냄. 이름·연락처는 outbox/contact.json 에서 채움 (outbox/, git 제외)
   export_phonology_review.py  국어음운론 검수용 시트(규칙·자질표·질문·시범 항목)를 CSV로 내보냄 (outbox/, git 제외)
@@ -147,6 +151,7 @@ scripts/
 
 ```bash
 python scripts/check_all.py               # 전체 점검 (먼저 이것부터)
+python scripts/release_tools.py selftest  # 출시 목록 점검 규칙 자체 시험
 python scripts/verify_spr_mapping.py      # 대응표 ↔ 원문 전수 대조
 python scripts/build_spr_chunks.py        # 표준 발음법 청크 생성
 python scripts/build_curriculum_chunks.py # 교육과정 고시 청크 생성

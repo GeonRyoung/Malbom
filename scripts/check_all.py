@@ -11,6 +11,7 @@
   5. 조음 항목 항목이 계획표·청크와 맞는가 (articulation_tools.py validate)
   6. 출처      출처 레지스트리의 필수 항목과 색인 가능 여부
   7. 색인 가능 이용조건이 확정되고 감수를 통과한 청크가 몇 개인가 (색인에 넣을 수 있는 자료)
+  8. 출시 목록 data/release/enabled.json 에 켜진 항목이 단계 진입 조건을 만족하는가 (release_tools.py)
 
 검증하지 못하는 것: 조음 설명의 정확성, 규칙 적용 환경의 정확성, 이용조건의 법적 해석. 이는 사람이 확인한다.
 """
@@ -23,6 +24,9 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_tools  # noqa: E402  (scripts/ 의 같은 묶음)
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
@@ -202,6 +206,18 @@ def main() -> int:
         rec("7 색인 가능", f"{sid}: 청크·항목 {sum(cnt.values())}개", True if n else None,
             f"색인 가능 {n}개 / 상태 {dict(cnt)}" + (" — " + ", ".join(why) if why else ""))
     rec("7 색인 가능", "색인에 넣을 수 있는 청크 합계", True if indexable else None, f"{indexable}개")
+
+    # 8. 출시 목록 (이 파일에 없는 청크·항목은 색인하지 않는다: docs/release-plan.md 5.3)
+    if not release_tools.ENABLED.exists():
+        rec("8 출시 목록", "data/release/enabled.json", False, "파일이 없음")
+    else:
+        enabled, rel_src, rel_chunks, rel_entries = release_tools.load_real()
+        for name, ok, detail in release_tools.validate(enabled, rel_src, rel_chunks, rel_entries):
+            rec("8 출시 목록", name, ok, detail)
+        n_on = sum(len(enabled.get(s, {}).get("items", [])) for s in release_tools.STAGES)
+        rec("8 출시 목록", "켜진 항목 합계", True if n_on else None, f"{n_on}개" + ("" if n_on else " (아직 아무것도 켜지 않음)"))
+    rc, last = run("release_tools.py", "selftest")
+    rec("8 출시 목록", "점검 규칙 자체 시험 (일부러 틀린 목록을 넣어 잡히는지)", rc == 0, last)
 
     # 출력
     mark = {"ok": "✔", "fail": "✘", "warn": "⚠"}

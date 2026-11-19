@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "_note": "이 파일에 없는 청크·항목은 색인하지 않는다 (docs/release-plan.md 5.3). 점검: python scripts/release_tools.py check. 항목 id 는 청크는 chunk_id, 조음 항목은 항목 id.",
+  "internal-test": {
+    "_note": "비공개 내부 시험(release-plan 3.5, 제안). 팀 결정 #10 이 확정되기 전에는 items 를 채우지 않는다. 채울 때 decision 과 이용조건 미확정 출처별 risk_acceptance(decided_at, basis)를 함께 적는다.",
+    "decision": null,
+    "risk_acceptance": {},
+    "items": []
+  },
+  "stage-1": {
+    "_note": "규범·교육과정 기반(공개). reviewed + 승인 1인 이상 + 이용조건 확정(display_policy, commercial_use)인 청크만.",
+    "items": []
+  },
+  "stage-2": {
+    "_note": "검토된 조음 항목(공개). reviewed + 승인 1인 이상 + own-artic 이용조건 확정인 조음 항목만.",
+    "items": []
+  }
+}
