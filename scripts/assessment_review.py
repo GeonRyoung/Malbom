@@ -16,12 +16,7 @@ from urllib.parse import quote
 
 from scripts.check_checkpoint import sha256
 from scripts.link_assessment_labels import link_labels, parse_annotations
-
-
-class ReviewError(ValueError):
-    def __init__(self, message, code="invalid_review", status=400):
-        super().__init__(message)
-        self.code, self.status = code, status
+from scripts.review_errors import ReviewError
 
 
 def csv_bytes(columns, rows):

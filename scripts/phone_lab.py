@@ -5,6 +5,7 @@ import base64
 import json
 import math
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -21,7 +22,7 @@ import numpy as np
 import torch
 
 from scripts.check_checkpoint import sha256
-from scripts.assessment_review import AssessmentReview, ReviewError
+from scripts.review_errors import ReviewError
 from scripts.prepare_phone_data import LABEL_SOURCE, load_g2p, normalized_text
 from scripts.verify_upstream import ROOT
 from scripts.phone_recognition import DEFAULT_RUN, NOTICES, PhoneRecognizer, comparison, decode_logits
@@ -122,7 +123,7 @@ class PhoneLab(PhoneRecognizer):
                 "model": self.model_info(),
                 "capabilities": {"samples": True, "upload": True,
                                  "segment_playback": True, "mouth_preview": True,
-                                 "review": self.review_bundle.is_dir(),
+                                 "review": os.name == "posix" and self.review_bundle.is_dir(),
                                  "embedded_audio": bool(self.ffmpeg),
                                  "max_upload_bytes": MAX_UPLOAD_BYTES,
                                  "max_clip_seconds": MAX_CLIP_SECONDS},
@@ -149,6 +150,10 @@ class PhoneLab(PhoneRecognizer):
 
     @property
     def reviews(self):
+        if os.name != "posix":
+            raise ReviewError("이 환경에서는 전문가 CSV 검수 저장을 지원하지 않습니다.", "review_unavailable", 503)
+        from scripts.assessment_review import AssessmentReview
+
         with self.lock:
             if self._reviews is None:
                 try:
@@ -601,6 +606,24 @@ class LabHandler(BaseHTTPRequestHandler):
             self.handle_error(error)
 
 
+class CaptureOnlyLab:
+    """Explicit recording UI mode; never returns a synthetic inference result."""
+
+    def status(self):
+        return {"ready": False, "model": {},
+                "scope": "촬영 전용 모드입니다. 카메라·녹화·입 영역 지정은 사용할 수 있지만, 실제 음소 분석에는 다른 PC의 학습 가중치와 설정 파일이 필요합니다.",
+                "capabilities": {"samples": False, "upload": False, "review": False,
+                                 "embedded_audio": False, "max_clip_seconds": MAX_CLIP_SECONDS,
+                                 "max_upload_bytes": MAX_UPLOAD_BYTES}}
+
+    def list_samples(self, **kwargs):
+        return {"items": [], "total": 0}
+
+    def __getattr__(self, name):
+        raise LabError("촬영 전용 모드에서는 추론·샘플·검수 API를 사용할 수 없습니다. 학습 파일을 준비해 주세요.",
+                       "model_unavailable", 503)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, default=DEFAULT_RUN)
@@ -610,17 +633,21 @@ def main():
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--capture-only", action="store_true", help="Serve recording UI without loading model assets; inference stays disabled")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
-    lab = PhoneLab(run_dir=args.run_dir, bundle=args.bundle, features=args.features,
+    lab = CaptureOnlyLab() if args.capture_only else PhoneLab(run_dir=args.run_dir, bundle=args.bundle, features=args.features,
                    device=args.device, threads=args.threads,review_bundle=args.review_bundle)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), LabHandler)
     server.lab = lab
     print(f"MalBom 음소 테스트: http://localhost:{args.port}", flush=True)
     print(f"MalBom 라벨 검수: http://localhost:{args.port}/review",flush=True)
-    print(f"Device: {lab.device}; best epoch: {lab.summary['best_epoch']}; validation: {len(lab.samples)} samples", flush=True)
-    if not lab.ffmpeg:
+    if args.capture_only:
+        print("Capture only: camera UI available; actual inference disabled until model assets are supplied.", flush=True)
+    else:
+        print(f"Device: {lab.device}; best epoch: {lab.summary['best_epoch']}; validation: {len(lab.samples)} samples", flush=True)
+    if not args.capture_only and not lab.ffmpeg:
         print("FFmpeg 미설치: 새 영상 분석 시 같은 시각에 시작하는 WAV 음성을 함께 첨부하세요.", flush=True)
     try:
         server.serve_forever()

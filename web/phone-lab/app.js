@@ -313,6 +313,7 @@ async function runAnalysis() {
     }
     state.result = result;
     renderResult(result);
+    if (pipelineBridge) pipelineBridge.disabled = state.mode !== "upload";
   } catch (error) {
     $("empty-result").hidden = false;
     showError("result-error", error.message || "분석 중 오류가 발생했습니다. 입력을 확인하고 다시 시도하세요.");
@@ -582,4 +583,37 @@ $("export-result").addEventListener("click", () => {
 window.addEventListener("beforeunload", () => { camera.cancel(); playback.reset(); if (state.videoURL) URL.revokeObjectURL(state.videoURL); });
 window.addEventListener("pagehide", () => camera.cancel());
 if (window.location?.hash === "#upload") setMode("upload");
+// Explicit local handoff: recordings stay in this lab; only inferred phones
+// and timing are transferred to the test Web, after the user clicks.
+const bridgeParams = new URLSearchParams(window.location?.search || "");
+const bridgeOrigin = bridgeParams.get("returnOrigin");
+const bridgeNonce = bridgeParams.get("nonce");
+let pipelineBridge = null;
+if (["http://localhost:5173", "http://127.0.0.1:5173"].includes(bridgeOrigin)
+    && /^[a-f0-9-]{36}$/.test(bridgeNonce || "") && window.opener) {
+  const text = bridgeParams.get("text") || "";
+  $("reference-text").value = text;
+  $("reference-text").readOnly = bridgeParams.get("mode") === "practice";
+  setMode("upload");
+  pipelineBridge = element("button", "primary-button", "실제 추론 음소를 말봄 RAG 분석으로 보내기");
+  pipelineBridge.type = "button";
+  pipelineBridge.disabled = true;
+  $("result-notices").after(pipelineBridge);
+  pipelineBridge.addEventListener("click", () => {
+    if (state.busy || !state.result || state.mode !== "upload"
+        || state.result.sample?.text !== $("reference-text").value.trim() || window.opener.closed) return;
+    window.opener.postMessage({type: "malbom-phone-result", nonce: bridgeNonce,
+      result: state.result}, bridgeOrigin);
+    pipelineBridge.disabled = true;
+    pipelineBridge.textContent = "말봄 화면에서 판정과 저장 결과를 확인하세요";
+  });
+}
+$("reference-text").addEventListener("input", () => {
+  if (state.busy) return;
+  clearResult();
+  if (pipelineBridge) {
+    pipelineBridge.disabled = true;
+    pipelineBridge.textContent = "실제 추론 음소를 말봄 RAG 분석으로 보내기";
+  }
+});
 initialize();
