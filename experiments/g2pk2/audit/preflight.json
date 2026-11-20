@@ -1,0 +1,115 @@
+{
+  "head_sha256": "15de4f56edc916e56bd43b18b1c7d3370ef2091d1fc0b52b06e161a3baf7d8f3",
+  "old_manifest_sha256": "4ceaa85e31b84308bcb8182ec673081d38b0f440cf0b4aacc40073841f975807",
+  "state_shapes": {
+    "0.weight": [
+      256
+    ],
+    "0.bias": [
+      256
+    ],
+    "1.weight": [
+      47,
+      256
+    ],
+    "1.bias": [
+      47
+    ]
+  },
+  "phones": [
+    "<blank>",
+    "k0",
+    "kk",
+    "nn",
+    "t0",
+    "tt",
+    "rr",
+    "mm",
+    "p0",
+    "pp",
+    "s0",
+    "ss",
+    "c0",
+    "cc",
+    "ch",
+    "kh",
+    "th",
+    "ph",
+    "h0",
+    "aa",
+    "qq",
+    "ya",
+    "yq",
+    "vv",
+    "ee",
+    "yv",
+    "ye",
+    "oo",
+    "wa",
+    "wq",
+    "wo",
+    "yo",
+    "uu",
+    "wv",
+    "we",
+    "wi",
+    "yu",
+    "xx",
+    "xi",
+    "ii",
+    "kf",
+    "nf",
+    "tf",
+    "ll",
+    "mf",
+    "pf",
+    "ng"
+  ],
+  "upstream_features": {
+    "mode": "av",
+    "checkpoint_sha256": "55c748cdf41c012ca7d24fe765a714f063d614b1e2fe169e64db2894e438c046",
+    "config_sha256": "3c121a0a53fa491ec07b5874eb20c6a3876ec3bb79182919472af802f7da6110",
+    "manifest_sha256": "4ceaa85e31b84308bcb8182ec673081d38b0f440cf0b4aacc40073841f975807",
+    "feature_dim": 256,
+    "counts": {
+      "train": 31751,
+      "validation": 4924
+    },
+    "device": "cuda",
+    "visual_features": {
+      "mode": "oxford_visual",
+      "feature_dim": 512,
+      "checkpoint_sha256": "6e02e816c702ec3feed6e328fcb1fd1e36bd1b4cbde8c0fe6c0716e64086b9fc",
+      "frontend": {
+        "format": "oxford_visual_frontend_v1",
+        "source_repository": "https://github.com/afourast/deep_lip_reading",
+        "source_commit": "8a391102c22c546373ccdf4bd496825ea3521443",
+        "source_archive_url": "https://www.robots.ox.ac.uk/~vgg/research/deep_lip_reading/models/lrs2_lip_model.zip",
+        "source_archive_sha256": "c62641033326892b2ce9d46b526947784de909c217b8a609df51dcb7ef1a8dc6",
+        "checkpoint_prefix": "lrs2_lip_model/model_epoch_12_gs_110004",
+        "mapped_tensors": 88,
+        "preprocessing": {
+          "input": "uint8 grayscale mouth crops",
+          "resize_input": 160,
+          "scale": 1.4,
+          "net_input_size": 112,
+          "mean": 0.4161,
+          "std": 0.1688,
+          "resize_method": "tensorflow_v1_bilinear",
+          "augmentation": false
+        },
+        "tensorflow_version": "2.16.2",
+        "parity_passed": true,
+        "parity_frames": 5,
+        "parity_max_abs_error": 5.960464477539062e-07,
+        "output_dim": 512
+      },
+      "manifest_sha256": "4ceaa85e31b84308bcb8182ec673081d38b0f440cf0b4aacc40073841f975807",
+      "counts": {
+        "train": 31751,
+        "validation": 4924
+      },
+      "device": "cuda"
+    }
+  }
+}

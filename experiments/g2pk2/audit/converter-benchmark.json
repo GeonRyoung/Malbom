@@ -1,0 +1,14 @@
+{
+  "isolated_word_krdict": {
+    "dictionary_types": 4256,
+    "dictionary_tokens": 156559,
+    "g2pk_type_match": 4079,
+    "g2pk2_type_match": 4079,
+    "g2pk_token_match": 154630,
+    "g2pk2_token_match": 154630
+  },
+  "author_test": {
+    "n": 130,
+    "match": 91
+  }
+}

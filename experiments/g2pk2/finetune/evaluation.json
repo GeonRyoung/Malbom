@@ -1,0 +1,94 @@
+{
+  "selected_epoch": 7,
+  "best_sha256": "86fa9e9ecea6cbc9787869de425e290a4e3706b9bc61f2b8a188ad2262ec9148",
+  "original_sha256": "15de4f56edc916e56bd43b18b1c7d3370ef2091d1fc0b52b06e161a3baf7d8f3",
+  "counts": {
+    "train": 31751,
+    "validation": 4924,
+    "test": 4379
+  },
+  "metrics": {
+    "baseline": {
+      "test": {
+        "canonical_phones": 243151,
+        "canonical_edits": 9446,
+        "used_alternative": 20,
+        "reference_phones": 243149,
+        "utterances": 4379,
+        "substitutions": 5752,
+        "deletions": 1566,
+        "insertions": 2108,
+        "canonical_per": 0.03884828768954271,
+        "per": 0.03876635314148937,
+        "ctc_loss": 0.15359152144027424
+      },
+      "validation": {
+        "canonical_phones": 276553,
+        "canonical_edits": 13301,
+        "used_alternative": 24,
+        "reference_phones": 276553,
+        "utterances": 4924,
+        "substitutions": 8009,
+        "deletions": 2559,
+        "insertions": 2709,
+        "canonical_per": 0.04809566339905913,
+        "per": 0.04800888075703391,
+        "ctc_loss": 0.18944929972294386
+      },
+      "train": {
+        "canonical_phones": 1734259,
+        "canonical_edits": 63524,
+        "used_alternative": 113,
+        "reference_phones": 1734248,
+        "utterances": 31751,
+        "substitutions": 37111,
+        "deletions": 12136,
+        "insertions": 14163,
+        "canonical_per": 0.036628900296899136,
+        "per": 0.0365633980837804,
+        "ctc_loss": 0.14655073154388484
+      }
+    },
+    "finetuned": {
+      "test": {
+        "canonical_phones": 243151,
+        "canonical_edits": 6816,
+        "used_alternative": 14,
+        "reference_phones": 243149,
+        "utterances": 4379,
+        "substitutions": 4006,
+        "deletions": 1424,
+        "insertions": 1372,
+        "canonical_per": 0.028031963676892136,
+        "per": 0.02797461638748257,
+        "ctc_loss": 0.1113937575417706
+      },
+      "validation": {
+        "canonical_phones": 276553,
+        "canonical_edits": 9905,
+        "used_alternative": 19,
+        "reference_phones": 276552,
+        "utterances": 4924,
+        "substitutions": 5877,
+        "deletions": 2351,
+        "insertions": 1658,
+        "canonical_per": 0.03581591955249084,
+        "per": 0.035747345887934275,
+        "ctc_loss": 0.1434375690536167
+      },
+      "train": {
+        "canonical_phones": 1734259,
+        "canonical_edits": 44678,
+        "used_alternative": 107,
+        "reference_phones": 1734245,
+        "utterances": 31751,
+        "substitutions": 25264,
+        "deletions": 11056,
+        "insertions": 8249,
+        "canonical_per": 0.025762011325874624,
+        "per": 0.025699367736392493,
+        "ctc_loss": 0.10567559565563485
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "source_utterances": 41932,
+  "split_speakers": {
+    "train": 60,
+    "validation": 10,
+    "test": 9
+  },
+  "independently_rescored_test_utterances_per_model": 4379,
+  "original_sha256": "15de4f56edc916e56bd43b18b1c7d3370ef2091d1fc0b52b06e161a3baf7d8f3",
+  "best_sha256": "86fa9e9ecea6cbc9787869de425e290a4e3706b9bc61f2b8a188ad2262ec9148",
+  "earlier_advanced_model_preserved": true
+}
