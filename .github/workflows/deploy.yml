@@ -86,6 +86,9 @@ jobs:
           install -m 644 deploy/compose.yml deploy/nginx.conf "$DEPLOY_DIR"/
           install -m 755 deploy/deploy.sh "$DEPLOY_DIR"/
           install -m 755 scripts/db_backup.py "$DEPLOY_DIR"/db_backup.py
+          if [ "$PROJECT" = malbom-dev ]; then
+            install -Dm 644 deploy/notices/team-test-v1.md "$DEPLOY_DIR/notices/team-test-v1.md"
+          fi
           umask 077
           {
             echo "PUBLIC_PORT=$public_port"
@@ -93,6 +96,7 @@ jobs:
             echo "CSRF_SECRET_KEY=$csrf_secret_key"
             echo "ALLOWED_ORIGINS=$allowed_origins"
             echo "COOKIE_SECURE=$cookie_secure"
+            if [ "$PROJECT" = malbom-dev ]; then echo "DEV_TEST_NOTICES=true"; fi
           } >"$DEPLOY_DIR/.env"
 
       - name: GHCR 로그인

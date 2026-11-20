@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     current_terms_version: str | None = Field(default=None, min_length=1, max_length=64)
     current_privacy_version: str | None = Field(default=None, min_length=1, max_length=64)
     registration_enabled: bool = False
+    dev_test_notices: bool = False
     terms_document_url: str | None = None
     privacy_document_url: str | None = None
     terms_effective_at: datetime | None = None
@@ -82,4 +83,33 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    if not settings.dev_test_notices or settings.registration_enabled:
+        return settings
+    # An operator configuring real policies owns the whole pair, even if incomplete.
+    if any(
+        (
+            settings.current_terms_version,
+            settings.current_privacy_version,
+            settings.terms_document_url,
+            settings.privacy_document_url,
+            settings.terms_effective_at,
+            settings.privacy_effective_at,
+        )
+    ):
+        return settings
+    notice = (
+        "https://github.com/MoMuSE-AI/MalBom-was/blob/"
+        "970ad08e8a71c9028388968bab208875d0d34489/deploy/notices/team-test-v1.md"
+    )
+    effective = datetime(2026, 11, 19, 15, tzinfo=UTC)
+    return settings.model_copy(
+        update={
+            "current_terms_version": "team-test-v1",
+            "current_privacy_version": "team-test-v1",
+            "terms_document_url": notice + "#이용-안내",
+            "privacy_document_url": notice + "#데이터-처리-안내",
+            "terms_effective_at": effective,
+            "privacy_effective_at": effective,
+        }
+    )

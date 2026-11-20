@@ -20,7 +20,7 @@ CONTENT_ID = "33333333-3333-4333-8333-333333333333"
 SECOND_CONTENT_ID = "44444444-4444-4444-8444-444444444444"
 
 
-def seed_development(engine: Engine) -> dict[str, int]:
+def seed_development(engine: Engine, *, word_only: bool = False) -> dict[str, int]:
     insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}[engine.dialect.name]
     now = datetime.now(UTC)
     categories = [
@@ -57,6 +57,9 @@ def seed_development(engine: Engine) -> dict[str, int]:
             sort_order=1,
         ),
     ]
+    if word_only:
+        contents = [content for content in contents if content["id"] == CONTENT_ID]
+        categories = [category for category in categories if category["id"] == CATEGORY_ID]
     for category in categories:
         CategoryOutput.model_validate(category)
     for content in contents:
@@ -99,8 +102,11 @@ def main() -> None:
         required=True,
         help="DATABASE_URL이 개발/테스트 DB인지 확인한 뒤 사용",
     )
-    parser.parse_args()
-    print(seed_development(get_engine()))
+    parser.add_argument(
+        "--word-only", action="store_true", help="단어 샘플 나무 한 개만 추가합니다."
+    )
+    args = parser.parse_args()
+    print(seed_development(get_engine(), word_only=args.word_only))
 
 
 if __name__ == "__main__":

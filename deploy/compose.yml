@@ -15,6 +15,7 @@ services:
       - "${PUBLIC_PORT:?}:80"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./notices:/usr/share/nginx/html/notices:ro
     depends_on:
       api:
         condition: service_healthy
@@ -35,6 +36,7 @@ services:
       CSRF_SECRET_KEY: ${CSRF_SECRET_KEY:?}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      DEV_TEST_NOTICES: ${DEV_TEST_NOTICES:-false}
       # api는 내부 네트워크의 nginx만 접근할 수 있고, nginx가 전달 헤더를 덮어쓴다.
       FORWARDED_ALLOW_IPS: "*"
     expose:

@@ -62,6 +62,10 @@ compose up --detach --wait --wait-timeout 90 db
 compose run --rm --no-deps api alembic upgrade head
 
 if start_services && check_health && compose exec -T analysis-worker python -m app.analysis.smoke; then
+  if [[ "$PROJECT" == "malbom-dev" && ! -e .sample-tree-v1-installed ]]; then
+    compose exec -T api python -m app.db.seed --development --word-only
+    touch .sample-tree-v1-installed
+  fi
   echo "$API_IMAGE" >"$STATE_FILE"
   docker image prune --all --force --filter "until=168h" >/dev/null
   echo "배포 완료: $API_IMAGE"
