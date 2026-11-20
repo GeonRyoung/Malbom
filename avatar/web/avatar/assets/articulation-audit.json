@@ -1,0 +1,300 @@
+{
+  "status": "Model-specific educational approximation; not speaker-measured or clinically validated",
+  "tongue": {
+    "rest": {
+      "minimumSagittalPalateGap": 0.25606,
+      "peakY": 5.25,
+      "peakZ": 0.7591,
+      "postSubdivisionMinimumPalateGap": 0.26326
+    },
+    "A": {
+      "minimumSagittalPalateGap": 0.33194,
+      "peakY": 5.16181,
+      "peakZ": 0.7591,
+      "postSubdivisionMinimumPalateGap": 0.33512
+    },
+    "EO": {
+      "minimumSagittalPalateGap": 0.20994,
+      "peakY": 5.29181,
+      "peakZ": 0.7591,
+      "postSubdivisionMinimumPalateGap": 0.22074
+    },
+    "O": {
+      "minimumSagittalPalateGap": 0.13001,
+      "peakY": 5.37362,
+      "peakZ": 0.7591,
+      "postSubdivisionMinimumPalateGap": 0.14157
+    },
+    "U": {
+      "minimumSagittalPalateGap": 0.05926,
+      "peakY": 5.44771,
+      "peakZ": 0.7591,
+      "postSubdivisionMinimumPalateGap": 0.07198
+    },
+    "EU": {
+      "minimumSagittalPalateGap": 0.07792,
+      "peakY": 5.44913,
+      "peakZ": 0.8688,
+      "postSubdivisionMinimumPalateGap": 0.09631
+    },
+    "I": {
+      "minimumSagittalPalateGap": 0.0509,
+      "peakY": 5.44755,
+      "peakZ": 0.9491,
+      "postSubdivisionMinimumPalateGap": 0.05853
+    },
+    "E": {
+      "minimumSagittalPalateGap": 0.14749,
+      "peakY": 5.3517,
+      "peakZ": 0.9491,
+      "postSubdivisionMinimumPalateGap": 0.15412
+    },
+    "alveolar": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "velar": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "sibilant": {
+      "minimumSagittalPalateGap": 0.09586,
+      "peakY": 5.39817,
+      "peakZ": 1.0106,
+      "postSubdivisionMinimumPalateGap": 0.09656
+    },
+    "palatalClosure": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.49076,
+      "peakZ": 1.0096,
+      "postSubdivisionMinimumPalateGap": 0.004
+    },
+    "palatalRelease": {
+      "minimumSagittalPalateGap": 0.05579,
+      "peakY": 5.44047,
+      "peakZ": 0.9491,
+      "postSubdivisionMinimumPalateGap": 0.06244
+    },
+    "alveolar_A": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_EO": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_O": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_U": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_EU": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_I": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "alveolar_E": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_A": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_EO": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_O": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_U": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_EU": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_I": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "tap_E": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_A": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_EO": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_O": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_U": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_EU": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_I": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "lateral_E": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.42494,
+      "peakZ": 1.1221,
+      "postSubdivisionMinimumPalateGap": 0.00388
+    },
+    "velar_A": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_EO": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_O": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_U": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_EU": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_I": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    },
+    "velar_E": {
+      "minimumSagittalPalateGap": 0.004,
+      "peakY": 5.48515,
+      "peakZ": 0.6481,
+      "postSubdivisionMinimumPalateGap": 0.00466
+    }
+  },
+  "lipSeamPairs": [
+    [
+      537,
+      540
+    ],
+    [
+      515,
+      535
+    ],
+    [
+      7262,
+      7280
+    ],
+    [
+      524,
+      437
+    ],
+    [
+      7269,
+      7197
+    ],
+    [
+      539,
+      534
+    ],
+    [
+      7283,
+      7279
+    ]
+  ],
+  "sources": [
+    "https://www.asha.org/siteassets/uploadedfiles/koreanphonemicinventory.pdf",
+    "https://contents.kocw.or.kr/KOCW/document/2016/chungnam/leekumyoung/5.pdf",
+    "https://seeingspeech.ac.uk/",
+    "https://github.com/makehumancommunity/mpfb2",
+    "https://digitalrepository.unm.edu/ling_etds/85/"
+  ]
+}
