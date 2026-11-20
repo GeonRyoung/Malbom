@@ -56,6 +56,49 @@ services:
       - no-new-privileges:true
     logging: *logging
 
+  ai:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [uvicorn, app.analysis.ai:app, --host, 0.0.0.0, --port, "8101", --no-access-log]
+    expose: ["8101"]
+    environment:
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health',timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *logging
+
+  rag:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [uvicorn, app.analysis.rag:app, --host, 0.0.0.0, --port, "8102", --no-access-log]
+    expose: ["8102"]
+    environment:
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    logging: *logging
+
+  analysis-worker:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [python, -m, app.analysis_worker]
+    environment:
+      DATABASE_URL: postgresql+psycopg://malbom:${POSTGRES_PASSWORD:?}@db:5432/malbom
+      CSRF_SECRET_KEY: ${CSRF_SECRET_KEY:?}
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+    depends_on:
+      ai: {condition: service_healthy}
+      rag: {condition: service_healthy}
+      db: {condition: service_healthy}
+    logging: *logging
+
   mail-worker:
     extends:
       service: api

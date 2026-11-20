@@ -22,9 +22,9 @@ compose() {
 
 start_services() {
   if [[ -f signup.env ]] && grep -Eq $'^MAIL_WORKER_ENABLED=true\r?$' signup.env; then
-    compose --profile mail up --detach --wait --wait-timeout 90 api nginx mail-worker
+    compose --profile mail up --detach --wait --wait-timeout 90 analysis-worker api nginx mail-worker
   else
-    compose up --detach --wait --wait-timeout 90 api nginx
+    compose up --detach --wait --wait-timeout 90 analysis-worker api nginx
     # 가입 비활성화 시 이전 배포에서 실행했던 워커도 멈춘다.
     compose --profile mail stop mail-worker
   fi
@@ -44,6 +44,13 @@ check_health() {
 }
 
 export API_IMAGE
+# A persistent service credential is local to this Compose project.
+umask 077
+if [[ ! -s .analysis-service-key ]]; then
+  openssl rand -hex 32 > .analysis-service-key
+fi
+ANALYSIS_SERVICE_KEY=$(cat .analysis-service-key)
+export ANALYSIS_SERVICE_KEY
 
 if [[ "${SKIP_PULL:-false}" != "true" ]]; then
   compose pull api
@@ -54,7 +61,7 @@ compose up --detach --wait --wait-timeout 90 db
 # 마이그레이션이 실패하면 기존 컨테이너를 그대로 두고 배포를 중단한다.
 compose run --rm --no-deps api alembic upgrade head
 
-if start_services && check_health; then
+if start_services && check_health && compose exec -T analysis-worker python -m app.analysis.smoke; then
   echo "$API_IMAGE" >"$STATE_FILE"
   docker image prune --all --force --filter "until=168h" >/dev/null
   echo "배포 완료: $API_IMAGE"

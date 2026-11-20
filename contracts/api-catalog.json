@@ -299,6 +299,33 @@
       "title": "콘텐츠 보관/신규 학습 차단",
       "priority": "P1",
       "status": "implemented"
+    },
+    {
+      "number": 34,
+      "operationId": "createAnalysisJob",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs",
+      "title": "음소 분석 작업 접수",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 35,
+      "operationId": "getAnalysisJob",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs/{jobId}",
+      "title": "음소 분석 결과 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 36,
+      "operationId": "cancelAnalysisJob",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs/{jobId}/cancel",
+      "title": "음소 분석 작업 취소",
+      "priority": "P0",
+      "status": "implemented"
     }
   ]
 }

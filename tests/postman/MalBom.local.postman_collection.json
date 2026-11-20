@@ -1136,6 +1136,105 @@
       ]
     },
     {
+      "name": "createAnalysisJob",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs",
+        "description": "operationId: createAnalysisJob",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"modelVersion\": \"olkavs-g2pk2-epoch7-v1\", \"practiceDurationMs\": 1400, \"utteranceDurationMs\": 700, \"observations\": []}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 202',()=>pm.response.to.have.status(202));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('queued'));",
+              "pm.variables.set('analysisJob',pm.response.json().jobId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "getAnalysisJob",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs/{{analysisJob}}",
+        "description": "operationId: getAnalysisJob"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('queued'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelAnalysisJob",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs/{{analysisJob}}/cancel",
+        "description": "operationId: cancelAnalysisJob"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('canceled'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "23 Replay start",
       "request": {
         "method": "POST",

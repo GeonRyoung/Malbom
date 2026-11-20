@@ -17,6 +17,7 @@ from app.core.requests import (
     pagination_query,
 )
 from app.core.schemas import OutputModel, PageMeta, Timestamp
+from app.db.analysis import reserved_slots
 from app.db.attempt import PracticeAttempt
 from app.db.pagination import page_rows
 
@@ -103,7 +104,7 @@ def create_attempt(request: Request, sessionId: ResourceId, body: PracticeAttemp
         time = database_now(db)
         if session.status != "in_progress" or utc(session.expires_at) <= time:
             raise ProblemError(409, "SESSION_NOT_ACTIVE", "진행 중인 연습이 아닙니다.")
-        if session.attempt_count >= 100:
+        if session.attempt_count + reserved_slots(db, session.id) >= 100:
             raise ProblemError(409, "ATTEMPT_LIMIT_REACHED", "세션당 시도는 최대 100회입니다.")
         row = PracticeAttempt(
             session_id=session.id,

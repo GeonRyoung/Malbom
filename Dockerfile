@@ -8,7 +8,8 @@ ENV UV_PYTHON_DOWNLOADS=never \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --group analysis
+RUN .venv/bin/python -c "import nltk; nltk.download('cmudict',download_dir='/app/nltk_data',raise_on_error=True)"
 
 # 실행 단계
 FROM python:3.12-slim
@@ -17,6 +18,8 @@ RUN useradd --create-home --uid 1000 malbom
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
+ENV NLTK_DATA=/app/nltk_data
+COPY --from=builder /app/nltk_data /app/nltk_data
 COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations

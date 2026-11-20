@@ -1,0 +1,125 @@
+import logging
+import time
+from datetime import timedelta
+from urllib.error import URLError
+
+from sqlalchemy import and_, or_, select
+
+from app.analysis.internal import post
+from app.core.auth import transaction, utc
+from app.core.errors import ProblemError
+from app.core.practice import database_now
+from app.db.analysis import LIVE, AnalysisJob
+from app.db.attempt import PracticeAttempt
+from app.db.practice import PracticeSession
+
+
+def claim():
+    with transaction() as db:
+        now = database_now(db)
+        job = db.scalar(
+            select(AnalysisJob)
+            .where(
+                or_(
+                    AnalysisJob.status == "queued",
+                    and_(AnalysisJob.status == "processing", AnalysisJob.lease_until <= now),
+                )
+            )
+            .order_by(AnalysisJob.created_at)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
+        if job is None:
+            return None
+        session = db.get(PracticeSession, job.session_id)
+        if session.status != "in_progress" or utc(session.expires_at) <= now:
+            job.status = "canceled"
+            job.payload = job.lease_until = None
+            return None
+        job.status = "processing"
+        job.generation += 1
+        job.lease_until = now + timedelta(seconds=60)
+        return job.id, job.session_id, job.generation, session.content, job.payload
+
+
+def assess(content, payload):
+    result = post("http://ai:8101/compare", {"text": content["practiceText"], "input": payload})
+    segments = result["segments"]
+    rules = {rule for s in segments for rule in s["ruleIds"]}
+    bundles = post("http://rag:8102/evidence", {"rule_ids": sorted(rules)})
+    evidence = {}
+    for segment in segments:
+        for rule in segment.pop("ruleIds"):
+            for item in bundles.get(rule, []):
+                key = item["chunk_id"]
+                evidence[key] = item
+                if key not in segment["evidenceIds"]:
+                    segment["evidenceIds"].append(key)
+    result.update(evidence=list(evidence.values()), contentRevision=content["contentRevision"])
+    return result
+
+
+def finish(work, result):
+    jid, sid, generation, _, payload = work
+    with transaction() as db:
+        session = db.scalar(
+            select(PracticeSession).where(PracticeSession.id == sid).with_for_update()
+        )
+        job = db.scalar(select(AnalysisJob).where(AnalysisJob.id == jid).with_for_update())
+        if job is None or job.status not in LIVE or job.generation != generation:
+            return
+        now = database_now(db)
+        job.payload = job.lease_until = None
+        if session.status != "in_progress" or utc(session.expires_at) <= now:
+            job.status = "canceled"
+            return
+        job.status = "succeeded" if result else "failed"
+        summary = (
+            {
+                "feedbackCards": [{"title": "음소 비교", "message": result["summary"]}],
+                "soundGraph": None,
+            }
+            if result
+            else None
+        )
+        row = PracticeAttempt(
+            session_id=sid,
+            ordinal=session.attempt_count + 1,
+            practice_duration_ms=payload["practiceDurationMs"],
+            analysis_status=job.status,
+            analysis_summary=summary,
+            recorded_at=now,
+        )
+        db.add(row)
+        session.attempt_count += 1
+        session.total_practice_duration_ms += row.practice_duration_ms
+        session.revision += 1
+        db.flush()
+        job.attempt_id = row.id
+        job.result = (
+            {"assessment": result, "analysisSummary": summary}
+            if result
+            else {"error": {"code": "ANALYSIS_FAILED", "retryable": True}, "analysisSummary": None}
+        )
+
+
+def run_once():
+    work = claim()
+    if work is None:
+        return False
+    try:
+        result = assess(work[3], work[4])
+    except (URLError, TimeoutError, ValueError, KeyError):
+        result = None
+    finish(work, result)
+    return True
+
+
+if __name__ == "__main__":
+    while True:
+        try:
+            if not run_once():
+                time.sleep(0.5)
+        except ProblemError:
+            logging.error("Analysis database unavailable")
+            time.sleep(3)

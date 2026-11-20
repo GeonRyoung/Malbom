@@ -22,11 +22,11 @@ def test_openapi_draft_is_valid():
 
 def test_catalog_and_implemented_routes_agree():
     operations = CATALOG["operations"]
-    assert len(operations) == 33
-    assert len({item["operationId"] for item in operations}) == 33
-    assert len({(item["method"], item["path"]) for item in operations}) == 33
-    assert len({item["path"] for item in operations}) == 28
-    assert sorted(item["number"] for item in operations) == list(range(1, 34))
+    assert len(operations) == 36
+    assert len({item["operationId"] for item in operations}) == 36
+    assert len({(item["method"], item["path"]) for item in operations}) == 36
+    assert len({item["path"] for item in operations}) == 31
+    assert sorted(item["number"] for item in operations) == list(range(1, 37))
     assert all(item["status"] in {"planned", "implemented"} for item in operations)
     assert all(item["priority"] in {"P0", "P1·필수", "P1"} for item in operations)
 
