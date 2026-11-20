@@ -24,6 +24,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
+extend-exclude = ["avatar/server"]
 line-length = 100
 target-version = "py312"
 

@@ -38,6 +38,12 @@ jobs:
       - name: 이미지 저장
         run: docker push "$IMAGE"
 
+      - name: 개발용 MakeHuman 아바타 이미지 빌드 및 저장
+        if: github.ref_name == 'dev'
+        run: |
+          docker build --tag "$IMAGE-avatar" avatar
+          docker push "$IMAGE-avatar"
+
   deploy:
     name: 서버 배포
     needs: build
@@ -86,6 +92,7 @@ jobs:
           install -m 644 deploy/compose.yml deploy/nginx.conf "$DEPLOY_DIR"/
           install -m 755 deploy/deploy.sh "$DEPLOY_DIR"/
           install -m 755 scripts/db_backup.py "$DEPLOY_DIR"/db_backup.py
+          mkdir -p "$DEPLOY_DIR/nginx-routes"
           if [ "$PROJECT" = malbom-dev ]; then
             install -Dm 644 deploy/notices/team-test-v1.md "$DEPLOY_DIR/notices/team-test-v1.md"
           fi
@@ -113,6 +120,11 @@ jobs:
       - name: 배포
         working-directory: ${{ env.DEPLOY_DIR }}
         run: bash deploy.sh
+
+      - name: 개발 아바타 연결 및 음성 응답 검증
+        if: github.ref_name == 'dev'
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: bash "$GITHUB_WORKSPACE/deploy/deploy-avatar.sh"
 
       - name: 로그인 정보 삭제
         if: always()
