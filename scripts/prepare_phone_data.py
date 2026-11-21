@@ -1,7 +1,6 @@
 """Prepare real OLKAVS utterance audio, optional mouth crops, and weak phone labels."""
 
 import argparse
-import fcntl
 import hashlib
 import importlib.util
 import json
@@ -254,6 +253,10 @@ def prepare(args):
     }
     if requested_splits != ["train", "validation"]:
         identity.update(splits=requested_splits, test_limit=getattr(args, "test_limit", 0))
+    # Dataset preparation uses POSIX locks; camera G2P also imports this module
+    # on Windows and does not need the dataset writer.
+    import fcntl
+
     lock_path = args.output.with_name(f".{args.output.name}.lock")
     with lock_path.open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

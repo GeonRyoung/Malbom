@@ -18,6 +18,7 @@ class Element {
     all.push(this);
   }
   append(...nodes) { this.children.push(...nodes); }
+  after(...nodes) { this.following=nodes; }
   replaceChildren(...nodes) { this.children=nodes; }
   addEventListener(name,fn,options={}) {
     const listeners=this.events.get(name)||[]; listeners.push({fn,once:options.once}); this.events.set(name,listeners);
@@ -62,7 +63,8 @@ const requests=[];
 const context=vm.createContext({console,document,URL,URLSearchParams,Blob,FormData,AbortController,
   ArrayBuffer,DataView,Uint8ClampedArray,performance,setTimeout,clearTimeout,setInterval,clearInterval,
   requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},atob:value=>Buffer.from(value,"base64").toString("binary"),
-  window:{addEventListener(){}},fetch:async(url,options={})=>{
+  window:{addEventListener(){}, location:{search:'?returnOrigin=http%3A%2F%2Flocalhost%3A5173&nonce=12345678-1234-1234-1234-123456789012&text=나무'},
+    opener:{closed:false, postMessage:(value,origin)=>{context.sent={value,origin};}}},fetch:async(url,options={})=>{
     requests.push(url); let payload;
     if(url==="/api/status") payload={ready:true,model:result.model,device:"cpu",capabilities:{samples:true,upload:true}};
     else if(url.startsWith("/api/samples?"))payload={items:[result.sample],total:1};
@@ -77,12 +79,13 @@ vm.runInContext(fs.readFileSync(path.join(root,"web/phone-lab/playback.js"),"utf
 vm.runInContext(fs.readFileSync(path.join(root,"web/phone-lab/phonemes.js"),"utf8"),context);
 vm.runInContext(fs.readFileSync(path.join(root,"web/phone-lab/recording.js"),"utf8"),context);
 vm.runInContext(fs.readFileSync(path.join(root,"web/phone-lab/app.js"),"utf8")+
-  "\nglobalThis.uiTest={state,runAnalysis,renderResult,playback,monoWav,canvasPoint};",context);
+  "\nglobalThis.uiTest={state,runAnalysis,renderResult,playback,monoWav,canvasPoint,pipelineBridge,setMode};",context);
 
 (async()=>{
   const ui=context.uiTest;
   try {
     await new Promise(resolve=>setImmediate(resolve));
+    ui.setMode('samples');
     assert.equal(elements["run-button"].disabled,false);
     await ui.runAnalysis();
     await new Promise(resolve=>setImmediate(resolve));
@@ -135,6 +138,18 @@ vm.runInContext(fs.readFileSync(path.join(root,"web/phone-lab/app.js"),"utf8")+
     const bytes=Buffer.from(await wav.arrayBuffer());
     assert.equal(bytes.toString("ascii",0,4),"RIFF"); assert.equal(bytes.readUInt32LE(24),48000);
     assert.equal(bytes.readInt16LE(44),-32768); assert.equal(bytes.readInt16LE(48),32767);
-    console.log("UI controller smoke passed: rendering, mouth pixels, playback stop, deletion context, source offset, media cancellation, WAV encoding.");
+    ui.state.mode='upload';
+    ui.state.result={...result,sample:{id:'upload',text:'다른 문장'}};
+    ui.pipelineBridge.fire('click');
+    assert.equal(context.sent,undefined,'wrong content must not be sent');
+    ui.state.result={...result,sample:{id:'upload',text:'나무'}};
+    ui.state.busy=true; ui.pipelineBridge.fire('click');
+    assert.equal(context.sent,undefined,'busy result must not be sent');
+    ui.state.busy=false; ui.pipelineBridge.fire('click');
+    assert.equal(context.sent.origin,'http://localhost:5173');
+    assert.equal(context.sent.value.nonce,'12345678-1234-1234-1234-123456789012');
+    assert.equal(context.sent.value.result.sample.text,'나무');
+    assert.equal(context.sent.value.type,'malbom-phone-result');
+    console.log("UI controller smoke passed: playback, recording helpers and explicit local pipeline handoff.");
   } finally { ui.playback.reset(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
