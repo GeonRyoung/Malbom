@@ -130,3 +130,47 @@
     font: var(--font-heading-1);
   }
 }
+.phone-camera {
+  position: relative;
+  width: min(100%, 30rem);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #172136;
+}
+.phone-camera video {
+  display: block;
+  width: 100%;
+  transform: scaleX(-1);
+}
+.phone-camera__face,
+.phone-camera__mouth {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.phone-camera__face {
+  top: 39%;
+  height: 70%;
+  aspect-ratio: 0.75;
+  border: 2px dashed rgb(255 255 255 / 75%);
+  border-radius: 46%;
+}
+.phone-camera__mouth {
+  top: 50%;
+  width: var(--mouth-width, 25%);
+  aspect-ratio: 1;
+  border: 2px solid #ffd269;
+  border-radius: 18%;
+}
+.phone-camera__timer {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #8d2134;
+  color: white;
+  font: var(--font-caption);
+  font-variant-numeric: tabular-nums;
+}

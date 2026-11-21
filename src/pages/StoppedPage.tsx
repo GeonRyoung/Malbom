@@ -4,7 +4,7 @@ import pauseIcon from '../assets/icons/pause.svg'
 import { ApiError } from '../api/client.ts'
 import { createPracticeSession } from '../api/practice.ts'
 import { Button, ButtonLink } from '../components/Button.tsx'
-import { ErrorState } from '../components/ErrorState.tsx'
+import { PracticeStartError } from './practice/PracticeStartError.tsx'
 import { IconBadge } from '../components/IconBadge.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { readStoppedState } from './practice/flow.ts'
@@ -35,7 +35,7 @@ export function StoppedPage() {
   const navigate = useNavigate()
   const word = readStoppedState(location.state)
   const [starting, setStarting] = useState(false)
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<unknown>()
 
   async function restart() {
     if (!word || starting) return
@@ -49,7 +49,7 @@ export function StoppedPage() {
       )
       navigate(PATHS.recording, { replace: true, state: { sessionId: session.id } })
     } catch (restartError) {
-      setError(restartErrorMessage(restartError))
+      setError(restartError)
       setStarting(false)
     }
   }
@@ -65,7 +65,9 @@ export function StoppedPage() {
         연습 기록에도 저장되지 않았어요.
       </p>
 
-      {error && <ErrorState type="banner" title={error} />}
+      {error !== undefined && (
+        <PracticeStartError error={error} message={restartErrorMessage(error)} />
+      )}
 
       <div className="stopped__actions">
         {word && (

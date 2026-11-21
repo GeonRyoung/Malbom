@@ -21,12 +21,17 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [react()],
+    optimizeDeps: { include: ['onnxruntime-web/wasm'] },
     server: {
       // 백엔드의 ALLOWED_ORIGINS(쓰기 요청 Origin 검사)에 맞추기 위해 포트를 고정한다.
       port: 5173,
       strictPort: true,
       // 백엔드에 CORS 설정이 없어, 개발 중에는 /api 요청을 프록시로 전달한다.
       proxy: {
+        '/avatar/': { target: proxyTarget, changeOrigin: true },
+        '/avatar-licenses/': { target: proxyTarget, changeOrigin: true },
+        '/vendor/three/': { target: proxyTarget, changeOrigin: true },
+        '/vendor/utils/': { target: proxyTarget, changeOrigin: true },
         '/api': {
           target: proxyTarget,
           changeOrigin: true,
