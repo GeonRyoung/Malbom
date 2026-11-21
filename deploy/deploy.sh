@@ -52,6 +52,10 @@ fi
 ANALYSIS_SERVICE_KEY=$(cat .analysis-service-key)
 export ANALYSIS_SERVICE_KEY
 
+if [[ "$PROJECT" == "malbom-prod" ]]; then
+  compose --profile avatar up --detach --wait --wait-timeout 90 avatar
+fi
+
 if [[ "${SKIP_PULL:-false}" != "true" ]]; then
   compose pull api
 fi

@@ -95,10 +95,15 @@ jobs:
           mkdir -p "$DEPLOY_DIR/nginx-routes"
           if [ "$PROJECT" = malbom-dev ]; then
             install -Dm 644 deploy/notices/team-test-v1.md "$DEPLOY_DIR/notices/team-test-v1.md"
+          else
+            install -m 644 deploy/avatar.nginx.conf "$DEPLOY_DIR/nginx-routes/avatar.conf"
           fi
           umask 077
           {
             echo "PUBLIC_PORT=$public_port"
+            if [ "$GITHUB_REF_NAME" = main ]; then
+              echo "WEB_ROOT=/opt/malbom-web"
+            fi
             echo "POSTGRES_PASSWORD=$postgres_password"
             echo "CSRF_SECRET_KEY=$csrf_secret_key"
             echo "ALLOWED_ORIGINS=$allowed_origins"

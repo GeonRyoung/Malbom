@@ -17,6 +17,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx-routes:/etc/nginx/malbom-routes:ro
       - ./notices:/usr/share/nginx/html/notices:ro
+      - ${WEB_ROOT:-./web}:/srv/malbom-web:ro
     depends_on:
       api:
         condition: service_healthy
@@ -26,7 +27,7 @@ services:
 
   avatar:
     profiles: [avatar]
-    image: ${AVATAR_IMAGE:-malbom-avatar:local}
+    image: ${AVATAR_IMAGE:-ghcr.io/momuse-ai/malbom-was:0d35f7a6c8f01bace15f8a6bdbfa22cf82fbb99f-avatar}
     restart: unless-stopped
     expose: ["8766"]
     read_only: true
