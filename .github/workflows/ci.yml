@@ -130,7 +130,9 @@ jobs:
           # health가 절대 200이 되지 않는 실패 배포용 이미지
           echo 'FROM malbom-was:ci
           CMD ["python", "-c", "import time; time.sleep(3600)"]' | docker build --tag malbom-was:broken -
-          mkdir -p "$STACK_DIR"
+          mkdir -p "$STACK_DIR/web/web-releases/ci"
+          echo '<html>malbom-web-ci</html>' > "$STACK_DIR/web/index.html"
+          echo 'export default 1' > "$STACK_DIR/web/web-releases/ci/test.mjs"
           cp deploy/compose.yml deploy/nginx.conf deploy/deploy.sh "$STACK_DIR"/
           cat >"$STACK_DIR/.env" <<'EOF'
           PUBLIC_PORT=18080
@@ -148,6 +150,9 @@ jobs:
         run: |
           curl --fail --silent --show-error "$BASE_URL/api/v1/health"
           echo
+          curl -fsS "$BASE_URL/practice" | grep -q 'malbom-web-ci'
+          curl -fsSI "$BASE_URL/web-releases/ci/test.mjs" | grep -qi '^Content-Type: application/javascript'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/web-releases/ci/missing.js")" = 404
           # API가 반환한 오류는 Nginx가 바꾸지 않고 그대로 전달해야 한다.
           headers=$(curl --silent --output /tmp/body.json --dump-header - \
             --header 'Accept-Encoding: gzip' "$BASE_URL/api/v1/unknown")

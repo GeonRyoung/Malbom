@@ -39,6 +39,10 @@ check_health() {
 
 export API_IMAGE
 
+if [[ "$PROJECT" == "malbom-prod" ]]; then
+  compose --profile avatar up --detach --wait --wait-timeout 90 avatar
+fi
+
 if [[ "${SKIP_PULL:-false}" != "true" ]]; then
   compose pull api
 fi

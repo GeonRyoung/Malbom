@@ -116,6 +116,8 @@ dev → PR → main       → CI → 이미지 저장 → main 환경 배포
 
 - PR 검사와 이미지 빌드는 GitHub 호스팅 러너에서 실행합니다.
 - 서버 배포는 서버에 설치한 self-hosted runner(`malbom-deploy` 라벨)에서 실행합니다. 이 러너에서는 PR 코드를 실행하지 않습니다.
+- 운영 Nginx는 웹 전용 러너(`malbom-web-deploy`)가 게시하는 `/opt/malbom-web`을 읽기 전용으로 마운트합니다. 첫 설치에서는 WAS를 먼저 배포한 다음 웹 빌드를 게시합니다.
+- 운영의 `/avatar/`와 `/api/tts`는 Compose 내부의 아바타 서비스(8766)로 연결합니다. 웹, 모델 파일, 문장 시범 음성은 같은 출처에서 제공합니다.
 - main에는 배포 가능한 버전만 병합하고, 기능 단위 테스트는 dev 환경에서 합니다.
 
 ### 환경

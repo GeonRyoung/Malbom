@@ -88,6 +88,9 @@ jobs:
           umask 077
           {
             echo "PUBLIC_PORT=$public_port"
+            if [ "$GITHUB_REF_NAME" = main ]; then
+              echo "WEB_ROOT=/opt/malbom-web"
+            fi
             echo "POSTGRES_PASSWORD=$postgres_password"
             echo "CSRF_SECRET_KEY=$csrf_secret_key"
             echo "ALLOWED_ORIGINS=$allowed_origins"
