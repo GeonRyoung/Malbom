@@ -148,7 +148,7 @@ scripts/
   persona_tools.py         페르소나 프롬프트 생성, 응답 점검, 점검 규칙 자체 시험
   export_inquiries.py      기관 문의문과 국어음운론 검수 요청서를 붙여 넣기용으로 내보냄. 이름·연락처는 outbox/contact.json 에서 채움 (outbox/, git 제외)
   export_phonology_review.py  국어음운론 검수용 시트(규칙·자질표·질문·시범 항목, 1차 묶음)를 CSV로 내보냄 (outbox/, git 제외)
-  malbom_adapter.py        Malbom-ai 음소 인식 출력(4필드)을 RAG 질의 객체로 변환·점검 (selftest 포함)
+  malbom_adapter.py        Malbom-ai 음소 인식 출력(4필드)을 RAG 질의 객체로 변환·점검하고 evidence.py 에 이어 근거 묶음을 만듦 (convert, bundle, selftest)
 ```
 
 ## 실행
