@@ -26,7 +26,7 @@
 | 평가용 질의셋 | 합성 842개 생성 (실제 질의·전문가 라벨은 없음) |
 | 데이터 점검 | `python scripts/check_all.py` — 통과 23 / 경고 14 / 실패 0. **색인 가능 청크 0개** (아래 "데이터 출처와 검증") |
 | 아이 눈높이 페르소나 | 시험용 v0.1 ([docs/persona-design.md](docs/persona-design.md)). 프롬프트·시험 질의 8개·점검 스크립트 완료, **실제 모델로는 돌려 보지 않음.** 어린이 이해도는 확인 못 함 |
-| 음성 판단 모델 연동 | v0.2 초안 ([docs/integration-design.md](docs/integration-design.md)), 파이프라인 그림 기준. 판정은 ④ 판정 로직(코드), 설명은 LLM. **Malbom-ai 출력 샘플은 아직 못 봄.** ①이 규칙 ID를 넘기는지, 판정 로직 담당이 미정 |
+| 음성 판단 모델 연동 | v0.3 초안 ([docs/integration-design.md](docs/integration-design.md)), 파이프라인 그림 기준. 판정은 ④ 판정 로직(코드), 설명은 LLM. **Malbom-ai 출력 샘플 5건으로 필드를 확인함(2026-11-22)**; 삽입 이벤트 형식은 미확인. 전달 방식(4필드 직접 전달 / `rule_ids`), 판정 로직 담당이 미정 |
 | 단계별 출시안 | 초안 완료 ([docs/release-plan.md](docs/release-plan.md)). 팀 결정 9건 대기. 변경 금지 자료(`verbatim_only`)는 LLM 입력에서 제외하고 원문 카드로만 사용 |
 | 단계별 켜기·끄기 목록 | 구현 (`data/release/enabled.json`, `scripts/release_tools.py`). 지금은 아무것도 켜지 않음. 내부 시험 단계(제안)는 팀 결정 대기 |
 | 검색·색인 모듈 | **일부 구현:** 규칙 ID 직접 조회(경로 A)로 근거 묶음 만들기 (`scripts/evidence.py`). AI 작성 필드와 `verbatim_only` 청크가 LLM 근거에 들어가지 않도록 강제하고, 켜지지 않은 청크는 돌려주지 않음. **미구현:** 하이브리드 검색(경로 B)·재정렬, 예외·충돌 판단, 설명 응답 검사, 설명 LLM 호출 |
@@ -127,7 +127,7 @@ docs/
   review-package.md          검수 자료 분량과 줄인 검수 순서(1차·2차·3차)
 data/
   source/                  표준 발음법 조문 (해설 제외), 교육과정 고시 발췌
-  rules/                   규칙별 적용 환경
+  rules/                   규칙별 적용 환경, Malbom-ai 음소 기호 대응표(malbom-phone-map.json)
   chunks/                  생성된 청크 (jsonl)
   articulation/            조음 자료 계획·양식·시범 항목
   eval/                    검색 평가용 합성 질의셋 (queries.jsonl)
@@ -148,6 +148,7 @@ scripts/
   persona_tools.py         페르소나 프롬프트 생성, 응답 점검, 점검 규칙 자체 시험
   export_inquiries.py      기관 문의문과 국어음운론 검수 요청서를 붙여 넣기용으로 내보냄. 이름·연락처는 outbox/contact.json 에서 채움 (outbox/, git 제외)
   export_phonology_review.py  국어음운론 검수용 시트(규칙·자질표·질문·시범 항목, 1차 묶음)를 CSV로 내보냄 (outbox/, git 제외)
+  malbom_adapter.py        Malbom-ai 음소 인식 출력(4필드)을 RAG 질의 객체로 변환·점검 (selftest 포함)
 ```
 
 ## 실행

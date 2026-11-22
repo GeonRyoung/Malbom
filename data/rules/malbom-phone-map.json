@@ -1,0 +1,383 @@
+{
+ "_note": "Malbom-ai 모델 출력 음소(47개) → 이 저장소 음소 표기(docs/metadata-schema.md 5.1). 출처: W&B run ie1a4ece config.phones와 Malbom-ai web/phone-lab/phonemes.js. 2026-11-22 샘플(g2pK2 모델)의 기호가 모두 이 목록 안에 있음을 확인함. 받침 기호(kf nf tf ll mf pf ng)는 coda, 초성 자음은 onset.",
+ "blank_id": 0,
+ "size": 47,
+ "phones": [
+  {
+   "id": 0,
+   "symbol": "<blank>",
+   "phoneme": null,
+   "jamo": null,
+   "position": null,
+   "class": "blank"
+  },
+  {
+   "id": 1,
+   "symbol": "k0",
+   "phoneme": "ㄱ@onset",
+   "jamo": "ㄱ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 2,
+   "symbol": "kk",
+   "phoneme": "ㄲ@onset",
+   "jamo": "ㄲ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 3,
+   "symbol": "nn",
+   "phoneme": "ㄴ@onset",
+   "jamo": "ㄴ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 4,
+   "symbol": "t0",
+   "phoneme": "ㄷ@onset",
+   "jamo": "ㄷ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 5,
+   "symbol": "tt",
+   "phoneme": "ㄸ@onset",
+   "jamo": "ㄸ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 6,
+   "symbol": "rr",
+   "phoneme": "ㄹ@onset",
+   "jamo": "ㄹ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 7,
+   "symbol": "mm",
+   "phoneme": "ㅁ@onset",
+   "jamo": "ㅁ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 8,
+   "symbol": "p0",
+   "phoneme": "ㅂ@onset",
+   "jamo": "ㅂ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 9,
+   "symbol": "pp",
+   "phoneme": "ㅃ@onset",
+   "jamo": "ㅃ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 10,
+   "symbol": "s0",
+   "phoneme": "ㅅ@onset",
+   "jamo": "ㅅ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 11,
+   "symbol": "ss",
+   "phoneme": "ㅆ@onset",
+   "jamo": "ㅆ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 12,
+   "symbol": "c0",
+   "phoneme": "ㅈ@onset",
+   "jamo": "ㅈ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 13,
+   "symbol": "cc",
+   "phoneme": "ㅉ@onset",
+   "jamo": "ㅉ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 14,
+   "symbol": "ch",
+   "phoneme": "ㅊ@onset",
+   "jamo": "ㅊ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 15,
+   "symbol": "kh",
+   "phoneme": "ㅋ@onset",
+   "jamo": "ㅋ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 16,
+   "symbol": "th",
+   "phoneme": "ㅌ@onset",
+   "jamo": "ㅌ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 17,
+   "symbol": "ph",
+   "phoneme": "ㅍ@onset",
+   "jamo": "ㅍ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 18,
+   "symbol": "h0",
+   "phoneme": "ㅎ@onset",
+   "jamo": "ㅎ",
+   "position": "onset",
+   "class": "C"
+  },
+  {
+   "id": 19,
+   "symbol": "aa",
+   "phoneme": "ㅏ@nucleus",
+   "jamo": "ㅏ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 20,
+   "symbol": "qq",
+   "phoneme": "ㅐ@nucleus",
+   "jamo": "ㅐ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 21,
+   "symbol": "ya",
+   "phoneme": "ㅑ@nucleus",
+   "jamo": "ㅑ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 22,
+   "symbol": "yq",
+   "phoneme": "ㅒ@nucleus",
+   "jamo": "ㅒ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 23,
+   "symbol": "vv",
+   "phoneme": "ㅓ@nucleus",
+   "jamo": "ㅓ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 24,
+   "symbol": "ee",
+   "phoneme": "ㅔ@nucleus",
+   "jamo": "ㅔ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 25,
+   "symbol": "yv",
+   "phoneme": "ㅕ@nucleus",
+   "jamo": "ㅕ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 26,
+   "symbol": "ye",
+   "phoneme": "ㅖ@nucleus",
+   "jamo": "ㅖ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 27,
+   "symbol": "oo",
+   "phoneme": "ㅗ@nucleus",
+   "jamo": "ㅗ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 28,
+   "symbol": "wa",
+   "phoneme": "ㅘ@nucleus",
+   "jamo": "ㅘ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 29,
+   "symbol": "wq",
+   "phoneme": "ㅙ@nucleus",
+   "jamo": "ㅙ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 30,
+   "symbol": "wo",
+   "phoneme": "ㅚ@nucleus",
+   "jamo": "ㅚ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 31,
+   "symbol": "yo",
+   "phoneme": "ㅛ@nucleus",
+   "jamo": "ㅛ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 32,
+   "symbol": "uu",
+   "phoneme": "ㅜ@nucleus",
+   "jamo": "ㅜ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 33,
+   "symbol": "wv",
+   "phoneme": "ㅝ@nucleus",
+   "jamo": "ㅝ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 34,
+   "symbol": "we",
+   "phoneme": "ㅞ@nucleus",
+   "jamo": "ㅞ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 35,
+   "symbol": "wi",
+   "phoneme": "ㅟ@nucleus",
+   "jamo": "ㅟ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 36,
+   "symbol": "yu",
+   "phoneme": "ㅠ@nucleus",
+   "jamo": "ㅠ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 37,
+   "symbol": "xx",
+   "phoneme": "ㅡ@nucleus",
+   "jamo": "ㅡ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 38,
+   "symbol": "xi",
+   "phoneme": "ㅢ@nucleus",
+   "jamo": "ㅢ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 39,
+   "symbol": "ii",
+   "phoneme": "ㅣ@nucleus",
+   "jamo": "ㅣ",
+   "position": "nucleus",
+   "class": "V"
+  },
+  {
+   "id": 40,
+   "symbol": "kf",
+   "phoneme": "ㄱ@coda",
+   "jamo": "ㄱ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 41,
+   "symbol": "nf",
+   "phoneme": "ㄴ@coda",
+   "jamo": "ㄴ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 42,
+   "symbol": "tf",
+   "phoneme": "ㄷ@coda",
+   "jamo": "ㄷ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 43,
+   "symbol": "ll",
+   "phoneme": "ㄹ@coda",
+   "jamo": "ㄹ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 44,
+   "symbol": "mf",
+   "phoneme": "ㅁ@coda",
+   "jamo": "ㅁ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 45,
+   "symbol": "pf",
+   "phoneme": "ㅂ@coda",
+   "jamo": "ㅂ",
+   "position": "coda",
+   "class": "C"
+  },
+  {
+   "id": 46,
+   "symbol": "ng",
+   "phoneme": "ㅇ@coda",
+   "jamo": "ㅇ",
+   "position": "coda",
+   "class": "C"
+  }
+ ]
+}
