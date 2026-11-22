@@ -175,8 +175,9 @@ def validate() -> int:
         if rv["status"] not in STATUS:
             err(f"review.status: {rv['status']}")
         if rv["status"] == "reviewed":
-            if rv["drafted_by"] == "ai_assisted" and sum(1 for r in rv["reviews"] if r["result"] == "approve") < 2:
-                err("reviewed 인데 승인한 감수자가 2인 미만")
+            # 승인은 해당 분야 전문가 1인 이상 (docs/metadata-schema.md 3.1-1, 팀 결정 2026-11-17. 이전 기준은 2인)
+            if rv["drafted_by"] == "ai_assisted" and sum(1 for r in rv["reviews"] if r["result"] == "approve") < 1:
+                err("reviewed 인데 승인한 감수자가 없음")
         elif rv["status"] == "draft" and rv["reviews"]:
             err("draft 인데 감수 기록이 있음")
         # 종류별

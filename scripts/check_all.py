@@ -11,6 +11,8 @@
   5. 조음 항목 항목이 계획표·청크와 맞는가 (articulation_tools.py validate)
   6. 출처      출처 레지스트리의 필수 항목과 색인 가능 여부
   7. 색인 가능 이용조건이 확정되고 감수를 통과한 청크가 몇 개인가 (색인에 넣을 수 있는 자료)
+  8. 출시 목록 data/release/enabled.json 에 켜진 항목이 단계 진입 조건을 만족하는가 (release_tools.py)
+  9. 근거 묶음 규칙 ID 조회로 만든 근거 묶음이 필드 규칙·출처 정책 규칙을 지키는가 (evidence.py 자체 시험)
 
 검증하지 못하는 것: 조음 설명의 정확성, 규칙 적용 환경의 정확성, 이용조건의 법적 해석. 이는 사람이 확인한다.
 """
@@ -23,6 +25,9 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_tools  # noqa: E402  (scripts/ 의 같은 묶음)
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
@@ -67,6 +72,23 @@ def regen(group: str, name: str, script: str, files: list[Path]) -> None:
                 f.write_bytes(b)
     rec(group, name, rc == 0 and same,
         f"{last}" if rc == 0 and same else ("스크립트 실패: " + last if rc != 0 else "다시 생성하면 저장된 파일과 달라짐 (파일은 원상 복구함)"))
+
+
+# reviewed 로 바꾸는 데 필요한 승인 인원: 해당 분야 전문가 1인 (docs/metadata-schema.md 3.1-1, 팀 결정 2026-11-17)
+REVIEW_MIN = 1
+
+
+def review_shortfall(chunks: list[dict]) -> list[str]:
+    """reviewed 인데 승인한 검수자가 요건보다 적은 청크의 id 를 돌려준다."""
+    short = []
+    for c in chunks:
+        if c.get("review_status") != "reviewed":
+            continue
+        by = c.get("reviewed_by")
+        who = {by} if isinstance(by, str) and by else set(by) if isinstance(by, list) else set()
+        if len(who) < REVIEW_MIN:
+            short.append(f"{c['chunk_id']}(승인 {len(who)}/{REVIEW_MIN})")
+    return short
 
 
 def main() -> int:
@@ -132,6 +154,11 @@ def main() -> int:
     no_cond = [c["chunk_id"] for c in rule_chunks if not c["conditions"] and not c["exceptions"]]
     rec("4 청크", "적용 조건이 없는 청크 (총칙·목록·음의 길이)", None if no_cond else True, f"{len(no_cond)}개: {no_cond}" if no_cond else "")
 
+    short = review_shortfall(chunks)
+    n_rev = sum(c.get("review_status") == "reviewed" for c in chunks)
+    rec("4 청크", "reviewed 청크에 승인한 전문가가 있음 (1인 이상)", not short,
+        f"reviewed {n_rev}개, 승인 요건 충족" if not short else f"요건 미달: {short[:5]}")
+
     # 5. 조음 항목
     rc, last = run("articulation_tools.py", "validate")
     rec("5 조음 항목", "항목 ↔ 계획표·청크 (articulation_tools.py validate)", rc == 0, last)
@@ -180,6 +207,22 @@ def main() -> int:
         rec("7 색인 가능", f"{sid}: 청크·항목 {sum(cnt.values())}개", True if n else None,
             f"색인 가능 {n}개 / 상태 {dict(cnt)}" + (" — " + ", ".join(why) if why else ""))
     rec("7 색인 가능", "색인에 넣을 수 있는 청크 합계", True if indexable else None, f"{indexable}개")
+
+    # 8. 출시 목록 (이 파일에 없는 청크·항목은 색인하지 않는다: docs/release-plan.md 5.3)
+    if not release_tools.ENABLED.exists():
+        rec("8 출시 목록", "data/release/enabled.json", False, "파일이 없음")
+    else:
+        enabled, rel_src, rel_chunks, rel_entries = release_tools.load_real()
+        for name, ok, detail in release_tools.validate(enabled, rel_src, rel_chunks, rel_entries):
+            rec("8 출시 목록", name, ok, detail)
+        n_on = sum(len(enabled.get(s, {}).get("items", [])) for s in release_tools.STAGES)
+        rec("8 출시 목록", "켜진 항목 합계", True if n_on else None, f"{n_on}개" + ("" if n_on else " (아직 아무것도 켜지 않음)"))
+    rc, last = run("release_tools.py", "selftest")
+    rec("8 출시 목록", "점검 규칙 자체 시험 (일부러 틀린 목록을 넣어 잡히는지)", rc == 0, last)
+
+    # 9. 근거 묶음 (AI 작성 필드·verbatim_only 가 LLM 근거에 새지 않는가: release-plan G1-2)
+    rc, last = run("evidence.py", "selftest")
+    rec("9 근거 묶음", "필드 규칙·출처 정책 규칙·켜기 목록 자체 시험 (규칙을 일부러 어겨 보는 시험)", rc == 0, last)
 
     # 출력
     mark = {"ok": "✔", "fail": "✘", "warn": "⚠"}
