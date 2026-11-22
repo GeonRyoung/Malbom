@@ -11,11 +11,15 @@
   - 음소 기호(k0, kf, ...)를 이 저장소 표기(ㄱ@onset, ㄱ@coda, ...)로 바꾼다.
     대응표는 data/rules/malbom-phone-map.json.
   - 정답 음소열에서 앞뒤 음소(left/right)를 찾는다. 삽입은 정렬 행 번호로 삽입 위치를 계산한다.
+  - 차이 세부 유형(diff_subtypes)을 5.2·5.3 자질표로 계산한다(metadata-schema.md 6.2).
+    여러 자질이 달라지면 모두 넣는다. 비음↔비비음이면 manner와 nasality를 함께 넣는다.
+    같은 자모의 초성↔받침 혼동(ㄴ → ㄴ(받침) 등)은 자질이 같아 []이고, malbom.position_change로 표시한다.
+    자음↔모음 대치도 []이고 malbom.class_change로 표시한다.
   - 입력이 서로 맞는지 점검한다. 맞지 않으면 질의를 만들지 않고 오류로 센다.
 
 하지 않는 일 (입력에 없어서 비워 둔다)
   - target.spelling_phoneme, char_range, word, rule_ids (①의 발음 변환 추적이 필요함)
-  - diff_subtypes, error_origin (③ 질의 구성 단계에서 계산)
+  - error_origin (표기형 음소가 있어야 판별할 수 있다. 6.3)
   - 낱말 경계 처리: left/right는 발화 전체 음소열의 이웃이다. 낱말 경계의 '#'는 쓰지 않는다.
   - 발음 오류 판정. 차이는 인식 차이일 뿐이다.
 
@@ -34,8 +38,77 @@ OPERATIONS = {"substitution", "deletion", "insertion"}
 EDGE = "#"  # 발화의 처음·끝
 
 
+# 자질표 (docs/metadata-schema.md 5.2, 5.3). 자음은 (place, manner, phonation), phonation이 없으면 None.
+CONSONANTS = {
+    "ㅂ": ("bilabial", "stop", "lax"), "ㅃ": ("bilabial", "stop", "tense"), "ㅍ": ("bilabial", "stop", "aspirated"),
+    "ㅁ": ("bilabial", "nasal", None),
+    "ㄷ": ("alveolar", "stop", "lax"), "ㄸ": ("alveolar", "stop", "tense"), "ㅌ": ("alveolar", "stop", "aspirated"),
+    "ㅅ": ("alveolar", "fricative", "lax"), "ㅆ": ("alveolar", "fricative", "tense"),
+    "ㄴ": ("alveolar", "nasal", None), "ㄹ": ("alveolar", "liquid", None),
+    "ㅈ": ("palatal", "affricate", "lax"), "ㅉ": ("palatal", "affricate", "tense"), "ㅊ": ("palatal", "affricate", "aspirated"),
+    "ㄱ": ("velar", "stop", "lax"), "ㄲ": ("velar", "stop", "tense"), "ㅋ": ("velar", "stop", "aspirated"),
+    "ㅇ": ("velar", "nasal", None),
+    "ㅎ": ("glottal", "fricative", None),
+}
+# 모음은 (glide, height, backness, rounded). 이중모음은 활음 + 단모음으로 분해한다(5.3).
+_BASE = {"ㅣ": ("high", "front", False), "ㅟ": ("high", "front", True), "ㅡ": ("high", "back", False),
+         "ㅜ": ("high", "back", True), "ㅔ": ("mid", "front", False), "ㅚ": ("mid", "front", True),
+         "ㅓ": ("mid", "back", False), "ㅗ": ("mid", "back", True), "ㅐ": ("low", "front", False),
+         "ㅏ": ("low", "back", False)}
+_DIPHTHONG = {"ㅑ": ("j", "ㅏ"), "ㅒ": ("j", "ㅐ"), "ㅕ": ("j", "ㅓ"), "ㅖ": ("j", "ㅔ"), "ㅛ": ("j", "ㅗ"),
+              "ㅠ": ("j", "ㅜ"), "ㅘ": ("w", "ㅏ"), "ㅙ": ("w", "ㅐ"), "ㅝ": ("w", "ㅓ"), "ㅞ": ("w", "ㅔ"),
+              "ㅢ": ("ɰ", "ㅣ")}
+VOWELS = {**{v: (None, *f) for v, f in _BASE.items()},
+          **{v: (g, *_BASE[b]) for v, (g, b) in _DIPHTHONG.items()}}
+
+
 class AdapterError(ValueError):
     pass
+
+
+def split_phoneme(phoneme):
+    jamo, position = phoneme.split("@")
+    return jamo, position
+
+
+def diff_subtypes(operation, target, observed):
+    """차이 세부 유형(6.2). 반환: (유형 목록, 부가 표시 dict). 입력은 'ㄱ@onset' 표기."""
+    if operation == "deletion":
+        _, pos = split_phoneme(target)
+        return (["coda_deletion"] if pos == "coda" else ["onset_deletion"] if pos == "onset" else []), {}
+    if operation == "insertion":
+        _, pos = split_phoneme(observed)
+        return (["vowel_insertion"] if pos == "nucleus" else ["consonant_insertion"]), {}
+    (tj, tp), (oj, op_) = split_phoneme(target), split_phoneme(observed)
+    t_vowel, o_vowel = tp == "nucleus", op_ == "nucleus"
+    if t_vowel != o_vowel:
+        return [], {"class_change": True}
+    if tj == oj:  # 같은 자모의 초성↔받침 혼동 등: 자질이 같다
+        return [], {"position_change": True} if tp != op_ else {}
+    subtypes = []
+    if t_vowel:
+        tg, th, tb, tr = VOWELS[tj]
+        og, oh, ob, orr = VOWELS[oj]
+        if th != oh:
+            subtypes.append("vowel_height")
+        if tb != ob:
+            subtypes.append("vowel_backness")
+        if tr != orr:
+            subtypes.append("vowel_rounding")
+        if tg != og:
+            subtypes.append("glide")
+    else:
+        t_place, t_manner, t_phon = CONSONANTS[tj]
+        o_place, o_manner, o_phon = CONSONANTS[oj]
+        if t_place != o_place:
+            subtypes.append("place")
+        if t_manner != o_manner:
+            subtypes.append("manner")
+        if (t_manner == "nasal") != (o_manner == "nasal"):
+            subtypes.append("nasality")
+        if t_phon and o_phon and t_phon != o_phon:
+            subtypes.append("phonation")
+    return subtypes, {}
 
 
 def load_phone_map(path=PHONE_MAP):
@@ -103,19 +176,24 @@ def convert_item(item, table):
             target_phone = ref[r_idx]
             if op == "deletion":
                 deletions_before += 1
+        target_ph = to_phoneme(target_phone, table, where)
+        observed_ph = to_phoneme(d.get("predicted"), table, where)
+        subtypes, flags = diff_subtypes(op, target_ph, observed_ph)
         queries.append({
             "segment_id": f"{sid}-ev{e:03d}",
             "target": {
-                "phoneme": to_phoneme(target_phone, table, where),
+                "phoneme": target_ph,
                 "left": neighbor(ref, left_i, table, where),
                 "right": neighbor(ref, right_i, table, where),
             },
             "observed": {
-                "phoneme": to_phoneme(d.get("predicted"), table, where),
+                "phoneme": observed_ph,
                 "confidence": d.get("confidence"),
             },
             "diff_type": op,
+            "diff_subtypes": subtypes,
             "malbom": {
+                **flags,
                 "reference_index": r_idx, "predicted_index": p_idx, "event_index": e,
                 "start_sec": d.get("start_sec"), "end_sec": d.get("end_sec"),
                 "playback": d.get("playback"),
@@ -186,6 +264,28 @@ def selftest():
                            "predicted_index": None, "event_index": 0}]}
     d0 = convert_item(de, table)[0]
     assert d0["observed"]["phoneme"] is None and d0["target"]["left"] == EDGE and d0["target"]["right"] == "ㅏ@nucleus"
+    assert q0["diff_subtypes"] == ["phonation"]            # ㄱ → ㄲ (평음 → 경음)
+    assert q1["diff_subtypes"] == ["vowel_insertion"] and q2["diff_subtypes"] == ["consonant_insertion"]
+    assert d0["diff_subtypes"] == ["onset_deletion"]
+    # 차이 세부 유형(6.2 예시)
+    cases = [
+        ("ㅂ@onset", "ㅃ@onset", ["phonation"]), ("ㅌ@onset", "ㄷ@onset", ["phonation"]),
+        ("ㄷ@onset", "ㄱ@onset", ["place"]), ("ㅅ@onset", "ㄷ@onset", ["manner"]), ("ㅈ@onset", "ㄷ@onset", ["place", "manner"]),
+        ("ㅂ@onset", "ㅁ@onset", ["manner", "nasality"]), ("ㄴ@onset", "ㄷ@onset", ["manner", "nasality"]),
+        ("ㅔ@nucleus", "ㅣ@nucleus", ["vowel_height"]), ("ㅡ@nucleus", "ㅣ@nucleus", ["vowel_backness"]),
+        ("ㅗ@nucleus", "ㅓ@nucleus", ["vowel_rounding"]), ("ㅘ@nucleus", "ㅏ@nucleus", ["glide"]),
+        ("ㅔ@nucleus", "ㅐ@nucleus", ["vowel_height"]),
+    ]
+    for target, observed, expected in cases:
+        got, _ = diff_subtypes("substitution", target, observed)
+        assert got == expected, (target, observed, got, expected)
+    assert diff_subtypes("substitution", "ㄴ@onset", "ㄴ@coda") == ([], {"position_change": True})
+    assert diff_subtypes("substitution", "ㄱ@onset", "ㅏ@nucleus") == ([], {"class_change": True})
+    assert diff_subtypes("deletion", "ㄴ@coda", None) == (["coda_deletion"], {})
+    # 모든 음소가 자질표에 있어야 한다 (대응표와 자질표의 불일치 방지)
+    for phoneme in table.values():
+        jamo, pos = split_phoneme(phoneme)
+        assert jamo in (VOWELS if pos == "nucleus" else CONSONANTS), phoneme
     # 차이가 없으면 빈 목록
     assert convert_item({**ok, "differences": []}, table) == []
     # 틀린 입력은 거부해야 한다

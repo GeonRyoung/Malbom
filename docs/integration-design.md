@@ -103,7 +103,7 @@
 | `reference_index`, `predicted_index` | 이벤트 | 전체 목표·예측 음소 배열의 0부터 시작하는 인덱스. 생략은 `predicted_index=null`, 삽입은 `reference_index=null` | 확인. 샘플 전체에서 배열 값과 일치(어긋남 0건) |
 | `start_sec`, `end_sec`, `time_status`, `timing_source`, `playback` | 이벤트 | 발화 시작 기준 추정 초. 생략은 시각이 `null`이고 `playback`만 주변 구간 | 확인. 추정값 |
 | `confidence` | 이벤트 | 이벤트 신뢰도. 보정된 정확도 아님 | 확인 |
-| `requires_review`, `review_reasons` | 이벤트 | 대치 샘플에 `recognition_difference`, `forced_target_conflict`가 함께 붙음 | 확인. `forced_target_conflict`는 Malbom-ai 문서상 "목표 음소와 프레임 출력의 충돌". 대치마다 붙는 이유는 미확인 |
+| `requires_review`, `review_reasons` | 이벤트 | 대치 샘플에 `recognition_difference`, `forced_target_conflict`가 함께 붙음 | 확인. `forced_target_conflict`는 코드상(`phone_alignment.py`) 목표 음소를 억지로 맞춘 구간에서 모델 프레임 출력이 다른 음소였다는 뜻이다. 목표와 다르게 인식된 대치·생략에는 거의 항상 붙으므로 `recognition_difference`와 별개의 근거로 쓰지 않는다 |
 | `excluded_from_feedback` | `rag-input-examples.json`의 차이 | 참이면 교정 근거에서 제외 | 확인 |
 | `sentence_feedback` | 분석 JSON | 낱말·`findings[].start/end`(문자 위치)·`ignored_insertion_events`·`citations` 등 | 키만 확인. 내용 사용 여부는 미정 |
 | 평가 점수 | 발음 평가부 출력 | **학습 보류라 현재 없음** | 변함없음 |
@@ -118,7 +118,7 @@
 
 담당자 안내: AI→RAG로는 **정답 문장, 정답 음소, 예측 음소, 음소 차이**를 보내고 판정에 필요한 것만 쓰면 된다. 예시 파일(`rag-input-examples.json`)의 항목은 `sample_id`, `reference_text`, `reference_phones`, `predicted_phones`, `differences[]`이며 차이가 없으면 `differences`는 빈 배열이다. `differences[]`는 위 이벤트 필드에 `event_index`(원본 전체 정렬의 행 번호)를 더한 것이다. 5건 모두 이 형식이 분석 JSON에서 파생되며 값이 일치했다.
 
-변환기 `scripts/malbom_adapter.py`가 이 4필드 입력을 질의 객체([metadata-schema.md](metadata-schema.md) 8.1)로 바꾼다. 음소 기호는 `data/rules/malbom-phone-map.json`으로 이 저장소 표기(`ㄱ@onset` 등)로 옮기고, 앞뒤 음소(`left`/`right`)는 정답 음소열에서 찾는다. 삽입은 정렬 행 번호로 위치를 계산한다. 샘플 5발화 → 질의 12건(대치 6, 생략 6, 삽입 0)이 오류 없이 변환되었고, 행 번호와 인덱스가 모두 맞았다. 낱말 경계, `rule_ids`, `char_range`는 입력에 없어서 비어 있다.
+변환기 `scripts/malbom_adapter.py`가 이 4필드 입력을 질의 객체([metadata-schema.md](metadata-schema.md) 8.1)로 바꾼다. 음소 기호는 `data/rules/malbom-phone-map.json`으로 이 저장소 표기(`ㄱ@onset` 등)로 옮기고, 앞뒤 음소(`left`/`right`)는 정답 음소열에서 찾는다. 삽입은 정렬 행 번호로 위치를 계산한다. 샘플 5발화 → 질의 12건(대치 6, 생략 6, 삽입 0)이 오류 없이 변환되었고, 행 번호와 인덱스가 모두 맞았다. 차이 세부 유형(`diff_subtypes`)도 자질표(5.2·5.3)로 계산한다. 예: ㅔ → ㅐ는 `vowel_height`, ㄱ → ㄲ은 `phonation`, ㄴ → ㄷ은 `manner`와 `nasality`. 같은 자모의 초성↔받침 혼동(ㄴ → ㄴ(받침) 등)은 자질이 같아 비어 있고 `malbom.position_change`로 표시한다. 모음 생략은 6.2에 값이 없어 비어 있다. 비음↔비비음에 manner와 nasality를 함께 넣는 것은 6.2를 해석한 것이라 스키마 작성자의 확인이 필요하다. 낱말 경계, `rule_ids`, `char_range`, `error_origin`은 입력에 없어서 비어 있다.
 
 #### 3.2.2 현재 WAS 경로와의 차이
 
@@ -212,7 +212,7 @@ README에 따르면 말봄 WAS의 현재 경로는 AI 비교 후 **규칙 ID 목
 7. `error_origin`을 누가 정하는가 (정하지 못하면 `unknown`으로 두고 조음 조언은 하지 않는다)
 8. 3.5의 라벨 대응이 담당의 의도와 같은가
 9. **AI→RAG 전달 방식**: 4필드 직접 전달(3.2.1)과 현재 WAS 경로(`rule_ids`를 `/evidence`로, 3.2.2) 중 무엇으로 갈 것인가
-10. **삽입 이벤트의 실제 형식**(샘플에 0건)과 `forced_target_conflict`가 모든 대치에 붙는 이유
+10. **삽입 이벤트의 실제 형식**(샘플에 0건). `forced_target_conflict`가 대치에 붙는 이유는 코드로 확인했다(3.2)
 
 ## 8. 구현 순서 (제안)
 
