@@ -124,7 +124,7 @@ export function SignupPage() {
 
   // 이미 로그인한 사용자는 가입 화면이 필요 없습니다.
   if (status === 'authenticated' && user) {
-    return <Navigate to={PATHS.home} replace />
+    return <Navigate to={PATHS.practice} replace />
   }
 
   function setValue(name: FieldName, value: string) {

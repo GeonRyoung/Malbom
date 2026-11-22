@@ -59,7 +59,7 @@ export function ForgotPasswordPage() {
 
   // 이미 로그인한 사용자는 재설정이 필요 없습니다.
   if (status === 'authenticated') {
-    return <Navigate to={PATHS.home} replace />
+    return <Navigate to={PATHS.practice} replace />
   }
 
   /** 재설정 메일을 요청합니다. 접수되면 true. */

@@ -59,7 +59,7 @@ export function VerifyEmailPage() {
 
   // 이미 로그인한 사용자는 인증 화면이 필요 없습니다.
   if (status === 'authenticated') {
-    return <Navigate to={PATHS.home} replace />
+    return <Navigate to={PATHS.practice} replace />
   }
 
   return (
