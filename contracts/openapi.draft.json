@@ -5440,7 +5440,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PracticeSessionCreateRequest"
+                "oneOf": [
+                  { "$ref": "#/components/schemas/PracticeSessionCreateRequest" },
+                  { "$ref": "#/components/schemas/CatalogPracticeRequest" },
+                  { "$ref": "#/components/schemas/SentencePracticeRequest" }
+                ]
               }
             }
           },
@@ -17203,6 +17207,18 @@
           "page"
         ],
         "title": "PracticeSessionList"
+      },
+      "CatalogPracticeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["catalogKey"],
+        "properties": { "catalogKey": { "type": "string", "minLength": 1, "maxLength": 80 } }
+      },
+      "SentencePracticeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["customText"],
+        "properties": { "customText": { "type": "string", "minLength": 1, "maxLength": 80 } }
       },
       "PracticeSessionCreateRequest": {
         "properties": {
