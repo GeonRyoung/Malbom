@@ -60,7 +60,7 @@ function redirectPath(state: unknown): string {
   ) {
     return from
   }
-  return PATHS.sample
+  return PATHS.home
 }
 
 export function LoginPage() {
