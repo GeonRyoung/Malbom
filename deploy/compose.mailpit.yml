@@ -1,0 +1,7 @@
+# 개발용 수신함. 외부 발송/relay 없이 localhost에서만 접근한다.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"

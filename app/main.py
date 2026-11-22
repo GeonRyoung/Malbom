@@ -1,16 +1,45 @@
 from fastapi import FastAPI
 
+from app.api.v1.account_deletion import router as account_deletion_router
+from app.api.v1.admin_contents import router as admin_contents_router
+from app.api.v1.analysis import router as analysis_router
+from app.api.v1.attempts import router as attempts_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.contents import router as contents_router
 from app.api.v1.health import router as health_router
+from app.api.v1.password_change import router as password_change_router
+from app.api.v1.password_reset import router as password_reset_router
+from app.api.v1.policy_consents import router as policy_consents_router
+from app.api.v1.practice import router as practice_router
+from app.api.v1.profile import router as profile_router
+from app.api.v1.registration import router as registration_router
+from app.api.v1.statistics import router as statistics_router
 from app.core.errors import register_error_handlers
 from app.core.middleware import ResponseContractMiddleware
+from app.core.request_size import RequestSizeMiddleware
 
 
 def create_app() -> FastAPI:
     # API 계약의 원본은 contracts/openapi.yaml이므로 자동 생성 문서는 노출하지 않는다.
     app = FastAPI(title="MalBom WAS", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(RequestSizeMiddleware)
+    # 마지막 등록이 바깥쪽이다. 413 응답에도 요청 ID와 공통 헤더를 붙인다.
     app.add_middleware(ResponseContractMiddleware)
     register_error_handlers(app)
     app.include_router(health_router, prefix="/api/v1")
+    app.include_router(contents_router, prefix="/api/v1")
+    app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(registration_router, prefix="/api/v1")
+    app.include_router(practice_router, prefix="/api/v1")
+    app.include_router(analysis_router, prefix="/api/v1")
+    app.include_router(attempts_router, prefix="/api/v1")
+    app.include_router(password_reset_router, prefix="/api/v1")
+    app.include_router(password_change_router, prefix="/api/v1")
+    app.include_router(account_deletion_router, prefix="/api/v1")
+    app.include_router(admin_contents_router, prefix="/api/v1")
+    app.include_router(policy_consents_router, prefix="/api/v1")
+    app.include_router(profile_router, prefix="/api/v1")
+    app.include_router(statistics_router, prefix="/api/v1")
     return app
 
 

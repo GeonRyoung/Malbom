@@ -16,11 +16,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  api-http:
+    name: 실제 HTTP API 회귀
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: 전용 PostgreSQL·메일·API·Nginx 실행
+        run: docker compose -f tests/integration/compose.yml up --build --detach --wait --wait-timeout 180
+      - name: 구현된 전체 API HTTP 검사
+        run: uv run --frozen python scripts/run_postman.py --label ci
+      - name: 전용 DB 백업과 격리 복원 검증
+        run: |
+          docker compose -f tests/integration/compose.yml stop nginx api worker
+          uv run --frozen python -m scripts.check_backup_restore
+      # 원문 Newman 보고서/환경 파일에는 가상 계정 비밀번호와 쿠키가 포함될 수 있다.
+      - name: 비밀값 없는 검증 요약 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-http-summary
+          path: |
+            .artifacts/postman/ci.summary.json
+            .artifacts/backup-restore.summary.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: 전용 테스트 환경 정리
+        if: always()
+        run: docker compose -f tests/integration/compose.yml down --volumes --remove-orphans
+
   test:
     name: 린트와 테스트
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
+      mailpit:
+        image: axllent/mailpit:v1.33.0
+        ports:
+          - 1025:1025
+          - 8025:8025
       postgres:
         image: postgres:17
         env:
@@ -36,6 +74,8 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql+psycopg://malbom:ci-only-password@localhost:5432/malbom_test
+      TEST_SMTP_PORT: "1025"
+      TEST_MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v7
 
@@ -203,6 +243,7 @@ jobs:
           assert body['code'] == 'SERVICE_UNAVAILABLE'
           assert re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', body['requestId'])
           "
+          python3 "$GITHUB_WORKSPACE/scripts/check_proxy_errors.py" --base-url "$BASE_URL"
 
       - name: 실패 시 컨테이너 로그 출력
         if: failure()

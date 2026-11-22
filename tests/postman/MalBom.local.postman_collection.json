@@ -1,0 +1,3932 @@
+{
+  "info": {
+    "name": "MalBom - 24 API local regression",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Disposable localhost regression for all 24 implemented APIs. Actual attempt saves drive completion; summary values are synthetic fixtures, not an analysis engine test. Includes password reset SMTP delivery, confirmation and login. Current-password change and session revocation included. Deletes only the disposable collection account and checks public content remains."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18081/api/v1"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5173"
+    },
+    {
+      "key": "mailpitUrl",
+      "value": "http://127.0.0.1:18026"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.variables.get('runEmail')) {const id=pm.variables.replaceIn('{{$guid}}'); pm.variables.set('runEmail','postman-'+id+'@example.com'); pm.variables.set('runPassword','local-test-only-'+id);}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.request.url.toString().startsWith('{{baseUrl}}') || pm.request.url.toString().includes('/api/v1/') && !pm.request.url.toString().includes('messages')) {",
+          "pm.test('No-store',()=>pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store'));",
+          "pm.test('Request ID',()=>pm.expect(pm.response.headers.get('X-Request-ID')).to.match(/^[0-9a-f-]{36}$/));",
+          "if(pm.response.code>=400) pm.test('Problem envelope',()=>{const b=pm.response.json();pm.expect(b.status).to.eql(pm.response.code);pm.expect(b.requestId).to.eql(pm.response.headers.get('X-Request-ID'));});",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": "operationId: getHealth"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Ready\",()=>pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/content-categories",
+        "description": "operationId: listContentCategories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Seeded categories\",()=>pm.expect(pm.response.json().items.length).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Contents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/contents",
+        "description": "operationId: listContents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const c=pm.response.json().items[0]; pm.test(\"Seeded content\",()=>pm.expect(c.id).to.be.a(\"string\")); pm.variables.set(\"contentId\",c.id); pm.variables.set(\"contentRevision\",c.revision);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Content detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/contents/{{contentId}}",
+        "description": "operationId: getContent"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Guide\",()=>pm.expect(pm.response.json().guideSteps.length).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Invalid page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/contents?page=0",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"VALIDATION_ERROR\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Missing content",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/contents/00000000-0000-4000-8000-000000000001",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Current policies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/policies/current",
+        "description": "operationId: getCurrentPolicies"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const p=pm.response.json(); pm.variables.set(\"termsVersion\",p.terms.version); pm.variables.set(\"privacyVersion\",p.privacy.version);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Anonymous me",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"AUTHENTICATION_REQUIRED\", () => pm.expect(pm.response.json().code).to.eql(\"AUTHENTICATION_REQUIRED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/auth/csrf",
+        "description": "operationId: getCsrfToken"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.variables.set(\"csrf\",pm.response.json().csrfToken); pm.test(\"Anonymous\",()=>pm.expect(pm.response.json().authenticated).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Reject CSRF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "invalid"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/registrations",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\", \"displayName\": \"Postman 검증\", \"consent\": {\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"CSRF_FAILED\", () => pm.expect(pm.response.json().code).to.eql(\"CSRF_FAILED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/registrations",
+        "description": "operationId: registerUser",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\", \"displayName\": \"Postman 검증\", \"consent\": {\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Unverified login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"EMAIL_VERIFICATION_REQUIRED\", () => pm.expect(pm.response.json().code).to.eql(\"EMAIL_VERIFICATION_REQUIRED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Resend verification",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/email-verifications",
+        "description": "operationId: requestEmailVerification",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Wait for verification mail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{mailpitUrl}}/api/v1/messages",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(()=>{},5500);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const found=pm.response.json().messages.find(m=>m.To.some(t=>t.Address===pm.variables.get('runEmail')));",
+              "if (!found) {",
+              " const count=Number(pm.variables.get('mailPoll')||0)+1; pm.variables.set('mailPoll',count);",
+              " pm.test('Mail arrives within 30 polls',()=>pm.expect(count).to.be.below(30));",
+              " pm.execution.setNextRequest(count<30?'14 Wait for verification mail':null);",
+              "} else {pm.variables.set('mailId',found.ID);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Read verification mail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{mailpitUrl}}/view/{{mailId}}.txt",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const match=pm.response.text().match(/#token=([A-Za-z0-9_-]{43})/);",
+              "pm.test('Fragment token',()=>pm.expect(match).not.to.eql(null));",
+              "pm.variables.set('verificationToken',match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Wrong confirmation password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/email-verifications/confirm",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{verificationToken}}\", \"password\": \"incorrect-password\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"VERIFICATION_PASSWORD_INVALID\", () => pm.expect(pm.response.json().code).to.eql(\"VERIFICATION_PASSWORD_INVALID\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Confirm email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/email-verifications/confirm",
+        "description": "operationId: confirmEmailVerification",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{verificationToken}}\", \"password\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Used token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/email-verifications/confirm",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{verificationToken}}\", \"password\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"INVALID_OR_EXPIRED_TOKEN\", () => pm.expect(pm.response.json().code).to.eql(\"INVALID_OR_EXPIRED_TOKEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "operationId: login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const b=pm.response.json();pm.test('CSRF rotation',()=>pm.expect(b.csrfToken).not.to.eql(pm.variables.get('csrf')));",
+              "pm.variables.set('csrf',b.csrfToken);pm.variables.set('userId',b.user.id);",
+              "pm.test('HttpOnly cookie',()=>pm.expect(pm.response.headers.get('Set-Cookie')).to.include('HttpOnly'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Me",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "operationId: getMe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Self only\",()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get(\"userId\"))); pm.test(\"Profile ETag\",()=>pm.expect(pm.response.headers.get(\"ETag\")).to.match(/^\"profile:/));",
+              "pm.variables.set('profileTag',pm.response.headers.get('ETag')); pm.variables.set('oldProfileTag',pm.response.headers.get('ETag'));",
+              "pm.variables.set('profileRevision',pm.response.json().revision);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Member cannot list admin contents",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/contents",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "operationId: updateMe",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Changed profile',()=>pm.expect(pm.response.json().displayName).to.eql('Updated profile')); pm.test('Preferences',()=>pm.expect(pm.response.json().preferences).to.eql({largeText:true,highContrast:false,reducedMotion:true}));",
+              "pm.test('Revision',()=>pm.expect(pm.response.json().revision).to.eql(Number(pm.variables.get('profileRevision'))+1)); pm.variables.set('profileTag',pm.response.headers.get('ETag')); pm.variables.set('profileBody',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat identical profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('No-op',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('profileBody'))); pm.test('Stable ETag',()=>pm.expect(pm.response.headers.get('ETag')).to.eql(pm.variables.get('profileTag')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject stale profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{oldProfileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"displayName\": \"Updated profile\", \"preferences\": {\"largeText\": true, \"highContrast\": false, \"reducedMotion\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 412\",()=>pm.response.to.have.status(412));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject partial preferences",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{profileTag}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"preferences\": {\"largeText\": false}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept current policies",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "operationId: acceptCurrentPolicies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat current consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject stale policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"old-version\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject implicit consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": false}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Duplicate verified signup",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/registrations",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\", \"displayName\": \"Postman 검증\", \"consent\": {\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Start practice",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "operationId: createPracticeSession",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.variables.set('sessionId',pm.response.json().id); pm.variables.set('sessionTag',pm.response.headers.get('ETag')); pm.variables.set('firstBody',pm.response.text()); pm.test('Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('sessionId')));",
+              "pm.variables.set('statsFrom',new Date(Date.parse(pm.response.json().createdAt)+9*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "createAnalysisJob",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs",
+        "description": "operationId: createAnalysisJob",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"modelVersion\": \"olkavs-g2pk2-epoch7-v1\", \"practiceDurationMs\": 1400, \"utteranceDurationMs\": 700, \"observations\": []}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 202',()=>pm.response.to.have.status(202));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('queued'));",
+              "pm.variables.set('analysisJob',pm.response.json().jobId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "getAnalysisJob",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs/{{analysisJob}}",
+        "description": "operationId: getAnalysisJob"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('queued'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelAnalysisJob",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/analysis-jobs/{{analysisJob}}/cancel",
+        "description": "operationId: cancelAnalysisJob"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Job status',()=>pm.expect(pm.response.json().status).to.eql('canceled'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Replay start",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test('Same result',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('firstBody'))); pm.test('Replay header',()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Active conflict",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"ACTIVE_SESSION_EXISTS\", () => pm.expect(pm.response.json().code).to.eql(\"ACTIVE_SESSION_EXISTS\"));",
+              "pm.test('Own conflict ID',()=>pm.expect(pm.response.json().resourceId).to.eql(pm.variables.get('sessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions?status=in_progress",
+        "description": "operationId: listPracticeSessions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Recover active session',()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('sessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Session detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}",
+        "description": "operationId: getPracticeSession"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Stable ETag',()=>pm.expect(pm.response.headers.get('ETag')).to.eql(pm.variables.get('sessionTag')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Missing precondition",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 428\", () => pm.response.to.have.status(428));",
+              "pm.test(\"PRECONDITION_REQUIRED\", () => pm.expect(pm.response.json().code).to.eql(\"PRECONDITION_REQUIRED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Stale precondition",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"old\""
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 412\", () => pm.response.to.have.status(412));",
+              "pm.test(\"REVISION_MISMATCH\", () => pm.expect(pm.response.json().code).to.eql(\"REVISION_MISMATCH\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Empty completion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{sessionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"NO_ATTEMPTS\", () => pm.expect(pm.response.json().code).to.eql(\"NO_ATTEMPTS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Save attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "operationId: createPracticeAttempt",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('attemptKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.variables.set('attemptId',pm.response.json().id); pm.variables.set('attemptBody',pm.response.text()); pm.variables.set('completedSessionId',pm.variables.get('sessionId'));",
+              "pm.test(\"Ordinal\",()=>pm.expect(pm.response.json().ordinal).to.eql(1));",
+              "pm.test('Attempt Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('attemptId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics after first attempt",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "operationId: getPracticeStatistics"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 0, \"attemptsRecorded\": 1, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 2000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Replay attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Same attempt\",()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('attemptBody')));",
+              "pm.test(\"Replay marker\",()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics unchanged after replay",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 0, \"attemptsRecorded\": 1, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 2000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Failed analysis still counts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 1000, \"analysisStatus\": \"failed\", \"analysisSummary\": null}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Ordinal\",()=>pm.expect(pm.response.json().ordinal).to.eql(2));",
+              "pm.test(\"No summary\",()=>pm.expect(pm.response.json().analysisSummary).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 List attempts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "operationId: listPracticeAttempts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Two attempts\",()=>pm.expect(pm.response.json().page.totalItems).to.eql(2));",
+              "pm.test(\"Ordered ordinals\",()=>pm.expect(pm.response.json().items.map(x=>x.ordinal)).to.eql([1,2]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Attempt detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts/{{attemptId}}",
+        "description": "operationId: getPracticeAttempt"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Stored summary\",()=>pm.expect(pm.response.json()).to.eql(JSON.parse(pm.variables.get('attemptBody'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Refresh aggregate",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"No replay double count\",()=>pm.expect(pm.response.json().attemptCount).to.eql(2));",
+              "pm.test(\"Duration\",()=>pm.expect(pm.response.json().totalPracticeDurationMs).to.eql(3000));",
+              "pm.test(\"Revision\",()=>pm.expect(pm.response.json().revision).to.eql(3));",
+              "pm.variables.set('completionTag',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Complete actual attempts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{completeKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{completionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "operationId: completePracticeSession"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('completeKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Completed',()=>pm.expect(pm.response.json().status).to.eql('completed')); pm.variables.set('completedBody',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Replay completion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{completeKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{completionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/complete",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Completion replay',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('completedBody')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Replay attempt after completion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{attemptKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/attempts",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"practiceDurationMs\": 2000, \"selfRating\": \"normal\", \"analysisStatus\": \"succeeded\", \"analysisSummary\": {\"feedbackCards\": [{\"title\": \"Test feedback\", \"message\": \"Synthetic summary for API regression\"}], \"soundGraph\": {\"intervalMs\": 100, \"levels\": [20, 60, 30]}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Same attempt\",()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('attemptBody')));",
+              "pm.test(\"Replay marker\",()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Completed history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions?status=completed",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Actual completion\",()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics after completion and failed analysis",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/practice-statistics?from={{statsFrom}}&to={{statsTo}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('statsTo',new Date(Date.now()+33*3600000).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Exact counts',()=>pm.expect(pm.response.json().totals).to.eql({\"sessionsStarted\": 1, \"sessionsCompleted\": 1, \"attemptsRecorded\": 2, \"distinctContentsPracticed\": 1, \"totalPracticeDurationMs\": 3000}));",
+              "pm.test('Timezone',()=>pm.expect(pm.response.json().timezone).to.eql('Asia/Seoul')); pm.test('Daily array',()=>pm.expect(pm.response.json().daily.length).to.be.at.least(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 New session to abandon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "operationId: createPracticeSession",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.variables.set('sessionId',pm.response.json().id); pm.variables.set('sessionTag',pm.response.headers.get('ETag')); pm.variables.set('firstBody',pm.response.text()); pm.test('Location',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.variables.get('sessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Abandon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{abandonKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{sessionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/abandon",
+        "description": "operationId: abandonPracticeSession"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('abandonKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Abandoned',()=>pm.expect(pm.response.json().status).to.eql('abandoned')); pm.variables.set('endBody',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 Replay abandon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{abandonKey}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{sessionTag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions/{{sessionId}}/abandon",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Replay before old ETag check',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('endBody')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 Abandoned history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions?status=abandoned",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('History retained',()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('sessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 Other users session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{completionSessionId}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout",
+        "description": "operationId: logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "46 Revoked session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"AUTHENTICATION_REQUIRED\", () => pm.expect(pm.response.json().code).to.eql(\"AUTHENTICATION_REQUIRED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "47 Fresh CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/auth/csrf",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "48 Fixture login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{fixtureEmail}}\", \"password\": \"{{fixturePassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "49 Fixture session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{completionSessionId}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Empty foreign fixture\",()=>pm.expect(pm.response.json().attemptCount).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "50 Foreign attempt hidden",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-sessions/{{completedSessionId}}/attempts/{{attemptId}}",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+              "pm.test(\"NOT_FOUND\",()=>pm.expect(pm.response.json().code).to.eql('NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outdated policy profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Consent required',()=>pm.expect(pm.response.json().policyConsentRequired).to.eql(true));",
+              "pm.variables.set('policyBefore',JSON.stringify(pm.response.json())); pm.variables.set('policyTagBefore',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policy blocks new practice",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "pm.test('Policy required',()=>pm.expect(pm.response.json().code).to.eql('POLICY_CONSENT_REQUIRED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept updated policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/policy-consents",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"termsVersion\": \"{{termsVersion}}\", \"privacyVersion\": \"{{privacyVersion}}\", \"termsAccepted\": true, \"privacyAccepted\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconsent changes only policy flag",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const before=JSON.parse(pm.variables.get('policyBefore')); before.policyConsentRequired=false;",
+              "pm.test('Profile preserved',()=>pm.expect(pm.response.json()).to.eql(before));",
+              "pm.test('Policy ETag changes',()=>pm.expect(pm.response.headers.get('ETag')).not.to.eql(pm.variables.get('policyTagBefore')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policy allows normal active-session check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/practice-sessions",
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"contentId\": \"{{contentId}}\", \"contentRevision\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('createKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+              "pm.test('Policy gate cleared',()=>pm.expect(pm.response.json().code).to.eql('ACTIVE_SESSION_EXISTS'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "51 Fixture logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "52 Fresh CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "53 Request password reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "operationId: requestPasswordReset",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+              "pm.variables.set('resetAccepted',pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "54 Unknown reset same response",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"unknown-{{$guid}}@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+              "pm.test('No account disclosure',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('resetAccepted')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "55 Wait for reset mail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{mailpitUrl}}/api/v1/messages",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(()=>{},5500);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const found=pm.response.json().messages.find(m=>m.Subject.includes('\\uC7AC\\uC124\\uC815') && m.To.some(t=>t.Address===pm.variables.get('runEmail')));",
+              "if (!found) {",
+              " const count=Number(pm.variables.get('resetMailPoll')||0)+1; pm.variables.set('resetMailPoll',count);",
+              " pm.test('Mail arrives within 30 polls',()=>pm.expect(count).to.be.below(30));",
+              " pm.execution.setNextRequest(count<30?'55 Wait for reset mail':null);",
+              "} else {pm.variables.set('mailId',found.ID);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "56 Read reset mail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{mailpitUrl}}/view/{{mailId}}.txt",
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const match=pm.response.text().match(/\\/reset-password#token=([A-Za-z0-9_-]{43})/);",
+              "pm.test('Fragment token',()=>pm.expect(match).not.to.eql(null));",
+              "pm.variables.set('resetToken',match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "57 Reject same password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets/confirm",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{resetToken}}\", \"newPassword\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));",
+              "pm.test('Password differs',()=>pm.expect(pm.response.json().code).to.eql('PASSWORD_NOT_ALLOWED'));",
+              "pm.variables.set('newPassword','new passphrase '+pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "58 Confirm reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets/confirm",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "operationId: confirmPasswordReset",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{resetToken}}\", \"newPassword\": \"{{newPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));",
+              "pm.test('Cookie cleared',()=>pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "59 No automatic login",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/me",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "60 New anonymous CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "61 Reset token already consumed",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets/confirm",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{resetToken}}\", \"newPassword\": \"{{newPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "62 Old password rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{runPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "63 New password login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{newPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "64 Practice history retained",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice-sessions?status=completed",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('History preserved',()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "65 Reject incorrect current password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"incorrect-password\", \"newPassword\": \"different password for change\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "pm.test('Current password error',()=>pm.expect(pm.response.json().code).to.eql('CURRENT_PASSWORD_INVALID')); "
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "66 Reject unchanged password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{newPassword}}\", \"newPassword\": \"{{newPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));",
+              "pm.test('Same password error',()=>pm.expect(pm.response.json().code).to.eql('PASSWORD_NOT_ALLOWED')); pm.variables.set('changedPassword','changed passphrase '+pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "67 Change password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "operationId: changePassword",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{newPassword}}\", \"newPassword\": \"{{changedPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));",
+              "pm.test('Cookie cleared',()=>pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "68 Changed session revoked",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/me",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "69 Fresh CSRF after change",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "70 Changed password login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{runEmail}}\", \"password\": \"{{changedPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "71 History after password change",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice-sessions?status=completed",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('History preserved',()=>pm.expect(pm.response.json().items[0].id).to.eql(pm.variables.get('completedSessionId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "72 Reject deletion without confirmation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/deletion",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{changedPassword}}\", \"confirmation\": \"delete\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\",()=>pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "73 Reject wrong deletion password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/deletion",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"incorrect\", \"confirmation\": \"DELETE\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+              "pm.test('Current password required',()=>pm.expect(pm.response.json().code).to.eql('CURRENT_PASSWORD_INVALID'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "74 Delete own account",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users/me/deletion",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "operationId: deleteMyAccount",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"{{changedPassword}}\", \"confirmation\": \"DELETE\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));",
+              "pm.test('Cookie cleared',()=>pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "75 Deleted account unauthenticated",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/me",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "76 Deleted history inaccessible",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice-sessions/{{completedSessionId}}/attempts/{{attemptId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "77 Public content survives deletion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contents/{{contentId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Public content retained',()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get('contentId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "78 New CSRF after deletion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "79 Deleted reset token rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/password-resets/confirm",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{resetToken}}\", \"newPassword\": \"different deleted account passphrase\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+              "pm.test('Deleted token invalid',()=>pm.expect(pm.response.json().code).to.eql('INVALID_OR_EXPIRED_TOKEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin fixture login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('csrf',pm.response.json().csrfToken); pm.test('Admin role',()=>pm.expect(pm.response.json().user.role).to.eql('content_admin'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/contents?pageSize=100",
+        "header": [],
+        "description": "operationId: adminListContents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin create draft",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{adminCreateKey}}"
+          }
+        ],
+        "description": "operationId: adminCreateContent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"categoryId\": \"11111111-1111-4111-8111-111111111111\", \"kind\": \"word\", \"difficulty\": \"beginner\", \"title\": \"Postman admin content\", \"practiceText\": \"sample\", \"pronunciationText\": null, \"summary\": \"Local regression\", \"estimatedSeconds\": 30, \"sortOrder\": 100, \"guideSteps\": [{\"order\": 1, \"instruction\": \"Follow the guide\", \"image\": null}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('adminCreateKey',pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.variables.set('adminContentTag',pm.response.headers.get('ETag'));",
+              "pm.variables.set('adminContentId',pm.response.json().id); pm.variables.set('adminOriginal',pm.response.text()); pm.test('Draft',()=>pm.expect(pm.response.json().status).to.eql('draft'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin draft hidden",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contents/{{adminContentId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}",
+        "header": [],
+        "description": "operationId: adminGetContent"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('adminContentTag',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin update",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{adminContentTag}}"
+          }
+        ],
+        "description": "operationId: adminUpdateContent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Changed admin content\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('adminContentTag',pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin publish",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}/publish",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{adminContentTag}}"
+          }
+        ],
+        "description": "operationId: adminPublishContent"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('adminContentTag',pm.response.headers.get('ETag'));",
+              "pm.test('Published',()=>pm.expect(pm.response.json().status).to.eql('published'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Published visible",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contents/{{adminContentId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('Updated title',()=>pm.expect(pm.response.json().title).to.eql('Changed admin content')); pm.test('Revision',()=>pm.expect(pm.response.json().revision).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeated publish no-op",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}/publish",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{adminContentTag}}"
+          }
+        ],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test('No-op revision',()=>pm.expect(pm.response.json().revision).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin archive",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}/archive",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{adminContentTag}}"
+          }
+        ],
+        "description": "operationId: adminArchiveContent"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.variables.set('adminContentTag',pm.response.headers.get('ETag'));",
+              "pm.test('Archived',()=>pm.expect(pm.response.json().status).to.eql('archived'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archived hidden",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contents/{{adminContentId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archived cannot republish",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents/{{adminContentId}}/publish",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{adminContentTag}}"
+          }
+        ],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin replay original creation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/contents",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{adminCreateKey}}"
+          }
+        ],
+        "description": "Regression scenario",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"categoryId\": \"11111111-1111-4111-8111-111111111111\", \"kind\": \"word\", \"difficulty\": \"beginner\", \"title\": \"Postman admin content\", \"practiceText\": \"sample\", \"pronunciationText\": null, \"summary\": \"Local regression\", \"estimatedSeconds\": 30, \"sortOrder\": 100, \"guideSteps\": [{\"order\": 1, \"instruction\": \"Follow the guide\", \"image\": null}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "pm.test('Original snapshot',()=>pm.expect(pm.response.text()).to.eql(pm.variables.get('adminOriginal'))); pm.test('Replay',()=>pm.expect(pm.response.headers.get('Idempotency-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin private history still scoped",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice-sessions/{{completionSessionId}}",
+        "header": [],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "description": "Regression scenario"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

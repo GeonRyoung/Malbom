@@ -1,0 +1,400 @@
+import json
+import re
+from datetime import datetime, timedelta
+from functools import cache
+from pathlib import Path
+from typing import Annotated, Literal
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
+
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import Field, field_validator
+from sqlalchemy import and_, case, select, update
+
+from app.api.v1.auth import user_output
+from app.api.v1.contents import ContentDetail, Difficulty, GuideStep, Kind
+from app.core.auth import timestamp, transaction, utc
+from app.core.errors import ProblemError
+from app.core.practice import (
+    begin_write,
+    database_now,
+    not_found,
+    owned_session,
+    save_result,
+)
+from app.core.preconditions import require_idempotency_key, require_if_match
+from app.core.requests import (
+    ContractRoute,
+    PaginationQuery,
+    RequestModel,
+    ResourceId,
+    no_query,
+    parse_query,
+)
+from app.core.schemas import OutputModel, PageMeta, Timestamp
+from app.db.content import Content
+from app.db.pagination import page_rows
+from app.db.practice import PracticeSession
+
+router = APIRouter(route_class=ContractRoute)
+Status = Literal["in_progress", "completed", "abandoned", "expired"]
+
+
+class ContentSnapshot(OutputModel):
+    content_id: ResourceId
+    content_revision: int = Field(ge=1)
+    category_id: ResourceId
+    kind: Kind
+    difficulty: Difficulty
+    title: str = Field(min_length=1, max_length=80)
+    practice_text: str = Field(min_length=1, max_length=200)
+    pronunciation_text: str | None = Field(min_length=1, max_length=200)
+    guide_steps: list[GuideStep] = Field(min_length=1, max_length=20)
+
+
+class PracticeSessionCreateRequest(RequestModel):
+    content_id: ResourceId
+    content_revision: int = Field(ge=1)
+
+
+class CatalogPracticeRequest(RequestModel):
+    catalog_key: str = Field(min_length=1, max_length=80)
+
+
+class SentencePracticeRequest(RequestModel):
+    custom_text: str = Field(min_length=1, max_length=80)
+
+    @field_validator("custom_text")
+    @classmethod
+    def korean_sentence(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not re.search("[가-힣]", value) or not re.fullmatch(
+            r"""[가-힣 .,!?…·'"“”‘’()-]+""", value
+        ):
+            raise ValueError("한글과 기본 문장부호로 입력해 주세요.")
+        return value
+
+
+PracticeTarget = PracticeSessionCreateRequest | CatalogPracticeRequest | SentencePracticeRequest
+FREE_CATEGORY = "ef4c0c87-1d7a-48cb-b106-e364069b3561"
+
+
+@cache
+def catalog():
+    path = Path(__file__).resolve().parents[3] / "avatar/server/data/words.json"
+    return {item["id"]: item for item in json.loads(path.read_text(encoding="utf-8"))["words"]}
+
+
+def catalog_id(key: str) -> str:
+    # Stable IDs for catalog history in the API's UUIDv4-shaped resource format.
+    digest = uuid5(NAMESPACE_URL, f"malbom/pronunciation/{key}")
+    return str(UUID(bytes=digest.bytes, version=4))
+
+
+def practice_snapshot(db, user_id, target: PracticeTarget) -> ContentSnapshot:
+    if isinstance(target, (CatalogPracticeRequest, SentencePracticeRequest)):
+        if isinstance(target, CatalogPracticeRequest):
+            word = catalog().get(target.catalog_key)
+            if word is None:
+                raise not_found()
+            text = word["text"]
+            category = catalog_id("category/" + word["category"])
+            identifier = catalog_id("word/" + word["id"])
+            kind = "word" if word["type"] == "word" else "sentence"
+            pronunciation, hint = word["pron"], word["hint"]
+        else:
+            text = target.custom_text
+            category, identifier, kind = FREE_CATEGORY, str(uuid4()), "sentence"
+            pronunciation, hint = None, "입모양을 보며 문장을 천천히 읽어 보세요."
+        return ContentSnapshot(
+            content_id=identifier,
+            content_revision=1,
+            category_id=category,
+            kind=kind,
+            difficulty="beginner",
+            title=text,
+            practice_text=text,
+            pronunciation_text=pronunciation,
+            guide_steps=[GuideStep(order=1, instruction=hint, image=None)],
+        )
+    content = db.scalar(
+        select(Content)
+        .where(Content.id == target.content_id, Content.status == "published")
+        .with_for_update()
+    )
+    if content is None:
+        # Catalog and free text are private session snapshots when restarting a practice.
+        previous = db.scalar(
+            select(PracticeSession.content)
+            .where(
+                PracticeSession.user_id == user_id, PracticeSession.content_id == target.content_id
+            )
+            .order_by(PracticeSession.created_at.desc())
+            .limit(1)
+        )
+        allowed = {FREE_CATEGORY} | {
+            catalog_id("category/" + w["category"]) for w in catalog().values()
+        }
+        if previous is None or previous["categoryId"] not in allowed:
+            raise not_found()
+        snapshot = ContentSnapshot.model_validate(previous)
+    else:
+        detail = ContentDetail.model_validate(content)
+        snapshot = ContentSnapshot(
+            content_id=detail.id,
+            content_revision=detail.revision,
+            **detail.model_dump(
+                exclude={
+                    "id",
+                    "revision",
+                    "summary",
+                    "estimated_seconds",
+                    "sort_order",
+                    "updated_at",
+                }
+            ),
+        )
+    if snapshot.content_revision != target.content_revision:
+        raise ProblemError(409, "CONTENT_REVISION_MISMATCH", "콘텐츠를 다시 조회해 주세요.")
+    return snapshot
+
+
+class PracticeSessionOutput(OutputModel):
+    id: ResourceId
+    content: ContentSnapshot
+    status: Status
+    attempt_count: int = Field(ge=0, le=100)
+    total_practice_duration_ms: int = Field(ge=0, le=30000000)
+    created_at: Timestamp
+    expires_at: Timestamp
+    finished_at: Timestamp | None
+    revision: int = Field(ge=1)
+
+
+class PracticeSessionList(OutputModel):
+    items: list[PracticeSessionOutput] = Field(max_length=100)
+    page: PageMeta
+
+
+class PracticeQuery(PaginationQuery):
+    status: Status | None = None
+    content_id: ResourceId | None = None
+    created_from: str | None = Field(
+        default=None, pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
+    )
+    created_to: str | None = Field(
+        default=None, pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
+    )
+
+    @field_validator("created_from", "created_to")
+    @classmethod
+    def valid_time(cls, value):
+        if value is not None:
+            datetime.fromisoformat(value)
+        return value
+
+
+def practice_query(request: Request):
+    query = parse_query(request, PracticeQuery)
+    if (
+        query.created_from
+        and query.created_to
+        and datetime.fromisoformat(query.created_from) >= datetime.fromisoformat(query.created_to)
+    ):
+        raise ProblemError(422, "DATE_RANGE_INVALID", "시작 시각은 종료 시각보다 앞서야 합니다.")
+    return query
+
+
+def session_output(row, time):
+    # Accept ORM objects and the single-statement list query's mappings.
+    values = (
+        row
+        if isinstance(row, dict)
+        else {field: getattr(row, field) for field in PracticeSessionOutput.model_fields}
+    )
+    expired = values["status"] == "in_progress" and utc(values["expires_at"]) <= time
+    return PracticeSessionOutput(
+        **{
+            key: values[key]
+            for key in ("id", "content", "attempt_count", "total_practice_duration_ms", "revision")
+        },
+        status="expired" if expired else values["status"],
+        created_at=timestamp(values["created_at"]),
+        expires_at=timestamp(values["expires_at"]),
+        finished_at=timestamp(values["expires_at"])
+        if expired
+        else timestamp(values["finished_at"])
+        if values["finished_at"]
+        else None,
+    )
+
+
+def etag(value):
+    return f'"session:{value.id}:r{value.revision}:{value.status}"'
+
+
+@router.post(
+    "/practice-sessions",
+    operation_id="createPracticeSession",
+    status_code=201,
+    response_model=PracticeSessionOutput,
+    openapi_extra={"x-audience": "member"},
+    dependencies=[Depends(require_idempotency_key), Depends(no_query)],
+)
+def create_session(request: Request, body: PracticeTarget):
+    with transaction() as db:
+        user, time, fingerprint, replay = begin_write(db, request, body.model_dump(by_alias=True))
+        if replay is not None:
+            return replay
+        if user_output(user).policy_consent_required:
+            raise ProblemError(
+                403, "POLICY_CONSENT_REQUIRED", "현재 정책에 대한 동의가 필요합니다."
+            )
+        snapshot = practice_snapshot(db, user.id, body)
+        time = database_now(db)
+        db.execute(
+            update(PracticeSession)
+            .where(
+                PracticeSession.user_id == user.id,
+                PracticeSession.status == "in_progress",
+                PracticeSession.expires_at <= time,
+            )
+            .values(status="expired", finished_at=PracticeSession.expires_at)
+        )
+        active = db.scalar(
+            select(PracticeSession).where(
+                PracticeSession.user_id == user.id, PracticeSession.status == "in_progress"
+            )
+        )
+        if active is not None:
+            raise ProblemError(
+                409, "ACTIVE_SESSION_EXISTS", "진행 중인 연습이 있습니다.", resource_id=active.id
+            )
+        row = PracticeSession(
+            user_id=user.id,
+            content_id=snapshot.content_id,
+            content=snapshot.model_dump(by_alias=True),
+            created_at=time,
+            expires_at=time + timedelta(hours=24),
+        )
+        db.add(row)
+        db.flush()
+        value = session_output(row, time)
+        return save_result(
+            db,
+            request,
+            fingerprint,
+            row,
+            value.model_dump(by_alias=True),
+            {"ETag": etag(value), "Location": f"/api/v1/practice-sessions/{row.id}"},
+            201,
+        )
+
+
+@router.get(
+    "/practice-sessions",
+    operation_id="listPracticeSessions",
+    response_model=PracticeSessionList,
+    openapi_extra={"x-audience": "member"},
+)
+def list_sessions(request: Request, query: Annotated[PracticeQuery, Depends(practice_query)]):
+    with transaction() as db:
+        time = database_now(db)
+        effective = case(
+            (
+                and_(PracticeSession.status == "in_progress", PracticeSession.expires_at <= time),
+                "expired",
+            ),
+            else_=PracticeSession.status,
+        )
+        filters = [PracticeSession.user_id == request.state.auth_user_id]
+        if query.status:
+            filters.append(effective == query.status)
+        if query.content_id:
+            filters.append(PracticeSession.content_id == query.content_id)
+        if query.created_from:
+            filters.append(PracticeSession.created_at >= datetime.fromisoformat(query.created_from))
+        if query.created_to:
+            filters.append(PracticeSession.created_at < datetime.fromisoformat(query.created_to))
+        rows, total = page_rows(
+            db,
+            select(PracticeSession).where(*filters),
+            order=(("created_at", True), ("id", True)),
+            page=query.page,
+            page_size=query.page_size,
+        )
+        return PracticeSessionList(
+            items=[session_output(dict(row), time) for row in rows],
+            page=PageMeta(
+                page=query.page,
+                page_size=query.page_size,
+                total_items=total,
+                total_pages=(total + query.page_size - 1) // query.page_size,
+            ),
+        )
+
+
+@router.get(
+    "/practice-sessions/{sessionId}",
+    operation_id="getPracticeSession",
+    response_model=PracticeSessionOutput,
+    openapi_extra={"x-audience": "member"},
+    dependencies=[Depends(no_query)],
+)
+def get_session(request: Request, response: Response, sessionId: ResourceId):
+    with transaction() as db:
+        row = owned_session(db, request.state.auth_user_id, sessionId)
+        value = session_output(row, database_now(db))
+        response.headers["ETag"] = etag(value)
+        return value
+
+
+def finish_session(request, session_id, target):
+    with transaction() as db:
+        user, _, fingerprint, replay = begin_write(db, request, None)
+        if replay is not None:
+            return replay
+        row = owned_session(db, user.id, session_id, lock=True)
+        time = database_now(db)
+        value = session_output(row, time)
+        if request.headers["if-match"] != etag(value):
+            raise ProblemError(412, "REVISION_MISMATCH", "최신 연습 상태를 다시 조회해 주세요.")
+        if value.status != target:
+            if value.status != "in_progress":
+                raise ProblemError(409, "SESSION_NOT_ACTIVE", "진행 중인 연습이 아닙니다.")
+            if target == "completed" and row.attempt_count == 0:
+                raise ProblemError(409, "NO_ATTEMPTS", "저장된 연습 시도가 없습니다.")
+            row.status = target
+            row.finished_at = time
+            row.revision += 1
+        value = session_output(row, time)
+        return save_result(
+            db,
+            request,
+            fingerprint,
+            row,
+            value.model_dump(by_alias=True),
+            {"ETag": etag(value)},
+            200,
+        )
+
+
+@router.post(
+    "/practice-sessions/{sessionId}/complete",
+    operation_id="completePracticeSession",
+    response_model=PracticeSessionOutput,
+    openapi_extra={"x-audience": "member"},
+    dependencies=[Depends(require_if_match), Depends(require_idempotency_key), Depends(no_query)],
+)
+def complete_session(request: Request, sessionId: ResourceId):
+    return finish_session(request, sessionId, "completed")
+
+
+@router.post(
+    "/practice-sessions/{sessionId}/abandon",
+    operation_id="abandonPracticeSession",
+    response_model=PracticeSessionOutput,
+    openapi_extra={"x-audience": "member"},
+    dependencies=[Depends(require_if_match), Depends(require_idempotency_key), Depends(no_query)],
+)
+def abandon_session(request: Request, sessionId: ResourceId):
+    return finish_session(request, sessionId, "abandoned")
