@@ -433,3 +433,33 @@ def test_postgresql_same_key_concurrent_replay(practice_env, client):
     with Session(get_engine()) as db:
         assert db.scalar(select(func.count()).select_from(PracticeSession)) == 1
         assert db.scalar(select(func.count()).select_from(IdempotencyResult)) == 1
+
+
+@pytest.mark.parametrize(
+    "target,text,kind",
+    [
+        ({"catalogKey": "pul"}, "풀", "word"),
+        ({"customText": "오늘은 날씨가 좋아요."}, "오늘은 날씨가 좋아요.", "sentence"),
+    ],
+)
+def test_selected_target_snapshot_and_restart(practice_env, client, target, text, kind):
+    headers = {**practice_env, "Idempotency-Key": str(uuid4())}
+    created = client.post(PATH, json=target, headers=headers)
+    assert created.status_code == 201, created.text
+    snapshot = created.json()["content"]
+    assert (snapshot["practiceText"], snapshot["kind"]) == (text, kind)
+    assert client.post(PATH, json=target, headers=headers).json() == created.json()
+    assert finish(client, practice_env, created).status_code == 200
+    restarted = create(client, practice_env, content_id=snapshot["contentId"])
+    assert restarted.json()["content"] == snapshot
+    assert all(
+        item["practiceText"] != text for item in client.get("/api/v1/contents").json()["items"]
+    )
+
+
+@pytest.mark.parametrize("text", ["", "   ", "안녕123", "!", "가" * 81])
+def test_invalid_free_sentence(practice_env, client, text):
+    response = client.post(
+        PATH, json={"customText": text}, headers={**practice_env, "Idempotency-Key": str(uuid4())}
+    )
+    assert response.status_code == 422
