@@ -12,6 +12,7 @@ import { PracticeStartError } from './PracticeStartError'
 import { CameraConnect } from './CameraConnect'
 import { cameraMessage } from './cameraMessage'
 import { RecordingStudio } from './RecordingStudio'
+import { PhoneAnalysisCard } from './PhoneAnalysisCard'
 import { StopPracticeModal } from './StopPracticeModal'
 
 type Phase =
@@ -22,6 +23,7 @@ type Phase =
   | 'recording'
   | 'inferring'
   | 'saving'
+  | 'finishing'
   | 'error'
   | 'retry'
 interface Submission {
@@ -79,6 +81,7 @@ export function PhoneRecording({
   const resumeGate = useRef<(() => void) | null>(null)
   const [levels, setLevels] = useState<number[]>([])
   const [elapsed, setElapsed] = useState(0)
+  const [playback, setPlayback] = useState<{ audio: Blob; duration: number } | null>(null)
   const word = {
     contentId: content.id,
     contentRevision: content.revision,
@@ -128,17 +131,18 @@ export function PhoneRecording({
     setPhase('saving')
     const session = await openSession()
     signal.throwIfAborted()
-    const attempt = await savePhoneAnalysis(
+    const { attempt, assessment } = await savePhoneAnalysis(
       session.id,
       submission.key,
       submission.durationMs,
       submission.observations,
       signal,
+      () => setPhase('finishing'),
     )
     await waitForDecision(signal)
     navigate(PATHS.result, {
       replace: true,
-      state: { sessionId: session.id, attempt, word: session.content },
+      state: { sessionId: session.id, attempt, assessment, word: session.content },
     })
   }
 
@@ -149,6 +153,7 @@ export function PhoneRecording({
     const { signal } = controller
     cycle.current = controller
     setPhase('loading')
+    setPlayback(null)
     setMessage('')
     try {
       if (!navigator.mediaDevices?.getUserMedia)
@@ -213,7 +218,7 @@ export function PhoneRecording({
     busy.current = true
     const { signal } = controller
     try {
-      let clip: LocalClip
+      let clip: Awaited<ReturnType<typeof capturePhoneClip>>
       while (true) {
         signal.throwIfAborted()
         const currentTake = new AbortController()
@@ -242,9 +247,14 @@ export function PhoneRecording({
       take.current = null
       signal.throwIfAborted()
       setPhase('inferring')
+      setPlayback({ audio: clip.audio, duration: clip.durationMs })
       // Local inference only needs the captured clip.
       devices.getTracks().forEach((track) => track.stop())
-      const observations = await runWorker(model, clip, signal)
+      const observations = await runWorker(
+        model,
+        { frames: clip.frames, waveform: clip.waveform, durationMs: clip.durationMs },
+        signal,
+      )
       signal.throwIfAborted()
       release()
       pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations }
@@ -294,72 +304,84 @@ export function PhoneRecording({
     recording: '녹음 중 · 12초 후 자동 종료',
     inferring: '이 기기에서 음소를 인식하고 있어요.',
     saving: '음소 결과를 보내고 피드백을 기다리고 있어요.',
+    finishing: '연습 결과를 불러오고 있어요.',
     error: message,
     retry: message,
   }[phase]
   const live = phase === 'warming' || phase === 'ready' || phase === 'recording'
   const recording = phase === 'recording'
-  const processing = phase === 'inferring' || phase === 'saving'
+  const processing = phase === 'inferring' || phase === 'saving' || phase === 'finishing'
 
   return (
     <>
-      <RecordingStudio
-        content={content}
-        stopDisabled={connecting}
-        live={live}
-        recording={recording}
-        paused={stopOpen && recording}
-        elapsed={elapsed}
-        levels={levels}
-        status={status}
-        guideLocked={recording || processing}
-        onStop={requestStop}
-        onRetake={() => take.current?.abort()}
-        canRetake={recording && !stopOpen}
-        camera={
-          <>
-            <div className="phone-camera" hidden={!live}>
-              <video
-                ref={video}
-                muted
-                playsInline
-                aria-label="내 카메라 영상"
-                onResize={({ currentTarget: el }) => {
-                  if (!el.videoHeight || !el.videoWidth) return
-                  el.parentElement?.style.setProperty(
-                    '--camera-ratio',
-                    String(el.videoWidth / el.videoHeight),
-                  )
-                  el.parentElement?.style.setProperty(
-                    '--mouth-width',
-                    (35 * Math.min(el.videoHeight, el.videoWidth)) / el.videoWidth + '%',
-                  )
-                }}
-              />
-              <span className="phone-camera__face" aria-hidden="true" />
-              <span className="phone-camera__mouth" aria-hidden="true" />
+      {processing ? (
+        <PhoneAnalysisCard
+          stage={phase === 'inferring' ? 1 : phase === 'saving' ? 2 : 3}
+          text={word.practiceText}
+          audio={playback?.audio ?? null}
+          duration={playback?.duration ?? 0}
+          disabled={connecting}
+          onStop={requestStop}
+        />
+      ) : (
+        <RecordingStudio
+          content={content}
+          stopDisabled={connecting}
+          live={live}
+          recording={recording}
+          paused={stopOpen && recording}
+          elapsed={elapsed}
+          levels={levels}
+          status={status}
+          guideLocked={recording || processing}
+          onStop={requestStop}
+          onRetake={() => take.current?.abort()}
+          canRetake={recording && !stopOpen}
+          camera={
+            <>
+              <div className="phone-camera" hidden={!live}>
+                <video
+                  ref={video}
+                  muted
+                  playsInline
+                  aria-label="내 카메라 영상"
+                  onResize={({ currentTarget: el }) => {
+                    if (!el.videoHeight || !el.videoWidth) return
+                    el.parentElement?.style.setProperty(
+                      '--camera-ratio',
+                      String(el.videoWidth / el.videoHeight),
+                    )
+                    el.parentElement?.style.setProperty(
+                      '--mouth-width',
+                      (35 * Math.min(el.videoHeight, el.videoWidth)) / el.videoWidth + '%',
+                    )
+                  }}
+                />
+                <span className="phone-camera__face" aria-hidden="true" />
+                <span className="phone-camera__mouth" aria-hidden="true" />
+              </div>
+              {['idle', 'loading', 'error'].includes(phase) && (
+                <CameraConnect microphone busy={phase === 'loading'} onConnect={connectCamera} />
+              )}
+            </>
+          }
+          actions={
+            <div className="studio-rec__record-actions">
+              <Button disabled={phase !== 'ready'} onClick={record}>
+                녹음 시작
+              </Button>
+              <button
+                type="button"
+                className="studio-rec__finish"
+                disabled={!recording || elapsed < 1.2}
+                onClick={() => finish.current?.abort()}
+              >
+                녹음 끝내기
+              </button>
             </div>
-            {['idle', 'loading', 'error'].includes(phase) && (
-              <CameraConnect microphone busy={phase === 'loading'} onConnect={connectCamera} />
-            )}
-          </>
-        }
-        actions={
-          <div className="studio-rec__record-actions">
-            <Button disabled={phase !== 'ready'} onClick={record}>
-              녹음 시작
-            </Button>
-            <button
-              type="button"
-              className="studio-rec__finish"
-              disabled={!recording || elapsed < 1.2}
-              onClick={() => finish.current?.abort()}
-            >
-              녹음 끝내기
-            </button>
-          </div>
-        }
-      />
+          }
+        />
+      )}
       {phase === 'retry' && (
         <button className="practice-link" onClick={retrySave}>
           결과 저장 다시 시도

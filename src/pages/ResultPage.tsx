@@ -10,6 +10,7 @@ import { PATHS } from '../routes/paths.ts'
 import { formatDateTime } from '../utils/date.ts'
 import { readResultState, type RecordingState, type ResultState } from './practice/flow.ts'
 import './ResultPage.css'
+import { comparisonRows } from '../practice/syllableComparison'
 
 function leaveErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === 'NETWORK_ERROR') return error.message
@@ -31,6 +32,7 @@ function Result({ state }: { state: ResultState }) {
   const [leaving, setLeaving] = useState(false)
   const [error, setError] = useState<string>()
   const summary = attempt.analysisSummary
+  const rows = useMemo(() => comparisonRows(state.assessment), [state.assessment])
   const when = formatDateTime(attempt.recordedAt)
 
   /**
@@ -75,9 +77,11 @@ function Result({ state }: { state: ResultState }) {
           <ButtonLink to={PATHS.compare} state={state} variant="tonal">
             입모양 비교
           </ButtonLink>
-          <ButtonLink to={PATHS.graph} state={state} variant="tonal">
-            소리 그래프 보기
-          </ButtonLink>
+          {summary?.soundGraph && (
+            <ButtonLink to={PATHS.graph} state={state} variant="tonal">
+              소리 그래프 보기
+            </ButtonLink>
+          )}
           <Button variant="secondary" disabled={leaving} onClick={chooseAnotherWord}>
             {leaving ? '마치는 중…' : '다른 단어 고르기'}
           </Button>
@@ -89,28 +93,67 @@ function Result({ state }: { state: ResultState }) {
 
       {error && <ErrorState type="banner" title={error} />}
 
-      <div className="result__body">
-        <section className="result__panel" aria-labelledby="result-graph-title">
-          <div className="result__panel-head">
-            <h2 id="result-graph-title">소리 그래프</h2>
-            <p>막대가 높을수록 크게 들어왔어요</p>
-          </div>
-          {summary?.soundGraph ? (
-            <SoundGraph {...summary.soundGraph} />
-          ) : (
-            <p className="result__empty">이 시도에는 소리 그래프가 없어요.</p>
-          )}
-          <dl className="result__facts">
-            <div>
-              <dt>녹음 시간</dt>
-              <dd>{(attempt.practiceDurationMs / 1000).toFixed(1)}초</dd>
-            </div>
-            <div>
-              <dt>시도</dt>
-              <dd>{attempt.ordinal}번째</dd>
-            </div>
-          </dl>
+      {rows && (
+        <section className="syllable-result" aria-labelledby="syllable-title">
+          <h2 id="syllable-title">음절별 발음 비교</h2>
+          <p>목표 발음에 맞춰 인식된 소리를 음절별로 묶었어요.</p>
+          <table className="syllable-table">
+            <thead>
+              <tr>
+                <th scope="col">정답 음절</th>
+                <th scope="col">비교</th>
+                <th scope="col">측정 음절</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => {
+                return (
+                  <tr key={i} className={row.different ? 'syllable-table__changed' : undefined}>
+                    <td>{row.target || '—'}</td>
+                    <td>
+                      {row.changes.length ? (
+                        row.changes.map((change, j) => <span key={j}>{change}</span>)
+                      ) : (
+                        <span>✓ 일치</span>
+                      )}
+                      {row.review && <small>인식 신뢰도 낮음</small>}
+                    </td>
+                    <td>{row.observed || '미인식'}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </section>
+      )}
+      {!rows && attempt.analysisStatus === 'succeeded' && (
+        <p className="result__empty">이 시도에는 음절별 비교 자료가 없어요.</p>
+      )}
+
+      <div className="result__body">
+        {(!rows || summary?.soundGraph) && (
+          <section className="result__panel" aria-labelledby="result-graph-title">
+            <div className="result__panel-head">
+              <h2 id="result-graph-title">소리 그래프</h2>
+              <p>막대가 높을수록 크게 들어왔어요</p>
+            </div>
+            {summary?.soundGraph ? (
+              <SoundGraph {...summary.soundGraph} />
+            ) : (
+              <p className="result__empty">이 시도에는 소리 그래프가 없어요.</p>
+            )}
+            <dl className="result__facts">
+              <div>
+                <dt>녹음 시간</dt>
+                <dd>{(attempt.practiceDurationMs / 1000).toFixed(1)}초</dd>
+              </div>
+              <div>
+                <dt>시도</dt>
+                <dd>{attempt.ordinal}번째</dd>
+              </div>
+            </dl>
+          </section>
+        )}
 
         <section className="result__feedback" aria-labelledby="result-feedback-title">
           <div className="result__panel-head">

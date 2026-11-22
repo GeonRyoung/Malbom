@@ -8,7 +8,7 @@ export async function capturePhoneClip(
   discard: AbortSignal,
   isPaused: () => boolean,
   onProgress: (elapsedMs: number, level: number) => void,
-): Promise<LocalClip> {
+): Promise<LocalClip & { audio: Blob }> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -126,5 +126,5 @@ export async function capturePhoneClip(
     while (index + 1 < pictures.length && pictures[index + 1].at <= at) index++
     frames.set(pictures[index].pixels, i * 9216)
   }
-  return { waveform, frames, durationMs }
+  return { waveform, frames, durationMs, audio: blob }
 }

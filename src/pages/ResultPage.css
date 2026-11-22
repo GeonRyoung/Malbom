@@ -5,6 +5,62 @@
   gap: 16px;
 }
 
+.syllable-result {
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+  background: var(--bg-surface);
+}
+.syllable-result h2 {
+  font: var(--font-heading-2);
+}
+.syllable-result > p {
+  margin: 6px 0 18px;
+  color: var(--text-secondary);
+}
+.syllable-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+.syllable-table th {
+  padding: 12px 4px;
+  color: #434d67;
+  background: #f3f5fa;
+}
+.syllable-table th:nth-child(2) {
+  width: 40%;
+  color: #3547a9;
+  background: #e9edff;
+}
+.syllable-table td {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.syllable-table td:nth-child(2) {
+  background: #f8f9ff;
+  color: #4d5972;
+  font-size: 0.85rem;
+}
+.syllable-table span,
+.syllable-table small {
+  display: block;
+}
+.syllable-table small {
+  color: #715029;
+}
+.syllable-table__changed td:nth-child(2) {
+  color: #923c22;
+  background: #fff1e9;
+  font-weight: 700;
+}
+.syllable-table__changed td:last-child {
+  color: #923c22;
+}
+
 .result__head {
   display: flex;
   flex-wrap: wrap;
