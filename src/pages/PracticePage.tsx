@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { getContent, getContentCategories, getContents } from '../api/content.ts'
 import { ApiError } from '../api/client.ts'
 import { ErrorState } from '../components/ErrorState.tsx'
@@ -12,6 +12,15 @@ import { GuideCard } from './practice/GuideCard.tsx'
 import { StartPanel } from './practice/StartPanel.tsx'
 import { PracticeStartError } from './practice/PracticeStartError.tsx'
 import { WordCard } from './practice/WordCard.tsx'
+import {
+  categories as presetCategories,
+  words,
+  presetMaterial,
+  presetId,
+  freeMaterial,
+  cleanSentence,
+  validSentence,
+} from './practice/material'
 import { WordPicker, type Load } from './practice/WordPicker.tsx'
 import './PracticePage.css'
 
@@ -48,14 +57,27 @@ const STEPS = ['준비', '입모양 보정', '녹음']
 /** Figma 04 · 단어 선택·연습(정면): 왼쪽 단어 선택, 가운데 단어 카드와 입모양 가이드, 오른쪽 녹음 준비. */
 export function PracticePage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const { updateUser } = useAuth()
   const [attempt, setAttempt] = useState(0)
   const [categories, setCategories] = useState<Load<ContentCategory[]>>({ status: 'loading' })
   const [totalCount, setTotalCount] = useState<number>()
-  const [categoryId, setCategoryId] = useState<string>()
+  const initialSentence =
+    typeof state?.sentence === 'string' && validSentence(state.sentence) ? state.sentence : ''
+  const [mode, setMode] = useState<'words' | 'free'>(initialSentence ? 'free' : 'words')
+  const [draft, setDraft] = useState(initialSentence)
+  const [applied, setApplied] = useState(initialSentence)
+  const [categoryId, setCategoryId] = useState<string>(
+    initialSentence ? 'contrast' : (state?.categoryId ?? 'contrast'),
+  )
+  const isPreset = presetCategories.some(([id]) => categoryId === id)
+  const normalized = cleanSentence(draft)
+  const [group, setGroup] = useState<string | null>(null)
   const [contents, setContents] = useState<Load<ContentSummary[]>>({ status: 'loading' })
-  const [contentId, setContentId] = useState<string>()
-  const [detail, setDetail] = useState<ContentDetail>()
+  const [contentId, setContentId] = useState<string | undefined>(
+    initialSentence ? undefined : state?.contentId,
+  )
+  const [remoteDetail, setDetail] = useState<ContentDetail>()
   const [detailError, setDetailError] = useState<string>()
   const [detailAttempt, setDetailAttempt] = useState(0)
   const [starting, setStarting] = useState(false)
@@ -64,15 +86,19 @@ export function PracticePage() {
   // 카테고리와 전체 단어 수("77개 · 9개 카테고리")
   useEffect(() => {
     const controller = new AbortController()
-    Promise.all([
-      getContentCategories(controller.signal),
-      getContents({ pageSize: 1 }, controller.signal),
-    ])
-      .then(([data, list]) => {
+    getContentCategories(controller.signal)
+      .then(async (allCategories) => {
+        const data = allCategories.filter((category) => category.code !== 'daily_words')
+        const lists = await Promise.all(
+          data.map(({ id }) => getContents({ categoryId: id, pageSize: 1 }, controller.signal)),
+        )
+        if (controller.signal.aborted) return
         setCategories({ status: 'ready', data })
-        setTotalCount(list.page.totalItems)
+        setTotalCount(lists.reduce((count, list) => count + list.page.totalItems, 0))
         setCategoryId((current) =>
-          current && data.some((category) => category.id === current) ? current : data[0]?.id,
+          presetCategories.some(([id]) => id === current) || data.some(({ id }) => id === current)
+            ? current
+            : 'contrast',
         )
       })
       .catch((error: unknown) => {
@@ -84,7 +110,7 @@ export function PracticePage() {
 
   // 고른 카테고리의 단어 목록. 목록이 바뀌면 첫 단어를 자동으로 고릅니다.
   useEffect(() => {
-    if (!categoryId) return
+    if (mode !== 'words' || isPreset) return
     const controller = new AbortController()
     getContents({ categoryId }, controller.signal)
       .then((list) => {
@@ -99,11 +125,11 @@ export function PracticePage() {
         setContents({ status: 'error', message: messageOf(error, LOAD_ERROR) })
       })
     return () => controller.abort()
-  }, [categoryId, attempt])
+  }, [categoryId, isPreset, mode, attempt])
 
   // 고른 단어의 상세(입모양 가이드 단계 포함)
   useEffect(() => {
-    if (!contentId) return
+    if (mode !== 'words' || isPreset || !contentId) return
     const controller = new AbortController()
     getContent(contentId, controller.signal)
       .then((data) => {
@@ -116,7 +142,7 @@ export function PracticePage() {
         setDetailError(messageOf(error, '단어 정보를 불러오지 못했어요.'))
       })
     return () => controller.abort()
-  }, [contentId, detailAttempt])
+  }, [contentId, detailAttempt, mode, isPreset])
 
   function selectCategory(id: string) {
     if (id === categoryId) return
@@ -124,11 +150,14 @@ export function PracticePage() {
     setContentId(undefined)
     setDetail(undefined)
     setStartError(undefined)
+    setGroup(null)
     setCategoryId(id)
   }
 
   function selectContent(id: string) {
     setStartError(undefined)
+    if (contentId === id) return
+    setDetail(undefined)
     setContentId(id)
   }
 
@@ -138,14 +167,38 @@ export function PracticePage() {
     setAttempt((count) => count + 1)
   }
 
+  const presetWords = words.filter((word) => word.category === categoryId)
+  const visibleWords = group ? presetWords.filter((word) => word.group === group) : presetWords
+  const selectedWord =
+    visibleWords.find((word) => presetId(word.id) === contentId) ?? visibleWords[0]
+  const detail =
+    mode === 'free'
+      ? applied && applied === normalized
+        ? freeMaterial(applied)
+        : undefined
+      : isPreset
+        ? selectedWord && presetMaterial(selectedWord)
+        : remoteDetail?.id === contentId
+          ? remoteDetail
+          : undefined
+
   async function handleStart() {
     if (!detail || starting) return
+    const draft =
+      mode === 'free'
+        ? { customText: detail.practiceText }
+        : isPreset && selectedWord
+          ? { catalogKey: selectedWord.id }
+          : undefined
+    if (draft) {
+      navigate(PATHS.recording, { state: { draft, startKey: crypto.randomUUID() } })
+      return
+    }
     setStarting(true)
     setStartError(undefined)
     try {
       const { session } = await createPracticeSession(
-        detail.id,
-        detail.revision,
+        { contentId: detail.id, contentRevision: detail.revision },
         crypto.randomUUID(),
       )
       navigate(PATHS.recording, { state: { sessionId: session.id } })
@@ -170,18 +223,41 @@ export function PracticePage() {
   }
 
   const categoryName =
-    categories.status === 'ready'
-      ? categories.data.find((category) => category.id === detail?.categoryId)?.name
-      : undefined
+    mode === 'free'
+      ? '자유 문장'
+      : isPreset
+        ? presetCategories.find(([id]) => categoryId === id)?.[1]
+        : categories.status === 'ready'
+          ? categories.data.find((category) => category.id === detail?.categoryId)?.name
+          : undefined
 
   return (
     <div className="practice">
       <WordPicker
+        mode={mode}
+        onMode={(next) => {
+          setMode(next)
+          setStartError(undefined)
+        }}
+        draft={draft}
+        onDraft={(value) => {
+          setDraft(value)
+          setStartError(undefined)
+        }}
+        onApply={() => setApplied(normalized)}
+        applied={Boolean(applied && applied === normalized)}
+        group={group}
+        onGroup={(value) => {
+          setGroup(value)
+          setContentId(undefined)
+          setStartError(undefined)
+        }}
+        presetWords={presetWords}
         categories={categories}
         contents={contents}
         totalCount={totalCount}
         categoryId={categoryId}
-        contentId={contentId}
+        contentId={isPreset ? detail?.id : contentId}
         onSelectCategory={selectCategory}
         onSelectContent={selectContent}
         onRetry={reload}
@@ -204,7 +280,7 @@ export function PracticePage() {
           ))}
         </ol>
 
-        {detailError && (
+        {mode === 'words' && !isPreset && detailError && (
           <ErrorState
             type="banner"
             title={detailError}
@@ -215,7 +291,7 @@ export function PracticePage() {
             }
           />
         )}
-        <WordCard content={detail} categoryName={categoryName} />
+        <WordCard free={mode === 'free'} content={detail} categoryName={categoryName} />
         <GuideCard content={detail} />
       </div>
 

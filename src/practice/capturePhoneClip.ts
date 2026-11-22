@@ -6,6 +6,8 @@ export async function capturePhoneClip(
   stream: MediaStream,
   stop: AbortSignal,
   discard: AbortSignal,
+  isPaused: () => boolean,
+  onProgress: (elapsedMs: number, level: number) => void,
 ): Promise<LocalClip> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96
@@ -14,9 +16,43 @@ export async function capturePhoneClip(
   const audio = new MediaRecorder(new MediaStream(stream.getAudioTracks()))
   const chunks: Blob[] = []
   const pictures: { at: number; pixels: Uint8Array }[] = []
-  const origin = performance.now()
+  const context = new AudioContext()
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 512
+  context.createMediaStreamSource(stream).connect(analyser)
+  const samples = new Uint8Array(analyser.fftSize)
+  let origin = performance.now()
+  let pauseStart: number | null = null
+  let lastReport = -100
+  let elapsed = 0
   let tick = 0
   const sample = () => {
+    if (audio.state === 'inactive') return
+    const now = performance.now()
+    if (isPaused()) {
+      if (pauseStart === null) {
+        pauseStart = now
+        audio.pause()
+      }
+      return
+    }
+    if (pauseStart !== null) {
+      origin += now - pauseStart
+      pauseStart = null
+      audio.resume()
+    }
+    elapsed = now - origin
+    if (elapsed >= 12000) {
+      finish()
+      return
+    }
+    if (elapsed - lastReport >= 90) {
+      analyser.getByteTimeDomainData(samples)
+      let energy = 0
+      for (const sample of samples) energy += ((sample - 128) / 128) ** 2
+      onProgress(elapsed, Math.min(100, Math.sqrt(energy / samples.length) * 400))
+      lastReport = elapsed
+    }
     const side = Math.min(video.videoWidth, video.videoHeight) * 0.35
     ctx.drawImage(
       video,
@@ -36,13 +72,12 @@ export async function capturePhoneClip(
         0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2],
       )
     }
-    pictures.push({ at: performance.now() - origin, pixels })
+    pictures.push({ at: elapsed, pixels })
   }
   const finish = () => {
     if (audio.state !== 'inactive') audio.stop()
   }
-  let elapsed = 0
-  const timer = window.setTimeout(finish, 12000)
+
   try {
     await new Promise<void>((resolve, reject) => {
       audio.ondataavailable = (e) => {
@@ -50,7 +85,7 @@ export async function capturePhoneClip(
       }
       audio.onerror = () => reject(new Error('마이크 녹음에 실패했어요.'))
       audio.onstop = () => {
-        elapsed = performance.now() - origin
+        elapsed = (pauseStart ?? performance.now()) - origin
         resolve()
       }
       audio.start()
@@ -61,12 +96,11 @@ export async function capturePhoneClip(
       if (stop.aborted || discard.aborted) finish()
     })
   } finally {
-    clearTimeout(timer)
+    void context.close().catch(() => {})
     clearInterval(tick)
     stop.removeEventListener('abort', finish)
     discard.removeEventListener('abort', finish)
     finish()
-    stream.getTracks().forEach((track) => track.stop())
   }
   discard.throwIfAborted()
   const decoder = new OfflineAudioContext(1, 1, 14400)

@@ -16,13 +16,15 @@ export interface SessionSnapshot {
  * 세션이 둘 만들어지지 않고 같은 결과가 돌아옵니다. 그래서 키는 호출하는 쪽에서 정해 넘깁니다.
  */
 export async function createPracticeSession(
-  contentId: string,
-  contentRevision: number,
+  target:
+    | { contentId: string; contentRevision: number }
+    | { catalogKey: string }
+    | { customText: string },
   idempotencyKey: string,
 ): Promise<SessionSnapshot> {
   const { data, etag } = await apiRequestWithEtag('/practice-sessions', {
     method: 'POST',
-    body: { contentId, contentRevision },
+    body: target,
     headers: { 'Idempotency-Key': idempotencyKey },
     validate: isPracticeSession,
   })

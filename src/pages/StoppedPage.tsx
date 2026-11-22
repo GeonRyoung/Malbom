@@ -8,6 +8,7 @@ import { PracticeStartError } from './practice/PracticeStartError.tsx'
 import { IconBadge } from '../components/IconBadge.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { readStoppedState } from './practice/flow.ts'
+import { materialForDraft } from './practice/material'
 import './StoppedPage.css'
 
 function restartErrorMessage(error: unknown): string {
@@ -39,12 +40,18 @@ export function StoppedPage() {
 
   async function restart() {
     if (!word || starting) return
+    if (materialForDraft(location.state?.draft)) {
+      navigate(PATHS.recording, {
+        replace: true,
+        state: { draft: location.state.draft, startKey: crypto.randomUUID() },
+      })
+      return
+    }
     setStarting(true)
     setError(undefined)
     try {
       const { session } = await createPracticeSession(
-        word.contentId,
-        word.contentRevision,
+        { contentId: word.contentId, contentRevision: word.contentRevision },
         crypto.randomUUID(),
       )
       navigate(PATHS.recording, { replace: true, state: { sessionId: session.id } })
@@ -60,10 +67,12 @@ export function StoppedPage() {
       <h1 id="stopped-title" className="stopped__title">
         연습을 중단했어요
       </h1>
-      <p className="stopped__lead">
-        {word ? `‘${word.practiceText}’ 연습은 분석되지 않았고, ` : '이번 연습은 분석되지 않았고, '}
-        연습 기록에도 저장되지 않았어요.
-      </p>
+      {word && <p className="stopped__target">{word.practiceText}</p>}
+      <ul className="stopped__summary">
+        <li>이번 연습을 종료했어요.</li>
+        <li>같은 내용으로 다시 시작할 수 있어요.</li>
+        <li>다른 단어나 문장으로 연습할 수도 있어요.</li>
+      </ul>
 
       {error !== undefined && (
         <PracticeStartError error={error} message={restartErrorMessage(error)} />
@@ -72,14 +81,14 @@ export function StoppedPage() {
       <div className="stopped__actions">
         {word && (
           <Button fullWidth disabled={starting} onClick={restart}>
-            {starting ? '준비하는 중…' : '이 단어 다시 시작'}
+            {starting ? '준비하는 중…' : '같은 내용 다시 시작'}
           </Button>
         )}
         <ButtonLink to={PATHS.practice} replace variant="secondary" fullWidth>
-          다른 단어 고르기
+          다른 연습 고르기
         </ButtonLink>
-        <ButtonLink to={PATHS.practice} replace variant="secondary" fullWidth>
-          단어 목록으로
+        <ButtonLink to={PATHS.home} replace variant="secondary" fullWidth>
+          홈으로 돌아가기
         </ButtonLink>
       </div>
     </section>
