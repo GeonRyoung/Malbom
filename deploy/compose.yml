@@ -65,7 +65,7 @@ services:
     image: ${API_IMAGE:?}
     restart: unless-stopped
     env_file:
-      - path: ./signup.env
+      - path: ${SIGNUP_ENV_FILE:-./signup.env}
         required: false
     volumes:
       - ./signup-config:/run/signup-config:ro

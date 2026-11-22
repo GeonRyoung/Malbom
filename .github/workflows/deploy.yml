@@ -103,6 +103,8 @@ jobs:
             install -m 644 deploy/avatar.nginx.conf "$DEPLOY_DIR/nginx-routes/avatar.conf"
             cp deploy/Caddyfile "$DEPLOY_DIR/Caddyfile"
             install -m 644 deploy/production-listener.conf "$DEPLOY_DIR/nginx-routes/https.conf"
+            install -m 644 deploy/notices/invited-test-v1.html "$DEPLOY_DIR/nginx-routes/"
+            install -m 644 deploy/notices/invited-test-v1.env "$DEPLOY_DIR/"
           fi
           umask 077
           {
@@ -110,6 +112,10 @@ jobs:
             if [ "$GITHUB_REF_NAME" = main ]; then
               echo "WEB_ROOT=/opt/malbom-web"
               echo "PROD_WEB_HOST=$PROD_WEB_HOST"
+              # An operator-provided signup.env owns the full public policy and registration settings.
+              if [[ ! -e "$DEPLOY_DIR/signup.env" ]]; then
+                echo "SIGNUP_ENV_FILE=./invited-test-v1.env"
+              fi
             fi
             echo "POSTGRES_PASSWORD=$postgres_password"
             echo "CSRF_SECRET_KEY=$csrf_secret_key"

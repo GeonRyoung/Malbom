@@ -77,6 +77,11 @@ if start_services && check_health && compose exec -T analysis-worker python -m a
     # Verify the public certificate and the proxied API before redirecting HTTP clients.
     curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 3 \
       --max-time 5 --resolve "$web_host:443:127.0.0.1" "https://$web_host/api/v1/health"
+    if grep -Fxq 'SIGNUP_ENV_FILE=./invited-test-v1.env' .env; then
+      for path in /api/v1/policies/current /notices/invited-test-v1.html; do
+        curl -fsS --max-time 5 --resolve "$web_host:443:127.0.0.1" "https://$web_host$path" -o /dev/null
+      done
+    fi
     printf 'server { listen 80 default_server; server_name _; return 308 https://%s$request_uri; }\n' \
       "$web_host" > nginx-routes/redirect.http.tmp
     mv nginx-routes/redirect.http.tmp nginx-routes/redirect.http
