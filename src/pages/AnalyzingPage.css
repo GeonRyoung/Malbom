@@ -38,6 +38,24 @@
   width: 100%;
 }
 
+.analyzing__stages,
+.analyzing__playback {
+  width: 100%;
+  text-align: left;
+}
+.analyzing__lead {
+  overflow-wrap: anywhere;
+}
+.analyzing__playback {
+  display: grid;
+  gap: 8px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+.analyzing__playback audio {
+  width: 100%;
+}
+
 @media (width <= 900px) {
   .analyzing__card {
     padding: 28px 20px;

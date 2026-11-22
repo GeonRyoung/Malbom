@@ -6,6 +6,7 @@ interface Job {
   jobId: string
   status: string
   attemptId?: string | null
+  assessment?: unknown
 }
 function isJob(data: unknown): data is Job {
   return (
@@ -25,6 +26,7 @@ export async function savePhoneAnalysis(
   durationMs: number,
   observations: PhoneObservation[],
   signal: AbortSignal,
+  onAnalysisComplete: () => void,
 ) {
   const session = '/practice-sessions/' + encodeURIComponent(sessionId)
   const path = session + '/analysis-jobs'
@@ -56,9 +58,11 @@ export async function savePhoneAnalysis(
   }
   if (job.status !== 'succeeded' || !job.attemptId)
     throw new Error('아직 분석 중이에요. 결과를 다시 확인해 주세요.')
-  return apiRequest(session + '/attempts/' + encodeURIComponent(job.attemptId), {
+  onAnalysisComplete()
+  const attempt = await apiRequest(session + '/attempts/' + encodeURIComponent(job.attemptId), {
     signal,
     validate: isPracticeAttempt,
   })
+  return { attempt, assessment: job.assessment }
 }
 export class TerminalJobError extends Error {}
