@@ -16,6 +16,7 @@ import {
 import { PATHS } from '../routes/paths.ts'
 import { readRecordingState, type AnalyzingState, type StoppedState } from './practice/flow.ts'
 import { StopPracticeModal } from './practice/StopPracticeModal.tsx'
+import { PhoneRecording } from './practice/PhoneRecording.tsx'
 import './RecordingPage.css'
 
 const BAR_COUNT = 40
@@ -69,6 +70,7 @@ function Recording({ sessionId }: { sessionId: string }) {
   const [load, setLoad] = useState<SessionLoad>({ status: 'loading' })
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [stopOpen, setStopOpen] = useState(false)
+  const [soundOnly, setSoundOnly] = useState(false)
 
   // 새로고침해도 이어갈 수 있도록 세션은 서버에서 다시 가져옵니다.
   useEffect(() => {
@@ -90,7 +92,7 @@ function Recording({ sessionId }: { sessionId: string }) {
 
   const session = load.status === 'ready' ? load.session : undefined
   const active = session?.status === 'in_progress'
-  const recorder = useMicRecorder(active)
+  const recorder = useMicRecorder(active && soundOnly)
   const { result } = recorder
 
   useEffect(() => {
@@ -141,6 +143,8 @@ function Recording({ sessionId }: { sessionId: string }) {
 
   // 이미 끝났거나 만료된 연습이면 녹음할 수 없으니 연습 화면으로 돌려보냅니다.
   if (!active) return <Navigate to={PATHS.practice} replace />
+  if (!soundOnly)
+    return <PhoneRecording session={load.session} onSoundOnly={() => setSoundOnly(true)} />
 
   const { content } = load.session
   const word: StoppedState = {

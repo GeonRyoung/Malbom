@@ -10,6 +10,7 @@ import { useAuth } from '../auth/useAuth.ts'
 import { PATHS } from '../routes/paths.ts'
 import { GuideCard } from './practice/GuideCard.tsx'
 import { StartPanel } from './practice/StartPanel.tsx'
+import { PracticeStartError } from './practice/PracticeStartError.tsx'
 import { WordCard } from './practice/WordCard.tsx'
 import { WordPicker, type Load } from './practice/WordPicker.tsx'
 import './PracticePage.css'
@@ -26,7 +27,6 @@ function startErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return fallback
   switch (error.code) {
     case 'ACTIVE_SESSION_EXISTS':
-      // 사용자당 진행 중인 연습은 하나입니다. 이어하기·중단 방법은 #3에서 정해지면 연결합니다.
       return '이미 진행 중인 연습이 있어요. 그 연습을 마치거나 중단한 뒤 다시 시작해 주세요.'
     case 'CONTENT_REVISION_MISMATCH':
       return '단어 내용이 바뀌었어요. 최신 내용을 불러왔으니 다시 시작해 주세요.'
@@ -59,7 +59,7 @@ export function PracticePage() {
   const [detailError, setDetailError] = useState<string>()
   const [detailAttempt, setDetailAttempt] = useState(0)
   const [starting, setStarting] = useState(false)
-  const [startError, setStartError] = useState<string>()
+  const [startError, setStartError] = useState<unknown>()
 
   // 카테고리와 전체 단어 수("77개 · 9개 카테고리")
   useEffect(() => {
@@ -150,7 +150,7 @@ export function PracticePage() {
       )
       navigate(PATHS.recording, { state: { sessionId: session.id } })
     } catch (error) {
-      setStartError(startErrorMessage(error))
+      setStartError(error)
       // 약관이 바뀌어 동의가 필요하면 최신 사용자 정보로 바꿉니다. 그러면 보호 라우트가 약관 재동의 화면으로 보내고,
       // 동의를 마치면 이 화면으로 돌아옵니다.
       if (error instanceof ApiError && error.code === 'POLICY_CONSENT_REQUIRED') {
@@ -222,7 +222,11 @@ export function PracticePage() {
       <StartPanel
         canStart={Boolean(detail)}
         starting={starting}
-        error={startError}
+        error={
+          startError !== undefined && (
+            <PracticeStartError error={startError} message={startErrorMessage(startError)} />
+          )
+        }
         onStart={handleStart}
       />
     </div>

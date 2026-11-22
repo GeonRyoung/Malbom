@@ -12,6 +12,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly requestId?: string
+  readonly resourceId?: string
   readonly errors: FieldError[]
   /** 429 응답의 Retry-After(초) */
   readonly retryAfter?: number
@@ -21,6 +22,7 @@ export class ApiError extends Error {
     code: string
     detail: string
     requestId?: string
+    resourceId?: string
     errors?: FieldError[]
     retryAfter?: number
   }) {
@@ -29,6 +31,7 @@ export class ApiError extends Error {
     this.status = init.status
     this.code = init.code
     this.requestId = init.requestId
+    this.resourceId = init.resourceId
     this.errors = init.errors ?? []
     this.retryAfter = init.retryAfter
   }
@@ -80,6 +83,7 @@ async function toApiError(response: Response): Promise<ApiError> {
       code: typeof problem.code === 'string' ? problem.code : 'UNKNOWN_ERROR',
       detail: typeof problem.detail === 'string' ? problem.detail : '요청을 처리하지 못했어요.',
       requestId: typeof problem.requestId === 'string' ? problem.requestId : undefined,
+      resourceId: typeof problem.resourceId === 'string' ? problem.resourceId : undefined,
       errors: Array.isArray(problem.errors) ? problem.errors : [],
     })
   } catch {

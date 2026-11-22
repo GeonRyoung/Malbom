@@ -347,11 +347,14 @@
 
 /* 카메라 미리보기 자리: 높이 340, 모서리 24, 어두운 바탕 */
 .start-panel__camera {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 340px;
-  padding: 24px;
+  flex-shrink: 0;
   color: var(--text-on-dark-sub);
   text-align: center;
   background: var(--bg-dark);
@@ -360,6 +363,44 @@
 
 .start-panel__camera p {
   font: var(--font-body-m);
+  margin: 0 16px;
+}
+.start-panel__frame {
+  position: absolute;
+  width: min(100cqw, calc(100cqh * var(--camera-ratio, 1.3333)));
+}
+.start-panel__frame video {
+  display: block;
+  width: 100%;
+  transform: scaleX(-1);
+}
+.start-panel__mouth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--mouth-width, 26.25%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffd269;
+  border-radius: 18%;
+}
+.start-panel__camera-toggle,
+.start-panel__live-note {
+  position: absolute;
+  color: white;
+  background: rgb(16 23 42 / 85%);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.start-panel__camera-toggle {
+  top: 12px;
+  right: 12px;
+  font: var(--font-caption);
+  border: 1px solid rgb(255 255 255 / 45%);
+  cursor: pointer;
+}
+.start-panel__live-note {
+  bottom: 12px;
 }
 
 .start-panel__spacer {

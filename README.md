@@ -32,6 +32,26 @@ MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 
 
 ## 실행 방법
 
+### 기기 내 발음 인식 모델
+
+같은 상위 폴더의 `MalBom-ai`에서 OLKAVS 원본 체크포인트와 Oxford 입 영상 체크포인트를 준비합니다.
+AI 실험용 Python 환경에 `onnx==1.17.0`을 설치한 뒤 다음 명령을 `MalBom-ai`에서 실행합니다.
+
+```bash
+python experiments/g2pk2/export_browser.py ../MalBom-web/public/models/olkavs-g2pk2-epoch7-v1
+```
+
+생성한 모델은 약 229 MB이며 Vite 빌드에 정적 파일로 포함됩니다. HTTPS 또는 localhost에서 카메라와 마이크를 허용하면 브라우저 워커가 음소를 인식합니다. WAS에는 모델 버전, 시간, 음소별 ID·구간·신뢰도를 보냅니다.
+
+### 운영 자동 배포
+
+`main`에 병합되면 CI가 Git LFS로 ONNX 모델을 받고 웹을 빌드합니다. 두 모델의 SHA-256을 확인한 뒤 같은 실행의 빌드 산출물을 네이버 클라우드에 게시합니다. PR에서는 CI 검사만 실행합니다.
+
+- WAS 운영 Nginx는 `/opt/malbom-web`을 읽기 전용으로 마운트합니다. 웹 저장소 전용 러너(`malbom-web-deploy`)는 이 경로에 정적 파일을 게시합니다. 첫 웹 배포 전에 WAS의 마운트와 SPA 경로 설정을 반영합니다.
+- 웹 코드를 병합할 때 `public/models/olkavs-g2pk2-epoch7-v1/model.json`과 Git LFS로 추적하는 `mouth.onnx`, `phones.onnx`를 함께 포함합니다.
+- 입모양 가이드는 같은 출처의 `/avatar/`에서 MakeHuman 모델을 불러오고 `/api/tts`에 선택한 연습 텍스트를 보내 시범 음성과 입모양을 재생합니다. 연습 녹음은 기기에서 처리합니다. 카메라·마이크와 운영 로그인에는 HTTPS 도메인 및 해당 출처에 맞는 WAS 설정이 필요합니다.
+- 배포는 새 커밋의 파일과 WAS 상태를 확인한 뒤 `index.html`을 교체합니다. 교체 직후 `/` 또는 `/practice` 검사가 실패하면 직전 진입 파일로 복구합니다.
+
 ### 요구 사항
 
 - Node.js 22 이상 (권장: 24, `.nvmrc` 참고)

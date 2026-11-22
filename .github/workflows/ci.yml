@@ -9,10 +9,10 @@ on:
   push:
     branches: [main]
 
-# 같은 브랜치/PR에서 새 커밋이 올라오면 이전 실행을 취소
+# PR 검사는 교체하고, 운영 배포는 전환 도중 취소하지 않는다.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -26,6 +26,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: ${{ github.event_name == 'push' }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -50,4 +53,51 @@ jobs:
         run: npm test --if-present
 
       - name: Build
-        run: npm run build
+        env:
+          RELEASE_BASE: ${{ github.event_name == 'push' && format('/web-releases/{0}/', github.sha) || '/' }}
+        run: npm run build -- --base "$RELEASE_BASE"
+
+      - name: 배포 모델 검증
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node deploy/verify-model.mjs dist
+
+      - name: 검증된 웹 빌드 보관
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  deploy:
+    name: 운영 웹 배포
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: ci
+    runs-on: [self-hosted, malbom-web-deploy]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-${{ github.sha }}
+          path: ${{ runner.temp }}/web-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 정적 파일 게시 및 확인
+        env:
+          DIST_DIR: ${{ runner.temp }}/web-${{ github.run_id }}-${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" | python3 -c 'import json,sys; print(json.load(sys.stdin)["object"]["sha"])')
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            python3 deploy/publish.py "$DIST_DIR" "$GITHUB_SHA"
+          else
+            echo "더 최신 main 커밋이 있어 이 배포를 건너뜁니다."
+          fi
+      - name: 임시 빌드 정리
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/web-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
