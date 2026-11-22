@@ -12,7 +12,7 @@ import './AppHeader.css'
 interface AppHeaderProps {
   /** 로고만 보여 줍니다(약관 재동의·계정 삭제 완료처럼 메뉴가 없는 화면). */
   minimal?: boolean
-  /** "샘플로 체험" 버튼을 숨깁니다(샘플 화면 안). */
+  /** "샘플로 체험" 버튼을 숨깁니다(이미 샘플 체험 화면 안). */
   hideSample?: boolean
 }
 
@@ -69,7 +69,7 @@ export function AppHeader({ minimal = false, hideSample = false }: AppHeaderProp
               {status === 'ready' ? '분석 모델 준비됨' : '분석 모델 준비 중'}
             </p>
           )}
-          {!hideSample && (
+          {user && !hideSample && (
             <ButtonLink to={PATHS.sample} className="app-header__sample">
               샘플로 체험
             </ButtonLink>

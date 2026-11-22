@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client.ts'
 import { useAuth } from '../auth/useAuth.ts'
-import { Button, ButtonLink } from '../components/Button.tsx'
+import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
 import { PATHS } from '../routes/paths.ts'
 import './LoginPage.css'
@@ -60,7 +60,7 @@ function redirectPath(state: unknown): string {
   ) {
     return from
   }
-  return PATHS.practice
+  return PATHS.sample
 }
 
 export function LoginPage() {
@@ -163,14 +163,6 @@ export function LoginPage() {
           <Link to={PATHS.forgotPassword}>비밀번호를 잊으셨나요?</Link>
         </p>
       </form>
-
-      <div className="login__divider" aria-hidden="true">
-        <span>또는</span>
-      </div>
-
-      <ButtonLink to={PATHS.sample} variant="secondary" fullWidth>
-        로그인 없이 샘플 체험
-      </ButtonLink>
 
       <p className="login__signup">
         처음이신가요? <Link to={PATHS.signup}>회원가입</Link>

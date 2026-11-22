@@ -14,7 +14,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      {/* "샘플로 체험" 노출 화면 범위는 #3에서 확정합니다. 지금은 샘플 화면을 제외한 모든 화면에 둡니다. */}
+      {/* "샘플로 체험"은 로그인한 사용자에게만 보이고, 샘플 체험 화면(/sample 아래) 안에서는 숨깁니다. */}
       <AppHeader minimal={isDeleted} hideSample={isSample} />
       <main className={isPractice ? 'app-main app-main--wide' : 'app-main'}>
         <Outlet />

@@ -60,8 +60,8 @@ def publish(dist, sha, root, origin):
     previous = entry.read_bytes() if entry.exists() else None
     replace_index(entry, index)
     try:
-        if fetch("/") != index or fetch("/practice") != index:
-            raise RuntimeError("Web entry or practice route failed")
+        if fetch("/") != index or fetch("/sample") != index:
+            raise RuntimeError("Web entry or sample route failed")
     except Exception:
         if previous is None:
             entry.unlink(missing_ok=True)
