@@ -134,6 +134,8 @@ MalBom-web/
 └── .env.example         # 환경 변수 예시
 ```
 
+- `src/chimera/` — CHIMERA wasm 엔진으로 한국어 입모양 가이드를 만드는 모듈입니다. 구조·사용법·라이선스(MIT, Zeroth 유래 모델의 CC BY 4.0 출처)는 [src/chimera/README.md](src/chimera/README.md)를 참고하세요.
+
 > 화면·기능이 추가되면 `src/` 하위 구조를 이 문서에 함께 갱신합니다.
 
 ## Branch Convention
