@@ -8,6 +8,26 @@ x-logging: &logging
     max-file: "3"
 
 services:
+  https:
+    profiles: [https]
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    environment:
+      PROD_WEB_HOST: ${PROD_WEB_HOST:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:2019/config/]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
   nginx:
     image: nginx:1.28
     restart: unless-stopped
@@ -146,3 +166,4 @@ services:
 
 volumes:
   db-data:
+  tls-data:
