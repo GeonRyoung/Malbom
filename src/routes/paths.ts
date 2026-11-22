@@ -3,7 +3,7 @@
  * 지금까지 구현한 연습 화면(04~15)은 로그인한 뒤 "샘플로 체험"으로 들어가는 `/sample` 아래에 둡니다.
  */
 export const PATHS = {
-  // 로그인 후 홈(시안 02 기관 대시보드 자리). 헤더의 "샘플로 체험"으로 /sample에 들어갑니다.
+  // 로그인 후 홈: 역할(치료사·부모·아이)에 맞는 홈으로 보냅니다.
   home: '/',
   // 01 로그인
   login: '/login',
@@ -44,4 +44,36 @@ export const PATHS = {
   accountStatistics: '/account/statistics',
   accountDelete: '/account/delete',
   accountDeleted: '/account/deleted',
+
+  // ── 치료사(데스크탑) 영역. 번호는 시안(언어재활 기관) 화면 번호입니다. ──
+  // 02 기관 대시보드
+  therapistHome: '/therapist',
+  // 03 이용자 초대·04 이용자 상세가 들어올 이용자 목록
+  therapistUsers: '/therapist/users',
+  // 05 과제 배정
+  therapistAssignments: '/therapist/assignments',
+  // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
+  therapistResults: '/therapist/results',
+  // 56 학습 통계
+  therapistStatistics: '/therapist/statistics',
+  // 06 결과 보고서
+  therapistReports: '/therapist/reports',
+  // 07 구독·이용자 관리
+  therapistSubscription: '/therapist/subscription',
+
+  // ── 부모(모바일) 영역: 아래 탭 홈·통계·피드백·설정 ──
+  // 21 부모 홈
+  parentHome: '/parent',
+  // 22 학습 통계·단계
+  parentStatistics: '/parent/statistics',
+  // 23 치료사 피드백
+  parentFeedback: '/parent/feedback',
+  // 24 연습 결과(피드백 탭 안의 탭)
+  parentResults: '/parent/feedback/results',
+  // 25 설정·동의
+  parentSettings: '/parent/settings',
+
+  // ── 아이(아이패드) 영역: 어른 메뉴 없음 ──
+  // 14 오늘의 학습·스티커판
+  kidHome: '/kid',
 } as const

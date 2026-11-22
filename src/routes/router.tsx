@@ -2,6 +2,9 @@ import { createBrowserRouter } from 'react-router'
 import { AccountLayout } from '../layouts/AccountLayout.tsx'
 import { AppLayout } from '../layouts/AppLayout.tsx'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
+import { KidLayout } from '../layouts/KidLayout.tsx'
+import { ParentLayout } from '../layouts/ParentLayout.tsx'
+import { TherapistLayout } from '../layouts/TherapistLayout.tsx'
 import { AccountDeletedPage } from '../pages/AccountDeletedPage.tsx'
 import { AccountDeletePage } from '../pages/AccountDeletePage.tsx'
 import { AccountPage } from '../pages/AccountPage.tsx'
@@ -15,7 +18,6 @@ import { ConsentPage } from '../pages/ConsentPage.tsx'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.tsx'
 import { GraphPage } from '../pages/GraphPage.tsx'
 import { GuidePage } from '../pages/GuidePage.tsx'
-import { HomePage } from '../pages/HomePage.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
 import { PracticePage } from '../pages/PracticePage.tsx'
@@ -26,8 +28,11 @@ import { SamplePage } from '../pages/SamplePage.tsx'
 import { SignupPage } from '../pages/SignupPage.tsx'
 import { StoppedPage } from '../pages/StoppedPage.tsx'
 import { VerifyEmailPage } from '../pages/VerifyEmailPage.tsx'
+import { RoleHome } from '../roles/RoleHome.tsx'
+import { RoleRoute } from '../roles/RoleRoute.tsx'
 import { PATHS } from './paths.ts'
 import { ProtectedRoute } from './ProtectedRoute.tsx'
+import { kidRoutes, parentRoutes, therapistRoutes } from './roleRoutes.tsx'
 
 export const router = createBrowserRouter([
   {
@@ -43,12 +48,12 @@ export const router = createBrowserRouter([
         children: [{ path: PATHS.consent, element: <ConsentPage /> }],
       },
 
-      // 로그인이 필요한 화면: 홈, 그리고 헤더의 "샘플로 체험"으로 들어가는 샘플 시작 화면과
+      // 로그인이 필요한 화면: 홈(역할별 홈으로 보냄), 그리고 "샘플로 체험"으로 들어가는 샘플 시작 화면과
       // 지금까지 구현한 연습 화면
       {
         element: <ProtectedRoute />,
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, element: <RoleHome /> },
           { path: PATHS.sample, element: <SamplePage /> },
           { path: PATHS.practice, element: <PracticePage /> },
           { path: PATHS.guide, element: <GuidePage /> },
@@ -75,6 +80,26 @@ export const router = createBrowserRouter([
         : []),
 
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+
+  // 역할별 영역(시안 사용자 플로우): 치료사(데스크탑) · 부모(모바일) · 아이(아이패드).
+  // 다른 역할이 주소로 들어오면 자기 역할의 홈으로 보냅니다.
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <RoleRoute role="therapist" />,
+        children: [{ element: <TherapistLayout />, children: therapistRoutes }],
+      },
+      {
+        element: <RoleRoute role="parent" />,
+        children: [{ element: <ParentLayout />, children: parentRoutes }],
+      },
+      {
+        element: <RoleRoute role="child" />,
+        children: [{ element: <KidLayout />, children: kidRoutes }],
+      },
     ],
   },
 
