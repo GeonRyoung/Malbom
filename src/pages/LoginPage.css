@@ -49,6 +49,22 @@
   font: var(--font-caption-bold);
 }
 
+.login__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.login__divider::before,
+.login__divider::after {
+  flex: 1;
+  height: 1px;
+  content: '';
+  background: var(--border-default);
+}
+
 .login__signup {
   text-align: center;
   font: var(--font-body-m);

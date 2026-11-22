@@ -30,7 +30,7 @@ function redirectPath(state: unknown): string {
   ) {
     return from
   }
-  return PATHS.home
+  return PATHS.practice
 }
 
 /** 새 약관이 시행된 날짜: 이용약관·개인정보 처리방침 중 더 늦은 시행일 */

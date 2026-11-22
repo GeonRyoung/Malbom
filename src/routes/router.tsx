@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { AccountLayout } from '../layouts/AccountLayout.tsx'
 import { AppLayout } from '../layouts/AppLayout.tsx'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
@@ -8,6 +8,7 @@ import { AccountPage } from '../pages/AccountPage.tsx'
 import { AccountPasswordPage } from '../pages/AccountPasswordPage.tsx'
 import { AccountProfilePage } from '../pages/AccountProfilePage.tsx'
 import { AccountStatisticsPage } from '../pages/AccountStatisticsPage.tsx'
+import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
 import { ComparePage } from '../pages/ComparePage.tsx'
 import { CompletePage } from '../pages/CompletePage.tsx'
@@ -15,7 +16,6 @@ import { ConsentPage } from '../pages/ConsentPage.tsx'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.tsx'
 import { GraphPage } from '../pages/GraphPage.tsx'
 import { GuidePage } from '../pages/GuidePage.tsx'
-import { HomePage } from '../pages/HomePage.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
 import { PracticePage } from '../pages/PracticePage.tsx'
@@ -34,6 +34,14 @@ export const router = createBrowserRouter([
     path: PATHS.home,
     element: <AppLayout />,
     children: [
+      { index: true, element: <Navigate to={PATHS.practice} replace /> },
+
+      // 로그인 없이 접근할 수 있는 화면
+      { path: PATHS.sample, element: <SamplePage /> },
+      {
+        path: PATHS.sampleResult,
+        element: <PagePlaceholder screen="16" title="샘플 결과·피드백" />,
+      },
       // 계정 삭제를 마친 뒤(이미 로그아웃된 상태)에 보는 화면
       { path: PATHS.accountDeleted, element: <AccountDeletedPage /> },
 
@@ -43,13 +51,10 @@ export const router = createBrowserRouter([
         children: [{ path: PATHS.consent, element: <ConsentPage /> }],
       },
 
-      // 로그인이 필요한 화면: 홈, 그리고 헤더의 "샘플로 체험"으로 들어가는 샘플 시작 화면과
-      // 지금까지 구현한 연습 화면
+      // 로그인이 필요한 연습 화면
       {
         element: <ProtectedRoute />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: PATHS.sample, element: <SamplePage /> },
           { path: PATHS.practice, element: <PracticePage /> },
           { path: PATHS.guide, element: <GuidePage /> },
           { path: PATHS.recording, element: <RecordingPage /> },
