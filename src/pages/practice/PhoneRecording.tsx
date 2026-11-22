@@ -6,9 +6,24 @@ import { capturePhoneClip } from '../../practice/capturePhoneClip'
 import type { LocalClip, PhoneObservation } from '../../practice/phoneTypes'
 import { PATHS } from '../../routes/paths'
 import type { PracticeSession } from '../../api/types'
+import type { PracticeMaterial, PracticeDraft } from './material'
+import { ApiError } from '../../api/client'
+import { PracticeStartError } from './PracticeStartError'
+import { CameraConnect } from './CameraConnect'
+import { cameraMessage } from './cameraMessage'
+import { RecordingStudio } from './RecordingStudio'
 import { StopPracticeModal } from './StopPracticeModal'
 
-type Phase = 'idle' | 'loading' | 'ready' | 'recording' | 'inferring' | 'saving' | 'error' | 'retry'
+type Phase =
+  | 'idle'
+  | 'loading'
+  | 'warming'
+  | 'ready'
+  | 'recording'
+  | 'inferring'
+  | 'saving'
+  | 'error'
+  | 'retry'
 interface Submission {
   key: string
   durationMs: number
@@ -38,11 +53,15 @@ function runWorker(
 }
 
 export function PhoneRecording({
-  session,
-  onSoundOnly,
+  content,
+  draft,
+  sessionId,
+  resolveSession,
 }: {
-  session: PracticeSession
-  onSoundOnly: () => void
+  content: PracticeMaterial
+  draft?: PracticeDraft
+  sessionId?: string
+  resolveSession: () => Promise<PracticeSession>
 }) {
   const navigate = useNavigate()
   const video = useRef<HTMLVideoElement>(null)
@@ -50,15 +69,36 @@ export function PhoneRecording({
   const stream = useRef<MediaStream | null>(null)
   const cycle = useRef<AbortController | null>(null)
   const finish = useRef<AbortController | null>(null)
+  const take = useRef<AbortController | null>(null)
   const pending = useRef<Submission | null>(null)
   const busy = useRef(false)
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('')
   const [stopOpen, setStopOpen] = useState(false)
-  const [canFinish, setCanFinish] = useState(false)
+  const paused = useRef(false)
+  const resumeGate = useRef<(() => void) | null>(null)
+  const [levels, setLevels] = useState<number[]>([])
   const [elapsed, setElapsed] = useState(0)
-  const word = session.content
-
+  const word = {
+    contentId: content.id,
+    contentRevision: content.revision,
+    practiceText: content.practiceText,
+    pronunciationText: content.pronunciationText,
+  }
+  const [connecting, setConnecting] = useState(false)
+  const [serverError, setServerError] = useState<unknown>()
+  async function openSession() {
+    setConnecting(true)
+    setServerError(undefined)
+    try {
+      return await resolveSession()
+    } catch (error) {
+      setServerError(error)
+      throw error
+    } finally {
+      setConnecting(false)
+    }
+  }
   function release() {
     stream.current?.getTracks().forEach((track) => track.stop())
     stream.current = null
@@ -68,22 +108,26 @@ export function PhoneRecording({
   useEffect(
     () => () => {
       cycle.current?.abort()
+      take.current?.abort()
+      resumeGate.current?.()
       release()
     },
     [],
   )
-  useEffect(() => {
-    if (phase !== 'recording') return
-    const start = performance.now()
-    const clock = window.setInterval(
-      () => setElapsed(Math.min(12, Math.floor((performance.now() - start) / 1000))),
-      200,
-    )
-    return () => window.clearInterval(clock)
-  }, [phase])
+  async function waitForDecision(signal: AbortSignal) {
+    signal.throwIfAborted()
+    if (paused.current)
+      await new Promise<void>((resolve) => {
+        resumeGate.current = resolve
+      })
+    signal.throwIfAborted()
+  }
 
   async function save(submission: Submission, signal: AbortSignal) {
+    await waitForDecision(signal)
     setPhase('saving')
+    const session = await openSession()
+    signal.throwIfAborted()
     const attempt = await savePhoneAnalysis(
       session.id,
       submission.key,
@@ -91,68 +135,120 @@ export function PhoneRecording({
       submission.observations,
       signal,
     )
-    signal.throwIfAborted()
-    navigate(PATHS.result, { replace: true, state: { sessionId: session.id, attempt, word } })
+    await waitForDecision(signal)
+    navigate(PATHS.result, {
+      replace: true,
+      state: { sessionId: session.id, attempt, word: session.content },
+    })
   }
 
-  async function act() {
+  async function connectCamera() {
     if (busy.current) return
     busy.current = true
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const controller = cycle.current ?? new AbortController()
+    const controller = new AbortController()
+    const { signal } = controller
     cycle.current = controller
-    const signal = controller.signal
+    setPhase('loading')
+    setMessage('')
     try {
-      setMessage('')
-      if (pending.current) {
-        await save(pending.current, signal)
-      } else if (phase === 'ready' && worker.current && video.current && stream.current) {
-        setElapsed(0)
-        setPhase('recording')
-        setCanFinish(false)
-        timer = setTimeout(() => setCanFinish(true), 1200)
-        finish.current = new AbortController()
-        const clip = await capturePhoneClip(
-          video.current,
-          stream.current,
-          finish.current.signal,
-          signal,
-        )
-        signal.throwIfAborted()
-        const durationMs = clip.durationMs
-        setPhase('inferring')
-        const observations = await runWorker(worker.current, clip, signal)
-        signal.throwIfAborted()
-        release()
-        pending.current = { key: crypto.randomUUID(), durationMs, observations }
-        await save(pending.current, signal)
-      } else {
-        setPhase('loading')
-        worker.current = new Worker(
-          new URL('../../practice/phoneInference.worker.ts', import.meta.url),
-          { type: 'module' },
-        )
-        await runWorker(worker.current, 'load', signal)
-        signal.throwIfAborted()
-        const devices = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1 },
-          video: { facingMode: 'user', frameRate: 30 },
-        })
-        if (signal.aborted) {
-          devices.getTracks().forEach((track) => track.stop())
-          return
-        }
-        stream.current = devices
-        video.current!.srcObject = devices
-        await video.current!.play()
-        signal.throwIfAborted()
-        const preview = video.current!
-        preview.parentElement?.style.setProperty(
-          '--mouth-width',
-          (35 * Math.min(preview.videoWidth, preview.videoHeight)) / preview.videoWidth + '%',
-        )
-        setPhase('ready')
+      if (!navigator.mediaDevices?.getUserMedia)
+        throw new Error('카메라를 지원하는 브라우저에서 열어 주세요.')
+      const devices = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1 },
+        video: { facingMode: 'user', frameRate: 30 },
+      })
+      if (signal.aborted) {
+        devices.getTracks().forEach((track) => track.stop())
+        return
       }
+      stream.current = devices
+      for (const track of devices.getTracks()) {
+        track.addEventListener(
+          'ended',
+          () => {
+            controller.abort()
+            take.current?.abort()
+            release()
+            busy.current = false
+            setMessage('기기 연결이 끊겼어요. 다시 연결해 주세요.')
+            setPhase('error')
+          },
+          { once: true, signal },
+        )
+      }
+      const preview = video.current!
+      preview.srcObject = devices
+      await preview.play()
+      signal.throwIfAborted()
+      setPhase('warming')
+      worker.current = new Worker(
+        new URL('../../practice/phoneInference.worker.ts', import.meta.url),
+        { type: 'module' },
+      )
+      await runWorker(worker.current, 'load', signal)
+      signal.throwIfAborted()
+      setPhase('ready')
+    } catch (error) {
+      if (signal.aborted) return
+      release()
+      setMessage(
+        error instanceof DOMException
+          ? cameraMessage(error)
+          : error instanceof Error
+            ? error.message
+            : '카메라를 연결하지 못했어요.',
+      )
+      setPhase('error')
+    } finally {
+      if (cycle.current === controller) busy.current = false
+    }
+  }
+
+  async function record() {
+    const devices = stream.current
+    const model = worker.current
+    const preview = video.current
+    const controller = cycle.current
+    if (busy.current || !controller || !devices || !model || !preview || phase !== 'ready') return
+    busy.current = true
+    const { signal } = controller
+    try {
+      let clip: LocalClip
+      while (true) {
+        signal.throwIfAborted()
+        const currentTake = new AbortController()
+        take.current = currentTake
+        finish.current = new AbortController()
+        setElapsed(0)
+        setLevels([])
+        setPhase('recording')
+        try {
+          clip = await capturePhoneClip(
+            preview,
+            devices,
+            finish.current.signal,
+            AbortSignal.any([signal, currentTake.signal]),
+            () => paused.current,
+            (ms, level) => {
+              setElapsed(ms / 1000)
+              setLevels((values) => [...values.slice(-31), level])
+            },
+          )
+          break
+        } catch (error) {
+          if (!currentTake.signal.aborted || signal.aborted) throw error
+        }
+      }
+      take.current = null
+      signal.throwIfAborted()
+      setPhase('inferring')
+      // Local inference only needs the captured clip.
+      devices.getTracks().forEach((track) => track.stop())
+      const observations = await runWorker(model, clip, signal)
+      signal.throwIfAborted()
+      release()
+      pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations }
+      await save(pending.current, signal)
     } catch (error) {
       if (signal.aborted) return
       release()
@@ -160,22 +256,40 @@ export function PhoneRecording({
       setMessage(error instanceof Error ? error.message : '다시 시도해 주세요.')
       setPhase(pending.current ? 'retry' : 'error')
     } finally {
-      clearTimeout(timer)
+      take.current = null
       if (cycle.current === controller) busy.current = false
     }
   }
+  async function retrySave() {
+    const submission = pending.current
+    const signal = cycle.current?.signal
+    if (!submission || !signal || busy.current) return
+    busy.current = true
+    try {
+      await save(submission, signal)
+    } catch (error) {
+      if (signal.aborted) return
+      if (error instanceof TerminalJobError) pending.current = null
+      setMessage(error instanceof Error ? error.message : '다시 시도해 주세요.')
+      setPhase(pending.current ? 'retry' : 'error')
+    } finally {
+      busy.current = false
+    }
+  }
   function requestStop() {
-    cycle.current?.abort()
-    cycle.current = null
-    busy.current = false
-    release()
-    setPhase(pending.current ? 'retry' : 'idle')
-    setMessage(pending.current ? '저장된 분석 결과를 다시 확인할 수 있어요.' : '')
+    paused.current = true
     setStopOpen(true)
   }
+  function resume() {
+    paused.current = false
+    setStopOpen(false)
+    resumeGate.current?.()
+    resumeGate.current = null
+  }
   const status = {
-    idle: '영상과 음성은 이 기기에서 처리해요.',
-    loading: '기기에서 사용할 모델과 카메라를 준비하고 있어요.',
+    idle: '카메라를 연결한 뒤 녹음을 시작해 주세요.',
+    loading: '카메라와 마이크 연결을 기다리고 있어요.',
+    warming: '녹음을 준비하고 있어요.',
     ready: '노란 테두리 안에 입을 맞춘 뒤 따라 읽어 주세요.',
     recording: '녹음 중 · 12초 후 자동 종료',
     inferring: '이 기기에서 음소를 인식하고 있어요.',
@@ -183,51 +297,93 @@ export function PhoneRecording({
     error: message,
     retry: message,
   }[phase]
+  const live = phase === 'warming' || phase === 'ready' || phase === 'recording'
+  const recording = phase === 'recording'
+  const processing = phase === 'inferring' || phase === 'saving'
+
   return (
-    <section className="recording">
-      <div className="recording__card">
-        <header className="recording__head">
-          <h1 className="recording__text">{word.practiceText}</h1>
-          <Button variant="secondary" onClick={requestStop}>
-            연습 중단
-          </Button>
-        </header>
-        <div className="phone-camera" hidden={phase !== 'ready' && phase !== 'recording'}>
-          <video ref={video} muted playsInline />
-          <span className="phone-camera__face" aria-hidden="true" />
-          <span className="phone-camera__mouth" aria-hidden="true" />
-          {phase === 'recording' && (
-            <span className="phone-camera__timer">● 녹음 중　{elapsed} / 12초</span>
-          )}
-        </div>
-        <p role={phase === 'error' || phase === 'retry' ? 'alert' : 'status'}>{status}</p>
-        {phase === 'recording' ? (
-          <Button disabled={!canFinish} onClick={() => finish.current?.abort()}>
-            녹음 끝내기
-          </Button>
-        ) : (
-          ['idle', 'ready', 'error', 'retry'].includes(phase) && (
-            <Button onClick={act}>
-              {phase === 'retry'
-                ? '결과 다시 확인'
-                : phase === 'ready'
-                  ? '따라 읽기 시작'
-                  : '카메라와 모델 준비'}
+    <>
+      <RecordingStudio
+        content={content}
+        stopDisabled={connecting}
+        live={live}
+        recording={recording}
+        paused={stopOpen && recording}
+        elapsed={elapsed}
+        levels={levels}
+        status={status}
+        guideLocked={recording || processing}
+        onStop={requestStop}
+        onRetake={() => take.current?.abort()}
+        canRetake={recording && !stopOpen}
+        camera={
+          <>
+            <div className="phone-camera" hidden={!live}>
+              <video
+                ref={video}
+                muted
+                playsInline
+                aria-label="내 카메라 영상"
+                onResize={({ currentTarget: el }) => {
+                  if (!el.videoHeight || !el.videoWidth) return
+                  el.parentElement?.style.setProperty(
+                    '--camera-ratio',
+                    String(el.videoWidth / el.videoHeight),
+                  )
+                  el.parentElement?.style.setProperty(
+                    '--mouth-width',
+                    (35 * Math.min(el.videoHeight, el.videoWidth)) / el.videoWidth + '%',
+                  )
+                }}
+              />
+              <span className="phone-camera__face" aria-hidden="true" />
+              <span className="phone-camera__mouth" aria-hidden="true" />
+            </div>
+            {['idle', 'loading', 'error'].includes(phase) && (
+              <CameraConnect microphone busy={phase === 'loading'} onConnect={connectCamera} />
+            )}
+          </>
+        }
+        actions={
+          <div className="studio-rec__record-actions">
+            <Button disabled={phase !== 'ready'} onClick={record}>
+              녹음 시작
             </Button>
-          )
-        )}
-        {phase === 'idle' && (
-          <Button variant="secondary" onClick={onSoundOnly}>
-            기존 음량 연습
-          </Button>
-        )}
-      </div>
+            <button
+              type="button"
+              className="studio-rec__finish"
+              disabled={!recording || elapsed < 1.2}
+              onClick={() => finish.current?.abort()}
+            >
+              녹음 끝내기
+            </button>
+          </div>
+        }
+      />
+      {phase === 'retry' && (
+        <button className="practice-link" onClick={retrySave}>
+          결과 저장 다시 시도
+        </button>
+      )}
+      {serverError !== undefined && (
+        <PracticeStartError
+          error={serverError}
+          message={
+            serverError instanceof ApiError && serverError.status === 422
+              ? '연결된 서버가 이 연습 항목의 결과 저장을 아직 지원하지 않아요.'
+              : serverError instanceof ApiError
+                ? serverError.message
+                : '서버에 연결하지 못했어요.'
+          }
+        />
+      )}
       <StopPracticeModal
         open={stopOpen}
-        onContinue={() => setStopOpen(false)}
-        sessionId={session.id}
+        onContinue={resume}
+        sessionId={sessionId}
         word={word}
+        draft={draft}
       />
-    </section>
+    </>
   )
 }

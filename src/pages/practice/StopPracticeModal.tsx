@@ -7,13 +7,15 @@ import { Button } from '../../components/Button.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
 import { Modal } from '../../components/Modal.tsx'
 import { PATHS } from '../../routes/paths.ts'
+import type { PracticeDraft } from './material'
 import type { StoppedState } from './flow.ts'
 
 interface StopPracticeModalProps {
   open: boolean
   /** "계속 연습하기"와 Esc */
   onContinue: () => void
-  sessionId: string
+  sessionId?: string
+  draft?: PracticeDraft
   /** 중단한 뒤 "이 단어 다시 시작"에 쓰는 단어 정보 */
   word: StoppedState
 }
@@ -27,13 +29,23 @@ function stopErrorMessage(error: unknown): string {
  * Figma 09 · 연습 중단 확인. "중단하고 나가기"를 누르면 서버의 연습 세션을 중단하고 중단 화면(10)으로 갑니다.
  * 녹음 중(08)과 분석 중(11)이 함께 씁니다.
  */
-export function StopPracticeModal({ open, onContinue, sessionId, word }: StopPracticeModalProps) {
+export function StopPracticeModal({
+  open,
+  onContinue,
+  sessionId,
+  word,
+  draft,
+}: StopPracticeModalProps) {
   const navigate = useNavigate()
   const [stopping, setStopping] = useState(false)
   const [error, setError] = useState<string>()
 
   async function handleStop() {
     if (stopping) return
+    if (!sessionId) {
+      navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
+      return
+    }
     setStopping(true)
     setError(undefined)
     try {
@@ -49,7 +61,7 @@ export function StopPracticeModal({ open, onContinue, sessionId, word }: StopPra
         return
       }
     }
-    navigate(PATHS.stopped, { replace: true, state: word })
+    navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
   }
 
   return (
@@ -60,7 +72,7 @@ export function StopPracticeModal({ open, onContinue, sessionId, word }: StopPra
       }}
       icon={alertIcon}
       title="연습을 중단할까요?"
-      description="지금까지 녹음한 소리는 분석되지 않고, 연습 기록에도 저장되지 않아요."
+      description="중단하면 이번 연습을 종료해요. 같은 내용으로 다시 시작할 수 있어요."
       actions={
         <>
           <Button fullWidth disabled={stopping} onClick={onContinue}>
@@ -72,6 +84,7 @@ export function StopPracticeModal({ open, onContinue, sessionId, word }: StopPra
         </>
       }
     >
+      <span className="stop-word">{word.practiceText}</span>
       {error && <ErrorState type="banner" title={error} />}
     </Modal>
   )

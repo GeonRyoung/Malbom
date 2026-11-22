@@ -441,3 +441,107 @@
     width: 100%;
   }
 }
+
+.practice-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border-radius: 14px;
+}
+.practice-modes button,
+.sentence-apply,
+.pair-chips button {
+  font: var(--font-label-m);
+  cursor: pointer;
+  border: 0;
+}
+.practice-modes button {
+  padding: 9px 4px;
+  color: var(--text-secondary);
+  background: transparent;
+  border-radius: 10px;
+}
+.practice-modes button[aria-pressed='true'] {
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+  box-shadow: 0 1px 4px #1823481a;
+}
+.word-picker {
+  overflow-y: auto;
+}
+.word-picker > :not(.word-list) {
+  flex-shrink: 0;
+}
+.word-picker .word-list {
+  min-height: 100px;
+}
+.word-picker .chip {
+  height: 34px;
+  padding-inline: 12px;
+}
+.pair-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pair-chips button {
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+.pair-chips button[aria-pressed='true'],
+.sentence-apply {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+}
+.sentence-form {
+  display: grid;
+  gap: 10px;
+}
+.sentence-form label {
+  font: var(--font-label-l);
+}
+.sentence-form textarea {
+  padding: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-input);
+}
+.sentence-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+.sentence-apply {
+  padding: 10px;
+  border-radius: var(--radius-input);
+}
+.sentence-apply:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  cursor: default;
+}
+.word-card__word,
+.word-row__text {
+  overflow-wrap: anywhere;
+}
+
+.start-panel__camera .start-panel__camera-error {
+  position: absolute;
+  top: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #17213c;
+  color: white;
+  font: var(--font-caption);
+}

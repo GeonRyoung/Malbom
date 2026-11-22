@@ -1,22 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
-function cameraMessage(error: unknown) {
-  switch (error instanceof DOMException ? error.name : '') {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return '주소창의 사이트 설정에서 카메라를 허용한 뒤 다시 연결해 주세요.'
-    case 'NotFoundError':
-      return '카메라를 찾을 수 없어요. 연결 상태를 확인해 주세요.'
-    case 'NotReadableError':
-      return '카메라를 열 수 없어요. 다른 앱에서 사용 중인지 확인해 주세요.'
-    default:
-      return '카메라 연결이 끊겼어요. 다시 연결해 주세요.'
-  }
-}
+import { CameraConnect } from './CameraConnect'
+
+import { cameraMessage } from './cameraMessage'
 
 export function CameraPreview() {
   const video = useRef<HTMLVideoElement>(null)
-  const [enabled, setEnabled] = useState(true)
+  const [enabled, setEnabled] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [live, setLive] = useState(false)
   const [error, setError] = useState('')
@@ -93,24 +83,33 @@ export function CameraPreview() {
         />
         <span className="start-panel__mouth" aria-hidden="true" />
       </div>
-      <p className={live ? 'start-panel__live-note' : undefined} role="status">
-        {!enabled
-          ? '카메라가 꺼져 있어요.'
-          : error ||
-            (live ? '노란 테두리 안에 입을 맞춰 주세요.' : '카메라 연결을 기다리고 있어요.')}
-      </p>
-      <button
-        type="button"
-        className="start-panel__camera-toggle"
-        onClick={() => {
-          setLive(false)
-          setError('')
-          if (error) setAttempt((value) => value + 1)
-          else setEnabled(!enabled)
-        }}
-      >
-        {error ? '카메라 다시 연결' : enabled ? '카메라 끄기' : '카메라 켜기'}
-      </button>
+      {!live && (
+        <CameraConnect
+          busy={enabled && !error}
+          onConnect={() => {
+            setError('')
+            setEnabled(true)
+            setAttempt((n) => n + 1)
+          }}
+        />
+      )}
+      {(live || error) && (
+        <p className={live ? 'start-panel__live-note' : 'start-panel__camera-error'} role="status">
+          {error || '노란 테두리 안에 입을 맞춰 주세요.'}
+        </p>
+      )}
+      {live && (
+        <button
+          type="button"
+          className="start-panel__camera-toggle"
+          onClick={() => {
+            setEnabled(false)
+            setLive(false)
+          }}
+        >
+          카메라 끄기
+        </button>
+      )}
     </div>
   )
 }

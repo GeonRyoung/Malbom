@@ -1,0 +1,618 @@
+[
+  {
+    "id": "bul",
+    "category": "contrast",
+    "text": "불",
+    "pron": "불",
+    "group": "bul-pul-ppul",
+    "hint": "힘을 빼고 입술을 살짝 붙였다 떼며 낮은 목소리로 시작하세요. 손바닥에 바람이 약하게 닿아요."
+  },
+  {
+    "id": "pul",
+    "category": "contrast",
+    "text": "풀",
+    "pron": "풀",
+    "group": "bul-pul-ppul",
+    "hint": "입술을 붙였다가 바람을 세게 터뜨리며 높은 목소리로 시작하세요. 손바닥에 바람이 세게 닿아야 해요."
+  },
+  {
+    "id": "ppul",
+    "category": "contrast",
+    "text": "뿔",
+    "pron": "뿔",
+    "group": "bul-pul-ppul",
+    "hint": "입술과 목에 힘을 주고 짧고 단단하게, 높은 목소리로 시작하세요. 손바닥에 바람이 거의 닿지 않아요."
+  },
+  {
+    "id": "dal",
+    "category": "contrast",
+    "text": "달",
+    "pron": "달",
+    "group": "dal-tal-ttal",
+    "hint": "혀끝을 윗잇몸에 댔다가 힘을 빼고 떼세요. 바람은 약하게, 목소리는 낮게 시작해요."
+  },
+  {
+    "id": "tal",
+    "category": "contrast",
+    "text": "탈",
+    "pron": "탈",
+    "group": "dal-tal-ttal",
+    "hint": "혀끝을 윗잇몸에 댔다가 바람을 세게 터뜨리며 높은 목소리로 시작하세요. 휴지가 크게 흔들려야 해요."
+  },
+  {
+    "id": "ttal",
+    "category": "contrast",
+    "text": "딸",
+    "pron": "딸",
+    "group": "dal-tal-ttal",
+    "hint": "혀끝과 목에 힘을 주고 짧고 단단하게, 바람은 거의 없이 높은 목소리로 시작해요."
+  },
+  {
+    "id": "gul",
+    "category": "contrast",
+    "text": "굴",
+    "pron": "굴",
+    "group": "gul-kul-kkul",
+    "hint": "혀 뒤쪽을 입천장 안쪽에 댔다가 힘을 빼고 부드럽게 떼며 낮은 목소리로 시작하세요."
+  },
+  {
+    "id": "kul",
+    "category": "contrast",
+    "text": "쿨",
+    "pron": "쿨",
+    "group": "gul-kul-kkul",
+    "hint": "혀 뒤쪽을 붙였다가 바람을 세게 터뜨리며 높은 목소리로 시작하세요. 손바닥에 바람이 세게 닿아요."
+  },
+  {
+    "id": "kkul",
+    "category": "contrast",
+    "text": "꿀",
+    "pron": "꿀",
+    "group": "gul-kul-kkul",
+    "hint": "목에 힘을 주고 짧고 단단하게, 바람은 거의 없이 높은 목소리로 시작해요."
+  },
+  {
+    "id": "jada",
+    "category": "contrast",
+    "text": "자다",
+    "pron": "자다",
+    "group": "jada-chada-jjada",
+    "hint": "혀 앞부분을 입천장 앞쪽에 댔다가 힘을 빼고 부드럽게 떼며 낮은 목소리로 시작하세요."
+  },
+  {
+    "id": "chada",
+    "category": "contrast",
+    "text": "차다",
+    "pron": "차다",
+    "group": "jada-chada-jjada",
+    "hint": "'차'에서 바람을 세게, 높은 목소리로 시작해요. 손바닥에 바람이 느껴져야 해요."
+  },
+  {
+    "id": "jjada",
+    "category": "contrast",
+    "text": "짜다",
+    "pron": "짜다",
+    "group": "jada-chada-jjada",
+    "hint": "목에 힘을 주고 '짜'를 짧고 단단하게, 바람은 거의 없이 높은 목소리로 시작해요."
+  },
+  {
+    "id": "bang",
+    "category": "contrast",
+    "text": "방",
+    "pron": "방",
+    "group": "bang-pang-ppang",
+    "hint": "힘을 빼고 낮은 목소리로 '바', 끝의 받침 ㅇ은 혀 뒤를 올린 채 입을 열지 말고 콧소리만 이어요."
+  },
+  {
+    "id": "pang",
+    "category": "contrast",
+    "text": "팡",
+    "pron": "팡",
+    "group": "bang-pang-ppang",
+    "hint": "입술을 붙였다가 바람을 세게 터뜨리며 높은 목소리로 '팡'. 휴지가 크게 흔들려야 해요."
+  },
+  {
+    "id": "ppang",
+    "category": "contrast",
+    "text": "빵",
+    "pron": "빵",
+    "group": "bang-pang-ppang",
+    "hint": "입술에 힘을 꽉 주고 높은 목소리로 짧게 '빵'. 휴지가 거의 흔들리지 않아요."
+  },
+  {
+    "id": "sagwa",
+    "category": "sibilant",
+    "text": "사과",
+    "pron": "사과",
+    "group": null,
+    "hint": "'사'에서 혀가 입천장에 닿지 않게 바람을 가늘게, '과'는 입술을 모았다가 벌려요."
+  },
+  {
+    "id": "sal",
+    "category": "sibilant",
+    "text": "살",
+    "pron": "살",
+    "group": "sal-ssal",
+    "hint": "힘을 빼고 이 사이로 바람을 부드럽게 '사', 끝의 받침 ㄹ은 혀끝을 붙인 채."
+  },
+  {
+    "id": "ssal",
+    "category": "sibilant",
+    "text": "쌀",
+    "pron": "쌀",
+    "group": "sal-ssal",
+    "hint": "목에 힘을 주고 좁은 틈으로 바람을 단단하게 '싸'."
+  },
+  {
+    "id": "sigye",
+    "category": "sibilant",
+    "text": "시계",
+    "pron": "시계",
+    "group": null,
+    "hint": "'시'는 입꼬리를 옆으로 당기고 이 사이로 바람을 가늘게. '계'는 [게]로 발음해도 표준이에요."
+  },
+  {
+    "id": "sori",
+    "category": "sibilant",
+    "text": "소리",
+    "pron": "소리",
+    "group": null,
+    "hint": "'소'는 혀끝을 아랫니 뒤에 두고 입술을 동그랗게, '리'의 ㄹ은 혀끝으로 한 번 톡."
+  },
+  {
+    "id": "ssaum",
+    "category": "sibilant",
+    "text": "싸움",
+    "pron": "싸움",
+    "group": null,
+    "hint": "'싸'에서 목에 힘을 주고 바람을 단단하게, 끝은 입술을 다물어 '움'."
+  },
+  {
+    "id": "ssiat",
+    "category": "sibilant",
+    "text": "씨앗",
+    "pron": "씨앋",
+    "group": null,
+    "hint": "'씨'에서 이 사이로 바람을 단단하게, 끝 받침은 혀끝을 윗잇몸에 붙인 채 멈춰요."
+  },
+  {
+    "id": "saja",
+    "category": "sibilant",
+    "text": "사자",
+    "pron": "사자",
+    "group": null,
+    "hint": "ㅅ은 바람을 끊지 않고 흘려 보내고, ㅈ은 혀를 붙였다가 떼요. 두 소리를 구별해 보세요."
+  },
+  {
+    "id": "bada",
+    "category": "lips",
+    "text": "바다",
+    "pron": "바다",
+    "group": null,
+    "hint": "두 입술을 붙였다 떼며 '바', 혀끝을 윗잇몸에 대고 '다'."
+  },
+  {
+    "id": "babo",
+    "category": "lips",
+    "text": "바보",
+    "pron": "바보",
+    "group": null,
+    "hint": "두 번 모두 입술이 꼭 닫혔다 열리는지 거울로 보세요."
+  },
+  {
+    "id": "maeum",
+    "category": "lips",
+    "text": "마음",
+    "pron": "마음",
+    "group": null,
+    "hint": "입술을 다물고 콧소리로 '마', 끝 받침 ㅁ도 입술을 다문 채 입을 열지 않고 끝내요."
+  },
+  {
+    "id": "eomma",
+    "category": "lips",
+    "text": "엄마",
+    "pron": "엄마",
+    "group": null,
+    "hint": "'엄'의 받침 ㅁ에서 입술을 다문 채 콧소리를 이어 그대로 '마'로 넘어가요."
+  },
+  {
+    "id": "appa",
+    "category": "lips",
+    "text": "아빠",
+    "pron": "아빠",
+    "group": null,
+    "hint": "입술에 힘을 꽉 주고 짧고 단단하게 '빠'."
+  },
+  {
+    "id": "piano",
+    "category": "lips",
+    "text": "피아노",
+    "pron": "피아노",
+    "group": null,
+    "hint": "입술을 붙였다가 바람을 세게 터뜨리며 '피'. 손바닥에 바람이 닿아야 해요."
+  },
+  {
+    "id": "bal",
+    "category": "nasal",
+    "text": "발",
+    "pron": "발",
+    "group": "bal-mal",
+    "hint": "입 안에 공기를 모았다가 입으로 내보내요. 콧방울 옆에 댄 손가락에 떨림이 없어야 해요."
+  },
+  {
+    "id": "mal",
+    "category": "nasal",
+    "text": "말",
+    "pron": "말",
+    "group": "bal-mal",
+    "hint": "입술을 다문 채 콧소리로 시작해요. 콧방울 옆에 댄 손가락에 떨림이 느껴져요."
+  },
+  {
+    "id": "da",
+    "category": "nasal",
+    "text": "다",
+    "pron": "다",
+    "group": "da-na",
+    "hint": "혀끝을 윗잇몸에 붙였다가 입으로 떼요. 콧방울 옆에 댄 손가락에 떨림이 없어야 해요."
+  },
+  {
+    "id": "na",
+    "category": "nasal",
+    "text": "나",
+    "pron": "나",
+    "group": "da-na",
+    "hint": "혀끝을 윗잇몸에 붙인 채 코로 소리를 내다가 떼요."
+  },
+  {
+    "id": "gak",
+    "category": "nasal",
+    "text": "각",
+    "pron": "각",
+    "group": "gak-gang",
+    "hint": "끝 받침 ㄱ은 혀 뒤를 붙인 채 소리를 멈춰요. 코로 소리가 나가지 않아요."
+  },
+  {
+    "id": "gang",
+    "category": "nasal",
+    "text": "강",
+    "pron": "강",
+    "group": "gak-gang",
+    "hint": "끝 받침 ㅇ은 혀 뒤를 붙인 채 입을 열지 말고 콧소리만 이어요('ㅡ'를 따로 내지 않기)."
+  },
+  {
+    "id": "bap",
+    "category": "nasal",
+    "text": "밥",
+    "pron": "밥",
+    "group": "bap-bam",
+    "hint": "끝 받침 ㅂ은 입술을 다문 채 소리를 멈춰요. 코로 소리를 내지 않아요."
+  },
+  {
+    "id": "bam",
+    "category": "nasal",
+    "text": "밤",
+    "pron": "밤",
+    "group": "bap-bam",
+    "hint": "끝 받침 ㅁ은 입술을 다문 채 입을 열지 말고 콧소리만 이어요('ㅡ'를 따로 내지 않기)."
+  },
+  {
+    "id": "oi",
+    "category": "vowel",
+    "text": "오이",
+    "pron": "오이",
+    "group": null,
+    "hint": "'오'는 입술을 동그랗게 모으고, '이'는 입꼬리를 옆으로 당겨요."
+  },
+  {
+    "id": "uyu",
+    "category": "vowel",
+    "text": "우유",
+    "pron": "우유",
+    "group": null,
+    "hint": "'우'는 입술을 동그랗게 모으고, '유'는 'ㅣ' 모양에서 시작해 입술을 모아요."
+  },
+  {
+    "id": "ima",
+    "category": "vowel",
+    "text": "이마",
+    "pron": "이마",
+    "group": null,
+    "hint": "'이'는 입꼬리를 옆으로, '마'는 턱을 내려 입을 크게 벌려요."
+  },
+  {
+    "id": "ai",
+    "category": "vowel",
+    "text": "아이",
+    "pron": "아이",
+    "group": null,
+    "hint": "'아'는 턱을 내려 크게, '이'는 입꼬리를 옆으로 당겨요."
+  },
+  {
+    "id": "geoul",
+    "category": "vowel",
+    "text": "거울",
+    "pron": "거울",
+    "group": null,
+    "hint": "'거'는 입술 힘을 빼고, '울'은 입술을 동그랗게 모은 뒤 받침 ㄹ에서 혀끝을 붙인 채 끝내요."
+  },
+  {
+    "id": "gogi",
+    "category": "vowel",
+    "text": "고기",
+    "pron": "고기",
+    "group": "gogi-geogi",
+    "hint": "'고'는 입술을 동그랗게 모아 앞으로 내밀어요."
+  },
+  {
+    "id": "geogi",
+    "category": "vowel",
+    "text": "거기",
+    "pron": "거기",
+    "group": "gogi-geogi",
+    "hint": "'거'는 입술을 둥글게 하지 말고 힘을 뺀 채 벌려요."
+  },
+  {
+    "id": "gudu",
+    "category": "vowel",
+    "text": "구두",
+    "pron": "구두",
+    "group": null,
+    "hint": "두 음절 모두 입술을 동그랗게 모으고 입은 거의 벌리지 않아요."
+  },
+  {
+    "id": "geune",
+    "category": "vowel",
+    "text": "그네",
+    "pron": "그네",
+    "group": null,
+    "hint": "'그'는 입술을 내밀지 말고 옆으로 살짝 펴고, '네'는 입을 조금 더 벌려요."
+  },
+  {
+    "id": "ramyeon",
+    "category": "liquid",
+    "text": "라면",
+    "pron": "라면",
+    "group": null,
+    "hint": "첫 ㄹ은 혀끝으로 윗잇몸을 한 번 '톡' 튕기며 '라'."
+  },
+  {
+    "id": "nara",
+    "category": "liquid",
+    "text": "나라",
+    "pron": "나라",
+    "group": null,
+    "hint": "'나'는 콧소리, '라'는 혀끝으로 톡 튕겨요. ㄴ처럼 코로 소리가 새지 않게."
+  },
+  {
+    "id": "dari",
+    "category": "liquid",
+    "text": "다리",
+    "pron": "다리",
+    "group": null,
+    "hint": "'리'에서 혀끝으로 윗잇몸을 가볍게 한 번 튕겨요. 'ㄷ'처럼 세게 누르지 않기."
+  },
+  {
+    "id": "dalligi",
+    "category": "liquid",
+    "text": "달리기",
+    "pron": "달리기",
+    "group": null,
+    "hint": "'달'에서 혀끝을 윗잇몸에 붙인 채 떼지 말고 그대로 '리'로 이어요."
+  },
+  {
+    "id": "byeol",
+    "category": "liquid",
+    "text": "별",
+    "pron": "별",
+    "group": null,
+    "hint": "'벼'는 'ㅣ'에서 'ㅓ'로 미끄러지고, 끝 받침 ㄹ은 혀끝을 붙인 채 끝내요."
+  },
+  {
+    "id": "mul",
+    "category": "liquid",
+    "text": "물",
+    "pron": "물",
+    "group": null,
+    "hint": "끝 받침 ㄹ은 혀끝을 윗잇몸에 붙인 채로 끝내요."
+  },
+  {
+    "id": "guk",
+    "category": "coda",
+    "text": "국",
+    "pron": "국",
+    "group": null,
+    "hint": "끝에서 혀 뒤를 입천장 안쪽에 붙인 채 멈춰요. 'ㅡ'를 붙여 '구그'처럼 하지 않기."
+  },
+  {
+    "id": "kkot",
+    "category": "coda",
+    "text": "꽃",
+    "pron": "꼳",
+    "group": null,
+    "hint": "'꼬'는 힘을 주어 단단하게, 끝 받침은 혀끝을 윗잇몸에 붙인 채 멈춰요. [꼳]으로 소리 나요."
+  },
+  {
+    "id": "ot",
+    "category": "coda",
+    "text": "옷",
+    "pron": "옫",
+    "group": null,
+    "hint": "입술을 동그랗게 '오', 끝 받침은 혀끝을 붙인 채 멈춰요. [옫]으로 소리 나요."
+  },
+  {
+    "id": "ap",
+    "category": "coda",
+    "text": "앞",
+    "pron": "압",
+    "group": null,
+    "hint": "입을 벌려 '아', 끝에서 입술을 다문 채 멈춰요. [압]으로 소리 나요."
+  },
+  {
+    "id": "gom",
+    "category": "coda",
+    "text": "곰",
+    "pron": "곰",
+    "group": null,
+    "hint": "끝에서 입술을 다문 채 콧소리만 이어 끝내요('ㅡ'를 따로 내지 않기)."
+  },
+  {
+    "id": "nun",
+    "category": "coda",
+    "text": "눈",
+    "pron": "눈",
+    "group": null,
+    "hint": "끝에서 혀끝을 윗잇몸에 붙인 채 입을 열지 말고 콧소리만 이어 끝내요('ㅡ'를 따로 내지 않기)."
+  },
+  {
+    "id": "gungmul",
+    "category": "coda",
+    "text": "국물",
+    "pron": "궁물",
+    "group": null,
+    "hint": "'국'의 받침이 뒤의 ㅁ 때문에 [궁]으로 바뀌어요. 혀 뒤를 올린 채 콧소리로 '물'에 이어요."
+  },
+  {
+    "id": "gwaja",
+    "category": "diphthong",
+    "text": "과자",
+    "pron": "과자",
+    "group": null,
+    "hint": "입술을 동그랗게 모은 'ㅗ'에서 바로 'ㅏ'로 크게 벌려요."
+  },
+  {
+    "id": "mwo",
+    "category": "diphthong",
+    "text": "뭐",
+    "pron": "뭐",
+    "group": null,
+    "hint": "입술을 모은 'ㅜ'에서 바로 'ㅓ'로 힘을 빼며 벌려요."
+  },
+  {
+    "id": "uija",
+    "category": "diphthong",
+    "text": "의자",
+    "pron": "의자",
+    "group": null,
+    "hint": "'의'는 'ㅡ' 모양에서 혀를 앞으로 올리며 'ㅣ'로 이어요."
+  },
+  {
+    "id": "yagu",
+    "category": "diphthong",
+    "text": "야구",
+    "pron": "야구",
+    "group": null,
+    "hint": "'야'는 'ㅣ' 모양에서 시작해 바로 입을 크게 벌려요."
+  },
+  {
+    "id": "gwi",
+    "category": "diphthong",
+    "text": "귀",
+    "pron": "귀",
+    "group": null,
+    "hint": "입술을 동그랗게 모았다가 바로 입꼬리를 옆으로 펴며 'ㅣ'."
+  },
+  {
+    "id": "wae",
+    "category": "diphthong",
+    "text": "왜",
+    "pron": "왜",
+    "group": null,
+    "hint": "입술을 동그랗게 모았다가 바로 펴며 'ㅐ'로 벌려요."
+  },
+  {
+    "id": "yeou",
+    "category": "diphthong",
+    "text": "여우",
+    "pron": "여우",
+    "group": null,
+    "hint": "'여'는 'ㅣ'에서 'ㅓ'로 미끄러지고, '우'는 입술을 동그랗게 모아요."
+  },
+  {
+    "id": "s_hello",
+    "category": "sentence",
+    "text": "안녕하세요",
+    "pron": "안녕하세요",
+    "group": null,
+    "hint": "끊지 말고 한 번에. '하'의 ㅎ은 숨을 살짝 내쉬며 살려요. 인사라서 끝은 편하게 내려도, 살짝 올려도 괜찮아요."
+  },
+  {
+    "id": "s_thanks",
+    "category": "sentence",
+    "text": "고맙습니다",
+    "pron": "고맙씀니다",
+    "group": null,
+    "hint": "'습니'는 [씀니]로 소리 나요. 받침 ㅂ 뒤의 ㅅ은 ㅆ처럼 단단해져요."
+  },
+  {
+    "id": "s_ate",
+    "category": "sentence",
+    "text": "밥 먹었어요?",
+    "pron": "밤 머거써요",
+    "group": null,
+    "hint": "이어서 말하면 '밥 먹'이 [밤먹]으로 소리 나요. 끝의 '요'를 올려 물어보세요."
+  },
+  {
+    "id": "s_name",
+    "category": "sentence",
+    "text": "이름이 뭐예요?",
+    "pron": "이르미 뭐예요",
+    "group": null,
+    "hint": "'이르미'처럼 이어 말해요. '뭐'처럼 묻는 말이 든 물음은 끝을 내려 말하는 것이 자연스러워요(올려도 괜찮아요)."
+  },
+  {
+    "id": "s_student",
+    "category": "sentence",
+    "text": "저는 학생이에요",
+    "pron": "저는 학쌩이에요",
+    "group": null,
+    "hint": "'학생'은 [학쌩]으로 소리 나요. 끝은 편하게 내려요."
+  },
+  {
+    "id": "s_where",
+    "category": "sentence",
+    "text": "어디 가요?",
+    "pron": "어디 가요",
+    "group": null,
+    "hint": "짧은 질문이에요. 끝을 올리면 '어디 가세요?'(어딘가 가요?), 내리면 '어디로 가요?'라는 뜻이 돼요 — 둘 다 자연스러워요."
+  },
+  {
+    "id": "s_nice",
+    "category": "sentence",
+    "text": "만나서 반가워요",
+    "pron": "만나서 반가워요",
+    "group": null,
+    "hint": "'워'는 입술을 모았다가 벌려요. 끝은 편하게 내려요."
+  },
+  {
+    "id": "s_okay",
+    "category": "sentence",
+    "text": "괜찮아요?",
+    "pron": "괜차나요",
+    "group": null,
+    "hint": "'예/아니요'로 답하는 물음이에요. '괜'은 입술을 동그랗게 모았다가 펴고, 끝의 '요'에서 목소리를 올려요."
+  },
+  {
+    "id": "s_like",
+    "category": "sentence",
+    "text": "좋아요?",
+    "pron": "조아요",
+    "group": null,
+    "hint": "'예/아니요'로 답하는 물음이에요. 끝의 '요'에서 목소리를 올려 화면의 높낮이 선 끝이 위로 가게 해요. 끝을 내리면 '좋아요.'(대답)가 돼요."
+  },
+  {
+    "id": "s_coffee",
+    "category": "sentence",
+    "text": "커피 마실래요?",
+    "pron": "커피 마실래요",
+    "group": null,
+    "hint": "'예/아니요'로 답하는 물음이에요. '실래'는 받침 ㄹ에서 혀를 붙인 채 그대로 '래'로 이어요. 끝의 '요'를 올려요."
+  },
+  {
+    "id": "s_student_q",
+    "category": "sentence",
+    "text": "학생이에요?",
+    "pron": "학쌩이에요",
+    "group": null,
+    "hint": "'학생'은 [학쌩]으로 소리 나요. '저는 학생이에요'와 달리 끝의 '요'를 올려 물어보세요."
+  }
+]

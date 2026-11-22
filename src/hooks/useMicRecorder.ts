@@ -51,7 +51,11 @@ function toLevel(samples: Uint8Array): number {
  * 12초가 지나거나 `finish()`를 부르면 끝나고, 소리 크기 기록과 녹음 파일을 `result`로 돌려줍니다.
  * 화면을 떠나면 마이크를 끕니다. `retry()`는 권한 거부·오류 뒤에 처음부터 다시 시도합니다.
  */
-export function useMicRecorder(enabled: boolean) {
+export function useMicRecorder(enabled: boolean, paused = false) {
+  const pausedRef = useRef(paused)
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
   const [status, setStatus] = useState<RecorderStatus>('idle')
   const [elapsedMs, setElapsedMs] = useState(0)
   const [liveLevels, setLiveLevels] = useState<number[]>([])
@@ -119,13 +123,16 @@ export function useMicRecorder(enabled: boolean) {
         }
 
         const levels: number[] = []
-        const startedAt = performance.now()
+        const clock = { startedAt: performance.now(), pausedAt: null as number | null }
 
         const finish = () => {
           if (live.stopping) return
           live.stopping = true
           window.clearInterval(live.timer)
-          const durationMs = Math.min(MAX_RECORDING_MS, Math.round(performance.now() - startedAt))
+          const durationMs = Math.min(
+            MAX_RECORDING_MS,
+            Math.round(performance.now() - clock.startedAt),
+          )
           // 녹음 파일은 stop 뒤에 마지막 조각까지 모인 다음에 만들어집니다.
           const complete = () => {
             const audio = new Blob(chunks, { type: recorder.mimeType })
@@ -146,12 +153,25 @@ export function useMicRecorder(enabled: boolean) {
         setStatus('recording')
 
         live.timer = window.setInterval(() => {
+          const now = performance.now()
+          if (pausedRef.current) {
+            if (clock.pausedAt === null && recorder.state === 'recording') {
+              clock.pausedAt = now
+              recorder.pause()
+            }
+            return
+          }
+          if (clock.pausedAt !== null && recorder.state === 'paused') {
+            clock.startedAt += now - clock.pausedAt
+            clock.pausedAt = null
+            recorder.resume()
+          }
           analyser.getByteTimeDomainData(samples)
           const level = toLevel(samples)
           levels.push(level)
           setLiveLevels(levels.slice(-LIVE_BARS))
 
-          const elapsed = performance.now() - startedAt
+          const elapsed = performance.now() - clock.startedAt
           setElapsedMs(Math.min(elapsed, MAX_RECORDING_MS))
           if (elapsed >= MAX_RECORDING_MS) finish()
         }, LEVEL_INTERVAL_MS)
