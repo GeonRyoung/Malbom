@@ -1,0 +1,37 @@
+import { Link, Outlet } from 'react-router'
+import shieldSmallIcon from '../assets/icons/shield-small.svg'
+import logoMark from '../assets/logo-mark.svg'
+import { PATHS } from '../routes/paths.ts'
+import './KidLayout.css'
+
+/**
+ * 아이 아이패드 틀(시안 11~19, 26~27, 30~33, 40): 어른 메뉴가 없습니다. 위에 로고, 아래에 안내를 항상 보여 줍니다.
+ * 아이용 색상·글꼴·말봄이 마스코트는 UI 키트(#5)가 들어오면 입힙니다.
+ */
+export function KidLayout() {
+  return (
+    <div className="kid">
+      <header className="kid__top">
+        <Link to={PATHS.kidHome} className="kid__brand">
+          <span className="kid__logo-mark">
+            <img src={logoMark} alt="" width={60} height={60} />
+          </span>
+          <span className="kid__name">말봄</span>
+        </Link>
+        <p className="kid__tagline">눈으로 확인하는 한국어 발음 연습</p>
+      </header>
+
+      <main className="kid__main">
+        <Outlet />
+      </main>
+
+      <footer className="kid__notice">
+        <img src={shieldSmallIcon} alt="" width={16} height={16} />
+        <p>
+          의료기기가 아니며 진단·치료에 사용할 수 없습니다 · 영상은 이 기기 안에서만 처리돼요 ·
+          음성과 결과는 서버로 전송돼요
+        </p>
+      </footer>
+    </div>
+  )
+}

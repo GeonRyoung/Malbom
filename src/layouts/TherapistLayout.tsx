@@ -1,0 +1,77 @@
+import { Link, NavLink, Outlet } from 'react-router'
+import logoMark from '../assets/logo-mark.svg'
+import { useAuth } from '../auth/useAuth.ts'
+import { PATHS } from '../routes/paths.ts'
+import { avatarInitial } from '../utils/user.ts'
+import './TherapistLayout.css'
+
+const NAV_ITEMS = [
+  { to: PATHS.therapistHome, label: '대시보드', end: true },
+  { to: PATHS.therapistUsers, label: '이용자' },
+  { to: PATHS.therapistAssignments, label: '과제' },
+  { to: PATHS.therapistResults, label: '결과·피드백' },
+  { to: PATHS.therapistStatistics, label: '학습 통계' },
+  { to: PATHS.therapistReports, label: '결과 보고서' },
+  { to: PATHS.therapistSubscription, label: '구독·이용자 관리' },
+]
+
+/**
+ * 치료사 데스크탑 틀(시안 02~07, 55~56): 왼쪽 메뉴 + 왼쪽 아래 내 이름 + 내용.
+ * 기관 이름·요금제·이용자 수는 API가 생기면 메뉴 위에 채웁니다(#58).
+ */
+export function TherapistLayout() {
+  const { user } = useAuth()
+
+  return (
+    <div className="therapist">
+      <aside className="therapist__side">
+        <Link to={PATHS.therapistHome} className="therapist__brand">
+          {/* 로고 SVG는 그림자까지 포함한 영역이라 자리(44×44)에서 살짝 넘치게 놓습니다. */}
+          <span className="therapist__logo-mark">
+            <img src={logoMark} alt="" width={60} height={60} />
+          </span>
+          <span className="therapist__name">말봄</span>
+        </Link>
+
+        <p className="therapist__org">기관 관리</p>
+
+        <nav className="therapist__nav" aria-label="치료사 메뉴">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                isActive ? 'therapist__item therapist__item--active' : 'therapist__item'
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="therapist__spacer" />
+
+        <Link to={PATHS.sample} className="therapist__sample">
+          샘플로 체험
+        </Link>
+
+        {user && (
+          <Link to={PATHS.account} className="therapist__me" aria-label="내 정보">
+            <span className="therapist__avatar" aria-hidden="true">
+              {avatarInitial(user.displayName)}
+            </span>
+            <span className="therapist__me-text">
+              <span className="therapist__me-name">{user.displayName}</span>
+              <span className="therapist__me-role">담당 치료사</span>
+            </span>
+          </Link>
+        )}
+      </aside>
+
+      <main className="therapist__main">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

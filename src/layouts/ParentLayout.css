@@ -1,0 +1,79 @@
+/* 시안 20~25 · 부모 모바일 틀(390). 큰 화면에서는 가운데 좁은 칸으로 보여 줍니다. */
+.parent {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  min-height: calc(var(--vh) * 100);
+  margin: 0 auto;
+  background: var(--bg-app);
+}
+
+.parent__top {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.parent__brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.parent__logo-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.parent__logo-mark img {
+  flex: none;
+}
+
+.parent__name {
+  font: var(--font-heading-2);
+}
+
+/* 아래 탭에 가리지 않도록 탭 높이만큼 아래 여백을 둡니다. */
+.parent__main {
+  flex: 1;
+  padding: 20px 16px 88px;
+}
+
+.parent__tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-default);
+  transform: translateX(-50%);
+}
+
+.parent__tab {
+  flex: 1;
+  padding: 16px 0 18px;
+  margin-top: -1px;
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+  text-align: center;
+  text-decoration: none;
+  border-top: 3px solid transparent;
+}
+
+.parent__tab--active {
+  font-weight: 700;
+  color: var(--brand-primary);
+  border-top-color: var(--brand-primary);
+}

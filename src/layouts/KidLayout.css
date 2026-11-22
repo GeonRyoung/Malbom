@@ -1,0 +1,68 @@
+/* 시안 11~19 · 아이 아이패드 틀(1194×834). 아이 화면은 글자를 크게, 여백을 넉넉하게 씁니다. */
+.kid {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--vh) * 100);
+  background: var(--bg-app);
+}
+
+.kid__top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  height: 72px;
+  padding: 0 32px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.kid__brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.kid__logo-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.kid__logo-mark img {
+  flex: none;
+}
+
+.kid__name {
+  font: var(--font-heading-1);
+}
+
+.kid__tagline {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.kid__main {
+  flex: 1;
+  padding: 32px;
+}
+
+.kid__notice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-default);
+}
+
+.kid__notice img {
+  flex: none;
+}
