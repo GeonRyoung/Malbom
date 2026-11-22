@@ -1,0 +1,42 @@
+/* Figma 27 · 계정 삭제 완료: 너비 560 카드, 모서리 28, 안쪽 여백 36/44, 요소 간격 16 */
+.account-deleted {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 44px;
+  margin: 48px auto;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.account-deleted__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  background: var(--status-ok-bg);
+  border-radius: 36px;
+}
+
+.account-deleted__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.account-deleted__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+@media (width <= 900px) {
+  .account-deleted {
+    padding: 28px 20px;
+    margin: 16px auto;
+  }
+}

@@ -1,0 +1,174 @@
+/* Figma 12 · 결과·피드백: 제목 줄(간격 14) 아래에 소리 그래프 520 + 피드백 카드(가변), 칸 사이 16 */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.result__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.result__word {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.result__pron {
+  white-space: pre;
+}
+
+.result__meta {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.result__body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* 소리 그래프 카드: 너비 520, 모서리 24, 안쪽 여백 18 */
+.result__panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  width: min(520px, 42%);
+  padding: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.result__feedback {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.result__panel-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result__panel-head h2 {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.result__panel-head p {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.result__empty {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.result__facts {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+}
+
+.result__facts > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.result__facts dt {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.result__facts dd {
+  margin: 0;
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+/* 피드백 카드: 2열, 간격 12, 모서리 20, 왼쪽 막대 6, 안쪽 여백 14 */
+.result__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.feedback-card {
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-sm);
+}
+
+.feedback-card__bar {
+  flex: none;
+  width: 6px;
+  background: var(--brand-primary);
+}
+
+.feedback-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.feedback-card h3 {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.feedback-card p {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+@media (width <= 1100px) {
+  .result__body {
+    flex-direction: column;
+  }
+
+  .result__panel {
+    width: 100%;
+  }
+}
+
+@media (width <= 700px) {
+  .result__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result__actions {
+    margin-left: 0;
+  }
+}

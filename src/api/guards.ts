@@ -1,0 +1,261 @@
+import type {
+  ContentCategoryList,
+  ContentDetail,
+  ContentList,
+  AcceptedResponse,
+  CsrfResponse,
+  CurrentPolicies,
+  DailyPracticeCounts,
+  HealthResponse,
+  LoginResponse,
+  PolicyDocument,
+  Preferences,
+  PracticeAttempt,
+  PracticeCounts,
+  PracticeSession,
+  PracticeStatistics,
+  User,
+} from './types.ts'
+
+/**
+ * 서버 응답 본문의 모양을 확인하는 타입 가드입니다.
+ * 연결된 서버가 우리 백엔드가 아닌데 200+JSON으로 답해도 성공으로 취급하지 않도록, 필요한 필드를 모두 검사합니다.
+ */
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isPreferences(value: unknown): value is Preferences {
+  return (
+    isRecord(value) &&
+    typeof value.largeText === 'boolean' &&
+    typeof value.highContrast === 'boolean' &&
+    typeof value.reducedMotion === 'boolean'
+  )
+}
+
+export function isUser(value: unknown): value is User {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.email === 'string' &&
+    typeof value.displayName === 'string' &&
+    (value.role === 'member' || value.role === 'content_admin') &&
+    value.emailVerified === true &&
+    isPreferences(value.preferences) &&
+    typeof value.policyConsentRequired === 'boolean' &&
+    typeof value.createdAt === 'string' &&
+    typeof value.updatedAt === 'string' &&
+    typeof value.revision === 'number'
+  )
+}
+
+export function isHealthResponse(value: unknown): value is HealthResponse {
+  return isRecord(value)
+}
+
+export function isCsrfResponse(value: unknown): value is CsrfResponse {
+  return (
+    isRecord(value) &&
+    typeof value.csrfToken === 'string' &&
+    typeof value.authenticated === 'boolean' &&
+    (value.userId === null || typeof value.userId === 'string') &&
+    typeof value.expiresAt === 'string'
+  )
+}
+
+export function isLoginResponse(value: unknown): value is LoginResponse {
+  return (
+    isRecord(value) &&
+    isUser(value.user) &&
+    typeof value.csrfToken === 'string' &&
+    typeof value.sessionExpiresAt === 'string' &&
+    typeof value.absoluteExpiresAt === 'string'
+  )
+}
+
+function isPolicyDocument(value: unknown): value is PolicyDocument {
+  return (
+    isRecord(value) &&
+    typeof value.version === 'string' &&
+    value.version.length > 0 &&
+    // 화면에서 링크로 열기 때문에 https 주소만 받아들입니다(javascript: 같은 주소 차단).
+    typeof value.documentUrl === 'string' &&
+    value.documentUrl.startsWith('https://') &&
+    typeof value.effectiveAt === 'string'
+  )
+}
+
+export function isCurrentPolicies(value: unknown): value is CurrentPolicies {
+  return isRecord(value) && isPolicyDocument(value.terms) && isPolicyDocument(value.privacy)
+}
+
+export function isAcceptedResponse(value: unknown): value is AcceptedResponse {
+  return isRecord(value) && value.status === 'accepted' && typeof value.message === 'string'
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
+function isPracticeCounts(value: unknown): value is PracticeCounts {
+  return (
+    isRecord(value) &&
+    isCount(value.sessionsStarted) &&
+    isCount(value.sessionsCompleted) &&
+    isCount(value.attemptsRecorded) &&
+    isCount(value.distinctContentsPracticed) &&
+    isCount(value.totalPracticeDurationMs)
+  )
+}
+
+function isDailyPracticeCounts(value: unknown): value is DailyPracticeCounts {
+  return isPracticeCounts(value) && typeof (value as { date?: unknown }).date === 'string'
+}
+
+export function isPracticeStatistics(value: unknown): value is PracticeStatistics {
+  return (
+    isRecord(value) &&
+    value.timezone === 'Asia/Seoul' &&
+    typeof value.from === 'string' &&
+    typeof value.to === 'string' &&
+    isPracticeCounts(value.totals) &&
+    Array.isArray(value.daily) &&
+    value.daily.every(isDailyPracticeCounts)
+  )
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0
+}
+
+const CONTENT_KINDS = ['word', 'sentence']
+const DIFFICULTIES = ['beginner', 'intermediate', 'advanced']
+const SESSION_STATUSES = ['in_progress', 'completed', 'abandoned', 'expired']
+
+function isGuideStep(value: unknown): boolean {
+  if (!isRecord(value) || !isCount(value.order) || !isNonEmptyString(value.instruction))
+    return false
+  if (value.image === null) return true
+  // 화면에서 이미지로 열기 때문에 https 주소만 받아들입니다.
+  return (
+    isRecord(value.image) &&
+    typeof value.image.url === 'string' &&
+    value.image.url.startsWith('https://') &&
+    isNonEmptyString(value.image.altText)
+  )
+}
+
+function isContentSummary(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isCount(value.revision) &&
+    isNonEmptyString(value.categoryId) &&
+    typeof value.kind === 'string' &&
+    CONTENT_KINDS.includes(value.kind) &&
+    typeof value.difficulty === 'string' &&
+    DIFFICULTIES.includes(value.difficulty) &&
+    isNonEmptyString(value.practiceText) &&
+    (value.pronunciationText === null || isNonEmptyString(value.pronunciationText)) &&
+    typeof value.summary === 'string' &&
+    isCount(value.estimatedSeconds) &&
+    isCount(value.sortOrder)
+  )
+}
+
+function isPageInfo(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isCount(value.page) &&
+    isCount(value.pageSize) &&
+    isCount(value.totalItems) &&
+    isCount(value.totalPages)
+  )
+}
+
+export function isContentCategoryList(value: unknown): value is ContentCategoryList {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    value.items.every(
+      (item) =>
+        isRecord(item) &&
+        isNonEmptyString(item.id) &&
+        isNonEmptyString(item.code) &&
+        isNonEmptyString(item.name) &&
+        isCount(item.sortOrder),
+    )
+  )
+}
+
+export function isContentList(value: unknown): value is ContentList {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    value.items.every(isContentSummary) &&
+    isPageInfo(value.page)
+  )
+}
+
+export function isContentDetail(value: unknown): value is ContentDetail {
+  return (
+    isContentSummary(value) &&
+    Array.isArray((value as { guideSteps?: unknown }).guideSteps) &&
+    (value as { guideSteps: unknown[] }).guideSteps.every(isGuideStep) &&
+    typeof (value as { updatedAt?: unknown }).updatedAt === 'string'
+  )
+}
+
+export function isPracticeSession(value: unknown): value is PracticeSession {
+  if (!isRecord(value) || !isRecord(value.content)) return false
+  const content = value.content
+  return (
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(content.contentId) &&
+    isCount(content.contentRevision) &&
+    isNonEmptyString(content.practiceText) &&
+    Array.isArray(content.guideSteps) &&
+    content.guideSteps.every(isGuideStep) &&
+    typeof value.status === 'string' &&
+    SESSION_STATUSES.includes(value.status) &&
+    isCount(value.attemptCount) &&
+    isCount(value.totalPracticeDurationMs) &&
+    typeof value.createdAt === 'string' &&
+    typeof value.expiresAt === 'string' &&
+    (value.finishedAt === null || typeof value.finishedAt === 'string') &&
+    isCount(value.revision)
+  )
+}
+
+function isFeedbackCard(value: unknown): boolean {
+  return isRecord(value) && isNonEmptyString(value.title) && isNonEmptyString(value.message)
+}
+
+function isAnalysisSummary(value: unknown): boolean {
+  if (!isRecord(value) || !Array.isArray(value.feedbackCards)) return false
+  if (!value.feedbackCards.every(isFeedbackCard)) return false
+  const graph = value.soundGraph
+  return (
+    graph === null ||
+    (isRecord(graph) &&
+      isCount(graph.intervalMs) &&
+      Array.isArray(graph.levels) &&
+      graph.levels.every(isCount))
+  )
+}
+
+export function isPracticeAttempt(value: unknown): value is PracticeAttempt {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.sessionId) &&
+    isCount(value.ordinal) &&
+    isCount(value.practiceDurationMs) &&
+    (value.selfRating === null || ['easy', 'normal', 'hard'].includes(String(value.selfRating))) &&
+    (value.analysisStatus === 'succeeded' || value.analysisStatus === 'failed') &&
+    (value.analysisSummary === null || isAnalysisSummary(value.analysisSummary)) &&
+    typeof value.recordedAt === 'string'
+  )
+}

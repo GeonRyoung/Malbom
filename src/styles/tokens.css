@@ -1,0 +1,68 @@
+/*
+ * 디자인 토큰 — Figma "MVP 말봄 디자인 v1" 변수 값 그대로입니다.
+ * 이름은 Figma 변수명(brand/primary 등)을 CSS 변수로 옮겼습니다. 값을 바꿀 때는 Figma와 함께 맞춥니다.
+ */
+:root {
+  /* brand */
+  --brand-primary: #3355e8;
+  --brand-primary-dark: #2339b0;
+  --brand-primary-light: #e6ebff;
+  --brand-accent: #ffc83d;
+
+  /* text */
+  --text-primary: #161b2e;
+  --text-secondary: #566078;
+  --text-inverse: #ffffff;
+  --text-on-dark-sub: #b4bedb;
+
+  /* background */
+  --bg-app: #f5f7fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef1f8;
+  --bg-dark: #0f1426;
+  --bg-dark-surface: #1b2340;
+
+  /* border */
+  --border-default: #dde2ef;
+  --border-dark: #2f3a63;
+
+  /* status: 정확·약함·대치·생략·삽입 (글자색 / 배경색) */
+  --status-ok: #0b8043;
+  --status-ok-bg: #e2f5ea;
+  --status-weak: #b45f06;
+  --status-weak-bg: #fff0d3;
+  --status-sub: #d1303a;
+  --status-sub-bg: #fde6e8;
+  --status-del: #6d3fd6;
+  --status-del-bg: #ede6fd;
+  --status-ins: #0b7285;
+  --status-ins-bg: #ddf2f6;
+
+  /* radius (Figma에서 쓰인 값) */
+  --radius-sm: 6px;
+  --radius-input: 14px;
+  --radius-button: 16px;
+  --radius-panel: 32px;
+  /* 카드 크기별 모서리: 하위 박스 20, 입모양 가이드 24, 단어 카드·모달 28, 큰 카드 32 */
+  --radius-card-sm: 20px;
+  --radius-card-md: 24px;
+  --radius-card-lg: 28px;
+  --radius-card-xl: 32px;
+
+  /* 모달 뒤 어두운 배경: bg-dark 60% (09 연습 중단 확인 화면에서 측정) */
+  --scrim: rgb(15 20 38 / 0.6);
+
+  /* typography */
+  --font-sans: 'Noto Sans KR', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --font-display-word: 700 44px/56px var(--font-sans);
+  --font-display-score: 700 36px/44px var(--font-sans);
+  --font-heading-1: 700 24px/34px var(--font-sans);
+  --font-heading-2: 700 18px/26px var(--font-sans);
+  --font-body-l: 400 16px/26px var(--font-sans);
+  --font-body-m: 400 14px/22px var(--font-sans);
+  --font-label-l: 500 16px/22px var(--font-sans);
+  --font-label-m: 500 14px/20px var(--font-sans);
+  --font-caption: 400 12px/18px var(--font-sans);
+  --font-caption-bold: 700 12px/18px var(--font-sans);
+}

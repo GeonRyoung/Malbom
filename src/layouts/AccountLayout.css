@@ -1,0 +1,150 @@
+/* Figma 21~26 · 계정 화면 틀. 바탕은 앱 배경색, 본문 안쪽 여백 24/32, 메뉴와 내용 사이 24 */
+.account-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--vh) * 100);
+  background: var(--bg-app);
+}
+
+.account {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+  align-items: stretch;
+  padding: 24px 32px;
+}
+
+.account__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* 왼쪽 메뉴 카드: 너비 300, 모서리 24, 안쪽 여백 18/14, 요소 간격 6 */
+/* 내용 카드가 길어져도 메뉴 카드는 늘리지 않습니다. */
+.account-nav {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  padding: 18px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.account-nav__profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0 14px;
+}
+
+.account-nav__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  font: var(--font-heading-1);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 34px;
+}
+
+.account-nav__name {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.account-nav__email {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* 상태 배지: 높이 28, 모서리 14 */
+.account-badge {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  font: var(--font-caption-bold);
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+  border-radius: 14px;
+}
+
+/* 메뉴 항목: 높이 46, 모서리 14, 아이콘 20 + 글자 + 화살표 16 */
+.account-nav__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.account-nav__item span {
+  flex: 1;
+}
+
+.account-nav__item:hover {
+  background: var(--bg-subtle);
+}
+
+/* 지금 보고 있는 메뉴: 화살표 없이 파란 글자(16 Medium) */
+.account-nav__item.active {
+  font: var(--font-label-l);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+.account-nav__item.active > img:last-child {
+  display: none;
+}
+
+.account-nav__item--danger {
+  color: var(--status-sub);
+}
+
+.account-nav__item--danger.active {
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+}
+
+.account-nav__divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  background: var(--border-default);
+  border: 0;
+}
+
+@media (width <= 900px) {
+  .account {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .account-nav {
+    align-self: stretch;
+    width: 100%;
+  }
+}

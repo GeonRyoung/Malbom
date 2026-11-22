@@ -1,0 +1,176 @@
+/* Figma 08 · 녹음 중: 가운데 카드(너비 720). 소리를 듣지 않고도 알 수 있게 진행 링·소리 크기 막대·글자로 상태를 보여 줍니다. */
+.recording {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.recording__card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  padding: 28px 40px 36px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.recording__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "연습 중단"은 머리글 안의 작은 버튼 */
+.recording__head .btn {
+  height: 40px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+}
+
+.recording__state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: var(--font-label-l);
+  color: var(--text-secondary);
+}
+
+.recording__dot {
+  width: 12px;
+  height: 12px;
+  background: var(--status-sub);
+  border-radius: 50%;
+  animation: recording-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes recording-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.recording__word {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+
+.recording__text {
+  font: var(--font-display-word);
+  color: var(--text-primary);
+}
+
+.recording__pron {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.recording__meter {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 소리 크기 막대: 높이 96, 막대 6 × 40개 */
+.recording__levels {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  align-items: center;
+  max-width: 360px;
+  height: 96px;
+}
+
+.recording__bar {
+  flex: 1;
+  min-width: 3px;
+  background: var(--brand-primary);
+  border-radius: 3px;
+  transition: height 80ms linear;
+}
+
+.recording__hint {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording__dot {
+    animation: none;
+  }
+
+  .recording__bar {
+    transition: none;
+  }
+}
+
+@media (width <= 900px) {
+  .recording__card {
+    padding: 20px 16px 24px;
+  }
+
+  .recording__meter {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .recording__levels {
+    width: 100%;
+    max-width: none;
+  }
+
+  .recording__text {
+    font: var(--font-heading-1);
+  }
+}
+.phone-camera {
+  position: relative;
+  width: min(100%, 30rem);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #172136;
+}
+.phone-camera video {
+  display: block;
+  width: 100%;
+  transform: scaleX(-1);
+}
+.phone-camera__face,
+.phone-camera__mouth {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.phone-camera__face {
+  top: 39%;
+  height: 70%;
+  aspect-ratio: 0.75;
+  border: 2px dashed rgb(255 255 255 / 75%);
+  border-radius: 46%;
+}
+.phone-camera__mouth {
+  top: 50%;
+  width: var(--mouth-width, 25%);
+  aspect-ratio: 1;
+  border: 2px solid #ffd269;
+  border-radius: 18%;
+}
+.phone-camera__timer {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #8d2134;
+  color: white;
+  font: var(--font-caption);
+  font-variant-numeric: tabular-nums;
+}

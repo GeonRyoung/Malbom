@@ -1,0 +1,23 @@
+/* Figma 22 · 프로필 수정: 이름 첫 글자 아이콘 88, 모서리 44, 글자 36/44 */
+.account-profile__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 88px;
+  height: 88px;
+  font: var(--font-display-score);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 44px;
+}
+
+.account-profile__retry {
+  padding: 0;
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

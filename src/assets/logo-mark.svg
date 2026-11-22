@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo Mark">
+<g id="badge" filter="url(#filter0_d_0_131)">
+<rect x="8" y="5" width="44" height="44" rx="12" fill="white"/>
+</g>
+<path id="outline" d="M12.125 27L16.25 22.1875L21.75 17.7188L26.2188 16L30 18.4062L33.7812 16L38.25 17.7188L43.75 22.1875L47.875 27L43.75 31.8125L38.25 36.2812L33.4375 39.0312L30 39.7188L26.5625 39.0312L21.75 36.2812L16.25 31.8125L12.125 27Z" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke="#3355E8"/>
+<path id="sound wave" d="M21.75 24.5938V29.4062M25.875 22.875V31.125M30 21.5V32.5M34.125 22.875V31.125M38.25 24.5938V29.4062" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke="#3355E8"/>
+</g>
+<defs>
+<filter id="filter0_d_0_131" x="0" y="0" width="60" height="60" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3"/>
+<feGaussianBlur stdDeviation="4"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.12 0 0 0 0 0.3 0 0 0 0.18 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_131"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_131" result="shape"/>
+</filter>
+</defs>
+</svg>

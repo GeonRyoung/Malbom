@@ -1,0 +1,39 @@
+.modal {
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 32px 32px 28px;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 0;
+  border-radius: var(--radius-card-lg);
+}
+
+.modal::backdrop {
+  background: var(--scrim);
+}
+
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.modal__title {
+  font: var(--font-heading-1);
+}
+
+.modal__description {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+/* Figma는 내용과 버튼 사이에 4px 빈 칸이 있고 위아래 간격이 14씩이라, 간격 14에 18을 더해 총 32입니다. */
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin-top: 18px;
+}

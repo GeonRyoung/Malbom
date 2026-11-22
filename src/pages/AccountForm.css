@@ -1,0 +1,130 @@
+/* Figma 23·26 · 계정 관리 폼 카드: 모서리 24, 안쪽 여백 24/28, 요소 간격 16. 폼과 버튼 너비는 520(23)/560(26) */
+.account-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.account-panel--tight {
+  gap: 14px;
+}
+
+.account-panel__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.account-panel__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+/* 폼은 카드 높이를 채우고, 버튼 줄은 맨 아래로 내립니다. */
+.account-panel__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  max-width: var(--account-form-width, 520px);
+}
+
+.account-panel--wide .account-panel__form {
+  --account-form-width: 560px;
+}
+
+.account-panel__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.account-panel__alert {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+.account-panel__buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.account-panel__buttons .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 26 · 되돌릴 수 없는 작업이라 확정 버튼은 빨간 배경 */
+.btn.account-panel__danger {
+  color: var(--text-inverse);
+  background: var(--status-sub);
+  border-color: transparent;
+}
+
+.btn.account-panel__danger:hover:not(:disabled) {
+  background: var(--status-sub);
+  filter: brightness(0.92);
+}
+
+/* 26 · 경고 상자: 안쪽 여백 14/16, 모서리 16, 아이콘 24 */
+.account-warning {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-button);
+}
+
+.account-warning img {
+  flex: none;
+}
+
+.account-warning__title {
+  font: var(--font-label-l);
+  color: var(--status-sub);
+}
+
+.account-warning__text {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.account-panel__subtitle {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+/* 26 · 삭제되는 정보 목록: 줄 간격 8, 줄마다 안쪽 여백 10/14, 모서리 14 */
+.account-loss {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.account-loss li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.account-loss img {
+  flex: none;
+}

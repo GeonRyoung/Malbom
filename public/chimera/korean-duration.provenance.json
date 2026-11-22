@@ -1,0 +1,21 @@
+{
+  "epoch": 10,
+  "validation_ratio_mae": 0.38286696332739306,
+  "parameters": 93729,
+  "bytes": 374936,
+  "train_recordings": 14773,
+  "train_texts": 2441,
+  "calibration": 522,
+  "validation": 834,
+  "seed": 20261120,
+  "features_sha256": "eea7c8ea6275cc4e9a3046d4e9dbcb70353b3d6284ffd578a65d7d84279ed099",
+  "split_sha256": "d7201b7b9787bc8398711eec8cbb4d0c8bfc49324525faa2aa8fc83480e21754",
+  "weights_sha256": "439358e8152248250bd9e85b41e7ba99df863e881f5c9cd62909178fb17079c6",
+  "connectives_sha256": "1aa27fd5953c62098cac2a74086b7e1b1ba0e929a3c77d28291eb446d5236593",
+  "source": "https://www.openslr.org/resources/40/about.html",
+  "source_license": "CC BY 4.0",
+  "creators": "Lucas Jo (Atlas Guide Inc.) and Wonkyum Lee (Gridspace Inc.)",
+  "description": "Text-conditioned relative word-final vowel duration; no waveform generation",
+  "artifact_notice": "Zeroth-derived learned controls; retain source attribution. Upstream acceptance under its no-derived-material policy remains a maintainer decision.",
+  "torch": "2.6.0+cu124"
+}

@@ -1,0 +1,46 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px;
+}
+
+.gallery section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gallery h1 {
+  font: var(--font-heading-1);
+}
+
+.gallery > section > h2 {
+  font: var(--font-heading-2);
+}
+
+.gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.gallery__row--fields > * {
+  width: 280px;
+}
+
+.gallery__row--center {
+  align-items: center;
+}
+
+.gallery__steps {
+  max-width: 560px;
+}
+
+.gallery__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}

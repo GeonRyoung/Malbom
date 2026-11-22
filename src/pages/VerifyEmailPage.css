@@ -1,0 +1,95 @@
+/* Figma 03 · 메일 인증: 요소 간격 16, 가운데 정렬. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
+.verify {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  max-width: var(--auth-form-width, 440px);
+  text-align: center;
+}
+
+/* 메일 아이콘 원: 72, 연한 브랜드 색 */
+.verify__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  background: var(--brand-primary-light);
+  border-radius: 36px;
+}
+
+.verify__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.verify__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.verify__email {
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.verify__form,
+.verify__field {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+
+.verify__alert,
+.verify__status {
+  width: 100%;
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  border-radius: var(--radius-input);
+}
+
+.verify__alert {
+  color: var(--status-sub);
+  background: var(--status-sub-bg);
+}
+
+.verify__status {
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+}
+
+/* 안내 박스: 안쪽 여백 12/14, 모서리 16 */
+.verify__tip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-app);
+  border-radius: var(--radius-button);
+  text-align: left;
+}
+
+.verify__tip img {
+  flex: none;
+}
+
+.verify__tip p {
+  flex: 1;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.verify__links {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.verify__links a {
+  font: var(--font-caption-bold);
+}

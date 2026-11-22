@@ -1,0 +1,27 @@
+.toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.toggle__seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.toggle__seg--selected {
+  background: var(--bg-surface);
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+}

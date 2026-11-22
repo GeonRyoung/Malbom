@@ -1,0 +1,76 @@
+/* Figma 10 · 연습 중단됨: 너비 560 카드, 모서리 28, 요소 간격 16 */
+.stopped {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 44px;
+  margin: 48px auto;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-lg);
+}
+
+.stopped__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.stopped__lead {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.stopped__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (width <= 900px) {
+  .stopped {
+    padding: 28px 20px;
+    margin: 16px auto;
+  }
+}
+
+.stopped {
+  max-width: 520px;
+}
+.stopped__target,
+.stop-word {
+  color: var(--brand-primary);
+  font: var(--font-label-m);
+  overflow-wrap: anywhere;
+}
+.stop-word {
+  background: var(--bg-subtle);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+.stopped__summary {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  list-style: none;
+  text-align: left;
+  background: var(--bg-app);
+  padding: 16px;
+  border-radius: 12px;
+  font: var(--font-body-m);
+}
+.stopped__summary li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.stopped__summary li::before {
+  content: '✓';
+  color: #23815a;
+  font-weight: 700;
+}
