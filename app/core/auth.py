@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import re
 import secrets
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime, timedelta
 
 from fastapi import Request, Response
@@ -169,7 +169,7 @@ def prepare_request(request: Request, audience: str = "public") -> None:
                 request.state.auth_user_id = record.user_id
     if audience in ("member", "admin") and (record is None or record.user_id is None):
         raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
-    if request.method in ("POST", "PATCH") and audience != "public":
+    if request.method in ("POST", "PATCH", "PUT", "DELETE") and audience != "public":
         origins = request.headers.getlist("origin")
         tokens = request.headers.getlist("x-csrf-token")
         if (
@@ -205,7 +205,7 @@ def prepare_request(request: Request, audience: str = "public") -> None:
         "/api/v1/auth/password-resets/confirm",
     }:
         rate_limit("mail-confirm-ip", ip, 10)
-    elif request.method in ("POST", "PATCH") and audience in ("member", "admin"):
+    elif request.method in ("POST", "PATCH", "PUT", "DELETE") and audience in ("member", "admin"):
         rate_limit("member-write", record.user_id, 30 if audience == "admin" else 60)
     elif request.method == "GET" and record is not None and record.user_id is not None:
         if request.url.path != "/api/v1/health":
@@ -222,7 +222,8 @@ def refresh_idle(request: Request, response: Response) -> None:
         return
     time = now()
     candidate = time + IDLE
-    with transaction() as db:
+    current_db = getattr(request.state, "institution_transaction", None)
+    with (nullcontext(current_db) if current_db is not None else transaction()) as db:
         # 폐기/만료된 세션을 되살리거나 동시 요청으로 기한을 뒤로 줄이지 않는다.
         db.execute(
             update(AuthSession)
