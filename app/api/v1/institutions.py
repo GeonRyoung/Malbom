@@ -135,6 +135,10 @@ def invite_family(org: ResourceId, body: Invite, request: Request, db: DB):
     )
     db.add(learner)
     db.flush()
+    if body.start_assessment:
+        from app.api.v1.learning import assign_assessment
+
+        assign_assessment(db, learner, "initial")
     invite = Invitation(
         id=identifier(),
         learner_id=learner.id,

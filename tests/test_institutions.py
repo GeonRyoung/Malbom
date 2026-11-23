@@ -73,6 +73,38 @@ def test_family_invitation_is_bound_to_email_and_consent_is_versioned(auth_env, 
         assert parent.put(cpath, json=data).status_code == 403
         assert parent.put(cpath, json=data, headers=ph).json()["revision"] == 1
         assert parent.put(cpath, json=data, headers=ph).json()["revision"] == 1
+        with TestClient(create_app()) as device:
+            anon = device.get("/api/v1/auth/csrf").json()["csrfToken"]
+            dh = {"Origin": ORIGIN, "X-CSRF-Token": anon}
+            pairing = device.post(
+                "/api/v1/device-pairings", headers=dh, json={"deviceName": "테스트 태블릿"}
+            )
+            assert pairing.status_code == 201, pairing.text
+            payload = pairing.json()
+            assert len(payload["code"]) == 6
+            approval = {"code": payload["code"], "learnerId": learner}
+            assert (
+                parent.post(
+                    "/api/v1/device-pairings/approve", json=approval, headers=ph
+                ).status_code
+                == 200
+            )
+            assert (
+                parent.post(
+                    "/api/v1/device-pairings/approve", json=approval, headers=ph
+                ).status_code
+                == 404
+            )
+            res = device.post(
+                f"/api/v1/device-pairings/{payload['pairingId']}/exchange", headers=dh
+            )
+            assert res.status_code == 200, res.text
+            assert device.get("/api/v1/users/me").status_code == 403
+            assert device.get(f"/api/v1/learners/{learner}/today").status_code == 200
+            assert (
+                parent.delete(f"/api/v1/learners/{learner}/device", headers=ph).status_code == 204
+            )
+            assert device.get(f"/api/v1/learners/{learner}/today").status_code == 401
         data["choices"][0]["accepted"] = False
         assert parent.put(cpath, json=data, headers=ph).json()["revision"] == 2
         assert client.get(cpath).status_code == 404

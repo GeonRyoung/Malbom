@@ -23,7 +23,15 @@ class Observation(RequestModel):
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
+class QualitySignals(RequestModel):
+    capture_version: Literal["local-quality-v1"]
+    flags: list[Literal["mouth_occluded", "noise_detected", "audio_clipped", "signal_missing"]] = (
+        Field(max_length=4)
+    )
+
+
 class AnalysisInput(RequestModel):
+    quality_signals: QualitySignals | None = None
     model_version: Literal["olkavs-g2pk2-epoch7-v1"]
     practice_duration_ms: int = Field(ge=1000, le=20000)
     utterance_duration_ms: int = Field(gt=0, le=20000)
@@ -50,7 +58,7 @@ class AnalysisInput(RequestModel):
 )
 def create_job(request: Request, sessionId: ResourceId, body: AnalysisInput):
     with transaction() as db:
-        payload = body.model_dump(by_alias=True)
+        payload = body.model_dump(by_alias=True, exclude_none=True)
         user, _, fingerprint, replay = begin_write(db, request, payload)
         if replay is not None:
             return replay

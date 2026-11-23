@@ -44,6 +44,22 @@ def claim():
 
 def assess(content, payload):
     result = post("http://ai:8101/compare", {"text": content["practiceText"], "input": payload})
+    quality = payload.get("qualitySignals")
+    flags = quality["flags"] if quality else []
+    if flags:
+        reason = "input_quality"
+        result["decision"] = "difficult_to_assess"
+    elif result.get("decision") == "difficult_to_assess":
+        reason = "insufficient_evidence"
+    else:
+        reason = "comparison_available"
+    result.update(
+        inputQuality=("flagged" if flags else "unflagged") if quality else "unknown",
+        qualityFlags=flags,
+        decisionReason=reason,
+        lipDecision=None,
+        soundDecision=None,
+    )
     segments = result["segments"]
     rules = {rule for s in segments for rule in s["ruleIds"]}
     bundles = post("http://rag:8102/evidence", {"rule_ids": sorted(rules)})

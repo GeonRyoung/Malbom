@@ -9,6 +9,7 @@ from app.api.v1.contents import router as contents_router
 from app.api.v1.devices import router as devices_router
 from app.api.v1.health import router as health_router
 from app.api.v1.institutions import router as institutions_router
+from app.api.v1.learning import router as learning_router
 from app.api.v1.password_change import router as password_change_router
 from app.api.v1.password_reset import router as password_reset_router
 from app.api.v1.policy_consents import router as policy_consents_router
@@ -44,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(statistics_router, prefix="/api/v1")
     app.include_router(institutions_router, prefix="/api/v1")
     app.include_router(devices_router, prefix="/api/v1")
+    app.include_router(learning_router, prefix="/api/v1")
     return app
 
 
