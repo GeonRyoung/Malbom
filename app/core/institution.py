@@ -99,3 +99,50 @@ def context(db, user_id):
         ],
         "familyLearners": [learner_summary(l) for l in learners],
     }
+
+
+DEVICE_OPERATIONS = {
+    "getHealth",
+    "getCsrfToken",
+    "logout",
+    "listContentCategories",
+    "listContents",
+    "getContent",
+    "createPracticeSession",
+    "getPracticeSession",
+    "listPracticeSessions",
+    "completePracticeSession",
+    "abandonPracticeSession",
+    "getPracticeAttempt",
+    "listPracticeAttempts",
+    "createAnalysisJob",
+    "getAnalysisJob",
+    "cancelAnalysisJob",
+    "getLearnerToday",
+    "listLearnerAssignments",
+    "listLearnerAssessments",
+    "completeAssessment",
+    "completeAssignment",
+    "getStickers",
+    "getStickerBoard",
+    "getGiftOptions",
+    "requestGift",
+    "listGiftRequests",
+}
+
+
+def check_device_session(db, record, operation):
+    from app.db.device import DeviceBinding
+
+    learner = db.scalar(select(Learner).where(Learner.practice_user_id == record.user_id))
+    if learner is None:
+        return
+    binding = db.get(DeviceBinding, learner.id)
+    if (
+        not binding
+        or binding.session_hash != record.token_hash
+        or learner.status != "active"
+        or not consent_valid(db, learner)
+        or operation not in DEVICE_OPERATIONS
+    ):
+        raise ProblemError(403, "DEVICE_ACCESS_DENIED", "이 기기에서 사용할 수 없는 요청입니다.")

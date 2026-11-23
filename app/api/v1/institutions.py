@@ -266,4 +266,12 @@ def set_consent(id: ResourceId, body: Consent, request: Request, db: DB):
         created_at=auth.now(),
     )
     db.add(record)
+    if not all(choices[k] for k in REQUIRED_CONSENTS):
+        from sqlalchemy import delete
+
+        from app.api.v1.devices import revoke_device
+        from app.db.device import DevicePairing
+
+        db.execute(delete(DevicePairing).where(DevicePairing.learner_id == id))
+        revoke_device(db, id)
     return consent_output(record)

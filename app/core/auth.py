@@ -157,7 +157,9 @@ def rate_limit(scope: str, key: str, limit: int) -> None:
         )
 
 
-def prepare_request(request: Request, audience: str = "public") -> None:
+def prepare_request(
+    request: Request, audience: str = "public", operation: str | None = None
+) -> None:
     raw = request.cookies.get(COOKIE)
     request.state.auth_raw = raw
     request.state.auth_user_id = None
@@ -167,6 +169,10 @@ def prepare_request(request: Request, audience: str = "public") -> None:
             record = session_record(db, raw)
             if record:
                 request.state.auth_user_id = record.user_id
+                if record.user_id is not None:
+                    from app.core.institution import check_device_session
+
+                    check_device_session(db, record, operation)
     if audience in ("member", "admin") and (record is None or record.user_id is None):
         raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
     if request.method in ("POST", "PATCH", "PUT", "DELETE") and audience != "public":
@@ -223,7 +229,7 @@ def refresh_idle(request: Request, response: Response) -> None:
     time = now()
     candidate = time + IDLE
     current_db = getattr(request.state, "institution_transaction", None)
-    with (nullcontext(current_db) if current_db is not None else transaction()) as db:
+    with nullcontext(current_db) if current_db is not None else transaction() as db:
         # 폐기/만료된 세션을 되살리거나 동시 요청으로 기한을 뒤로 줄이지 않는다.
         db.execute(
             update(AuthSession)
