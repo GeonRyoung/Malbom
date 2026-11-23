@@ -7,6 +7,8 @@
 !alembic.ini
 !app/
 !migrations/
+!scripts/provision_institution.py
+!scripts/provision_gift.py
 !avatar/server/data/words.json
 
 **/__pycache__/
