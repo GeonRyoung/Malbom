@@ -23,6 +23,7 @@ class GiftOption(Base):
     name: Mapped[str] = mapped_column(String(100))
     category: Mapped[str] = mapped_column(String(40))
     price: Mapped[int]
+    institution_id: Mapped[str | None] = mapped_column(ForeignKey("institutions.id"))
     merchant: Mapped[str | None] = mapped_column(String(100))
 
 

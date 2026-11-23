@@ -225,7 +225,7 @@ def finish_assessment(assessment: ResourceId, body: AssessmentDone, request: Req
     )
     submitted = [s for s in sessions_for(db, row) if s.id in body.session_ids]
     if row.status == "canceled" or {s.content_id for s in submitted} != {
-        catalog_id(k) for k in row.config["catalogKeys"]
+        catalog_id("word/" + k) for k in row.config["catalogKeys"]
     }:
         raise conflict("ASSESSMENT_INCOMPLETE", "평가에 연결된 8개 문항을 모두 완료하세요.")
     if row.status != "completed":

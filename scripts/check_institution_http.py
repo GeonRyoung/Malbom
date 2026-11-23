@@ -1,0 +1,441 @@
+"""Exercise #56 through Nginx with a temporary institution and isolated family.
+
+Run inside the API container via stdin. A shared database is accepted only in
+the explicit dev deployment. The review fixture never enters the RAG corpus.
+"""
+
+import json
+import os
+import re
+import time
+from contextlib import contextmanager
+from http.cookiejar import CookieJar
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
+from uuid import uuid4
+
+from sqlalchemy import delete, select
+
+from app.api.v1.learning import KOREA
+from app.core import auth
+from app.core.institution import invitation_token, secret_digest
+from app.core.passwords import hasher
+from app.db.analysis import AnalysisJob
+from app.db.auth import User
+from app.db.content import Content
+from app.db.engine import get_engine
+from app.db.family import GiftOption, ReportExport, Subscription
+from app.db.institution import Institution, Invitation, Learner, Membership, TherapistGrant
+from app.db.seed import CONTENT_ID
+from app.main import create_app
+
+
+def identifier():
+    return str(uuid4())
+
+
+@contextmanager
+def institution():
+    org, staff, family, gift = (identifier() for _ in range(4))
+    code, password = identifier(), identifier()
+    email = f"qa-{staff}@example.com"
+    parent = f"qa-{family}@example.com"
+    with auth.transaction() as db:
+        db.add(
+            Institution(id=org, name="자동 검증 기관", code_hash=secret_digest("institution", code))
+        )
+        hashed = hasher.hash(password)
+        for uid, address in ((staff, email), (family, parent)):
+            db.add(
+                User(
+                    id=uid,
+                    email=address,
+                    email_verified=True,
+                    display_name="합성 테스트",
+                    password_hash=hashed,
+                )
+            )
+        db.flush()
+        db.add(TherapistGrant(institution_id=org, email=email, manager=True))
+        db.add(
+            GiftOption(id=gift, institution_id=org, name="가족 산책", category="activity", price=0)
+        )
+        content = db.get(Content, CONTENT_ID)
+        if not content or content.status != "published":
+            raise RuntimeError("Published development sample 나무 is required")
+        revision = content.revision
+    try:
+        yield dict(
+            org=org,
+            code=code,
+            email=email,
+            parent=parent,
+            password=password,
+            gift=gift,
+            content_revision=revision,
+        )
+    finally:
+        with auth.transaction() as db:
+            learners = list(db.scalars(select(Learner).where(Learner.institution_id == org)))
+            users = [staff, family] + [
+                learner.practice_user_id for learner in learners if learner.practice_user_id
+            ]
+            db.execute(delete(Learner).where(Learner.institution_id == org))
+            for model in (ReportExport, Subscription, Membership, TherapistGrant, GiftOption):
+                db.execute(delete(model).where(model.institution_id == org))
+            db.execute(delete(Institution).where(Institution.id == org))
+            db.execute(delete(User).where(User.id.in_(users)))
+
+
+def routes():
+    return {
+        op["operationId"]: (verb.upper(), path)
+        for path, methods in create_app().openapi()["paths"].items()
+        for verb, op in methods.items()
+    }
+
+
+class Actor:
+    def __init__(self, case):
+        self.case = case
+        self.client = build_opener(HTTPCookieProcessor(CookieJar()))
+        self.csrf = None
+        self.headers = {}
+        self.call("getCsrfToken")
+
+    def call(self, operation, body=None, *, query=None, expected=None, headers=None):
+        method, template = self.case.routes[operation]
+        path = template.format(**self.case.ids)
+        if query:
+            path += "?" + urlencode(query)
+        hdr = {"Origin": "http://localhost:5173", **(headers or {})}
+        if self.csrf:
+            hdr["X-CSRF-Token"] = self.csrf
+        if body is not None:
+            hdr["Content-Type"] = "application/json"
+        if method != "GET":
+            hdr.setdefault("Idempotency-Key", identifier())
+        req = Request(
+            self.case.base + path,
+            method=method,
+            headers=hdr,
+            data=None if body is None else json.dumps(body).encode(),
+        )
+        for retry in range(2):
+            try:
+                response = self.client.open(req, timeout=15)
+            except HTTPError as error:
+                response = error
+            with response:
+                status = response.status
+                data = response.read()
+                self.headers = response.headers
+            if status != 429 or retry or expected == 429:
+                break
+            time.sleep(min(61, max(1, int(self.headers.get("Retry-After", "60")))))
+        if (
+            expected is None
+            and not 200 <= status < 300
+            or expected is not None
+            and status != expected
+        ):
+            error = json.loads(data).get("code") if data.startswith(b"{") else "non-JSON"
+            raise RuntimeError(f"{operation}: HTTP {status}, {error}")
+        if 200 <= status < 300:
+            self.case.covered.add(operation)
+        if self.headers.get_content_type() == "text/csv":
+            return data.decode("utf-8-sig")
+        result = json.loads(data) if data else {}
+        self.csrf = result.get("csrfToken", self.csrf)
+        return result
+
+
+class Scenario:
+    def __init__(self, fixture, base):
+        self.base, self.fixture = base, fixture
+        self.routes = routes()
+        self.covered = set()
+        self.ids = {"org": fixture["org"]}
+        self.therapist, self.parent, self.device = (Actor(self) for _ in range(3))
+        self.t, self.p, self.d = self.therapist.call, self.parent.call, self.device.call
+        self.today = auth.now().astimezone(KOREA).date().isoformat()
+
+    def enroll(self, mailpit=False):
+        f, ids = self.fixture, self.ids
+        for call, email in ((self.t, f["email"]), (self.p, f["parent"])):
+            call("login", {"email": email, "password": f["password"]})
+        join = {"institutionCode": f["code"], "requestedRole": "therapist"}
+        self.p("joinInstitution", join, expected=404)
+        assert self.t("joinInstitution", join)["canManage"]
+        self.t("getInstitutionContext")
+        invite = {
+            "learnerType": "child",
+            "alias": "검증 이용자",
+            "guardianEmail": f["parent"],
+            "shareResults": True,
+        }
+        ids["invite"] = self.t("inviteFamily", invite)["invitationId"]
+        self.t("cancelFamilyInvitation")
+        row = self.t("inviteFamily", invite)
+        ids.update(id=row["learnerId"], invite=row["invitationId"])
+        self.t("listFamilyInvitations")
+        self.t("resendFamilyInvitation")
+        with auth.transaction() as db:
+            token = invitation_token(db.get(Invitation, ids["invite"]))
+        if mailpit:
+            # Confirm delivery of the current generation to the fixture's private inbox.
+            for _ in range(45):
+                url = "http://mailpit:8025/api/v1/search?" + urlencode(
+                    {"query": "to:" + f["parent"]}
+                )
+                with urlopen(url, timeout=5) as reply:
+                    messages = json.load(reply)["messages"]
+                found = False
+                for mail in messages:
+                    with urlopen(
+                        "http://mailpit:8025/api/v1/message/" + mail["ID"], timeout=5
+                    ) as reply:
+                        found |= token in json.load(reply).get("Text", "")
+                if found:
+                    break
+                time.sleep(1)
+            else:
+                raise RuntimeError("The latest invitation did not arrive at Mailpit")
+        self.device.call("previewFamilyInvitation", {"token": token})
+        self.t("acceptFamilyInvitation", {"token": token}, expected=404)
+        self.p("acceptFamilyInvitation", {"token": token})
+        self.p("getLearnerConsent")
+        choices = [
+            {"kind": k, "accepted": True}
+            for k in ("practiceStorage", "phoneObservationTransfer", "localMediaProcessing")
+        ]
+        assert (
+            self.p("setLearnerConsent", {"policyVersion": "family-v1", "choices": choices})[
+                "revision"
+            ]
+            == 1
+        )
+        pair = self.d("issueDevicePairing", {"deviceName": "합성 태블릿"})
+        assert re.fullmatch(r"[0-9]{6}", pair["code"])
+        ids["pairing"] = pair["pairingId"]
+        self.d("getDevicePairing")
+        self.p("approveDevicePairing", {"code": pair["code"], "learnerId": ids["id"]})
+        self.d("exchangeDevicePairing")
+        assert self.p("getLearnerDevice")["device"]
+        self.d("getInstitutionContext", expected=403)
+
+    def practice(self, target, check_channels=False):
+        ids = self.ids
+        session = self.d("createPracticeSession", target)
+        ids["sessionId"] = session["id"]
+        signals = {
+            "modelVersion": "olkavs-g2pk2-epoch7-v1",
+            "practiceDurationMs": 1400,
+            "utteranceDurationMs": 700,
+            "observations": [],
+        }
+        if check_channels:
+            signals.update(
+                qualitySignals={"captureVersion": "local-quality-v1", "flags": ["audio_clipped"]},
+                channelObservations={
+                    "sound": {"modelVersion": "fixture-sound-v1", "observations": []}
+                },
+            )
+        ids["jobId"] = self.d("createAnalysisJob", signals)["jobId"]
+        for _ in range(55):
+            job = self.d("getAnalysisJob")
+            if job["status"] not in ("queued", "processing"):
+                break
+            time.sleep(1)
+        assert job["status"] == "succeeded", job["status"]
+        if "assessmentId" in target:
+            assert "assessment" not in job
+            assert job["analysisSummary"]["feedbackCards"][0]["message"] == "응답을 기록했어요."
+        if check_channels:
+            data = job["assessment"]
+            assert data["decision"] == "difficult_to_assess" and data["qualityFlags"] == [
+                "audio_clipped"
+            ]
+            assert (
+                data["lipDecision"] is None
+                and data["soundDecision"]["decision"] == "difficult_to_assess"
+            )
+        self.d("getPracticeSession")
+        self.d("completePracticeSession", headers={"If-Match": self.device.headers["ETag"]})
+        return session["id"], job["attemptId"]
+
+    def learning(self):
+        ids = self.ids
+        self.t("listInstitutionLearners")
+        current = self.t("getLearner")
+        self.t(
+            "updateLearningPlan",
+            {"revision": current["revision"], "establishedPhones": [8], "nextGoal": "나무 연습"},
+        )
+        self.t("getLearningPlanHistory")
+        ids["assessment"] = self.t("assignAssessment", {"kind": "initial"})["id"]
+        self.t("cancelAssessment")
+        task = self.t("assignAssessment", {"kind": "initial"})
+        ids["assessment"] = task["id"]
+        self.d("listLearnerAssessments")
+        completed = [
+            self.practice({"catalogKey": key, "assessmentId": task["id"]})[0]
+            for key in task["catalogKeys"]
+        ]
+        self.d("completeAssessment", {"sessionIds": completed})
+        task = self.t(
+            "createAssignment",
+            {
+                "contentIds": [CONTENT_ID],
+                "targetPhones": [8],
+                "unit": "word",
+                "dueDate": self.today,
+                "repetitionsPerDay": 10,
+                "instruction": "나무",
+            },
+        )
+        ids["assignment"] = task["assignmentId"]
+        self.t("updateAssignment", {"revision": task["revision"], "instruction": "나무 연습"})
+        self.d("getLearnerToday")
+        self.d("listLearnerAssignments")
+
+    def rewards(self):
+        ids = self.ids
+        self.p("getGiftBudget")
+        self.p("setGiftBudget", {"currency": "KRW", "maxAmount": 100, "defaultStickers": 10})
+        gifts = self.d("getGiftOptions")["items"]
+        assert any(g["giftId"] == self.fixture["gift"] for g in gifts) and all(
+            "price" not in g for g in gifts
+        )
+        choice = {"giftId": self.fixture["gift"]}
+        ids["giftRequest"] = self.d("requestGift", choice)["requestId"]
+        self.p("decideGift", {"decision": "decline"})
+        ids["giftRequest"] = self.d("requestGift", choice)["requestId"]
+        self.p("decideGift", {"decision": "approve"})
+        self.p("listGiftRequests")
+        self.p("recordGiftPurchase", {"confirmation": True}, expected=409)
+        for i in range(10):
+            sid, attempt = self.practice(
+                {
+                    "contentId": CONTENT_ID,
+                    "contentRevision": self.fixture["content_revision"],
+                    "assignmentId": ids["assignment"],
+                },
+                check_channels=i == 0,
+            )
+            body = {"sessionId": sid, "occurrenceId": f"day-{i}"}
+            award = self.d("completeAssignment", body)
+            assert self.d("completeAssignment", body) == award
+            if i == 0:
+                ids["attempt"] = attempt
+        assert self.d("getStickerBoard")["status"] == "purchase_pending"
+        assert self.d("getStickers")["earned"] == 10
+        self.p("recordGiftPurchase", {"confirmation": True})
+
+    def feedback(self):
+        ids = self.ids
+        self.p("listLearnerResults")
+        result = self.t("getLearnerResult")
+        generate = {"assessmentRevision": result["assessment"]["contentRevision"]}
+        fallback = self.t("createExplanation", generate)
+        assert fallback["status"] == "fixed_fallback"
+        # Attach two synthetic evidence sentences solely to a different QA-owned attempt,
+        # so return/regenerate/approve can be exercised even with an empty released corpus.
+        attempts = self.t("listLearnerResults")["items"]
+        ids["attempt"] = next(a["attemptId"] for a in attempts if a["attemptId"] != ids["attempt"])
+        with auth.transaction() as db:
+            job = db.scalar(select(AnalysisJob).where(AnalysisJob.attempt_id == ids["attempt"]))
+            base = job.result["assessment"]
+            job.result = {
+                **job.result,
+                "assessment": {
+                    **base,
+                    "decisionReason": "comparison_available",
+                    "evidence": [{"chunk_id": "qa-only", "text": "합성 검증 근거"}],
+                    "segments": [
+                        {"segmentId": sid, "message": "합성 검증 문장", "evidenceIds": ["qa-only"]}
+                        for sid in ("a", "b")
+                    ],
+                },
+            }
+            generate = {"assessmentRevision": base["contentRevision"]}
+        draft = self.t("createExplanation", generate)
+        ids["explanation"] = draft["explanationId"]
+        self.t("getExplanation")
+        returned = self.t(
+            "reviewExplanation",
+            {"revision": draft["revision"], "decision": "return", "sentenceIds": ["a"]},
+        )
+        revised = self.t(
+            "regenerateExplanation", {"revision": returned["revision"], "failedSentenceIds": ["a"]}
+        )
+        assert [x["id"] for x in revised["sentences"]] == ["b"]
+        fb = self.t(
+            "createLearnerFeedback",
+            {"attemptId": ids["attempt"], "explanationId": ids["explanation"], "body": "연습 안내"},
+        )
+        ids["feedback"] = fb["feedbackId"]
+        fb = self.t("editLearnerFeedback", {"revision": fb["revision"], "body": "오늘의 연습 안내"})
+        self.t("publishLearnerFeedback", {"revision": fb["revision"]}, expected=409)
+        self.t(
+            "reviewExplanation",
+            {"revision": revised["revision"], "decision": "approve", "sentenceIds": ["b"]},
+        )
+        self.t("publishLearnerFeedback", {"revision": fb["revision"]})
+        assert self.p("listLearnerFeedback")["items"][0]["status"] == "published"
+        self.p("replyToFeedback", {"body": "확인했어요"})
+        prefs = self.p("getNotificationPreferences")
+        self.p("setNotificationPreferences", prefs)
+        ids["notification"] = self.p("listNotifications")["items"][0]["notificationId"]
+        self.p("readNotification", {"read": True})
+
+    def reporting(self):
+        ids = self.ids
+        month = self.today[:7]
+        period = {"from": self.today, "to": self.today}
+        self.t("getInstitutionDashboard")
+        self.p("getInstitutionStatistics", query=period, expected=404)
+        assert self.t("getInstitutionStatistics", query=period)["completedOccurrences"] == 10
+        assert self.p("getLearnerStatistics", query=period)["initialAssessments"] == 1
+        self.t("monthlyInstitutionReport", query={"month": month})
+        ids["export"] = self.t("createReportExport", {"month": month, "format": "csv"})["exportId"]
+        self.t("getReportExport")
+        report = self.t("downloadReportExport")
+        assert "이용자 1" in report and "검증 이용자" not in report
+        sub = self.t("getInstitutionSubscription")
+        self.t("requestSubscriptionChange", {"revision": sub["revision"], "requestedPlan": "pilot"})
+        self.p("revokeLearnerDevice")
+        self.d("getLearnerToday", expected=401)
+        rev = self.t("getLearner")["revision"]
+        self.t("setLearnerLifecycle", {"revision": rev, "status": "archived"})
+        deletion = {"scope": "all", "confirmation": True}
+        assert self.p("requestFamilyDeletion", deletion)["status"] == "pending_review"
+        assert self.t("requestInstitutionDeletion", deletion)["status"] == "pending_review"
+
+
+def main():
+    engine = get_engine()
+    profile = os.environ.get("INSTITUTION_SMOKE_PROFILE")
+    ci = profile == "ci" and engine.url.database == "malbom_regression"
+    dev = (
+        profile == "dev"
+        and engine.url.database == "malbom"
+        and os.getenv("DEV_TEST_NOTICES") == "true"
+    )
+    if engine.url.host != "db" or not (ci or dev):
+        raise SystemExit("Requires disposable regression stack or explicitly marked dev deployment")
+    with institution() as fixture:
+        scenario = Scenario(fixture, "http://nginx")
+        scenario.enroll(mailpit=ci)
+        scenario.learning()
+        scenario.rewards()
+        scenario.feedback()
+        scenario.reporting()
+    print(
+        json.dumps({"operations": sorted(scenario.covered), "cleanedUp": True, "profile": profile})
+    )
+
+
+if __name__ == "__main__":
+    main()

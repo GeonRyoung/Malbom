@@ -126,6 +126,12 @@ jobs:
         working-directory: ${{ env.DEPLOY_DIR }}
         run: bash deploy.sh
 
+      - name: dev 기관 및 가족 API 실제 HTTP 검증
+        if: github.ref_name == 'dev'
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: |
+          docker compose -p "$PROJECT" exec -T -e INSTITUTION_SMOKE_PROFILE=dev api python - < "$GITHUB_WORKSPACE/scripts/check_institution_http.py"
+
       - name: 개발 아바타 연결 및 음성 응답 검증
         if: github.ref_name == 'dev'
         working-directory: ${{ env.DEPLOY_DIR }}

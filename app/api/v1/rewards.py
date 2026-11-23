@@ -105,7 +105,10 @@ def options(id: ResourceId, request: Request, db: DB, category: str | None = Non
     budget = db.get(GiftBudget, id)
     if not budget:
         return {"items": []}
-    stmt = select(GiftOption).where(GiftOption.price <= budget.max_amount)
+    stmt = select(GiftOption).where(
+        GiftOption.price <= budget.max_amount,
+        GiftOption.institution_id.is_(None) | (GiftOption.institution_id == learner.institution_id),
+    )
     if category:
         stmt = stmt.where(GiftOption.category == category)
     return {
@@ -153,7 +156,12 @@ def request_gift(id: ResourceId, body: GiftSelection, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, {"device"}, lock=True)
     gift = db.get(GiftOption, body.gift_id)
     budget = db.get(GiftBudget, id)
-    if not gift or not budget or gift.price > budget.max_amount:
+    if (
+        not gift
+        or gift.institution_id not in (None, learner.institution_id)
+        or not budget
+        or gift.price > budget.max_amount
+    ):
         raise not_found()
     waiting = db.scalar(
         select(GiftRequest).where(

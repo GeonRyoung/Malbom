@@ -48,7 +48,9 @@ def aggregate(db, learners, first, last):
     lo, hi = period(first, last)
     records = list(learners)
     ids = [learner.id for learner in records]
-    owners = {learner.practice_user_id: learner.id for learner in records if learner.practice_user_id}
+    owners = {
+        learner.practice_user_id: learner.id for learner in records if learner.practice_user_id
+    }
     rows = db.execute(
         select(PracticeSession.user_id, PracticeAttempt.recorded_at, AnalysisJob.result)
         .join(PracticeAttempt, PracticeAttempt.session_id == PracticeSession.id)
@@ -128,8 +130,10 @@ def aggregate(db, learners, first, last):
         "finalAssessments": len(
             {e.learner_id for e in assessments if e.data.get("kind") == "final"}
         ),
-        **{key + "Accuracy": counter["match"] / counter.total() if counter else None
-           for key, counter in counts.items()},
+        **{
+            key + "Accuracy": counter["match"] / counter.total() if counter else None
+            for key, counter in counts.items()
+        },
         "scoredPhones": {key: counter.total() for key, counter in counts.items()},
     }
 

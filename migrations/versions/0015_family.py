@@ -17,6 +17,9 @@ def upgrade():
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("category", sa.String(length=40), nullable=False),
         sa.Column("price", sa.Integer(), nullable=False),
+        sa.Column(
+            "institution_id", sa.String(length=36), sa.ForeignKey("institutions.id"), nullable=True
+        ),
         sa.Column("merchant", sa.String(length=100), nullable=True),
         sa.PrimaryKeyConstraint("id"),
     )

@@ -6,6 +6,7 @@ x-api: &api
     context: ../..
   environment:
     DATABASE_URL: postgresql+psycopg://malbom:regression-only@db:5432/malbom_regression
+    ANALYSIS_SERVICE_KEY: regression-only-analysis-key-at-least-32-characters
     CSRF_SECRET_KEY: local-regression-only-secret-at-least-32-characters
     ALLOWED_ORIGINS: http://localhost:5173
     COOKIE_SECURE: "false"
@@ -62,6 +63,22 @@ services:
         condition: service_completed_successfully
       mailpit:
         condition: service_started
+  ai:
+    profiles: [analysis]
+    <<: *api
+    command: [uvicorn, app.analysis.ai:app, --host, 0.0.0.0, --port, "8101", --no-access-log]
+  rag:
+    profiles: [analysis]
+    <<: *api
+    command: [uvicorn, app.analysis.rag:app, --host, 0.0.0.0, --port, "8102", --no-access-log]
+  analysis-worker:
+    profiles: [analysis]
+    <<: *api
+    command: [python, -m, app.analysis_worker]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      ai: {condition: service_started}
+      rag: {condition: service_started}
   nginx:
     image: nginx:1.28
     ports: ["127.0.0.1:18081:80"]

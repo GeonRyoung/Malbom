@@ -277,7 +277,7 @@ def create_session(request: Request, body: PracticeTarget):
             permitted = (
                 task.config["contentIds"]
                 if body.assignment_id
-                else [catalog_id(k) for k in task.config["catalogKeys"]]
+                else [catalog_id("word/" + k) for k in task.config["catalogKeys"]]
             )
             if task.status != "assigned" or snapshot.content_id not in permitted:
                 raise ProblemError(409, "TASK_TARGET_INVALID", "배정된 연습 대상을 확인하세요.")
