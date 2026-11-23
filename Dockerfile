@@ -23,6 +23,7 @@ COPY --from=builder /app/nltk_data /app/nltk_data
 COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
+COPY scripts/provision_institution.py scripts/provision_gift.py ./scripts/
 COPY avatar/server/data/words.json ./avatar/server/data/words.json
 
 ENV PATH="/app/.venv/bin:$PATH" \
