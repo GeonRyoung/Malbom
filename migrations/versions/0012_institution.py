@@ -28,7 +28,7 @@ def upgrade():
         sa.Column("practice_user_id", sa.String(length=36), nullable=True),
         sa.Column("alias", sa.String(length=60), nullable=False),
         sa.Column("kind", sa.String(length=12), nullable=False),
-        sa.Column("status", sa.String(length=12), nullable=False),
+        sa.Column("status", sa.String(length=24), nullable=False),
         sa.Column("share_results", sa.Boolean(), nullable=False),
         sa.Column("plan", sa.JSON(), nullable=False),
         sa.Column("revision", sa.Integer(), nullable=False),

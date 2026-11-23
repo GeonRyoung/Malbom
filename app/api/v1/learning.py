@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 from typing import Literal
 from zoneinfo import ZoneInfo
@@ -89,9 +90,9 @@ def learners(
         stmt = stmt.where(Learner.status == status)
     return {
         "items": [
-            learner_summary(l)
-            for l in db.scalars(stmt.order_by(Learner.id))
-            if not stage or l.plan.get("stage") == stage
+            learner_summary(learner)
+            for learner in db.scalars(stmt.order_by(Learner.id))
+            if not stage or learner.plan.get("stage") == stage
         ]
     }
 
@@ -164,6 +165,8 @@ def assign_assessment(db, learner, kind):
 @router.post("/learners/{id}/assessments", operation_id="assignAssessment", status_code=201)
 def create_assessment(id: ResourceId, body: AssessmentInput, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, STAFF, lock=True)
+    if body.kind == "initial":
+        learner.plan = {**learner.plan, "initialAssessment": True}
     return view(assign_assessment(db, learner, body.kind))
 
 
@@ -198,12 +201,14 @@ def assessments(
 
 @router.post("/assessments/{assessment}/cancel", operation_id="cancelAssessment")
 def cancel_assessment(assessment: ResourceId, request: Request, db: DB):
-    row, _ = get_task(
+    row, learner = get_task(
         db, assessment, request.state.auth_user_id, STAFF, kind="assessment", lock=True
     )
     if row.status == "completed":
         raise conflict("ASSESSMENT_COMPLETE", "완료된 평가입니다.")
     row.status = "canceled"
+    if row.config["assessmentKind"] == "initial":
+        learner.plan = {**learner.plan, "initialAssessment": False}
     return view(row)
 
 
@@ -223,6 +228,14 @@ def finish_assessment(assessment: ResourceId, body: AssessmentDone, request: Req
         catalog_id(k) for k in row.config["catalogKeys"]
     }:
         raise conflict("ASSESSMENT_INCOMPLETE", "평가에 연결된 8개 문항을 모두 완료하세요.")
+    if row.status != "completed":
+        write_event(
+            db,
+            learner.id,
+            "assessment_completed",
+            {"kind": row.config["assessmentKind"]},
+            source=row.id,
+        )
     row.status = "completed"
     learner.plan = {**learner.plan, "initialAssessment": False}
     return view(row)
@@ -344,11 +357,18 @@ def complete(assignment: ResourceId, body: Completion, request: Request, db: DB)
             return {"completionId": e.id, "rewardEntryId": e.id, "stickerDelta": 1}
         if e.data.get("occurrenceId") == body.occurrence_id:
             raise conflict("OCCURRENCE_USED", "이미 완료한 회차입니다.")
+    completed = Counter(
+        session.content_id
+        for session in sessions_for(db, row)
+        if auth.utc(session.created_at).astimezone(KOREA).date().isoformat() == day
+    )
+    full_sets = min(completed[cid] for cid in row.config["contentIds"])
+    paid = sum(e.data["day"] == day for e in all_credits)
     if (
         s.status != "completed"
         or row.status != "assigned"
         or day > row.config["dueDate"]
-        or sum(e.data["day"] == day for e in all_credits) >= row.config["repetitionsPerDay"]
+        or paid >= min(full_sets, row.config["repetitionsPerDay"])
     ):
         raise conflict("ASSIGNMENT_NOT_DUE", "지급 가능한 완료 회차를 확인하세요.")
     e = write_event(
@@ -364,4 +384,7 @@ def complete(assignment: ResourceId, body: Completion, request: Request, db: DB)
         },
         source=s.id,
     )
+    from app.api.v1.rewards import advance_board
+
+    advance_board(db, learner)
     return {"completionId": e.id, "rewardEntryId": e.id, "stickerDelta": 1}

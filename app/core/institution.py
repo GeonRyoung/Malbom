@@ -97,7 +97,7 @@ def context(db, user_id):
             }
             for m, n in memberships
         ],
-        "familyLearners": [learner_summary(l) for l in learners],
+        "familyLearners": [learner_summary(learner) for learner in learners],
     }
 
 

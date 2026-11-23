@@ -6,6 +6,7 @@ from app.db import (  # noqa: F401
     auth,
     content,
     device,
+    family,
     institution,
     learning,
     practice,

@@ -30,7 +30,18 @@ class QualitySignals(RequestModel):
     )
 
 
+class ChannelObservation(RequestModel):
+    model_version: str = Field(min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9_.-]+$")
+    observations: list[Observation] = Field(max_length=1024)
+
+
+class ChannelInputs(RequestModel):
+    lip: ChannelObservation | None = None
+    sound: ChannelObservation | None = None
+
+
 class AnalysisInput(RequestModel):
+    channel_observations: ChannelInputs | None = None
     quality_signals: QualitySignals | None = None
     model_version: Literal["olkavs-g2pk2-epoch7-v1"]
     practice_duration_ms: int = Field(ge=1000, le=20000)
@@ -41,11 +52,19 @@ class AnalysisInput(RequestModel):
     def check_timeline(self):
         if self.utterance_duration_ms > self.practice_duration_ms:
             raise ValueError("발화 시간을 확인해 주세요.")
-        previous = 0
-        for item in self.observations:
-            if not previous <= item.start_ms < item.end_ms <= self.utterance_duration_ms:
-                raise ValueError("음소 구간의 범위와 순서를 확인해 주세요.")
-            previous = item.end_ms
+        streams = [self.observations]
+        if self.channel_observations:
+            streams.extend(
+                c.observations
+                for c in (self.channel_observations.lip, self.channel_observations.sound)
+                if c
+            )
+        for stream in streams:
+            previous = 0
+            for item in stream:
+                if not previous <= item.start_ms < item.end_ms <= self.utterance_duration_ms:
+                    raise ValueError("음소 구간의 범위와 순서를 확인해 주세요.")
+                previous = item.end_ms
         return self
 
 
@@ -103,7 +122,12 @@ def output(row):
 @router.get(BASE + "/{jobId}", operation_id="getAnalysisJob", openapi_extra=MEMBER)
 def get_job(request: Request, sessionId: ResourceId, jobId: ResourceId):
     with transaction() as db:
-        return output(get_owned_job(db, request, sessionId, jobId))
+        from app.db.learning import assessment_session
+
+        value = output(get_owned_job(db, request, sessionId, jobId))
+        if assessment_session(db, sessionId):
+            value.pop("assessment", None)
+        return value
 
 
 @router.post(BASE + "/{jobId}/cancel", operation_id="cancelAnalysisJob", openapi_extra=MEMBER)

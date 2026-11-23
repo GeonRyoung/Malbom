@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.auth import now
@@ -75,3 +75,14 @@ class Explanation(Base):
     generation_count: Mapped[int] = mapped_column(default=0)
     revision: Mapped[int] = mapped_column(default=1)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+def assessment_session(db, session_id):
+    return (
+        db.scalar(
+            select(LearningTask.id)
+            .join(TaskSession)
+            .where(TaskSession.session_id == session_id, LearningTask.kind == "assessment")
+        )
+        is not None
+    )
