@@ -141,7 +141,7 @@ class ContractRoute(APIRoute):
             from app.core.auth import prepare_request, refresh_idle
 
             audience = (self.openapi_extra or {}).get("x-audience", "public")
-            await run_in_threadpool(prepare_request, request, audience)
+            await run_in_threadpool(prepare_request, request, audience, self.operation_id)
             response = await handler(request)
             await run_in_threadpool(refresh_idle, request, response)
             return response

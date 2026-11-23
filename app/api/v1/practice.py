@@ -51,16 +51,21 @@ class ContentSnapshot(OutputModel):
     guide_steps: list[GuideStep] = Field(min_length=1, max_length=20)
 
 
-class PracticeSessionCreateRequest(RequestModel):
+class TaskContext(RequestModel):
+    assignment_id: ResourceId | None = None
+    assessment_id: ResourceId | None = None
+
+
+class PracticeSessionCreateRequest(TaskContext):
     content_id: ResourceId
     content_revision: int = Field(ge=1)
 
 
-class CatalogPracticeRequest(RequestModel):
+class CatalogPracticeRequest(TaskContext):
     catalog_key: str = Field(min_length=1, max_length=80)
 
 
-class SentencePracticeRequest(RequestModel):
+class SentencePracticeRequest(TaskContext):
     custom_text: str = Field(min_length=1, max_length=80)
 
     @field_validator("custom_text")
@@ -242,14 +247,40 @@ def etag(value):
 )
 def create_session(request: Request, body: PracticeTarget):
     with transaction() as db:
-        user, time, fingerprint, replay = begin_write(db, request, body.model_dump(by_alias=True))
+        user, time, fingerprint, replay = begin_write(
+            db, request, body.model_dump(by_alias=True, exclude_none=True)
+        )
         if replay is not None:
             return replay
-        if user_output(user).policy_consent_required:
+        from app.api.v1.learning import get_task
+        from app.db.institution import Learner
+        from app.db.learning import TaskSession
+
+        child = db.scalar(select(Learner).where(Learner.practice_user_id == user.id))
+        if child is None and user_output(user).policy_consent_required:
             raise ProblemError(
                 403, "POLICY_CONSENT_REQUIRED", "현재 정책에 대한 동의가 필요합니다."
             )
         snapshot = practice_snapshot(db, user.id, body)
+        task = None
+        if body.assignment_id or body.assessment_id:
+            if not child or (body.assignment_id and body.assessment_id):
+                raise not_found()
+            task, _ = get_task(
+                db,
+                body.assignment_id or body.assessment_id,
+                user.id,
+                {"device"},
+                kind="assignment" if body.assignment_id else "assessment",
+                lock=True,
+            )
+            permitted = (
+                task.config["contentIds"]
+                if body.assignment_id
+                else [catalog_id("word/" + k) for k in task.config["catalogKeys"]]
+            )
+            if task.status != "assigned" or snapshot.content_id not in permitted:
+                raise ProblemError(409, "TASK_TARGET_INVALID", "배정된 연습 대상을 확인하세요.")
         time = database_now(db)
         db.execute(
             update(PracticeSession)
@@ -278,6 +309,8 @@ def create_session(request: Request, body: PracticeTarget):
         )
         db.add(row)
         db.flush()
+        if task:
+            db.add(TaskSession(session_id=row.id, task_id=task.id))
         value = session_output(row, time)
         return save_result(
             db,

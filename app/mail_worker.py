@@ -14,7 +14,9 @@ from sqlalchemy import and_, delete, or_, select, update
 
 from app.core import auth, signup
 from app.core.errors import ProblemError
+from app.core.institution import invitation_token
 from app.db.auth import AuthSession, User
+from app.db.institution import Invitation
 from app.db.registration import ActionToken, MailJob, PolicyConsent, SignupAddress
 
 MAX_ATTEMPTS = 5
@@ -154,6 +156,10 @@ def send_action(recipient: str, token: str, purpose: str) -> None:
             "아래 링크에서 비밀번호를 재설정해 주세요. 링크는 15분 동안 유효합니다.\n\n"
             f"{link}\n\n요청하지 않았다면 무시해 주세요."
         )
+    deliver_message(message, settings)
+
+
+def deliver_message(message, settings):
     context = ssl.create_default_context()
     smtp_class = smtplib.SMTP_SSL if settings.smtp_security == "tls" else smtplib.SMTP
     options = {"context": context} if settings.smtp_security == "tls" else {}
@@ -178,11 +184,47 @@ def finish_delivery(delivery: Delivery, succeeded: bool) -> None:
         job.lease_until = None
 
 
+def deliver_family_invitation():
+    # Lock while sending (SMTP timeout 10s). A retry after a worker crash sends the
+    # same single-use token. A concurrent resend/cancel cannot reactivate it.
+    with auth.transaction() as db:
+        row = db.scalar(
+            select(Invitation)
+            .where(
+                Invitation.status == "pending",
+                Invitation.mail_state.in_(("pending", "retry")),
+                Invitation.next_delivery <= auth.now(),
+                Invitation.expires_at > auth.now(),
+            )
+            .order_by(Invitation.next_delivery)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
+        if row is None:
+            return False
+        settings = signup.mail_settings()
+        message = EmailMessage()
+        message["From"] = settings.smtp_from
+        message["To"] = row.email
+        message["Subject"] = "말봄 가족 계정 연결 초대"
+        link = f"{settings.mail_web_origin}/family-invitations/accept#token={invitation_token(row)}"
+        message.set_content(f"보호자 계정에 로그인한 뒤 초대를 수락해 주세요.\n{link}")
+        row.deliveries += 1
+        try:
+            deliver_message(message, settings)
+        except (OSError, smtplib.SMTPException):
+            row.mail_state = "failed" if row.deliveries >= MAX_ATTEMPTS else "retry"
+            row.next_delivery = auth.now() + timedelta(seconds=30 * 2**row.deliveries)
+        else:
+            row.mail_state = "sent"
+        return True
+
+
 def run_once(sender=None) -> bool:
     signup.mail_settings()
     claim = claim_job()
     if claim is None:
-        return False
+        return deliver_family_invitation()
     delivery = prepare_delivery(claim)
     if delivery is None:
         return True
