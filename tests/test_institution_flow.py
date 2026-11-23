@@ -7,17 +7,36 @@ from io import BytesIO
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from jsonschema import Draft202012Validator
 
 from app import analysis_worker
 from app.core import auth
 from app.db.engine import get_engine
-from app.db.seed import seed_development
+from app.db.seed import CONTENT_ID, SECOND_CONTENT_ID, seed_development
 from app.main import create_app
 from scripts import check_institution_http as smoke
 from tests.test_auth import auth_env, password_hash  # noqa: F401
 
 
 def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
+    root = Path(__file__).resolve().parents[1]
+    spec = json.loads((root / "contracts/openapi.draft.json").read_text("utf8"))
+    catalog = json.loads((root / "contracts/api-catalog.json").read_text("utf8"))
+    institution_ops = {x["operationId"] for x in catalog["operations"] if x.get("issue") == 56}
+    call = smoke.Actor.call
+    records = {x["operationId"]: x for x in catalog["operations"]}
+
+    def checked(actor, operation, *args, **kwargs):
+        value = call(actor, operation, *args, **kwargs)
+        if operation in institution_ops and 200 <= actor.status < 300 and actor.status != 204:
+            entry = records[operation]
+            op = spec["paths"][entry["path"]][entry["method"].lower()]
+            response = op["responses"][str(actor.status)]
+            schema = response["content"][actor.headers.get_content_type()]["schema"]
+            Draft202012Validator({**schema, "components": spec["components"]}).validate(value)
+        return value
+
+    monkeypatch.setattr(smoke.Actor, "call", checked)
     seed_development(get_engine())
     # Rate enforcement has its own tests. CI and deployed HTTP checks use real limits.
     monkeypatch.setattr(auth, "rate_limit", lambda *args: None)
@@ -55,6 +74,31 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
             scenario = smoke.Scenario(fixture, "http://testserver")
             scenario.enroll()
             scenario.learning()
+            assigned = scenario.ids["assignment"]
+            multi = scenario.t(
+                "createAssignment",
+                {
+                    "contentIds": [CONTENT_ID, SECOND_CONTENT_ID],
+                    "targetPhones": [8],
+                    "unit": "word",
+                    "dueDate": scenario.today,
+                    "repetitionsPerDay": 1,
+                    "instruction": "두 문항",
+                },
+            )
+            scenario.ids["assignment"] = multi["assignmentId"]
+            sid, _ = scenario.practice(
+                {
+                    "contentId": CONTENT_ID,
+                    "contentRevision": 1,
+                    "assignmentId": multi["assignmentId"],
+                }
+            )
+            scenario.d(
+                "completeAssignment", {"sessionId": sid, "occurrenceId": "partial"}, expected=409
+            )
+            assert scenario.d("getStickers")["earned"] == 0
+            scenario.ids["assignment"] = assigned
             scenario.rewards()
             scenario.feedback()
             scenario.reporting()

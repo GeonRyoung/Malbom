@@ -8,6 +8,7 @@ from app.db import (  # noqa: F401
     device,
     family,
     institution,
+    institution_receipt,
     learning,
     practice,
     registration,

@@ -14,6 +14,7 @@ from app.api.v1.learning import KOREA, READ, revision_check, write_event
 from app.core import auth
 from app.core.errors import ProblemError
 from app.core.institution import conflict, learner_access, learner_summary, require_membership
+from app.core.institution_receipts import Creation
 from app.core.practice import not_found
 from app.core.requests import RequestModel, ResourceId
 from app.db.analysis import AnalysisJob
@@ -71,9 +72,9 @@ def aggregate(db, learners, first, last):
             for phone in channel.get("phones", []):
                 if phone.get("targetPhoneId") and phone["decision"] != "difficult_to_assess":
                     counts[key][phone["decision"]] += 1
-        if assessment.get("decisionReason") == "comparison_available":
+        if assessment.get("decisionReason") != "input_quality":
             for segment in assessment.get("segments", []):
-                if segment.get("targetPhoneId"):
+                if segment.get("targetPhoneId") and (segment.get("confidence") or 0) >= 0.5:
                     counts["combined"][segment["operation"]] += 1
         days[str(auth.utc(stamp).astimezone(KOREA).date())] += 1
         active.add(owners[uid])
@@ -203,6 +204,9 @@ class Export(RequestModel):
 )
 def create_export(org: ResourceId, body: Export, request: Request, db: DB):
     require_membership(db, org, request.state.auth_user_id, manage=True)
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
     month_range(body.month)
     row = ReportExport(
         institution_id=org,
@@ -212,7 +216,7 @@ def create_export(org: ResourceId, body: Export, request: Request, db: DB):
     )
     db.add(row)
     db.flush()
-    return {"exportId": row.id, "status": "ready"}
+    return creation.save({"exportId": row.id, "status": "ready"})
 
 
 def export_for(db, id, uid):

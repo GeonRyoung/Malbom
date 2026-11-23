@@ -142,6 +142,7 @@ class Actor:
         ):
             error = json.loads(data).get("code") if data.startswith(b"{") else "non-JSON"
             raise RuntimeError(f"{operation}: HTTP {status}, {error}")
+        self.status = status
         if 200 <= status < 300:
             self.case.covered.add(operation)
         if self.headers.get_content_type() == "text/csv":
@@ -177,7 +178,10 @@ class Scenario:
         }
         ids["invite"] = self.t("inviteFamily", invite)["invitationId"]
         self.t("cancelFamilyInvitation")
-        row = self.t("inviteFamily", invite)
+        key = {"Idempotency-Key": identifier()}
+        row = self.t("inviteFamily", invite, headers=key)
+        assert self.t("inviteFamily", invite, headers=key)["invitationId"] == row["invitationId"]
+        self.t("inviteFamily", {**invite, "alias": "별도 요청"}, headers=key, expected=409)
         ids.update(id=row["learnerId"], invite=row["invitationId"])
         self.t("listFamilyInvitations")
         self.t("resendFamilyInvitation")
@@ -352,9 +356,23 @@ class Scenario:
                 "assessment": {
                     **base,
                     "decisionReason": "comparison_available",
-                    "evidence": [{"chunk_id": "qa-only", "text": "합성 검증 근거"}],
+                    "evidence": [
+                        {
+                            "chunk_id": "qa-only",
+                            "source_id": "qa-only",
+                            "display_policy": "paraphrase_only",
+                            "text": "합성 검증 근거",
+                        }
+                    ],
                     "segments": [
-                        {"segmentId": sid, "message": "합성 검증 문장", "evidenceIds": ["qa-only"]}
+                        {
+                            "segmentId": sid,
+                            "message": "합성 검증 문장",
+                            "operation": "substitution",
+                            "targetPhoneId": 3,
+                            "observedPhoneId": 8,
+                            "evidenceIds": ["qa-only"],
+                        }
                         for sid in ("a", "b")
                     ],
                 },
@@ -370,7 +388,9 @@ class Scenario:
         revised = self.t(
             "regenerateExplanation", {"revision": returned["revision"], "failedSentenceIds": ["a"]}
         )
-        assert [x["id"] for x in revised["sentences"]] == ["b"]
+        texts = {x["id"]: x["text"] for x in revised["sentences"]}
+        original = {x["id"]: x["text"] for x in draft["sentences"]}
+        assert texts["a"] != original["a"] and texts["b"] == original["b"]
         fb = self.t(
             "createLearnerFeedback",
             {"attemptId": ids["attempt"], "explanationId": ids["explanation"], "body": "연습 안내"},
@@ -380,7 +400,7 @@ class Scenario:
         self.t("publishLearnerFeedback", {"revision": fb["revision"]}, expected=409)
         self.t(
             "reviewExplanation",
-            {"revision": revised["revision"], "decision": "approve", "sentenceIds": ["b"]},
+            {"revision": revised["revision"], "decision": "approve", "sentenceIds": ["a", "b"]},
         )
         self.t("publishLearnerFeedback", {"revision": fb["revision"]})
         assert self.p("listLearnerFeedback")["items"][0]["status"] == "published"
@@ -432,8 +452,25 @@ def main():
         scenario.rewards()
         scenario.feedback()
         scenario.reporting()
+        expected = {
+            op["operationId"]
+            for methods in create_app().openapi()["paths"].values()
+            for op in methods.values()
+            if op.get("x-institution-api")
+        }
+        if len(expected) != 65 or expected - scenario.covered:
+            raise RuntimeError(
+                "Incomplete institution API coverage: " + str(sorted(expected - scenario.covered))
+            )
     print(
-        json.dumps({"operations": sorted(scenario.covered), "cleanedUp": True, "profile": profile})
+        json.dumps(
+            {
+                "operations": sorted(scenario.covered),
+                "institutionOperations": len(expected),
+                "cleanedUp": True,
+                "profile": profile,
+            }
+        )
     )
 
 

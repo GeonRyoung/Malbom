@@ -22,6 +22,7 @@ from app.core.institution import (
     require_membership,
     secret_digest,
 )
+from app.core.institution_receipts import Creation
 from app.core.practice import not_found
 from app.core.requests import ContractRoute, RequestModel, ResourceId
 from app.core.schemas import EmailAddress
@@ -39,7 +40,11 @@ from app.db.institution import (
 
 class MemberRoute(ContractRoute):
     def __init__(self, *args, **kwargs):
-        kwargs["openapi_extra"] = {"x-audience": "member", **(kwargs.get("openapi_extra") or {})}
+        kwargs["openapi_extra"] = {
+            "x-audience": "member",
+            "x-institution-api": True,
+            **(kwargs.get("openapi_extra") or {}),
+        }
         super().__init__(*args, **kwargs)
 
 
@@ -125,10 +130,14 @@ def renew(row):
 def invite_family(org: ResourceId, body: Invite, request: Request, db: DB):
     uid = request.state.auth_user_id
     require_membership(db, org, uid)
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
     learner = Learner(
         institution_id=org,
         therapist_id=uid,
         kind=body.learner_type,
+        status="invited",
         alias=body.alias,
         share_results=body.share_results,
         plan={"stage": "establishment", "initialAssessment": body.start_assessment},
@@ -148,7 +157,7 @@ def invite_family(org: ResourceId, body: Invite, request: Request, db: DB):
     )
     renew(invite)
     db.add(invite)
-    return invitation_info(invite)
+    return creation.save(invitation_info(invite))
 
 
 @router.get("/institutions/{org}/invitations", operation_id="listFamilyInvitations")
@@ -186,6 +195,7 @@ def cancel(invite: ResourceId, request: Request, db: DB):
     row = pending_invitation(db, Invitation.id, invite)
     learner_access(db, row.learner_id, request.state.auth_user_id, {"therapist"})
     row.status = "canceled"
+    db.get(Learner, row.learner_id).status = "archived"
     return Response(status_code=204)
 
 
@@ -220,6 +230,9 @@ def accept(body: InviteToken, request: Request, db: DB):
     if db.scalar(select(Learner.id).where(Learner.guardian_id == user.id)):
         raise conflict("FAMILY_ALREADY_LINKED", "이미 연결된 가족이 있습니다.")
     learner = db.get(Learner, row.learner_id)
+    if learner.status != "invited":
+        raise conflict("INVITATION_CLOSED", "이용자의 초대 상태를 확인하세요.")
+    learner.status = "active"
     learner.guardian_id = user.id
     row.status = "accepted"
     return {"familyId": user.id, "learnerId": learner.id, "consentRequired": True}

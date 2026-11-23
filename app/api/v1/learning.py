@@ -11,6 +11,7 @@ from app.api.v1.institutions import DB, MemberRoute
 from app.core import auth
 from app.core.errors import ProblemError
 from app.core.institution import conflict, learner_access, learner_summary, require_membership
+from app.core.institution_receipts import Creation
 from app.core.practice import not_found
 from app.core.requests import RequestModel, ResourceId
 from app.db.content import Content
@@ -259,6 +260,9 @@ class Assignment(RequestModel):
 @router.post("/learners/{id}/assignments", operation_id="createAssignment", status_code=201)
 def create_assignment(id: ResourceId, body: Assignment, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, STAFF, lock=True)
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
     if learner.status != "active" or not set(body.target_phones).issubset(
         learner.plan.get("establishedPhones", [])
     ):
@@ -275,7 +279,9 @@ def create_assignment(id: ResourceId, body: Assignment, request: Request, db: DB
     row = LearningTask(learner_id=id, kind="assignment", config=body.model_dump(by_alias=True))
     db.add(row)
     db.flush()
-    return {**view(row), "assignmentId": row.id, "rewardPolicy": {"stickersPerCompletion": 1}}
+    return creation.save(
+        {**view(row), "assignmentId": row.id, "rewardPolicy": {"stickersPerCompletion": 1}}
+    )
 
 
 @router.get("/learners/{id}/assignments", operation_id="listLearnerAssignments")

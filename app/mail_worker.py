@@ -185,7 +185,6 @@ def finish_delivery(delivery: Delivery, succeeded: bool) -> None:
 
 
 def deliver_family_invitation():
-    settings = signup.mail_settings()
     # Lock while sending (SMTP timeout 10s). A retry after a worker crash sends the
     # same single-use token. A concurrent resend/cancel cannot reactivate it.
     with auth.transaction() as db:
@@ -203,6 +202,7 @@ def deliver_family_invitation():
         )
         if row is None:
             return False
+        settings = signup.mail_settings()
         message = EmailMessage()
         message["From"] = settings.smtp_from
         message["To"] = row.email

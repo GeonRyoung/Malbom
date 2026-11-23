@@ -4,11 +4,13 @@ from fastapi import APIRouter, Request
 from pydantic import Field
 from sqlalchemy import select
 
+from app.analysis.explanation import phrases, select_wording
 from app.api.v1.institutions import DB, MemberRoute
 from app.api.v1.learning import READ, STAFF, event_view, events, revision_check, write_event
 from app.core import auth
 from app.core.errors import ProblemError
 from app.core.institution import conflict, consent_valid, learner_access
+from app.core.institution_receipts import Creation
 from app.core.practice import not_found
 from app.core.requests import RequestModel, ResourceId
 from app.db.analysis import AnalysisJob
@@ -89,6 +91,20 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
         .limit(1)
     )
     exp = db.get(Explanation, sent.explanation_id) if sent else None
+    if request.state.auth_user_id == learner.guardian_id:
+        assessment = data["assessment"]
+        if assessment:
+            data["assessment"] = {
+                k: v for k, v in assessment.items() if k not in ("evidence", "segments")
+            }
+            data["assessment"]["segments"] = [
+                {
+                    k: v
+                    for k, v in segment.items()
+                    if k not in ("message", "practice", "evidenceIds")
+                }
+                for segment in assessment.get("segments", [])
+            ]
     data["publishedExplanation"] = explanation_view(exp) if exp else None
     return data
 
@@ -98,38 +114,57 @@ class Generate(RequestModel):
     locale: Literal["ko", "ko-KR"] = "ko"
 
 
-def grounded_draft(assessment, omit=()):
-    if assessment.get("decisionReason") == "input_quality":
-        return {
-            "sentences": [],
-            "evidence": [],
-            "fixedText": assessment["summary"],
-            "decision": "difficult_to_assess",
-            "omittedSentenceIds": [],
-        }
-    evidence = {e["chunk_id"]: e for e in assessment.get("evidence", []) if e.get("chunk_id")}
+def grounded_draft(assessment, previous=None, failed=()):
+    sources = {
+        item["chunk_id"]: item
+        for item in assessment.get("evidence", [])
+        if item.get("chunk_id")
+        and item.get("source_id")
+        and item.get("display_policy") in ("verbatim", "paraphrase_only", "internal_only")
+    }
+    old = {s["id"]: s for s in (previous or {}).get("sentences", [])}
     sentences = []
+    candidates = {}
+    omitted = set()
     for segment in assessment.get("segments", []):
-        ids = [i for i in segment.get("evidenceIds", []) if i in evidence]
         sid = segment["segmentId"]
-        if not ids or sid in omit or not segment.get("message"):
+        if previous and sid not in failed:
+            if sid in old:
+                sentences.append(old[sid])
+            continue
+        forms = phrases(segment)
+        ids = [key for key in segment.get("evidenceIds", []) if key in sources]
+        if not ids or not forms or assessment.get("decisionReason") == "input_quality":
+            omitted.add(sid)
+            continue
+        candidates[sid] = [form for form in forms if form != old.get(sid, {}).get("text")]
+        if not candidates[sid]:
+            candidates.pop(sid)
+            omitted.add(sid)
             continue
         sentences.append(
             {
                 "id": sid,
-                "text": segment["message"],
+                "text": candidates[sid][0],
                 "practice": segment.get("practice"),
                 "evidenceIds": ids,
                 "verification": "grounded_comparison",
             }
         )
-    used = {i for sentence in sentences for i in sentence["evidenceIds"]}
+    selected, generator = select_wording(candidates)
+    for sentence in sentences:
+        if sentence["id"] in selected:
+            sentence["text"] = selected[sentence["id"]]
+    used = {key for sentence in sentences for key in sentence["evidenceIds"]}
     return {
         "sentences": sentences,
-        "evidence": [evidence[i] for i in sorted(used)],
+        "generator": generator,
+        "evidence": [
+            {k: v for k, v in sources[key].items() if k != "text"} for key in sorted(used)
+        ],
         "fixedText": assessment.get("summary", "판단하기 어려워요."),
         "decision": assessment.get("decision"),
-        "omittedSentenceIds": sorted(omit),
+        "omittedSentenceIds": sorted(omitted),
     }
 
 
@@ -143,6 +178,9 @@ def generate(id: ResourceId, attempt: ResourceId, body: Generate, request: Reque
     assessment = result_view(scoped_result(db, learner, attempt))["assessment"]
     if not assessment or assessment.get("contentRevision") != body.assessment_revision:
         raise conflict("ASSESSMENT_REVISION_MISMATCH", "분석 버전을 확인하세요.")
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
     data = grounded_draft(assessment)
     row = Explanation(
         learner_id=id,
@@ -152,7 +190,7 @@ def generate(id: ResourceId, attempt: ResourceId, body: Generate, request: Reque
     )
     db.add(row)
     db.flush()
-    return explanation_view(row)
+    return creation.save(explanation_view(row))
 
 
 def accessible_item(db, model, id, user, roles, lock=False):
@@ -188,9 +226,8 @@ def regenerate(explanation: ResourceId, body: Regenerate, request: Request, db: 
         raise conflict("EXPLANATION_FINAL", "현재 상태에서 재생성할 수 없습니다.")
     if not set(body.failed_sentence_ids).issubset(s["id"] for s in row.data["sentences"]):
         raise not_found()
-    omitted = set(row.data.get("omittedSentenceIds", [])) | set(body.failed_sentence_ids)
     assessment = result_view(scoped_result(db, learner, row.attempt_id))["assessment"]
-    row.data = grounded_draft(assessment, omitted)
+    row.data = grounded_draft(assessment, previous=row.data, failed=set(body.failed_sentence_ids))
     row.generation_count += 1
     row.revision += 1
     row.status = "draft" if row.data["sentences"] else "fixed_fallback"
@@ -244,6 +281,9 @@ def feedback_view(row):
 @router.post("/learners/{id}/feedback", operation_id="createLearnerFeedback", status_code=201)
 def create_feedback(id: ResourceId, body: FeedbackBody, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, STAFF, lock=True)
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
     if body.attempt_id:
         scoped_result(db, learner, body.attempt_id)
     if body.explanation_id:
@@ -253,7 +293,7 @@ def create_feedback(id: ResourceId, body: FeedbackBody, request: Request, db: DB
     row = LearnerFeedback(learner_id=id, **body.model_dump())
     db.add(row)
     db.flush()
-    return feedback_view(row)
+    return creation.save(feedback_view(row))
 
 
 class Revision(RequestModel):
@@ -326,6 +366,9 @@ def reply(feedback: ResourceId, body: Reply, request: Request, db: DB):
     )
     if not row.published_at:
         raise not_found()
-    return event_view(
-        write_event(db, learner.id, "reply", {"feedbackId": row.id, "body": body.body})
+    creation = Creation(db, request, body)
+    if creation.previous is not None:
+        return creation.previous
+    return creation.save(
+        event_view(write_event(db, learner.id, "reply", {"feedbackId": row.id, "body": body.body}))
     )
