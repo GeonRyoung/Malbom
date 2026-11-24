@@ -3,6 +3,7 @@ import shieldSmallIcon from '../assets/icons/shield-small.svg'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
 import { useViewportDevice } from '../styles/useViewportDevice.ts'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './KidLayout.css'
 
 /**
@@ -15,6 +16,7 @@ export function KidLayout() {
 
   return (
     <div className="kid">
+      <SkipLink />
       <header className="kid__top">
         <Link to={PATHS.kidHome} className="kid__brand">
           <span className="kid__logo-mark">
@@ -25,7 +27,7 @@ export function KidLayout() {
         <p className="kid__tagline">눈으로 확인하는 한국어 발음 연습</p>
       </header>
 
-      <main className="kid__main">
+      <main id={MAIN_ID} tabIndex={-1} className="kid__main">
         <Outlet />
       </main>
 

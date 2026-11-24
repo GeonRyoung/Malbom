@@ -80,7 +80,7 @@
   font: var(--font-heading-2);
   overflow-wrap: anywhere;
 }
-.oral-head h2 {
+.oral-head h1 {
   color: var(--brand-primary);
   font: var(--font-label-l);
   font-size: clamp(19px, 2vw, 24px);

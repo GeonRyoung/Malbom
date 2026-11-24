@@ -1,0 +1,17 @@
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  font: var(--font-label-m);
+  color: var(--text-inverse);
+  text-decoration: none;
+  background: var(--brand-primary-dark);
+  border-radius: var(--radius-button);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}

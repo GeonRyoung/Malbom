@@ -14,6 +14,7 @@ import { AppFooter } from '../components/AppFooter.tsx'
 import { AppHeader } from '../components/AppHeader.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { avatarInitial } from '../utils/user.ts'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './AccountLayout.css'
 
 /** Figma 21~26 · 내 정보와 계정 관리 화면이 함께 쓰는 틀: 헤더 + 왼쪽 계정 메뉴 + 내용 + 푸터. */
@@ -31,6 +32,7 @@ export function AccountLayout() {
 
   return (
     <div className="account-shell">
+      <SkipLink />
       <AppHeader />
 
       <div className="account">
@@ -103,7 +105,7 @@ export function AccountLayout() {
           </NavLink>
         </nav>
 
-        <main className="account__content">
+        <main id={MAIN_ID} tabIndex={-1} className="account__content">
           <Outlet />
         </main>
       </div>

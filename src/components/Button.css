@@ -32,7 +32,7 @@
 }
 
 .btn--danger {
-  color: var(--status-sub);
+  color: var(--status-sub-text);
 }
 
 .btn--secondary:hover:not(:disabled),

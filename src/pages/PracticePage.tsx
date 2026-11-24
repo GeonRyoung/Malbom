@@ -236,6 +236,7 @@ export function PracticePage() {
 
   return (
     <div className="practice">
+      <h1 className="visually-hidden">단어 선택·연습</h1>
       <WordPicker
         mode={mode}
         onMode={(next) => {
