@@ -242,3 +242,39 @@ export interface PracticeAttempt {
   analysisSummary: AttemptAnalysisSummary | null
   recordedAt: string
 }
+
+/**
+ * 기관·가족 API(#56 기관 시안, WAS 계약 0.4.0 초안)의 응답.
+ * 계약이 role·status 같은 필드를 문자열로만 정의해서 값의 범위는 좁히지 않고, 화면이 쓰는 필드만 검사합니다.
+ */
+
+/** GET /me/context 의 기관 소속 한 건. 지금은 치료사(role "therapist")만 있습니다. */
+export interface OrgMembership {
+  institutionId: string
+  name: string
+  role: string
+  canManage: boolean
+}
+
+/** 보호자 계정에 연결된 이용자(아동·성인) */
+export interface FamilyLearner {
+  learnerId: string
+  institutionId: string
+  alias: string
+  learnerType: string
+  status: string
+}
+
+/** GET /me/context: 기관 소속(치료사)과 연결된 이용자(보호자) */
+export interface OrgContext {
+  memberships: OrgMembership[]
+  familyLearners: FamilyLearner[]
+}
+
+/** POST /institution-memberships 응답(201) */
+export interface OrgJoin {
+  institutionId: string
+  role: string
+  status: string
+  canManage: boolean
+}

@@ -34,6 +34,8 @@ const DEFAULTS: Record<string, Handler> = {
     expiresAt: '',
   },
   'GET /health': {},
+  // 로그인한 화면은 역할을 정하려고 이 API를 부른다. 기본은 아무 소속도 없는 계정이다.
+  'GET /me/context': { memberships: [], familyLearners: [] },
 }
 
 /**

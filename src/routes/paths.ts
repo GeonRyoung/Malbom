@@ -16,6 +16,8 @@ export const PATHS = {
   resetPassword: '/reset-password',
   // 샘플 체험 시작 화면(로그인 필요). 헤더의 "샘플로 체험" 버튼이 여기로 옵니다.
   sample: '/sample',
+  // 로그인한 계정이 기관에도 가족에도 속하지 않을 때 기관 코드로 치료사 가입(#57)
+  institutionJoin: '/institution/join',
   // 04·05 단어 선택·연습 (정면/측면은 화면 안의 토글)
   practice: '/sample/practice',
   // 06·07 입모양 가이드 3컷 (정면/측면은 화면 안의 토글)
