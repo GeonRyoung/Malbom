@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MalBom WAS — implemented API contract draft",
-    "version": "0.4.0",
-    "description": "WAS에 구현한 101개 API의 통합 초안. 기관 및 가족 API는 #56 기준입니다."
+    "version": "0.5.0",
+    "description": "WAS에 구현한 102개 API의 통합 초안. 기관 및 가족 API는 #56 기준입니다."
   },
   "x-contract-status": "draft",
   "x-coverage": "implemented-operations-only",
@@ -22242,6 +22242,88 @@
         ],
         "x-institution-api": true
       }
+    },
+    "/api/v1/device-sessions/resume": {
+      "post": {
+        "summary": "연결된 연습 기기 세션 재개",
+        "operationId": "resumeDeviceSession",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "410": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "412": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "anonymous",
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": [],
+            "DeviceBindingCookie": []
+          },
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ],
+        "x-institution-api": true,
+        "description": "GET /auth/csrf 후 Origin과 X-CSRF-Token을 포함해 호출합니다. 성공하면 HttpOnly 기기 쿠키와 연습 세션 쿠키를 설정합니다. 기존 단기 연결은 유효한 세션으로 한 번 전환할 수 있습니다."
+      }
     }
   },
   "components": {
@@ -23130,6 +23212,22 @@
             "maxLength": 80,
             "minLength": 1,
             "title": "Catalogkey"
+          },
+          "practiceMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assignment",
+                  "retry",
+                  "self"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "additionalProperties": false,
@@ -23170,6 +23268,22 @@
             "maxLength": 80,
             "minLength": 1,
             "title": "Customtext"
+          },
+          "practiceMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assignment",
+                  "retry",
+                  "self"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "additionalProperties": false,
@@ -23214,6 +23328,22 @@
             "type": "integer",
             "minimum": 1.0,
             "title": "Contentrevision"
+          },
+          "practiceMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assignment",
+                  "retry",
+                  "self"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "additionalProperties": false,
@@ -25894,13 +26024,47 @@
             "items": {
               "type": "string"
             }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "assignment",
+                    "retry",
+                    "self"
+                  ]
+                },
+                "completed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "mode",
+                "completed"
+              ]
+            }
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "totalCount": {
+            "const": 3
           }
         },
         "required": [
           "date",
           "assignments",
           "stickersToday",
-          "practiceModes"
+          "practiceModes",
+          "activities",
+          "completedCount",
+          "totalCount"
         ]
       },
       "CompletionView": {
@@ -25911,8 +26075,15 @@
             "format": "uuid"
           },
           "rewardEntryId": {
-            "type": "string",
-            "format": "uuid"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "stickerDelta": {
             "type": "integer"
@@ -26887,6 +27058,12 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-CSRF-Token"
+      },
+      "DeviceBindingCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "malbom_device",
+        "description": "HttpOnly 연습 기기 연결 쿠키. 배포 전 연결을 최초 전환할 때는 유효한 기존 기기 세션을 사용합니다."
       }
     },
     "responses": {

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.core import auth
 from app.core.institution import invitation_token
 from app.db.auth import User
+from app.db.device import DeviceBinding
 from app.db.institution import Invitation
 from app.main import create_app
 from scripts.provision_institution import grant
@@ -101,10 +102,25 @@ def test_family_invitation_is_bound_to_email_and_consent_is_versioned(auth_env, 
             assert res.status_code == 200, res.text
             assert device.get("/api/v1/users/me").status_code == 403
             assert device.get(f"/api/v1/learners/{learner}/today").status_code == 200
-            assert (
-                parent.delete(f"/api/v1/learners/{learner}/device", headers=ph).status_code == 204
-            )
+            # A pre-migration tablet can upgrade once while its short session is alive.
+            with auth.transaction() as db:
+                binding = db.get(DeviceBinding, learner)
+                binding.resume_hash = binding.resume_until = None
+            device.cookies.delete("malbom_device")
+            endpoint = "/api/v1/device-sessions/resume"
+            dh["X-CSRF-Token"] = res.json()["csrfToken"]
+            assert device.post(endpoint, headers=dh).status_code == 200
+            saved = device.cookies.get("malbom_device")
+            with TestClient(create_app()) as restarted:
+                token = restarted.get("/api/v1/auth/csrf").json()["csrfToken"]
+                headers = {"Origin": ORIGIN, "X-CSRF-Token": token}
+                assert restarted.post(endpoint, headers=headers).status_code == 404
+                restarted.cookies.set("malbom_device", saved, path="/api/v1/device-sessions")
+                assert restarted.post(endpoint, headers=headers).json()["learnerId"] == learner
+                data["choices"][0]["accepted"] = False
+                assert parent.put(cpath, json=data, headers=ph).json()["revision"] == 2
+                assert restarted.get(f"/api/v1/learners/{learner}/today").status_code == 401
+                headers["X-CSRF-Token"] = restarted.get("/api/v1/auth/csrf").json()["csrfToken"]
+                assert restarted.post(endpoint, headers=headers).status_code == 404
             assert device.get(f"/api/v1/learners/{learner}/today").status_code == 401
-        data["choices"][0]["accepted"] = False
-        assert parent.put(cpath, json=data, headers=ph).json()["revision"] == 2
         assert client.get(cpath).status_code == 404

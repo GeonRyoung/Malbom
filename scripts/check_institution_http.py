@@ -9,6 +9,7 @@ import os
 import re
 import time
 from contextlib import contextmanager
+from datetime import timedelta
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -22,11 +23,13 @@ from app.core import auth
 from app.core.institution import invitation_token, secret_digest
 from app.core.passwords import hasher
 from app.db.analysis import AnalysisJob
-from app.db.auth import User
+from app.db.auth import AuthSession, User
 from app.db.content import Content
+from app.db.device import DeviceBinding
 from app.db.engine import get_engine
 from app.db.family import GiftOption, ReportExport, Subscription
 from app.db.institution import Institution, Invitation, Learner, Membership, TherapistGrant
+from app.db.learning import LearnerEvent
 from app.db.seed import CONTENT_ID
 from app.main import create_app
 
@@ -226,6 +229,16 @@ class Scenario:
         self.d("getDevicePairing")
         self.p("approveDevicePairing", {"code": pair["code"], "learnerId": ids["id"]})
         self.d("exchangeDevicePairing")
+        # Age only this fixture's short session, as after an idle overnight interval.
+        with auth.transaction() as db:
+            binding = db.get(DeviceBinding, ids["id"])
+            session = db.get(AuthSession, binding.session_hash)
+            session.expires_at = session.absolute_expires_at = auth.now() - timedelta(days=1)
+        assert self.p("getLearnerDevice")["device"]
+        assert not self.d("getCsrfToken")["authenticated"]
+        assert self.d("resumeDeviceSession")["learnerId"] == ids["id"]
+        assert self.d("resumeDeviceSession")["learnerId"] == ids["id"]
+
         assert self.p("getLearnerDevice")["device"]
         self.d("getInstitutionContext", expected=403)
 
@@ -271,6 +284,9 @@ class Scenario:
 
     def learning(self):
         ids = self.ids
+        target = {"contentId": CONTENT_ID, "contentRevision": self.fixture["content_revision"]}
+        self.d("createPracticeSession", {**target, "practiceMode": "retry"}, expected=409)
+        self.d("createPracticeSession", {**target, "practiceMode": "assignment"}, expected=422)
         self.t("listInstitutionLearners")
         current = self.t("getLearner")
         self.t(
@@ -295,7 +311,7 @@ class Scenario:
                 "targetPhones": [8],
                 "unit": "word",
                 "dueDate": self.today,
-                "repetitionsPerDay": 10,
+                "repetitionsPerDay": 2,
                 "instruction": "나무",
             },
         )
@@ -319,7 +335,23 @@ class Scenario:
         self.p("decideGift", {"decision": "approve"})
         self.p("listGiftRequests")
         self.p("recordGiftPurchase", {"confirmation": True}, expected=409)
-        for i in range(10):
+        # A board spans multiple days. Seed seven historical credits on this private fixture.
+        with auth.transaction() as db:
+            for n in range(1, 8):
+                past = auth.now() - timedelta(days=n)
+                db.add(
+                    LearnerEvent(
+                        learner_id=ids["id"],
+                        kind="sticker",
+                        created_at=past,
+                        data={
+                            "mode": "self",
+                            "day": past.astimezone(KOREA).date().isoformat(),
+                            "delta": 1,
+                        },
+                    )
+                )
+        for i in range(2):
             sid, attempt = self.practice(
                 {
                     "contentId": CONTENT_ID,
@@ -330,9 +362,26 @@ class Scenario:
             )
             body = {"sessionId": sid, "occurrenceId": f"day-{i}"}
             award = self.d("completeAssignment", body)
+            assert award["stickerDelta"] == int(i == 1)
             assert self.d("completeAssignment", body) == award
             if i == 0:
+                assert self.d("getLearnerToday")["completedCount"] == 0
                 ids["attempt"] = attempt
+        assert self.d("getLearnerToday")["completedCount"] == 1
+        for mode in ("retry", "self", "self"):
+            sid, _ = self.practice(
+                {
+                    "contentId": CONTENT_ID,
+                    "contentRevision": self.fixture["content_revision"],
+                    "practiceMode": mode,
+                }
+            )
+            self.d("getPracticeSession")
+            self.d("completePracticeSession", headers={"If-Match": self.device.headers["ETag"]})
+        today = self.d("getLearnerToday")
+        assert today["completedCount"] == today["totalCount"] == today["stickersToday"] == 3
+        assert all(a["completed"] for a in today["activities"])
+        assert self.p("getLearnerToday") == today
         assert self.d("getStickerBoard")["status"] == "purchase_pending"
         assert self.d("getStickers")["earned"] == 10
         self.p("recordGiftPurchase", {"confirmation": True})
@@ -416,7 +465,7 @@ class Scenario:
         period = {"from": self.today, "to": self.today}
         self.t("getInstitutionDashboard")
         self.p("getInstitutionStatistics", query=period, expected=404)
-        assert self.t("getInstitutionStatistics", query=period)["completedOccurrences"] == 10
+        assert self.t("getInstitutionStatistics", query=period)["completedOccurrences"] == 2
         assert self.p("getLearnerStatistics", query=period)["initialAssessments"] == 1
         self.t("monthlyInstitutionReport", query={"month": month})
         ids["export"] = self.t("createReportExport", {"month": month, "format": "csv"})["exportId"]
@@ -427,6 +476,8 @@ class Scenario:
         self.t("requestSubscriptionChange", {"revision": sub["revision"], "requestedPlan": "pilot"})
         self.p("revokeLearnerDevice")
         self.d("getLearnerToday", expected=401)
+        self.d("getCsrfToken")
+        self.d("resumeDeviceSession", expected=404)
         rev = self.t("getLearner")["revision"]
         self.t("setLearnerLifecycle", {"revision": rev, "status": "archived"})
         deletion = {"scope": "all", "confirmation": True}
@@ -458,7 +509,7 @@ def main():
             for op in methods.values()
             if op.get("x-institution-api")
         }
-        if len(expected) != 65 or expected - scenario.covered:
+        if len(expected) != 66 or expected - scenario.covered:
             raise RuntimeError(
                 "Incomplete institution API coverage: " + str(sorted(expected - scenario.covered))
             )
