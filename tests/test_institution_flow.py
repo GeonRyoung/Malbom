@@ -2,16 +2,21 @@
 
 import json
 from contextlib import ExitStack
+from datetime import datetime, timedelta
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
 from app import analysis_worker
+from app.api.v1 import learning
 from app.core import auth
 from app.db.engine import get_engine
+from app.db.institution import Learner
+from app.db.learning import LearnerEvent
 from app.db.seed import CONTENT_ID, SECOND_CONTENT_ID, seed_development
 from app.main import create_app
 from scripts import check_institution_http as smoke
@@ -100,6 +105,29 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
             assert scenario.d("getStickers")["earned"] == 0
             scenario.ids["assignment"] = assigned
             scenario.rewards()
+            # The same stored credits roll over for both actors at Seoul midnight.
+            midnight = datetime.fromisoformat(scenario.today).replace(tzinfo=learning.KOREA)
+            midnight += timedelta(days=1)
+            with monkeypatch.context() as clock, auth.transaction() as db:
+                learner = db.get(Learner, scenario.ids["id"])
+                for instant, expected in [(midnight - timedelta(microseconds=1), 3), (midnight, 0)]:
+                    clock.setattr(auth, "now", lambda current=instant: current)
+                    for user in (learner.guardian_id, learner.practice_user_id):
+                        request = SimpleNamespace(state=SimpleNamespace(auth_user_id=user))
+                        assert learning.today(learner.id, request, db)["completedCount"] == expected
+                # Older homework entries had no mode. They still count as one activity.
+                day = midnight.date().isoformat()
+                db.add(
+                    LearnerEvent(
+                        learner_id=learner.id, kind="sticker", data={"day": day, "delta": 1}
+                    )
+                )
+                db.flush()
+                progress = learning.today(learner.id, request, db)
+                assert [a["mode"] for a in progress["activities"] if a["completed"]] == [
+                    "assignment"
+                ]
+                db.rollback()
             scenario.feedback()
             scenario.reporting()
         catalog = json.loads(

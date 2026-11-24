@@ -1,3 +1,6 @@
+import base64
+import hmac
+import re
 import secrets
 from datetime import timedelta
 
@@ -144,19 +147,103 @@ def exchange(pairing: ResourceId, request: Request, response: Response, db: DB):
         db.flush()
         learner.practice_user_id = uid
     revoke_device(db, learner.id)
-    raw, record = auth.new_session(db, learner.practice_user_id)
-    db.add(
-        DeviceBinding(
-            learner_id=learner.id,
-            session_hash=record.token_hash,
-            name=row.label,
-            linked_at=auth.now(),
-        )
-    )
-    db.execute(delete(AuthSession).where(AuthSession.token_hash == issuer))
+    binding = DeviceBinding(learner_id=learner.id, name=row.label, linked_at=auth.now())
+    db.add(binding)
     row.status = "exchanged"
+    return start_device_session(db, learner, binding, request, response, secrets.token_urlsafe(32))
+
+
+DEVICE_COOKIE = "malbom_device"
+DEVICE_PATH = "/api/v1/device-sessions"
+DEVICE_LIFETIME = timedelta(days=365)
+
+
+def access_token(secret, issued_at):
+    # Concurrent resumes after a restart return the same still-live short session.
+    message = ("device-access-v1:" + auth.timestamp(issued_at)).encode()
+    return (
+        base64.urlsafe_b64encode(hmac.digest(secret.encode(), message, "sha256"))
+        .decode()
+        .rstrip("=")
+    )
+
+
+def start_device_session(db, learner, binding, request, response, secret):
+    now = auth.now()
+    previous = db.get(AuthSession, binding.session_hash) if binding.session_hash else None
+    raw = access_token(secret, previous.created_at if previous else now)
+    if not (
+        previous
+        and min(auth.utc(previous.expires_at), auth.utc(previous.absolute_expires_at)) > now
+        and hmac.compare_digest(previous.token_hash, auth.token_hash(raw))
+    ):
+        if previous:
+            db.delete(previous)
+            db.flush()
+        raw = access_token(secret, now)
+        session = auth.store_session(db, raw, learner.practice_user_id, now)
+        binding.session_hash = session.token_hash
+    binding.resume_hash = auth.token_hash(secret)
+    binding.resume_until = now + DEVICE_LIFETIME
+    binding.last_seen_at = now
+    if not request.state.auth_user_id:
+        db.execute(
+            delete(AuthSession).where(
+                AuthSession.token_hash == auth.token_hash(request.state.auth_raw),
+                AuthSession.user_id.is_(None),
+            )
+        )
+    response.set_cookie(
+        DEVICE_COOKIE,
+        secret,
+        max_age=int(DEVICE_LIFETIME.total_seconds()),
+        path=DEVICE_PATH,
+        httponly=True,
+        secure=auth.auth_settings().cookie_secure,
+        samesite="strict",
+    )
     auth.set_cookie(response, raw, authenticated=True)
     return {"learnerId": learner.id, "alias": learner.alias, "csrfToken": auth.csrf_token(raw)}
+
+
+@router.post("/device-sessions/resume", operation_id="resumeDeviceSession", openapi_extra=ANON)
+def resume(request: Request, response: Response, db: DB):
+    secret = request.cookies.get(DEVICE_COOKIE, "")
+    digest = auth.token_hash(secret) if re.fullmatch(auth.TOKEN_PATTERN, secret) else None
+    current = auth.token_hash(request.state.auth_raw)
+    # A binding created before durable cookies were introduced can enroll only
+    # while its original authenticated session is still valid.
+    condition = DeviceBinding.session_hash == current if request.state.auth_user_id else None
+    if digest:
+        by_secret = DeviceBinding.resume_hash == digest
+        condition = by_secret if condition is None else condition | by_secret
+    if condition is None:
+        raise not_found()
+    learner = db.scalar(
+        select(Learner).join(DeviceBinding).where(condition).with_for_update(of=Learner)
+    )
+    binding = db.get(DeviceBinding, learner.id, populate_existing=True) if learner else None
+    if (
+        not binding
+        or learner.status != "active"
+        or not consent_valid(db, learner)
+        or request.state.auth_user_id not in (None, learner.practice_user_id)
+    ):
+        raise not_found()
+    if (
+        binding.resume_hash is None
+        and binding.session_hash == current
+        and request.state.auth_user_id
+    ):
+        secret = secrets.token_urlsafe(32)
+    elif (
+        not digest
+        or binding.resume_hash != digest
+        or not binding.resume_until
+        or auth.utc(binding.resume_until) <= auth.now()
+    ):
+        raise not_found()
+    return start_device_session(db, learner, binding, request, response, secret)
 
 
 @router.get("/learners/{id}/device", operation_id="getLearnerDevice")
@@ -164,18 +251,24 @@ def get_device(id: ResourceId, request: Request, db: DB):
     learner_access(db, id, request.state.auth_user_id, {"guardian"})
     binding = db.get(DeviceBinding, id)
     session = db.get(AuthSession, binding.session_hash) if binding else None
-    if (
-        not session
-        or min(auth.utc(session.expires_at), auth.utc(session.absolute_expires_at)) <= auth.now()
+    if not binding:
+        return {"device": None}
+    live_access = (
+        session
+        and min(auth.utc(session.expires_at), auth.utc(session.absolute_expires_at)) > auth.now()
+    )
+    if not live_access and not (
+        binding.resume_until and auth.utc(binding.resume_until) > auth.now()
     ):
         return {"device": None}
+    seen = auth.utc(binding.last_seen_at or binding.linked_at)
+    if session:
+        seen = max(seen, auth.utc(session.expires_at) - auth.IDLE)
     return {
         "device": {
             "name": binding.name,
             "linkedAt": auth.timestamp(binding.linked_at),
-            "lastSeenAt": auth.timestamp(
-                max(auth.utc(binding.linked_at), auth.utc(session.expires_at) - auth.IDLE)
-            ),
+            "lastSeenAt": auth.timestamp(seen),
         }
     }
 

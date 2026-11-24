@@ -30,6 +30,7 @@ class PracticeSession(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     content_id: Mapped[str] = mapped_column(String(36))
+    activity_mode: Mapped[str | None] = mapped_column(String(12))
     content: Mapped[dict] = mapped_column(JSON)
     status: Mapped[str] = mapped_column(String(16), default="in_progress")
     attempt_count: Mapped[int] = mapped_column(default=0)

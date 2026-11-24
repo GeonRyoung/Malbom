@@ -1,5 +1,5 @@
 {
-  "documentVersion": "0.4.0",
+  "documentVersion": "0.5.0",
   "approval": "draft",
   "source": "기존 WAS API 계약 및 MalBom-web #56 기관 시안",
   "operations": [
@@ -973,6 +973,16 @@
       "method": "DELETE",
       "path": "/api/v1/institutions/{org}/learners/{id}",
       "title": "기관 삭제 요청",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 102,
+      "operationId": "resumeDeviceSession",
+      "method": "POST",
+      "path": "/api/v1/device-sessions/resume",
+      "title": "연결된 연습 기기 세션 재개",
       "priority": "P1",
       "status": "implemented",
       "issue": 56

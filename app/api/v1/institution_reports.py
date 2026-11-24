@@ -83,7 +83,8 @@ def aggregate(db, learners, first, last):
         .select_from(LearnerEvent)
         .where(
             LearnerEvent.learner_id.in_(ids),
-            LearnerEvent.kind == "sticker",
+            LearnerEvent.kind.in_(("sticker", "assignment_completion")),
+            LearnerEvent.data["assignmentId"].as_string().is_not(None),
             LearnerEvent.created_at >= lo,
             LearnerEvent.created_at < hi,
         )

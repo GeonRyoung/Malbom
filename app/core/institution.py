@@ -103,6 +103,7 @@ def context(db, user_id):
 
 DEVICE_OPERATIONS = {
     "getHealth",
+    "resumeDeviceSession",
     "getCsrfToken",
     "logout",
     "listContentCategories",
@@ -146,3 +147,4 @@ def check_device_session(db, record, operation):
         or operation not in DEVICE_OPERATIONS
     ):
         raise ProblemError(403, "DEVICE_ACCESS_DENIED", "이 기기에서 사용할 수 없는 요청입니다.")
+    return learner.id

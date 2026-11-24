@@ -10,7 +10,13 @@ from sqlalchemy import select
 from app.api.v1.institutions import DB, MemberRoute
 from app.core import auth
 from app.core.errors import ProblemError
-from app.core.institution import conflict, learner_access, learner_summary, require_membership
+from app.core.institution import (
+    conflict,
+    consent_valid,
+    learner_access,
+    learner_summary,
+    require_membership,
+)
 from app.core.institution_receipts import Creation
 from app.core.practice import not_found
 from app.core.requests import RequestModel, ResourceId
@@ -325,16 +331,72 @@ def edit_assignment(assignment: ResourceId, body: TaskChange, request: Request, 
     return view(row)
 
 
+DAILY_MODES = ("assignment", "retry", "self")
+
+
+def daily_stickers(db, learner_id, day):
+    return list(
+        db.scalars(
+            select(LearnerEvent)
+            .where(
+                LearnerEvent.learner_id == learner_id,
+                LearnerEvent.kind == "sticker",
+                LearnerEvent.data["day"].as_string() == day,
+            )
+            .order_by(LearnerEvent.created_at, LearnerEvent.id)
+        )
+    )
+
+
+def sticker_mode(event):
+    # Credits written before activity modes were introduced were all homework.
+    return event.data.get("mode", "assignment")
+
+
+def record_activity(db, learner, mode, session, day, details, *, goal_reached=True):
+    # Callers hold the learner row lock, including across devices and replacement sessions.
+    existing = next(
+        (e for e in daily_stickers(db, learner.id, day) if sticker_mode(e) == mode), None
+    )
+    if existing and mode != "assignment":
+        return existing
+    delta = int(goal_reached and existing is None)
+    event = write_event(
+        db,
+        learner.id,
+        "sticker" if delta else "assignment_completion",
+        {"day": day, "mode": mode, "sessionId": session.id, "delta": delta, **details},
+        source=session.id,
+    )
+    if delta:
+        from app.api.v1.rewards import advance_board
+
+        advance_board(db, learner)
+    return event
+
+
 @router.get("/learners/{id}/today", operation_id="getLearnerToday")
 def today(id: ResourceId, request: Request, db: DB):
     day = auth.now().astimezone(KOREA).date().isoformat()
-    items = assignments(id, request, db, status="assigned")["items"]
-    credits = [e for e in events(db, id, "sticker") if e.data.get("day") == day]
+    user = request.state.auth_user_id
+    learner = learner_access(db, id, user, FAMILY)
+    if user == learner.guardian_id and not consent_valid(db, learner):
+        raise not_found()
+    items = (
+        assignments(id, request, db, status="assigned")["items"]
+        if (user != learner.guardian_id or learner.share_results)
+        else []
+    )
+    credits = daily_stickers(db, id, day)
+    completed = {sticker_mode(e) for e in credits}
     return {
         "date": day,
         "assignments": [r for r in items if r["dueDate"] >= day],
         "stickersToday": len(credits),
-        "practiceModes": ["assignment", "retry", "self"],
+        "practiceModes": list(DAILY_MODES),
+        "activities": [{"mode": mode, "completed": mode in completed} for mode in DAILY_MODES],
+        "completedCount": len(completed),
+        "totalCount": len(DAILY_MODES),
     }
 
 
@@ -354,19 +416,26 @@ def complete(assignment: ResourceId, body: Completion, request: Request, db: DB)
     s = db.get(PracticeSession, body.session_id)
     if not link or link.task_id != row.id or not s or s.user_id != learner.practice_user_id:
         raise not_found()
-    day = auth.utc(s.created_at).astimezone(KOREA).date().isoformat()
-    all_credits = [
-        e for e in events(db, learner.id, "sticker") if e.data.get("assignmentId") == row.id
-    ]
+    day = auth.utc(s.finished_at or s.created_at).astimezone(KOREA).date().isoformat()
+    all_credits = list(
+        db.scalars(
+            select(LearnerEvent).where(
+                LearnerEvent.learner_id == learner.id,
+                LearnerEvent.kind.in_(("sticker", "assignment_completion")),
+                LearnerEvent.data["assignmentId"].as_string() == row.id,
+            )
+        )
+    )
     for e in all_credits:
         if e.source == s.id:
-            return {"completionId": e.id, "rewardEntryId": e.id, "stickerDelta": 1}
+            return completion_view(e)
         if e.data.get("occurrenceId") == body.occurrence_id:
             raise conflict("OCCURRENCE_USED", "이미 완료한 회차입니다.")
     completed = Counter(
         session.content_id
         for session in sessions_for(db, row)
-        if auth.utc(session.created_at).astimezone(KOREA).date().isoformat() == day
+        if auth.utc(session.finished_at or session.created_at).astimezone(KOREA).date().isoformat()
+        == day
     )
     full_sets = min(completed[cid] for cid in row.config["contentIds"])
     paid = sum(e.data["day"] == day for e in all_credits)
@@ -377,20 +446,22 @@ def complete(assignment: ResourceId, body: Completion, request: Request, db: DB)
         or paid >= min(full_sets, row.config["repetitionsPerDay"])
     ):
         raise conflict("ASSIGNMENT_NOT_DUE", "지급 가능한 완료 회차를 확인하세요.")
-    e = write_event(
+    event = record_activity(
         db,
-        learner.id,
-        "sticker",
-        {
-            "assignmentId": row.id,
-            "sessionId": s.id,
-            "occurrenceId": body.occurrence_id,
-            "day": day,
-            "delta": 1,
-        },
-        source=s.id,
+        learner,
+        "assignment",
+        s,
+        day,
+        {"assignmentId": row.id, "occurrenceId": body.occurrence_id},
+        goal_reached=paid + 1 == row.config["repetitionsPerDay"],
     )
-    from app.api.v1.rewards import advance_board
+    return completion_view(event)
 
-    advance_board(db, learner)
-    return {"completionId": e.id, "rewardEntryId": e.id, "stickerDelta": 1}
+
+def completion_view(event):
+    delta = event.data["delta"]
+    return {
+        "completionId": event.id,
+        "rewardEntryId": event.id if delta else None,
+        "stickerDelta": delta,
+    }
