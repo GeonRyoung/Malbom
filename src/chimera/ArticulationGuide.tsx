@@ -43,8 +43,8 @@ export function ArticulationGuide({
             to={PATHS.practice}
             state={
               content.id === freeId
-                ? { sentence: content.practiceText }
-                : { contentId: content.id, categoryId: content.categoryId }
+                ? { sentence: content.practiceText, view }
+                : { contentId: content.id, categoryId: content.categoryId, view }
             }
           >
             연습으로 돌아가기
