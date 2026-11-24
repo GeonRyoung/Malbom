@@ -48,9 +48,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      # 테스트 스크립트가 추가되기 전까지는 건너뛴다.
       - name: Test
-        run: npm test --if-present
+        run: npm test
 
       - name: Build
         env:
