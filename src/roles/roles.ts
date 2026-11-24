@@ -16,12 +16,6 @@ export const ROLE_LABELS: Record<Role, string> = {
   child: '아이',
 }
 
-/**
- * 백엔드(MalBom-was)의 `User.role`은 `member | content_admin`뿐이라 역할 정보가 아직 없습니다(#56).
- * 그동안은 이 값을 기본 역할로 쓰고, 시안 10(누가 쓰나요?)·11(누구예요?)이 구현되면 사용자가 고른 값을 저장합니다.
- */
-export const DEFAULT_ROLE: Role = 'therapist'
-
 /** 로그인 후 역할별 홈 */
 export const ROLE_HOME: Record<Role, string> = {
   therapist: PATHS.therapistHome,

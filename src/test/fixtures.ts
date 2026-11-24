@@ -1,5 +1,6 @@
 import type {
   AcceptedResponse,
+  OrgContext,
   CurrentPolicies,
   LoginResponse,
   PracticeSession,
@@ -54,4 +55,34 @@ export const session: PracticeSession = {
   expiresAt: '2026-01-01T01:00:00.000Z',
   finishedAt: null,
   revision: 1,
+}
+
+/** 기관에도 가족에도 속하지 않은 계정(기관 코드로 가입해야 하는 상태) */
+export const emptyContext: OrgContext = { memberships: [], familyLearners: [] }
+
+/** 기관에 소속된 치료사 */
+export const therapistContext: OrgContext = {
+  memberships: [
+    {
+      institutionId: 'institution-1',
+      name: '햇살 언어재활센터',
+      role: 'therapist',
+      canManage: true,
+    },
+  ],
+  familyLearners: [],
+}
+
+/** 이용자가 연결된 보호자 */
+export const guardianContext: OrgContext = {
+  memberships: [],
+  familyLearners: [
+    {
+      learnerId: 'learner-1',
+      institutionId: 'institution-1',
+      alias: '서아',
+      learnerType: 'child',
+      status: 'active',
+    },
+  ],
 }

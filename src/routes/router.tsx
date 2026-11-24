@@ -202,6 +202,17 @@ export const routes: RouteObject[] = [
         path: PATHS.resetPassword,
         ...lazyPage(() => import('../pages/ResetPasswordPage.tsx'), 'ResetPasswordPage'),
       },
+
+      // 기관에도 가족에도 속하지 않은 로그인 계정이 기관 코드로 치료사 가입하는 화면(로그인 필요)
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: PATHS.institutionJoin,
+            ...lazyPage(() => import('../pages/InstitutionJoinPage.tsx'), 'InstitutionJoinPage'),
+          },
+        ],
+      },
     ],
   },
 ]

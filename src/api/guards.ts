@@ -7,7 +7,11 @@ import type {
   CurrentPolicies,
   DailyPracticeCounts,
   HealthResponse,
+  FamilyLearner,
   LoginResponse,
+  OrgContext,
+  OrgJoin,
+  OrgMembership,
   PolicyDocument,
   Preferences,
   PracticeAttempt,
@@ -257,5 +261,46 @@ export function isPracticeAttempt(value: unknown): value is PracticeAttempt {
     (value.analysisStatus === 'succeeded' || value.analysisStatus === 'failed') &&
     (value.analysisSummary === null || isAnalysisSummary(value.analysisSummary)) &&
     typeof value.recordedAt === 'string'
+  )
+}
+
+function isOrgMembership(value: unknown): value is OrgMembership {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.institutionId) &&
+    typeof value.name === 'string' &&
+    isNonEmptyString(value.role) &&
+    typeof value.canManage === 'boolean'
+  )
+}
+
+function isFamilyLearner(value: unknown): value is FamilyLearner {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.learnerId) &&
+    isNonEmptyString(value.institutionId) &&
+    typeof value.alias === 'string' &&
+    typeof value.learnerType === 'string' &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isOrgContext(value: unknown): value is OrgContext {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.memberships) &&
+    value.memberships.every(isOrgMembership) &&
+    Array.isArray(value.familyLearners) &&
+    value.familyLearners.every(isFamilyLearner)
+  )
+}
+
+export function isOrgJoin(value: unknown): value is OrgJoin {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.institutionId) &&
+    isNonEmptyString(value.role) &&
+    typeof value.status === 'string' &&
+    typeof value.canManage === 'boolean'
   )
 }
