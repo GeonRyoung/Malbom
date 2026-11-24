@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './ParentLayout.css'
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
 export function ParentLayout() {
   return (
     <div className="parent">
+      <SkipLink />
       <header className="parent__top">
         <Link to={PATHS.parentHome} className="parent__brand">
           <span className="parent__logo-mark">
@@ -23,7 +25,7 @@ export function ParentLayout() {
         </Link>
       </header>
 
-      <main className="parent__main">
+      <main id={MAIN_ID} tabIndex={-1} className="parent__main">
         <Outlet />
       </main>
 

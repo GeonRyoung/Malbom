@@ -18,7 +18,7 @@
 
 .stats-status--error {
   padding: 12px 16px;
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
   border-radius: var(--radius-input);
 }

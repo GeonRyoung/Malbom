@@ -66,13 +66,13 @@
   height: 36px;
   padding: 0 14px 0 12px;
   font: var(--font-caption-bold);
-  color: var(--status-ok);
+  color: var(--status-ok-text);
   background: var(--status-ok-bg);
   border-radius: 18px;
 }
 
 .app-header__model--preparing {
-  color: var(--status-weak);
+  color: var(--status-weak-text);
   background: var(--status-weak-bg);
 }
 

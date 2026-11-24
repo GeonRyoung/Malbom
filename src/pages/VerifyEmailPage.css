@@ -54,12 +54,12 @@
 }
 
 .verify__alert {
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
 }
 
 .verify__status {
-  color: var(--status-ok);
+  color: var(--status-ok-text);
   background: var(--status-ok-bg);
 }
 

@@ -3,6 +3,7 @@ import logoMark from '../assets/logo-mark.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { PATHS } from '../routes/paths.ts'
 import { avatarInitial } from '../utils/user.ts'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './TherapistLayout.css'
 
 const NAV_ITEMS = [
@@ -24,6 +25,7 @@ export function TherapistLayout() {
 
   return (
     <div className="therapist">
+      <SkipLink />
       <aside className="therapist__side">
         <Link to={PATHS.therapistHome} className="therapist__brand">
           {/* 로고 SVG는 그림자까지 포함한 영역이라 자리(44×44)에서 살짝 넘치게 놓습니다. */}
@@ -69,7 +71,7 @@ export function TherapistLayout() {
         )}
       </aside>
 
-      <main className="therapist__main">
+      <main id={MAIN_ID} tabIndex={-1} className="therapist__main">
         <Outlet />
       </main>
     </div>

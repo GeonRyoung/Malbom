@@ -4,6 +4,7 @@ import handIcon from '../assets/icons/hand.svg'
 import shieldIcon from '../assets/icons/shield.svg'
 import logoMark from '../assets/logo-mark.svg'
 import logoMarkHero from '../assets/logo-mark-hero.svg'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './AuthLayout.css'
 
 const POINTS = [
@@ -16,6 +17,7 @@ const POINTS = [
 export function AuthLayout() {
   return (
     <div className="auth">
+      <SkipLink />
       <aside className="auth__brand">
         <div className="auth__logo">
           {/* 로고 SVG는 그림자까지 포함한 60×60 영역이라 44×44 자리에서 살짝 넘치게 놓습니다. */}
@@ -52,7 +54,7 @@ export function AuthLayout() {
         </p>
       </aside>
 
-      <main className="auth__form-side">
+      <main id={MAIN_ID} tabIndex={-1} className="auth__form-side">
         <Outlet />
       </main>
     </div>

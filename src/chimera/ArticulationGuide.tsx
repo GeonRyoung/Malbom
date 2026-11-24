@@ -33,7 +33,7 @@ export function ArticulationGuide({
     >
       <header className="oral-head">
         <div>
-          <h2>입모양 가이드 · 3컷</h2>
+          <h1>입모양 가이드 · 3컷</h1>
           {!word && <p>{practiceText} · 음절마다 세 장면을 순서대로 살펴보세요.</p>}
         </div>
         <div className="oral-tools">

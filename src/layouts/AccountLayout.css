@@ -76,7 +76,7 @@
   height: 28px;
   padding: 0 10px 0 8px;
   font: var(--font-caption-bold);
-  color: var(--status-ok);
+  color: var(--status-ok-text);
   background: var(--status-ok-bg);
   border-radius: 14px;
 }
@@ -119,12 +119,12 @@
 }
 
 .account-nav__item--danger {
-  color: var(--status-sub);
+  color: var(--status-sub-text);
 }
 
 .account-nav__item--danger.active {
   font: var(--font-body-m);
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
 }
 

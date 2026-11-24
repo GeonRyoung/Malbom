@@ -49,7 +49,7 @@
 }
 
 .consent__alert {
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
 }
 

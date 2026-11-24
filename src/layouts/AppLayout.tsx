@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router'
 import { AppFooter } from '../components/AppFooter.tsx'
 import { AppHeader } from '../components/AppHeader.tsx'
 import { PATHS } from '../routes/paths.ts'
+import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
 import './AppLayout.css'
 
 export function AppLayout() {
@@ -13,9 +14,14 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
+      <SkipLink />
       {/* "샘플로 체험"은 로그인한 사용자에게 모든 화면에서 보입니다(로그인 전에는 숨김). */}
       <AppHeader minimal={isDeleted} />
-      <main className={isPractice ? 'app-main app-main--wide' : 'app-main'}>
+      <main
+        id={MAIN_ID}
+        tabIndex={-1}
+        className={isPractice ? 'app-main app-main--wide' : 'app-main'}
+      >
         <Outlet />
       </main>
       {!isDeleted && <AppFooter />}

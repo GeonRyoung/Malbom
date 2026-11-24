@@ -46,7 +46,7 @@
 .account-panel__alert {
   padding: 12px 16px;
   font: var(--font-body-m);
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
   border-radius: var(--radius-input);
 }
@@ -90,7 +90,7 @@
 
 .account-warning__title {
   font: var(--font-label-l);
-  color: var(--status-sub);
+  color: var(--status-sub-text);
 }
 
 .account-warning__text {

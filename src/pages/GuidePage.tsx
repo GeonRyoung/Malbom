@@ -27,13 +27,13 @@ export function GuidePage() {
       : undefined
   if (material)
     return (
-      <main className="oral-page">
+      <div className="oral-page">
         <ArticulationGuide
           key={id + material.practiceText}
           content={material}
           initialView={direction}
         />
-      </main>
+      </div>
     )
   return (
     <GuideDetail key={id} id={id === freeId ? undefined : id} side={query.get('view') === 'side'} />
@@ -57,7 +57,7 @@ function GuideDetail({ id, side }: { id?: string; side: boolean }) {
     return () => controller.abort()
   }, [id, attempt])
   return (
-    <main className="oral-page">
+    <div className="oral-page">
       {!content && <Link to={PATHS.practice}>← 연습으로 돌아가기</Link>}
       {!id ? (
         <p>연습 화면에서 단어를 먼저 선택해 주세요.</p>
@@ -78,6 +78,6 @@ function GuideDetail({ id, side }: { id?: string; side: boolean }) {
       ) : (
         <p role="status">연습 단어를 불러오고 있어요.</p>
       )}
-    </main>
+    </div>
   )
 }
