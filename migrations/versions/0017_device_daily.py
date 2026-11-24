@@ -17,6 +17,13 @@ def upgrade():
         "ix_learner_devices_resume_hash", "learner_devices", ["resume_hash"], unique=True
     )
     op.add_column("practice_sessions", sa.Column("activity_mode", sa.String(12)))
+    op.execute(
+        "UPDATE practice_sessions SET activity_mode = 'self' "
+        "WHERE status = 'in_progress' "
+        "AND user_id IN (SELECT practice_user_id FROM institution_learners) "
+        "AND NOT EXISTS (SELECT 1 FROM learning_task_sessions t "
+        "WHERE t.session_id = practice_sessions.id)"
+    )
 
 
 def downgrade():
