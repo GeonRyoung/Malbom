@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AccountLayout } from '../layouts/AccountLayout.tsx'
 import { AppLayout } from '../layouts/AppLayout.tsx'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
@@ -34,7 +34,8 @@ import { PATHS } from './paths.ts'
 import { ProtectedRoute } from './ProtectedRoute.tsx'
 import { kidRoutes, parentRoutes, therapistRoutes } from './roleRoutes.tsx'
 
-export const router = createBrowserRouter([
+/** 화면 경로 목록. 테스트에서 메모리 라우터로 같은 경로를 쓰려고 따로 내보냅니다. */
+export const routes: RouteObject[] = [
   {
     path: PATHS.home,
     element: <AppLayout />,
@@ -131,4 +132,6 @@ export const router = createBrowserRouter([
       { path: PATHS.resetPassword, element: <ResetPasswordPage /> },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(routes)

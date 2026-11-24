@@ -87,6 +87,8 @@ npm run build
 | `npm run preview`      | 빌드 결과물을 로컬에서 미리보기      |
 | `npm run lint`         | oxlint로 코드 검사                   |
 | `npm run typecheck`    | TypeScript 타입 검사                 |
+| `npm test`             | 테스트 한 번 실행 (Vitest)           |
+| `npm run test:watch`   | 파일을 고칠 때마다 테스트 다시 실행  |
 | `npm run format`       | Prettier로 전체 파일 포맷팅          |
 | `npm run format:check` | Prettier 포맷 검사 (수정하지 않음)   |
 

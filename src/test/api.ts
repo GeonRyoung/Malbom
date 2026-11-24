@@ -1,0 +1,75 @@
+import { vi } from 'vitest'
+
+export interface ApiCall {
+  method: string
+  path: string
+  headers: Headers
+  body: unknown
+}
+
+type Reply = Response | object
+type Handler = Reply | ((call: ApiCall) => Reply | Promise<Reply>)
+
+/** 성공 응답(JSON). ETag 같은 헤더는 headers로 넘긴다. */
+export function json(data: unknown, init: { status?: number; headers?: HeadersInit } = {}) {
+  return new Response(JSON.stringify(data), {
+    status: init.status ?? 200,
+    headers: { 'Content-Type': 'application/json', ...init.headers },
+  })
+}
+
+/** 백엔드 계약의 오류 응답(application/problem+json). */
+export function problem(status: number, code: string, detail = '요청을 처리하지 못했어요.') {
+  return new Response(JSON.stringify({ status, code, detail }), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  })
+}
+
+const DEFAULTS: Record<string, Handler> = {
+  'GET /auth/csrf': {
+    csrfToken: 'csrf-anonymous',
+    authenticated: false,
+    userId: null,
+    expiresAt: '',
+  },
+  'GET /health': {},
+}
+
+/**
+ * 백엔드(/api/v1)를 가짜로 바꾼다. 키는 "메서드 경로"(예: "POST /auth/login")이고, 값은 응답 객체나 함수다.
+ * 등록하지 않은 요청이 오면 테스트가 바로 실패하도록 오류를 던진다(몰래 실제 서버로 나가지 않는다).
+ * 돌려주는 calls로 어떤 요청이 어떤 내용으로 나갔는지 확인한다.
+ */
+export function mockApi(handlers: Record<string, Handler>) {
+  const calls: ApiCall[] = []
+  const table = { ...DEFAULTS, ...handlers }
+
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const url = new URL(String(input), 'http://localhost')
+      const method = (init.method ?? 'GET').toUpperCase()
+      const path = url.pathname.replace(/^\/api\/v1/, '')
+      const call: ApiCall = {
+        method,
+        path,
+        headers: new Headers(init.headers),
+        body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
+      }
+      calls.push(call)
+
+      const handler = table[`${method} ${path}`]
+      if (handler === undefined) throw new Error(`테스트에 등록하지 않은 요청: ${method} ${path}`)
+      const reply = typeof handler === 'function' ? await handler(call) : handler
+      return reply instanceof Response ? reply : json(reply)
+    }),
+  )
+
+  return {
+    calls,
+    /** 지금까지 나간 요청 중 해당 메서드·경로만 */
+    requests: (method: string, path: string) =>
+      calls.filter((call) => call.method === method && call.path === path),
+  }
+}
