@@ -4,7 +4,7 @@ import { acceptPolicies, getProfile } from '../api/account.ts'
 import { ApiError } from '../api/client.ts'
 import { getCurrentPolicies } from '../api/registration.ts'
 import type { CurrentPolicies } from '../api/types.ts'
-import documentIcon from '../assets/icons/document.svg'
+import fileTextIcon from '../assets/icons/file-text.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
@@ -128,17 +128,28 @@ export function ConsentPage() {
     navigate(PATHS.login, { replace: true })
   }
 
+  const documents = policies
+    ? ([
+        { key: 'terms', label: '이용약관', policy: policies.terms, checked: terms, set: setTerms },
+        {
+          key: 'privacy',
+          label: '개인정보 처리방침',
+          policy: policies.privacy,
+          checked: privacy,
+          set: setPrivacy,
+        },
+      ] as const)
+    : []
+
   return (
     <section className="consent" aria-labelledby="consent-title">
-      <div className="consent__icon" aria-hidden="true">
-        <img src={documentIcon} alt="" width={30} height={30} />
-      </div>
       <h1 id="consent-title" className="consent__title">
         약관이 바뀌었어요
       </h1>
+      {/* Figma 54의 "v2025.11 → v2025.12"(이전 버전)와 변경 내용 설명은 백엔드가 주지 않아서 새 버전과 시행일만 보여 줍니다(#57). */}
       <p className="consent__lead">
-        서비스를 계속 쓰려면 바뀐 내용을 확인하고 동의해 주세요.
-        {policies && ` (시행일 ${effectiveDate(policies)})`}
+        {policies ? `${effectiveDate(policies)}부터 새 약관이 적용돼요. ` : ''}
+        계속 쓰려면 변경된 내용에 동의해 주세요.
       </p>
 
       {policyState.status === 'loading' && (
@@ -160,42 +171,43 @@ export function ConsentPage() {
         </p>
       )}
 
-      <div className="consent__all">
-        <Checkbox
-          label="전체 동의"
-          checked={allChecked}
-          disabled={!policies}
-          onChange={(event) => setAll(event.target.checked)}
-        />
-      </div>
+      {documents.map(({ key, label, policy, checked, set }) => (
+        <div className="consent__card" key={key}>
+          <Checkbox
+            label={label}
+            icon={fileTextIcon}
+            required
+            checked={checked}
+            onChange={(event) => set(event.target.checked)}
+          />
+          <p className="consent__version">
+            버전 {policy.version} · 시행일 {formatDate(policy.effectiveAt)}
+          </p>
+          <a
+            className="consent__full"
+            href={policy.documentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${label} 전문 보기 (새 창)`}
+          >
+            전문 보기
+          </a>
+        </div>
+      ))}
 
-      <div className="consent__term">
-        <Checkbox
-          label="이용약관"
-          required
-          checked={terms}
-          disabled={!policies}
-          onChange={(event) => setTerms(event.target.checked)}
-          detailHref={policies?.terms.documentUrl}
-        />
-      </div>
-      <div className="consent__term">
-        <Checkbox
-          label="개인정보 수집·이용"
-          required
-          checked={privacy}
-          disabled={!policies}
-          onChange={(event) => setPrivacy(event.target.checked)}
-          detailHref={policies?.privacy.documentUrl}
-        />
-      </div>
+      <Checkbox
+        label="변경된 약관에 모두 동의해요"
+        checked={allChecked}
+        disabled={!policies}
+        onChange={(event) => setAll(event.target.checked)}
+      />
 
       <Button fullWidth disabled={!policies || !allChecked || submitting} onClick={handleSubmit}>
         {submitting ? '저장하는 중…' : '동의하고 계속하기'}
       </Button>
-      <button type="button" className="consent__signout" onClick={handleSignOut}>
+      <Button variant="secondary" fullWidth onClick={handleSignOut}>
         동의하지 않고 로그아웃
-      </button>
+      </Button>
       <p className="consent__note">
         동의하지 않으면 서비스를 이용할 수 없어요. 계정 삭제는 내 정보에서 할 수 있어요.
       </p>

@@ -1,8 +1,8 @@
-/* Figma 02 · 회원가입 폼: 요소 간격 14. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
+/* Figma 52 · 회원가입 폼: 요소 간격 16. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
 .signup {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
   max-width: var(--auth-form-width, 420px);
 }
@@ -20,7 +20,7 @@
 .signup__form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .signup__error {
@@ -31,15 +31,29 @@
   border-radius: var(--radius-input);
 }
 
-/* 동의 목록: 위아래 여백 4, 항목 간격 8 */
+/* 비밀번호와 비밀번호 확인은 한 줄에 둘씩 */
+.signup__row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.signup__row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 동의 목록 박스: 안쪽 여백 12/14, 모서리 12, 항목 간격 8 */
 .signup__consents {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 4px 0;
+  padding: 12px 14px;
+  background: var(--bg-subtle);
   border: 0;
+  border-radius: 12px;
 }
 
 .signup__consent-error,

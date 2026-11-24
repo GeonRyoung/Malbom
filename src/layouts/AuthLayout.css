@@ -128,3 +128,13 @@
     margin-top: 0;
   }
 }
+
+/* 폼 위쪽의 작은 태그(예: "기관 치료사용"): 연한 브랜드 바탕, 모서리 12, 안쪽 여백 4/12 */
+.auth-tag {
+  align-self: flex-start;
+  padding: 4px 12px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 12px;
+}
