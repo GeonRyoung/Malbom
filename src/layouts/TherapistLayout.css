@@ -51,6 +51,28 @@
   color: var(--text-secondary);
 }
 
+/* 기관 이름과 이용자 수 박스: 안쪽 여백 10/12, 모서리 14, 연한 바탕 */
+.therapist__org-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.therapist__org-name {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.therapist__org-seats {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
 .therapist__nav {
   display: flex;
   flex-direction: column;

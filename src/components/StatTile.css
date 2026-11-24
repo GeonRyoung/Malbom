@@ -1,0 +1,31 @@
+/* 지표 카드: 안쪽 여백 16/18, 모서리 20, 테두리, 항목 간격 2 */
+.stat-tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-sm);
+}
+
+.stat-tile__label,
+.stat-tile__caption {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.stat-tile__value {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.stat-tile__value--brand {
+  color: var(--brand-primary);
+}
+
+.stat-tile__value--warn {
+  color: var(--status-weak-text);
+}

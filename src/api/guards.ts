@@ -11,7 +11,10 @@ import type {
   LoginResponse,
   OrgContext,
   OrgJoin,
+  OrgLearner,
   OrgMembership,
+  OrgSubscription,
+  UsageView,
   PolicyDocument,
   Preferences,
   PracticeAttempt,
@@ -302,5 +305,47 @@ export function isOrgJoin(value: unknown): value is OrgJoin {
     isNonEmptyString(value.role) &&
     typeof value.status === 'string' &&
     typeof value.canManage === 'boolean'
+  )
+}
+
+export function isOrgLearner(value: unknown): value is OrgLearner {
+  return (
+    isFamilyLearner(value) &&
+    isRecord((value as unknown as Record<string, unknown>).learningPlan) &&
+    typeof (value as unknown as Record<string, unknown>).shareResults === 'boolean' &&
+    isCount((value as unknown as Record<string, unknown>).revision)
+  )
+}
+
+export function isOrgLearnerList(value: unknown): value is { items: OrgLearner[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isOrgLearner)
+}
+
+export function isUsageView(value: unknown): value is UsageView {
+  return (
+    isRecord(value) &&
+    typeof value.from === 'string' &&
+    typeof value.to === 'string' &&
+    typeof value.timezone === 'string' &&
+    isCount(value.learners) &&
+    isCount(value.participating) &&
+    isCount(value.notPracticed) &&
+    isCount(value.attempts) &&
+    Array.isArray(value.daily) &&
+    value.daily.every(
+      (day) => isRecord(day) && typeof day.date === 'string' && isCount(day.attempts),
+    ) &&
+    isCount(value.assignedOccurrences) &&
+    isCount(value.completedOccurrences) &&
+    (value.completionRate === null || typeof value.completionRate === 'number')
+  )
+}
+
+export function isOrgSubscription(value: unknown): value is OrgSubscription {
+  return (
+    isRecord(value) &&
+    typeof value.plan === 'string' &&
+    isCount(value.seatsUsed) &&
+    (value.seatsIncluded === null || isCount(value.seatsIncluded))
   )
 }
