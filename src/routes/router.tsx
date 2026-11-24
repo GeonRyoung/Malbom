@@ -1,52 +1,51 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { AccountLayout } from '../layouts/AccountLayout.tsx'
 import { AppLayout } from '../layouts/AppLayout.tsx'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
-import { KidLayout } from '../layouts/KidLayout.tsx'
-import { ParentLayout } from '../layouts/ParentLayout.tsx'
-import { TherapistLayout } from '../layouts/TherapistLayout.tsx'
-import { AccountDeletedPage } from '../pages/AccountDeletedPage.tsx'
-import { AccountDeletePage } from '../pages/AccountDeletePage.tsx'
-import { AccountPage } from '../pages/AccountPage.tsx'
-import { AccountPasswordPage } from '../pages/AccountPasswordPage.tsx'
-import { AccountProfilePage } from '../pages/AccountProfilePage.tsx'
-import { AccountStatisticsPage } from '../pages/AccountStatisticsPage.tsx'
-import { AnalyzingPage } from '../pages/AnalyzingPage.tsx'
-import { ComparePage } from '../pages/ComparePage.tsx'
-import { CompletePage } from '../pages/CompletePage.tsx'
-import { ConsentPage } from '../pages/ConsentPage.tsx'
-import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.tsx'
-import { GraphPage } from '../pages/GraphPage.tsx'
-import { GuidePage } from '../pages/GuidePage.tsx'
+import { LoadingState } from '../components/Spinner.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
-import { PracticePage } from '../pages/PracticePage.tsx'
-import { RecordingPage } from '../pages/RecordingPage.tsx'
-import { ResetPasswordPage } from '../pages/ResetPasswordPage.tsx'
-import { ResultPage } from '../pages/ResultPage.tsx'
-import { SamplePage } from '../pages/SamplePage.tsx'
-import { SignupPage } from '../pages/SignupPage.tsx'
-import { StoppedPage } from '../pages/StoppedPage.tsx'
-import { VerifyEmailPage } from '../pages/VerifyEmailPage.tsx'
 import { RoleHome } from '../roles/RoleHome.tsx'
 import { RoleRoute } from '../roles/RoleRoute.tsx'
 import { PATHS } from './paths.ts'
 import { ProtectedRoute } from './ProtectedRoute.tsx'
 import { kidRoutes, parentRoutes, therapistRoutes } from './roleRoutes.tsx'
 
+/**
+ * 화면을 처음 열 때 코드를 내려받도록 나눕니다(화면 단위 지연 로딩).
+ * 로그인처럼 모두가 거치는 진입 화면과 공통 틀은 곧바로 불러오고, 연습·계정·역할별 화면은 들어갈 때 불러옵니다.
+ * 연습 화면이 쓰는 기기 내 인식 코드와 입모양 가이드가 로그인·가입 화면의 첫 로딩에 실리지 않게 하려는 것입니다.
+ */
+function lazyPage<Module extends object, Name extends keyof Module>(
+  load: () => Promise<Module>,
+  name: Name,
+): Pick<RouteObject, 'lazy'> {
+  return { lazy: async () => ({ Component: (await load())[name] as ComponentType }) }
+}
+
 /** 화면 경로 목록. 테스트에서 메모리 라우터로 같은 경로를 쓰려고 따로 내보냅니다. */
 export const routes: RouteObject[] = [
   {
     path: PATHS.home,
     element: <AppLayout />,
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
     children: [
       // 계정 삭제를 마친 뒤(이미 로그아웃된 상태)에 보는 화면
-      { path: PATHS.accountDeleted, element: <AccountDeletedPage /> },
+      {
+        path: PATHS.accountDeleted,
+        ...lazyPage(() => import('../pages/AccountDeletedPage.tsx'), 'AccountDeletedPage'),
+      },
 
       // 약관이 바뀐 사용자가 동의하는 화면(로그인 필요, 동의 전에도 들어올 수 있음)
       {
         element: <ProtectedRoute allowPendingConsent />,
-        children: [{ path: PATHS.consent, element: <ConsentPage /> }],
+        children: [
+          {
+            path: PATHS.consent,
+            ...lazyPage(() => import('../pages/ConsentPage.tsx'), 'ConsentPage'),
+          },
+        ],
       },
 
       // 로그인이 필요한 화면: 홈(역할별 홈으로 보냄), 그리고 "샘플로 체험"으로 들어가는 샘플 시작 화면과
@@ -55,16 +54,40 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute />,
         children: [
           { index: true, element: <RoleHome /> },
-          { path: PATHS.sample, element: <SamplePage /> },
-          { path: PATHS.practice, element: <PracticePage /> },
-          { path: PATHS.guide, element: <GuidePage /> },
-          { path: PATHS.recording, element: <RecordingPage /> },
-          { path: PATHS.stopped, element: <StoppedPage /> },
-          { path: PATHS.analyzing, element: <AnalyzingPage /> },
-          { path: PATHS.result, element: <ResultPage /> },
-          { path: PATHS.compare, element: <ComparePage /> },
-          { path: PATHS.graph, element: <GraphPage /> },
-          { path: PATHS.complete, element: <CompletePage /> },
+          {
+            path: PATHS.sample,
+            ...lazyPage(() => import('../pages/SamplePage.tsx'), 'SamplePage'),
+          },
+          {
+            path: PATHS.practice,
+            ...lazyPage(() => import('../pages/PracticePage.tsx'), 'PracticePage'),
+          },
+          { path: PATHS.guide, ...lazyPage(() => import('../pages/GuidePage.tsx'), 'GuidePage') },
+          {
+            path: PATHS.recording,
+            ...lazyPage(() => import('../pages/RecordingPage.tsx'), 'RecordingPage'),
+          },
+          {
+            path: PATHS.stopped,
+            ...lazyPage(() => import('../pages/StoppedPage.tsx'), 'StoppedPage'),
+          },
+          {
+            path: PATHS.analyzing,
+            ...lazyPage(() => import('../pages/AnalyzingPage.tsx'), 'AnalyzingPage'),
+          },
+          {
+            path: PATHS.result,
+            ...lazyPage(() => import('../pages/ResultPage.tsx'), 'ResultPage'),
+          },
+          {
+            path: PATHS.compare,
+            ...lazyPage(() => import('../pages/ComparePage.tsx'), 'ComparePage'),
+          },
+          { path: PATHS.graph, ...lazyPage(() => import('../pages/GraphPage.tsx'), 'GraphPage') },
+          {
+            path: PATHS.complete,
+            ...lazyPage(() => import('../pages/CompletePage.tsx'), 'CompletePage'),
+          },
         ],
       },
 
@@ -73,9 +96,10 @@ export const routes: RouteObject[] = [
         ? [
             {
               path: '/dev/components',
-              lazy: async () => ({
-                Component: (await import('../pages/ComponentGalleryPage.tsx')).ComponentGalleryPage,
-              }),
+              ...lazyPage(
+                () => import('../pages/ComponentGalleryPage.tsx'),
+                'ComponentGalleryPage',
+              ),
             },
           ]
         : []),
@@ -88,18 +112,35 @@ export const routes: RouteObject[] = [
   // 다른 역할이 주소로 들어오면 자기 역할의 홈으로 보냅니다.
   {
     element: <ProtectedRoute />,
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
     children: [
       {
         element: <RoleRoute role="therapist" />,
-        children: [{ element: <TherapistLayout />, children: therapistRoutes }],
+        children: [
+          {
+            ...lazyPage(() => import('../layouts/TherapistLayout.tsx'), 'TherapistLayout'),
+            children: therapistRoutes,
+          },
+        ],
       },
       {
         element: <RoleRoute role="parent" />,
-        children: [{ element: <ParentLayout />, children: parentRoutes }],
+        children: [
+          {
+            ...lazyPage(() => import('../layouts/ParentLayout.tsx'), 'ParentLayout'),
+            children: parentRoutes,
+          },
+        ],
       },
       {
         element: <RoleRoute role="child" />,
-        children: [{ element: <KidLayout />, children: kidRoutes }],
+        children: [
+          {
+            ...lazyPage(() => import('../layouts/KidLayout.tsx'), 'KidLayout'),
+            children: kidRoutes,
+          },
+        ],
       },
     ],
   },
@@ -107,15 +148,35 @@ export const routes: RouteObject[] = [
   // 내 정보와 계정 관리(21~26)는 앱 헤더 + 왼쪽 계정 메뉴 틀을 씁니다.
   {
     element: <ProtectedRoute allowPendingConsent />,
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
     children: [
       {
-        element: <AccountLayout />,
+        ...lazyPage(() => import('../layouts/AccountLayout.tsx'), 'AccountLayout'),
         children: [
-          { path: PATHS.account, element: <AccountPage /> },
-          { path: PATHS.accountProfile, element: <AccountProfilePage /> },
-          { path: PATHS.accountPassword, element: <AccountPasswordPage /> },
-          { path: PATHS.accountStatistics, element: <AccountStatisticsPage /> },
-          { path: PATHS.accountDelete, element: <AccountDeletePage /> },
+          {
+            path: PATHS.account,
+            ...lazyPage(() => import('../pages/AccountPage.tsx'), 'AccountPage'),
+          },
+          {
+            path: PATHS.accountProfile,
+            ...lazyPage(() => import('../pages/AccountProfilePage.tsx'), 'AccountProfilePage'),
+          },
+          {
+            path: PATHS.accountPassword,
+            ...lazyPage(() => import('../pages/AccountPasswordPage.tsx'), 'AccountPasswordPage'),
+          },
+          {
+            path: PATHS.accountStatistics,
+            ...lazyPage(
+              () => import('../pages/AccountStatisticsPage.tsx'),
+              'AccountStatisticsPage',
+            ),
+          },
+          {
+            path: PATHS.accountDelete,
+            ...lazyPage(() => import('../pages/AccountDeletePage.tsx'), 'AccountDeletePage'),
+          },
         ],
       },
     ],
@@ -124,12 +185,23 @@ export const routes: RouteObject[] = [
   // 로그인·회원가입·메일 인증(01~03)과 비밀번호 재설정은 앱 헤더 없이 브랜드 패널과 함께 보여 줍니다.
   {
     element: <AuthLayout />,
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
     children: [
       { path: PATHS.login, element: <LoginPage /> },
-      { path: PATHS.signup, element: <SignupPage /> },
-      { path: PATHS.verifyEmail, element: <VerifyEmailPage /> },
-      { path: PATHS.forgotPassword, element: <ForgotPasswordPage /> },
-      { path: PATHS.resetPassword, element: <ResetPasswordPage /> },
+      { path: PATHS.signup, ...lazyPage(() => import('../pages/SignupPage.tsx'), 'SignupPage') },
+      {
+        path: PATHS.verifyEmail,
+        ...lazyPage(() => import('../pages/VerifyEmailPage.tsx'), 'VerifyEmailPage'),
+      },
+      {
+        path: PATHS.forgotPassword,
+        ...lazyPage(() => import('../pages/ForgotPasswordPage.tsx'), 'ForgotPasswordPage'),
+      },
+      {
+        path: PATHS.resetPassword,
+        ...lazyPage(() => import('../pages/ResetPasswordPage.tsx'), 'ResetPasswordPage'),
+      },
     ],
   },
 ]
