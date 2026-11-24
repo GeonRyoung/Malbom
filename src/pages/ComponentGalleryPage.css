@@ -44,3 +44,69 @@
   gap: 12px;
   margin: 16px 0;
 }
+
+/* 아이용 UI 키트 */
+.gallery__kid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  color: var(--kid-ink);
+  background: var(--kid-bg);
+  border-radius: var(--radius-card-lg);
+}
+
+.gallery__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gallery__swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100px;
+  font: var(--font-label-m);
+}
+
+.gallery__swatch i {
+  width: 80px;
+  height: 80px;
+  border: 1px solid var(--kid-border);
+  border-radius: 24px;
+}
+
+.gallery__kid-type {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gallery__kid-type > :nth-child(1) {
+  font: var(--font-kid-display);
+}
+
+.gallery__kid-type > :nth-child(2) {
+  font: var(--font-kid-h1);
+}
+
+.gallery__kid-type > :nth-child(3) {
+  font: var(--font-kid-h2);
+}
+
+.gallery__kid-type > :nth-child(4) {
+  font: var(--font-kid-label);
+}
+
+.gallery__kid-type > :nth-child(5) {
+  font: var(--font-kid-body);
+}
+
+.gallery__stickers {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 16px 24px;
+  align-items: center;
+}
