@@ -96,7 +96,7 @@ export function InstitutionJoinPage() {
 
   return (
     <section className="join">
-      <p className="join__tag">기관 치료사용</p>
+      <p className="auth-tag">기관 치료사용</p>
       <h1 className="join__title">기관 코드를 입력해 주세요</h1>
       <p className="join__lead">
         {user ? `${user.email} 계정을 ` : '이 계정을 '}기관 관리자에게 받은 코드로 기관에 연결해요.
