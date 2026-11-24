@@ -6,15 +6,42 @@ import { Card } from '../components/Card.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
+import { Mascot } from '../components/Mascot.tsx'
 import { Modal } from '../components/Modal.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
+import { RevealCover } from '../components/RevealCover.tsx'
 import { SegmentedToggle } from '../components/SegmentedToggle.tsx'
 import { LoadingState, Spinner } from '../components/Spinner.tsx'
+import { Sticker, type StickerKind, type StickerSize } from '../components/Sticker.tsx'
 import { StepList } from '../components/StepList.tsx'
 import { TextField } from '../components/TextField.tsx'
 import './ComponentGalleryPage.css'
 
 type View = 'front' | 'side'
+
+const kidColors = [
+  'pink',
+  'pink-dark',
+  'pink-light',
+  'yellow',
+  'yellow-light',
+  'orange',
+  'sky',
+  'sky-light',
+  'mint',
+  'mint-light',
+  'coral',
+  'coral-light',
+  'purple',
+  'bg',
+  'surface',
+  'subtle',
+  'ink',
+  'ink-sub',
+  'border',
+]
+const stickerKinds: StickerKind[] = ['star', 'heart', 'sun', 'leaf', 'empty']
+const stickerSizes: StickerSize[] = ['XS', 'S', 'M', 'XL']
 
 /**
  * 공통 컴포넌트를 한 화면에서 확인하는 개발용 페이지입니다(/dev/components).
@@ -186,6 +213,39 @@ export function ComponentGalleryPage() {
               </>
             }
           />
+        </div>
+      </section>
+
+      <section>
+        <h2>아이용 UI 키트</h2>
+        <div className="gallery__kid">
+          <div className="gallery__row">
+            <Mascot mood="happy" />
+            <Mascot mood="think" />
+            <Mascot mood="cheer" />
+            <Mascot mood="oops" />
+          </div>
+          <div className="gallery__swatches">
+            {kidColors.map((name) => (
+              <div className="gallery__swatch" key={name}>
+                <i style={{ background: `var(--kid-${name})` }} />
+                {name}
+              </div>
+            ))}
+          </div>
+          <div className="gallery__kid-type">
+            <p>국물 앞 마음</p>
+            <p>서아야, 안녕!</p>
+            <p>오늘은 3가지만 해 보자</p>
+            <p>스티커를 받았어요</p>
+            <p>끝까지 하면 칭찬 스티커를 받아요. 틀려도 괜찮아요.</p>
+          </div>
+          <div className="gallery__stickers">
+            {stickerKinds.flatMap((kind) =>
+              stickerSizes.map((size) => <Sticker key={kind + size} kind={kind} size={size} />),
+            )}
+          </div>
+          <RevealCover />
         </div>
       </section>
     </div>

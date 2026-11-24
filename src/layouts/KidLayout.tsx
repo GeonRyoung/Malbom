@@ -2,13 +2,17 @@ import { Link, Outlet } from 'react-router'
 import shieldSmallIcon from '../assets/icons/shield-small.svg'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
+import { useViewportDevice } from '../styles/useViewportDevice.ts'
 import './KidLayout.css'
 
 /**
  * 아이 아이패드 틀(시안 11~19, 26~27, 30~33, 40): 어른 메뉴가 없습니다. 위에 로고, 아래에 안내를 항상 보여 줍니다.
- * 아이용 색상·글꼴·말봄이 마스코트는 UI 키트(#5)가 들어오면 입힙니다.
+ * 기준 화면은 1194×834이며, 이보다 큰 아이패드에서는 같은 비율로 키웁니다(styles/viewportScale.ts).
+ * 아이용 색상·글꼴·말봄이 마스코트는 UI 키트(components/Mascot·Sticker·RevealCover, tokens.css의 --kid-*)를 각 화면에서 입힙니다.
  */
 export function KidLayout() {
+  useViewportDevice('tablet')
+
   return (
     <div className="kid">
       <header className="kid__top">
