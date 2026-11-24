@@ -37,17 +37,6 @@ export const routes: RouteObject[] = [
         ...lazyPage(() => import('../pages/AccountDeletedPage.tsx'), 'AccountDeletedPage'),
       },
 
-      // 약관이 바뀐 사용자가 동의하는 화면(로그인 필요, 동의 전에도 들어올 수 있음)
-      {
-        element: <ProtectedRoute allowPendingConsent />,
-        children: [
-          {
-            path: PATHS.consent,
-            ...lazyPage(() => import('../pages/ConsentPage.tsx'), 'ConsentPage'),
-          },
-        ],
-      },
-
       // 로그인이 필요한 화면: 홈(역할별 홈으로 보냄), 그리고 "샘플로 체험"으로 들어가는 샘플 시작 화면과
       // 지금까지 구현한 연습 화면
       {
@@ -201,6 +190,17 @@ export const routes: RouteObject[] = [
       {
         path: PATHS.resetPassword,
         ...lazyPage(() => import('../pages/ResetPasswordPage.tsx'), 'ResetPasswordPage'),
+      },
+
+      // 약관이 바뀐 사용자가 로그인 직후 동의하는 화면(로그인 필요, 동의 전에도 들어올 수 있음)
+      {
+        element: <ProtectedRoute allowPendingConsent />,
+        children: [
+          {
+            path: PATHS.consent,
+            ...lazyPage(() => import('../pages/ConsentPage.tsx'), 'ConsentPage'),
+          },
+        ],
       },
     ],
   },

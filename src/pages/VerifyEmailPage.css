@@ -1,23 +1,23 @@
-/* Figma 03 · 메일 인증: 요소 간격 16, 가운데 정렬. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
+/* Figma 53 · 메일 인증: 요소 간격 16, 왼쪽 정렬. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
 .verify {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
   max-width: var(--auth-form-width, 440px);
-  text-align: center;
+  text-align: left;
 }
 
-/* 메일 아이콘 원: 72, 연한 브랜드 색 */
+/* 메일 아이콘 원: 56, 연한 브랜드 색 */
 .verify__badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   background: var(--brand-primary-light);
-  border-radius: 36px;
+  border-radius: 28px;
 }
 
 .verify__title {
@@ -63,33 +63,52 @@
   background: var(--status-ok-bg);
 }
 
-/* 안내 박스: 안쪽 여백 12/14, 모서리 16 */
-.verify__tip {
+/* 안내 박스: 안쪽 여백 12/14, 모서리 12, 연한 바탕 */
+.verify__note {
   display: flex;
-  gap: 10px;
-  align-items: center;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
   padding: 12px 14px;
-  background: var(--bg-app);
-  border-radius: var(--radius-button);
+  background: var(--bg-subtle);
+  border-radius: 12px;
   text-align: left;
 }
 
-.verify__tip img {
-  flex: none;
+.verify__note-title {
+  font: var(--font-label-m);
+  color: var(--text-primary);
 }
 
-.verify__tip p {
-  flex: 1;
+.verify__note-text {
   font: var(--font-caption);
   color: var(--text-secondary);
 }
 
-.verify__links {
+/* 한 줄 안내: 글자와 링크를 나란히 */
+.verify__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
   font: var(--font-caption);
   color: var(--text-secondary);
 }
 
-.verify__links a {
+.verify__row a,
+.verify__link-button {
   font: var(--font-caption-bold);
+}
+
+.verify__link-button {
+  padding: 0;
+  color: var(--brand-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.verify__link-button:disabled {
+  color: var(--text-secondary);
+  cursor: default;
 }
