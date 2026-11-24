@@ -28,3 +28,7 @@ class DeviceBinding(Base):
     session_hash: Mapped[str] = mapped_column(String(64), unique=True)
     name: Mapped[str] = mapped_column(String(80))
     linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    resume_hash: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    resume_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

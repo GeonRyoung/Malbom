@@ -95,6 +95,10 @@ def session_record(db: Session, raw: str | None, *, lock: bool = False) -> AuthS
 def new_session(db: Session, user_id: str | None = None) -> tuple[str, AuthSession]:
     raw = secrets.token_urlsafe(32)
     time = now()
+    return raw, store_session(db, raw, user_id, time)
+
+
+def store_session(db: Session, raw: str, user_id: str | None, time: datetime) -> AuthSession:
     record = AuthSession(
         token_hash=token_hash(raw),
         user_id=user_id,
@@ -103,7 +107,7 @@ def new_session(db: Session, user_id: str | None = None) -> tuple[str, AuthSessi
         absolute_expires_at=time + (ABSOLUTE if user_id else IDLE),
     )
     db.add(record)
-    return raw, record
+    return record
 
 
 def set_cookie(response: Response, raw: str, *, authenticated: bool) -> None:
@@ -172,7 +176,7 @@ def prepare_request(
                 if record.user_id is not None:
                     from app.core.institution import check_device_session
 
-                    check_device_session(db, record, operation)
+                    request.state.device_learner_id = check_device_session(db, record, operation)
     if audience in ("member", "admin") and (record is None or record.user_id is None):
         raise ProblemError(401, "AUTHENTICATION_REQUIRED", "로그인이 필요합니다.")
     if request.method in ("POST", "PATCH", "PUT", "DELETE") and audience != "public":
@@ -230,6 +234,18 @@ def refresh_idle(request: Request, response: Response) -> None:
     candidate = time + IDLE
     current_db = getattr(request.state, "institution_transaction", None)
     with nullcontext(current_db) if current_db is not None else transaction() as db:
+        if learner_id := getattr(request.state, "device_learner_id", None):
+            from app.db.device import DeviceBinding
+
+            db.execute(
+                update(DeviceBinding)
+                .where(
+                    DeviceBinding.learner_id == learner_id,
+                    DeviceBinding.session_hash == token_hash(request.state.auth_raw),
+                    DeviceBinding.last_seen_at.is_(None) | (DeviceBinding.last_seen_at < time),
+                )
+                .values(last_seen_at=time)
+            )
         # 폐기/만료된 세션을 되살리거나 동시 요청으로 기한을 뒤로 줄이지 않는다.
         db.execute(
             update(AuthSession)

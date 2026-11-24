@@ -163,11 +163,30 @@ def login(body: LoginRequest, request: Request, response: Response) -> LoginResp
 )
 def logout(request: Request) -> Response:
     with transaction() as db:
+        from app.api.v1.devices import DEVICE_COOKIE, DEVICE_PATH, revoke_device
+        from app.db.device import DeviceBinding
+        from app.db.institution import Learner
+
+        learner_id = getattr(request.state, "device_learner_id", None)
+        if learner_id:
+            db.scalar(select(Learner).where(Learner.id == learner_id).with_for_update())
         record = session_record(db, request.state.auth_raw, lock=True)
         if record is None:
             raise fail_csrf()
+        if learner_id:
+            binding = db.get(DeviceBinding, learner_id)
+            if binding and binding.session_hash == record.token_hash:
+                revoke_device(db, learner_id)
         db.execute(delete(AuthSession).where(AuthSession.token_hash == record.token_hash))
     response = Response(status_code=204)
+    if learner_id or not record.user_id:
+        response.delete_cookie(
+            DEVICE_COOKIE,
+            path=DEVICE_PATH,
+            httponly=True,
+            secure=get_settings().cookie_secure,
+            samesite="strict",
+        )
     response.delete_cookie(
         COOKIE, path="/", httponly=True, secure=get_settings().cookie_secure, samesite="lax"
     )
