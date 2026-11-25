@@ -35,7 +35,7 @@ def test_web_http_contract(pilot, monkeypatch, tmp_path):
             db.add(DeviceBinding(learner_id=ids[f'learner{i}'],
                                  session_hash=auth.token_hash(cookies[role]),
                                  name='Synthetic test device', linked_at=auth.now()))
-    model.side_effect = ['{"choice":"c1"}', '{"choice":"c1"}', TimeoutError('synthetic outage')]
+    model.side_effect = ['{"choice":"c1"}', '{"choice":"c1"}']
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(('127.0.0.1', 0))
         url = f'http://127.0.0.1:{sock.getsockname()[1]}'
@@ -62,7 +62,7 @@ def test_web_http_contract(pilot, monkeypatch, tmp_path):
                 env={**os.environ, 'MALBOM_LIVE_HTTP': str(config_file)},
             )
             assert run.returncode == 0, run.stdout + run.stderr
-            assert model.call_count == 3
+            assert [call.args[0].intent for call in model.call_args_list] == ['summary', 'summary']
         finally:
             server.should_exit = True
             thread.join(timeout=8)

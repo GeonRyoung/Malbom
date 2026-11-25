@@ -9,7 +9,7 @@ def handle(purpose, *values):
     return secret_digest("coach:" + purpose, json.dumps(values, ensure_ascii=True))[:32]
 
 
-def evidence_ref(scope, citation, sentence, source):
+def evidence_ref(scope, citation, sentence, source, caregiver_intent=None):
     return handle(
         "evidence",
         scope.result_id,
@@ -19,4 +19,6 @@ def evidence_ref(scope, citation, sentence, source):
         citation.sentence_id,
         sentence,
         source,
+        # Leave legacy unclassified refs intact; classification requires fresh approval.
+        *((caregiver_intent,) if caregiver_intent is not None else ()),
     )

@@ -51,9 +51,10 @@ def evidence_for(scope, report, approved_refs=None):
             allowed = set()
             for citation in citations:
                 record = store.get(citation.evidence_id, citation.version)
-                if evidence_ref(scope, citation, record.excerpts[0].text, record.source_id) in (
-                    approved_refs
-                ):
+                excerpt = record.excerpts[0]
+                if evidence_ref(
+                    scope, citation, excerpt.text, record.source_id, excerpt.caregiver_intent
+                ) in approved_refs:
                     allowed.add(citation)
             share = replace(share, allowed=frozenset(allowed))
         return tuple(

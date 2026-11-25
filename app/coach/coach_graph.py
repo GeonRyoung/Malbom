@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from typing import Literal, TypedDict
 from unicodedata import normalize
 
-from app.coach.selector import MAX_EXCERPT, MAX_OPTIONS, Selection, parse_choice
+from app.coach.relevance import unique_relevant
+from app.coach.selector import MAX_EXCERPT, Selection, parse_choice
 
 Assessment = Literal["TARGET_MATCH", "REVIEW_REQUIRED", "SYLLABLE_DIFFERENCE"]
 CARDS = {
@@ -90,6 +91,7 @@ class Evidence:
     excerpt: str  # immutable versioned sentence cleared for caregiver/local inference
     source: str = ""
     ref: str | None = None
+    caregiver_intent: str | None = None  # private release metadata, bound to approval
 
 
 @dataclass(frozen=True)
@@ -116,7 +118,7 @@ class _State(TypedDict, total=False):
     request: CoachRequest
     share: Share
     intent: str | None
-    candidates: tuple[Evidence, ...]
+    relevant: Evidence | None
     selected: Evidence | None
     response: CoachResponse
 
@@ -135,16 +137,16 @@ class GuardianCoach:
         self._selector = selector
         graph = StateGraph(_State)
         graph.add_node("authorize", self._authorize)
-        graph.add_node("retrieve", self._retrieve)
+        graph.add_node("gate_relevance", self._gate_relevance)
         graph.add_node("select_excerpt", self._select)
         graph.add_node("recheck_and_render", self._finish)
         graph.add_edge(START, "authorize")
         graph.add_conditional_edges(
-            "authorize", self._route, {"retrieve": "retrieve", "finish": "recheck_and_render"}
+            "authorize", self._route, {"retrieve": "gate_relevance", "finish": "recheck_and_render"}
         )
         graph.add_conditional_edges(
-            "retrieve",
-            lambda s: "select" if s["candidates"] else "finish",
+            "gate_relevance",
+            lambda s: "select" if s["relevant"] is not None else "finish",
             {"select": "select_excerpt", "finish": "recheck_and_render"},
         )
         graph.add_edge("select_excerpt", "recheck_and_render")
@@ -268,32 +270,31 @@ class GuardianCoach:
                 and 0 < len(row.excerpt) <= MAX_EXCERPT
                 and row.excerpt.strip()
                 and row.excerpt.isprintable()
-            )[:MAX_OPTIONS]
+            )  # inspect the full bounded set; truncation could hide a second match
         except Exception:
             return ()
 
-    def _retrieve(self, state):
-        return {"candidates": self._approved(state["share"])}
+    def _gate_relevance(self, state):
+        return {"relevant": unique_relevant(state["intent"], self._approved(state["share"]))}
 
     def _select(self, state):
-        candidates = state["candidates"]
+        relevant = state["relevant"]
         prompt = Selection(
-            state["intent"],
-            state["share"].scope.target_syllable,
-            tuple(row.excerpt for row in candidates),
+            state["intent"], state["share"].scope.target_syllable, (relevant.excerpt,)
         )
         try:
-            choice = parse_choice(self._selector(prompt), len(candidates))
+            choice = parse_choice(self._selector(prompt), 1)
         except Exception:
             choice = None
-        return {
-            "selected": candidates[int(choice[1:]) - 1] if choice not in (None, "none") else None
-        }
+        # Qwen can veto, but cannot establish relevance or pick an alternative.
+        return {"selected": relevant if choice == "c1" else None}
 
     def _finish(self, state):
         share, selected = state["share"], state.get("selected")
         # Re-read live release/citation status, then check audience and revision before output.
-        if selected is not None and selected not in self._approved(share):
+        if selected is not None and selected != unique_relevant(
+            state["intent"], self._approved(share)
+        ):
             selected = None
         if self._current(state["principal"], state["request"]) != share:
             raise NotFound()

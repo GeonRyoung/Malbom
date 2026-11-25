@@ -22,6 +22,7 @@ from app.coach.coach_graph import (
     Share,
 )
 from app.coach.projection import assessment_projection
+from app.coach.relevance import SUPPORTED_INTENTS, unique_relevant
 from app.coach.scopes import evidence_ref, handle
 from app.core import auth
 from app.core.config import get_settings
@@ -268,7 +269,7 @@ def recipient(learner, consent):
 
 def evidence_view(scope, row):
     return {
-        "ref": evidence_ref(scope, row.citation, row.excerpt, row.source),
+        "ref": evidence_ref(scope, row.citation, row.excerpt, row.source, row.caregiver_intent),
         "source": row.source,
         "sentence": row.excerpt,
     }
@@ -466,11 +467,13 @@ def grants(request: Request, db: DB):
             approved = (
                 evidence.evidence_for(scope, item.report, refs) if refs and model_enabled else ()
             )
+            # Only possible winners for supported intents may enter the caregiver sidecar.
+            relevant = tuple(unique_relevant(intent, approved) for intent in SUPPORTED_INTENTS)
             items.append(
                 {
                     "grantRef": record.id,
                     "slice": item.slice(scope, parent=True),
-                    "evidence": [evidence_view(scope, e) for e in approved],
+                    "evidence": [evidence_view(scope, e) for e in approved if e in relevant],
                 }
             )
     return {"items": items}

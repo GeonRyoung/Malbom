@@ -12,7 +12,8 @@
       "excerpts": [
         {
           "excerpt_id": "s1",
-          "text": "[합성 예시] 승인된 테스트 문장 1입니다."
+          "text": "[합성 예시] 승인된 테스트 문장 1입니다.",
+          "caregiver_intent": "summary"
         }
       ]
     },

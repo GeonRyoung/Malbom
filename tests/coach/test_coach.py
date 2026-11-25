@@ -36,9 +36,13 @@ class CoachTests(unittest.TestCase):
             frozenset((self.summary, self.next_step)),
         )
         self.rows = (
-            Evidence(self.scope, self.next_step, True, True, "가상 기록의 표시를 확인합니다."),
             Evidence(
-                self.scope, self.summary, True, True, "합성 예시의 무 위치에 차이 표시가 있습니다."
+                self.scope, self.next_step, True, True, "가상 기록의 표시를 확인합니다.",
+                caregiver_intent="next_step",
+            ),
+            Evidence(
+                self.scope, self.summary, True, True, "합성 예시의 무 위치에 차이 표시가 있습니다.",
+                caregiver_intent="summary",
             ),
         )
         self.resolve = Mock(return_value=self.share)
@@ -54,7 +58,6 @@ class CoachTests(unittest.TestCase):
         self.assertEqual(card["utterance_id"], self.scope.utterance_id)
         expected = card["syllables"][0]
         first = self.coach.run(self.guardian, self.req)
-        self.select.return_value = '{"choice":"c2"}'
         chat = replace(self.req, mode="chat", question="다음에는 무엇을 하면 되나요?")
         second = self.coach.run(self.guardian, chat)
         for response in (first, second):

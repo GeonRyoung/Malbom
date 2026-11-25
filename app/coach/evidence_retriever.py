@@ -36,6 +36,8 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from pydantic import ConfigDict
 
+from app.coach.relevance import valid_label
+
 SCHEMA_VERSION = "evidence-retrieval.v1-draft"
 MAX_EXCERPT_CHARS = 500
 MAX_TARGET_CHARS = 1024
@@ -132,6 +134,7 @@ class ReleaseManifest:
 class Excerpt:
     excerpt_id: str
     text: str
+    caregiver_intent: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,7 +181,10 @@ def _parse_record(raw: Any) -> EvidenceRecord:
         ):
             raise EvidenceDataError(f"{eid}: invalid or duplicate excerpt")
         seen.add(xid)
-        parsed.append(Excerpt(xid, text))
+        label = ex.get("caregiver_intent")
+        if "caregiver_intent" in ex and not valid_label(label):
+            raise EvidenceDataError(f"{eid}: invalid caregiver_intent")
+        parsed.append(Excerpt(xid, text, label))
     src = raw.get("source_id")
     if src is not None:
         _check_id(src, "source_id")
@@ -193,6 +199,15 @@ def _parse_record(raw: Any) -> EvidenceRecord:
             raise EvidenceDataError(f"{eid}: invalid syllables")
         sylset = frozenset(sy)
     return EvidenceRecord(eid, ver, frozenset(codes), raw["citable"], tuple(parsed), src, sylset)
+
+
+def _unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise EvidenceDataError("duplicate evidence JSON key")
+        fields[key] = value
+    return fields
 
 
 class EvidenceStore:
@@ -212,7 +227,7 @@ class EvidenceStore:
     @classmethod
     def from_json_file(cls, path: str) -> EvidenceStore:
         with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+            data = json.load(fh, object_pairs_hook=_unique_fields)
         recs = data.get("evidence") if isinstance(data, Mapping) else data
         if not isinstance(recs, list):
             raise EvidenceDataError("evidence list required")
@@ -373,6 +388,7 @@ def retrieve_evidence(
                         "evidence_id": rec.evidence_id,
                         "version": rec.version,
                         "excerpt_id": ex.excerpt_id,
+                        "caregiver_intent": ex.caregiver_intent,
                         "citable": True,
                         "source_id": rec.source_id,
                         "utterance_id": req.utterance_id,

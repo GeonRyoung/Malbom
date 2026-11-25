@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from app.coach import evidence
 from app.core import auth
+from app.core.config import get_settings
 from app.core.institution import CONSENT_VERSION, REQUIRED_CONSENTS
 from app.db.analysis import AnalysisJob
 from app.db.attempt import PracticeAttempt
@@ -238,14 +239,15 @@ def test_real_http_publish_grant_two_turns_and_deterrents(pilot):
     second = turn(clients, grant, question="다음에는 무엇을 하면 되나요?")
     assert (
         first.json()
-        == second.json()
         == {
             "status": "approved",
             **scopes(grant["slice"]),
             "sentenceRef": grant["evidence"][0]["ref"],
         }
     )
-    assert [q.args[0].intent for q in model.call_args_list] == ["summary", "next_step"]
+    assert second.json() == {"status": "card_only"}
+    model.assert_called_once()
+    assert model.call_args.args[0].intent == "summary"
     assert model.call_args.args[0].syllable == "무"
     assert ids["difference0"] not in repr(model.call_args)
     assert turn(clients, grant, which="revoke", who="staff").status_code == 204
@@ -311,3 +313,38 @@ def test_auth_and_consent_recheck_after_generation(pilot):
     assert turn(clients, g).status_code == 404
     model.assert_called_once()
     assert grants(clients["parent"]) == []
+
+
+@pytest.mark.parametrize("change", ["relabeled", "legacy", "unrelated", "ambiguous"])
+def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_path, change):
+    clients, ids, model, release = pilot
+    corpus = json.loads((Path(__file__).with_name("data") / "synthetic_evidence.json").read_text())
+    target = corpus["evidence"][0]
+    excerpt = target["excerpts"][0]
+    path = tmp_path / "curated.json"
+    monkeypatch.setenv("COACH_EVIDENCE_FILE", str(path))
+    get_settings.cache_clear()
+    if change == "legacy":
+        del excerpt["caregiver_intent"]
+    elif change == "unrelated":
+        excerpt["caregiver_intent"] = "irrelevant"
+    elif change == "ambiguous":
+        corpus["evidence"].append({**target, "evidence_id": "SYN-AMB", "excerpts": [
+            {**excerpt, "text": "[합성 예시] 승인 후보인 또 다른 설명입니다."},
+        ]})
+        manifest = json.loads(release.read_text())
+        manifest["stages"]["internal_pilot"]["items"].append("SYN-AMB@v1")
+        release.write_text(json.dumps(manifest))
+    path.write_text(json.dumps(corpus))
+    data = review(clients, ids["difference0"])
+    assert len(data["candidates"]) == (2 if change == "ambiguous" else 1)
+    assert publish(clients, data).status_code == 204
+    if change == "relabeled":
+        # Same citation, source and bytes; only purpose changes. Old grant cannot authorize that.
+        excerpt["caregiver_intent"] = "next_step"
+        path.write_text(json.dumps(corpus))
+    (grant,) = grants(clients["parent"])
+    assert grant["evidence"] == []
+    assert turn(clients, grant, which="detail").json() == {"status": "card_only"}
+    assert turn(clients, grant, question="다음에는 무엇을 하면 되나요?").json() == {"status": "card_only"}
+    model.assert_not_called()

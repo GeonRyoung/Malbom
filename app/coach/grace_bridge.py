@@ -84,6 +84,7 @@ def grace_lookup(load_report, load_release, retrieve_evidence):
                     citable=True,
                     excerpt=doc.page_content,
                     source=meta["source_id"],
+                    caregiver_intent=meta.get("caregiver_intent"),
                 )
             )
         return tuple(evidence)
