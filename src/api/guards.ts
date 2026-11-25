@@ -7,6 +7,7 @@ import type {
   CurrentPolicies,
   DailyPracticeCounts,
   HealthResponse,
+  FamilyInvite,
   FamilyLearner,
   LoginResponse,
   OrgContext,
@@ -348,4 +349,19 @@ export function isOrgSubscription(value: unknown): value is OrgSubscription {
     isCount(value.seatsUsed) &&
     (value.seatsIncluded === null || isCount(value.seatsIncluded))
   )
+}
+
+export function isFamilyInvite(value: unknown): value is FamilyInvite {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.invitationId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.status === 'string' &&
+    typeof value.expiresAt === 'string' &&
+    typeof value.deliveryStatus === 'string'
+  )
+}
+
+export function isFamilyInviteList(value: unknown): value is { items: FamilyInvite[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isFamilyInvite)
 }

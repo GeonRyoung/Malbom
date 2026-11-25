@@ -1,0 +1,58 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.chips__item {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+/* 실제 라디오는 보이지 않게 두고 키보드 포커스를 라벨에 보여 줍니다. */
+.chips__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 알약: 높이 40, 모서리 20, 안쪽 여백 16 */
+.chips__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.chips__input:checked + .chips__label {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.chips__input:focus-visible + .chips__label {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.chips:disabled .chips__item,
+.chips:disabled .chips__input {
+  cursor: default;
+}
+
+.chips:disabled .chips__label {
+  opacity: 0.6;
+}

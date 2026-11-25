@@ -1,12 +1,24 @@
-import { apiRequest } from './client.ts'
+import { apiRequest, apiRequestVoid } from './client.ts'
 import {
+  isFamilyInvite,
+  isFamilyInviteList,
   isOrgContext,
   isOrgJoin,
+  isOrgLearner,
   isOrgLearnerList,
   isOrgSubscription,
   isUsageView,
 } from './guards.ts'
-import type { OrgContext, OrgJoin, OrgLearner, OrgSubscription, UsageView } from './types.ts'
+import type {
+  FamilyInvite,
+  InviteRequest,
+  LearningPlanChange,
+  OrgContext,
+  OrgJoin,
+  OrgLearner,
+  OrgSubscription,
+  UsageView,
+} from './types.ts'
 
 /**
  * 로그인한 사용자의 기관 소속(치료사)과 연결된 이용자(보호자)를 조회합니다.
@@ -87,4 +99,83 @@ export function getInstitutionSubscription(
     signal,
     validate: isOrgSubscription,
   })
+}
+
+/** 이용자 한 명(내가 담당하거나 내가 기관 관리자인 이용자). */
+export function getLearner(learnerId: string, signal?: AbortSignal): Promise<OrgLearner> {
+  return apiRequest(`/learners/${encodeURIComponent(learnerId)}`, {
+    signal,
+    validate: isOrgLearner,
+  })
+}
+
+/**
+ * 이용자의 학습 단계·단위·결과 공유를 바꿉니다. `revision`은 화면이 가진 이용자의 revision이고,
+ * 그사이 다른 곳에서 바뀌었으면 서버가 거절합니다. 바꾼 이용자를 돌려줍니다(새 revision 포함).
+ * 서버는 보낸 필드만 합치므로 단위(unit)를 지우는 방법은 없습니다.
+ */
+export function updateLearningPlan(
+  learnerId: string,
+  change: LearningPlanChange,
+): Promise<OrgLearner> {
+  return apiRequest(`/learners/${encodeURIComponent(learnerId)}/learning-plan`, {
+    method: 'PATCH',
+    body: change,
+    validate: isOrgLearner,
+  })
+}
+
+/** 이용자 한 명의 기간(from~to) 연습 횟수. 기관 통계와 같은 모양입니다. */
+export function getLearnerStatistics(
+  learnerId: string,
+  range: { from: string; to: string },
+  signal?: AbortSignal,
+): Promise<UsageView> {
+  const query = new URLSearchParams(range)
+  return apiRequest(`/learners/${encodeURIComponent(learnerId)}/statistics?${query}`, {
+    signal,
+    validate: isUsageView,
+  })
+}
+
+/**
+ * 보호자(또는 성인 이용자)를 초대합니다(201). 이용자가 "초대 중"(invited) 상태로 만들어지고 초대는 2일간 유효합니다.
+ * `idempotencyKey`(UUID v4)는 필수이고, 같은 키로 다시 보내면 새로 만들지 않고 같은 결과를 돌려줍니다(24시간).
+ */
+export function inviteFamily(
+  institutionId: string,
+  request: InviteRequest,
+  idempotencyKey: string,
+): Promise<FamilyInvite> {
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/invitations`, {
+    method: 'POST',
+    body: request,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    validate: isFamilyInvite,
+  })
+}
+
+/** 내가 담당하는 이용자의 초대 목록 */
+export async function listFamilyInvitations(
+  institutionId: string,
+  signal?: AbortSignal,
+): Promise<FamilyInvite[]> {
+  const { items } = await apiRequest(
+    `/institutions/${encodeURIComponent(institutionId)}/invitations`,
+    { signal, validate: isFamilyInviteList },
+  )
+  return items
+}
+
+/** 응답을 기다리는 초대를 다시 보냅니다(202). 유효 기간이 다시 2일로 늘어납니다. 이미 쓰였거나 취소된 초대면 409입니다. */
+export function resendFamilyInvitation(invitationId: string): Promise<FamilyInvite> {
+  return apiRequest(`/invitations/${encodeURIComponent(invitationId)}/resend`, {
+    method: 'POST',
+    validate: isFamilyInvite,
+  })
+}
+
+/** 응답을 기다리는 초대를 취소합니다(204). 이용자는 "보관됨"이 됩니다. */
+export function cancelFamilyInvitation(invitationId: string): Promise<void> {
+  return apiRequestVoid(`/invitations/${encodeURIComponent(invitationId)}`, { method: 'DELETE' })
 }

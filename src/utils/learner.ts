@@ -44,3 +44,40 @@ export function learnerStageLabel(learner: OrgLearner): string {
 export function learnerStatus(learner: OrgLearner): { label: string; tone: LearnerTone } {
   return STATUSES[learner.status] ?? { label: learner.status, tone: 'neutral' }
 }
+
+/** 학습 단계·단위 선택지(서버 값과 화면 문구). 단위는 안정화 단계에서 고릅니다. */
+export const STAGE_OPTIONS = [
+  { value: 'establishment', label: '확립' },
+  { value: 'stabilization', label: '안정화' },
+  { value: 'transfer', label: '전이' },
+  { value: 'maintenance', label: '유지' },
+] as const
+
+export const UNIT_OPTIONS = [
+  { value: 'syllable', label: '음절' },
+  { value: 'word', label: '단어' },
+  { value: 'phrase', label: '구' },
+  { value: 'sentence', label: '문장' },
+] as const
+
+/** 초대 메일의 발송 상태(서버 코드 기준: pending · retry · sent · failed) */
+export function deliveryLabel(deliveryStatus: string): string {
+  const labels: Record<string, string> = {
+    pending: '메일을 보내는 중이에요',
+    retry: '메일을 다시 보내는 중이에요',
+    sent: '메일을 보냈어요',
+    failed: '메일을 보내지 못했어요',
+  }
+  return labels[deliveryStatus] ?? '메일 발송 상태를 확인하는 중이에요'
+}
+
+/** 초대의 진행 상태(서버 값: pending · expired · accepted · canceled) */
+export function invitationStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    pending: '응답을 기다리고 있어요',
+    expired: '초대가 만료됐어요',
+    accepted: '초대를 수락했어요',
+    canceled: '초대를 취소했어요',
+  }
+  return labels[status] ?? status
+}
