@@ -1,4 +1,5 @@
-import type { RouteObject } from 'react-router'
+import { CoachPage } from '../features/coach/CoachPages'
+import { Link, type RouteObject } from 'react-router'
 import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
@@ -56,8 +57,16 @@ export const parentRoutes: RouteObject[] = [
     path: PATHS.parentStatistics,
     element: <PagePlaceholder screen="22" title="학습 통계·단계" />,
   },
-  { path: PATHS.parentFeedback, element: <PagePlaceholder screen="23" title="치료사 피드백" /> },
-  { path: PATHS.parentResults, element: <PagePlaceholder screen="24" title="연습 결과" /> },
+  {
+    path: PATHS.parentFeedback,
+    element: (
+      <section>
+        <h1>치료사 피드백</h1>
+        <Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link>
+      </section>
+    ),
+  },
+  { path: PATHS.parentResults, element: <CoachPage role="parent" /> },
   { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
 ]
 

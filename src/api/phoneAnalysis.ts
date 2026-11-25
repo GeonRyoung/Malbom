@@ -48,10 +48,13 @@ export async function savePhoneAnalysis(
       })),
     },
   })
+  const jobId = job.jobId
   for (let poll = 0; poll < 120 && ['queued', 'processing'].includes(job.status); poll++) {
     await new Promise((resolve) => setTimeout(resolve, 750))
     signal.throwIfAborted()
-    job = await apiRequest(path + '/' + encodeURIComponent(job.jobId), { signal, validate: isJob })
+    job = await apiRequest(path + '/' + encodeURIComponent(jobId), {
+      signal, validate: (value): value is Job => isJob(value) && value.jobId === jobId,
+    })
   }
   if (job.status === 'failed' || job.status === 'canceled') {
     throw new TerminalJobError('서버 분석이 끝나지 않았어요. 다시 녹음해 주세요.')
@@ -61,7 +64,8 @@ export async function savePhoneAnalysis(
   onAnalysisComplete()
   const attempt = await apiRequest(session + '/attempts/' + encodeURIComponent(job.attemptId), {
     signal,
-    validate: isPracticeAttempt,
+    validate: (value): value is import('./types').PracticeAttempt =>
+      isPracticeAttempt(value) && value.id === job.attemptId,
   })
   return { attempt, assessment: job.assessment }
 }
