@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     coach_enabled: bool = False
+    coach_practical_enabled: bool = False
+    coach_practice_cue_enabled: bool = False
     coach_ollama_enabled: bool = False
     coach_ollama_port: int = Field(default=11434, ge=1, le=65535)
     coach_evidence_file: str | None = None

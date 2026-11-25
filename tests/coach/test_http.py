@@ -36,7 +36,7 @@ COACH_HTTP_OPERATIONS = {
 
 PREFIX = "/api/v1/coach"
 ORIGIN = "https://pilot.example.test"
-CASES = json.loads((Path(__file__).with_name("data") / "synthetic_cases.json").read_text())
+CASES = json.loads((Path(__file__).with_name("data") / "synthetic_cases.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -318,7 +318,7 @@ def test_auth_and_consent_recheck_after_generation(pilot):
 @pytest.mark.parametrize("change", ["relabeled", "legacy", "unrelated", "ambiguous"])
 def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_path, change):
     clients, ids, model, release = pilot
-    corpus = json.loads((Path(__file__).with_name("data") / "synthetic_evidence.json").read_text())
+    corpus = json.loads((Path(__file__).with_name("data") / "synthetic_evidence.json").read_text(encoding="utf-8"))
     target = corpus["evidence"][0]
     excerpt = target["excerpts"][0]
     path = tmp_path / "curated.json"
@@ -332,7 +332,7 @@ def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_p
         corpus["evidence"].append({**target, "evidence_id": "SYN-AMB", "excerpts": [
             {**excerpt, "text": "[합성 예시] 승인 후보인 또 다른 설명입니다."},
         ]})
-        manifest = json.loads(release.read_text())
+        manifest = json.loads(release.read_text(encoding="utf-8"))
         manifest["stages"]["internal_pilot"]["items"].append("SYN-AMB@v1")
         release.write_text(json.dumps(manifest))
     path.write_text(json.dumps(corpus))

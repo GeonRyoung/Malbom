@@ -1,6 +1,7 @@
 """Private coach HTTP adapter; durable shares use the existing learner-event table."""
 
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.api.v1.institutions import DB, MemberRoute
-from app.coach import evidence
+from app.coach import caregiver_practical, evidence, ordinary_pronunciation
 from app.coach.coach_graph import (
     CARDS,
     Assessment,
@@ -21,6 +22,7 @@ from app.coach.coach_graph import (
     Scope,
     Share,
 )
+from app.coach.practice_cue import practice_cue
 from app.coach.projection import assessment_projection
 from app.coach.relevance import SUPPORTED_INTENTS, unique_relevant
 from app.coach.scopes import evidence_ref, handle
@@ -51,10 +53,14 @@ class SliceInput(RequestModel):
 class PublishInput(SliceInput):
     recipient_ref: Opaque
     evidence_refs: list[Opaque] = Field(max_length=5)
+    practical_target: str | None = Field(default=None, min_length=1, max_length=12)
 
 
 class ChatInput(SliceInput):
     question: str = Field(min_length=1, max_length=120)
+    prior_pronunciation_ref: str | None = Field(
+        default=None, pattern=ordinary_pronunciation.REF_PATTERN
+    )
 
 
 class CoachSyllable(BaseModel):
@@ -71,12 +77,25 @@ class CoachCard(BaseModel):
     syllables: list[CoachSyllable]
 
 
-class CoachCardOutput(BaseModel):
+class CoachCardBase(BaseModel):
     utteranceId: ResourceId
     card: CoachCard
 
 
-class CoachSliceOutput(CoachCardOutput):
+class PracticeCue(BaseModel):
+    schemaVersion: Literal["practice-cue.v1"]
+    utteranceId: ResourceId
+    catalogVersion: Literal["pilot-1.0.0"]
+    exampleId: Literal["P18-003"]
+    targetCharIndex: Literal[0]
+    targetSyllable: Literal["꽃"]
+
+
+class CoachCardOutput(CoachCardBase):
+    practiceCue: PracticeCue | None = None
+
+
+class CoachSliceOutput(CoachCardBase):
     resultId: ResourceId
     revision: Opaque
     syllableRef: Opaque | None
@@ -104,6 +123,9 @@ class CoachReview(BaseModel):
     recipients: list[CoachRecipient]
     candidates: list[CoachEvidenceOutput]
     publishedGrant: CoachGrantRef | None
+    sessionId: ResourceId
+    recordedAt: datetime
+    practicalTarget: str | None
 
 
 class CoachReviews(BaseModel):
@@ -130,6 +152,32 @@ class CoachApproved(BaseModel):
     revision: Opaque
     syllableRef: Opaque
     sentenceRef: Opaque
+
+
+class PracticalCitation(BaseModel):
+    sourceId: str
+    label: str
+    url: str
+    version: str
+
+
+class CoachPracticalModel(BaseModel):
+    status: Literal["practical_model"]
+    message: str
+    target: str
+    pronunciations: list[str]
+    reportedVariantAccepted: str | None
+    citation: PracticalCitation
+    priorPronunciationRef: str | None = None
+
+
+class CoachPracticalClarify(BaseModel):
+    status: Literal["practical_clarify"]
+    message: str
+
+
+def practical_binding(target, revision):
+    return handle("caregiver-practical-target", revision, caregiver_practical.VERSION, target)
 
 
 @dataclass(frozen=True)
@@ -182,6 +230,17 @@ class Projection:
 def enabled():
     if not get_settings().coach_enabled:
         raise not_found()
+
+
+def eligible_practical_target(item):
+    target = item.report.get("target_text")
+    if (
+        get_settings().coach_practical_enabled
+        and item.card["code"] == "SYLLABLE_DIFFERENCE"
+        and caregiver_practical.supported_target(target)
+    ):
+        return target
+    return None
 
 
 def result_query():
@@ -279,6 +338,7 @@ def evidence_view(scope, row):
     "/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card",
     operation_id="getCoachCard",
     response_model=CoachCardOutput,
+    response_model_exclude_none=True,
 )
 def coach_card(sessionId: ResourceId, attemptId: ResourceId, request: Request, db: DB):
     enabled()
@@ -296,7 +356,13 @@ def coach_card(sessionId: ResourceId, attemptId: ResourceId, request: Request, d
     if row is None:
         raise not_found()
     item = project(row)
-    return {"utteranceId": item.result_id, "card": item.card}
+    output = {"utteranceId": item.result_id, "card": item.card}
+    if get_settings().coach_practice_cue_enabled:
+        _, attempt, session, job = row
+        cue = practice_cue(attempt, session, job, item.report, item.card)
+        if cue is not None:
+            output["practiceCue"] = cue
+    return output
 
 
 @router.get("/coach/reviews", operation_id="listCoachReviews", response_model=CoachReviews)
@@ -336,6 +402,9 @@ def reviews(request: Request, db: DB):
                     if consent
                     else [],
                     "publishedGrant": grant,
+                    "sessionId": row[2].id,
+                    "recordedAt": auth.utc(row[1].recorded_at),
+                    "practicalTarget": eligible_practical_target(item) if consent else None,
                 }
             )
     return {"items": items}
@@ -360,6 +429,9 @@ def publish(body: PublishInput, request: Request, db: DB):
     )
     if not consent or body.recipient_ref != recipient(item.learner, consent) or scope is None:
         raise not_found()
+    target = eligible_practical_target(item)
+    if body.practical_target is not None and body.practical_target != target:
+        raise not_found()
     record = slot(db, item, scope.syllable_ref)
     if review_revision(item, scope.syllable_ref, record, consent) != body.revision:
         raise conflict("COACH_REVIEW_STALE", "검토 화면을 다시 불러오세요.")
@@ -380,9 +452,10 @@ def publish(body: PublishInput, request: Request, db: DB):
             learner_id=item.learner.id, kind=KIND, source=source(item.result_id, scope.syllable_ref)
         )
         db.add(record)
+    revision = uuid4().hex
     record.data = {
         "active": True,
-        "revision": uuid4().hex,
+        "revision": revision,
         "digest": item.digest,
         "result_id": item.result_id,
         "syllable_ref": scope.syllable_ref,
@@ -390,6 +463,11 @@ def publish(body: PublishInput, request: Request, db: DB):
         "therapist": uid,
         "learner_revision": item.learner.revision,
         "consent": consent,
+        **(
+            {"practical": practical_binding(target, revision)}
+            if body.practical_target is not None
+            else {}
+        ),
         "citations": [
             [ref, c.evidence_id, c.version, c.sentence_id]
             for ref in body.evidence_refs
@@ -498,14 +576,14 @@ def coach_response(grant_ref, body, request, mode):
             body.syllable_ref,
         ):
             return None
-        return item, scope, record.data["citations"]
+        return item, scope, record.data["citations"], record.data.get("practical")
 
     def resolve(principal, result, syref):
         with auth.transaction() as db:
             loaded = load(db)
             if loaded is None:
                 return None
-            item, scope, citations = loaded
+            item, scope, citations, _ = loaded
             return Share(
                 uid,
                 scope,
@@ -521,13 +599,59 @@ def coach_response(grant_ref, body, request, mode):
             loaded = load(db)
             if loaded is None:
                 return ()
-            item, scope, citations = loaded
+            item, scope, citations, _ = loaded
         if scope != share.scope:
             return ()
         return tuple(
             replace(e, ref=evidence_view(scope, e)["ref"])
             for e in evidence.evidence_for(scope, item.report, {c[0] for c in citations})
         )
+
+    if mode == "chat" and get_settings().coach_practical_enabled:
+        practical_turn = caregiver_practical.parse(body.question)
+        ordinary = ordinary_pronunciation.parse(body.question) if practical_turn is None else None
+        if practical_turn is not None or ordinary is not None:
+            with auth.transaction() as db:
+                loaded = load(db)
+                if loaded is None:
+                    raise not_found()
+                item, scope, _, binding = loaded
+                if item.card["code"] != "SYLLABLE_DIFFERENCE":
+                    return {"status": "card_only"}
+                target = item.report.get("target_text")
+                authorized = (
+                    caregiver_practical.supported_target(target)
+                    and binding == practical_binding(target, scope.approval_revision)
+                )
+                digest = item.digest
+            context = (
+                uid, auth.token_hash(raw), grant_ref, scope.result_id,
+                scope.approval_revision, scope.syllable_ref, digest, binding,
+            )
+            approved_target = target if authorized else None
+            if ordinary is None:
+                output = caregiver_practical.render(practical_turn, approved_target)
+                accepted = output.get("reportedVariantAccepted")
+                focus = output["pronunciations"].index(accepted) + 1 if accepted else 0
+            else:
+                prior = (
+                    ordinary_pronunciation.validate(body.prior_pronunciation_ref, context)
+                    if ordinary.selector and authorized
+                    else None
+                )
+                output, focus = ordinary_pronunciation.render(ordinary, approved_target, prior)
+            if len(output.get("pronunciations", ())) > 1:
+                output["priorPronunciationRef"] = ordinary_pronunciation.issue(context, focus)
+            # Recheck live session, recipient, consent, result digest, revision and target opt-in.
+            with auth.transaction() as db:
+                current = load(db)
+                if current is None or (current[0].digest, current[1], current[3]) != (
+                    digest,
+                    scope,
+                    binding,
+                ):
+                    raise not_found()
+            return output
 
     graph = GuardianCoach(resolve, lookup, evidence.selector())
     try:
@@ -565,7 +689,8 @@ def detail(grantRef: ResourceId, body: SliceInput, request: Request):
 @router.post(
     "/coach/grants/{grantRef}/chat",
     operation_id="chatCoachGrant",
-    response_model=CoachCardOnly | CoachApproved,
+    response_model=CoachCardOnly | CoachApproved | CoachPracticalModel | CoachPracticalClarify,
+    response_model_exclude_unset=True,
 )
 def chat(grantRef: ResourceId, body: ChatInput, request: Request):
     return coach_response(grantRef, body, request, "chat")

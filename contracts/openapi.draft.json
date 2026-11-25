@@ -22814,6 +22814,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/CoachApproved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachPracticalModel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachPracticalClarify"
                     }
                   ],
                   "title": "Response Chatcoachgrant"
@@ -27729,6 +27735,19 @@
             "maxLength": 120,
             "minLength": 1,
             "title": "Question"
+          },
+          "priorPronunciationRef": {
+            "anyOf": [
+              {
+                "pattern": "^[0-4]\\.[0-9]{1,11}\\.[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Priorpronunciationref"
           }
         },
         "additionalProperties": false,
@@ -27845,6 +27864,9 @@
           },
           "card": {
             "$ref": "#/components/schemas/CoachCard"
+          },
+          "practiceCue": {
+            "$ref": "#/components/schemas/PracticeCue"
           }
         },
         "type": "object",
@@ -27987,6 +28009,27 @@
                 "type": "null"
               }
             ]
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Sessionid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recordedat"
+          },
+          "practicalTarget": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practicaltarget"
           }
         },
         "type": "object",
@@ -27994,7 +28037,10 @@
           "slice",
           "recipients",
           "candidates",
-          "publishedGrant"
+          "publishedGrant",
+          "sessionId",
+          "recordedAt",
+          "practicalTarget"
         ],
         "title": "CoachReview"
       },
@@ -28130,6 +28176,20 @@
             "type": "array",
             "maxItems": 5,
             "title": "Evidencerefs"
+          },
+          "practicalTarget": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Practicaltarget"
           }
         },
         "additionalProperties": false,
@@ -28176,6 +28236,157 @@
           "syllableRef"
         ],
         "title": "SliceInput"
+      },
+      "PracticeCue": {
+        "properties": {
+          "schemaVersion": {
+            "const": "practice-cue.v1",
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "utteranceId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Utteranceid",
+            "type": "string"
+          },
+          "catalogVersion": {
+            "const": "pilot-1.0.0",
+            "title": "Catalogversion",
+            "type": "string"
+          },
+          "exampleId": {
+            "const": "P18-003",
+            "title": "Exampleid",
+            "type": "string"
+          },
+          "targetCharIndex": {
+            "const": 0,
+            "title": "Targetcharindex",
+            "type": "integer"
+          },
+          "targetSyllable": {
+            "const": "꽃",
+            "title": "Targetsyllable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "utteranceId",
+          "catalogVersion",
+          "exampleId",
+          "targetCharIndex",
+          "targetSyllable"
+        ],
+        "title": "PracticeCue",
+        "type": "object"
+      },
+      "PracticalCitation": {
+        "properties": {
+          "sourceId": {
+            "title": "Sourceid",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "label",
+          "url",
+          "version"
+        ],
+        "title": "PracticalCitation",
+        "type": "object"
+      },
+      "CoachPracticalModel": {
+        "properties": {
+          "status": {
+            "const": "practical_model",
+            "title": "Status",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "pronunciations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pronunciations",
+            "type": "array"
+          },
+          "reportedVariantAccepted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportedvariantaccepted"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/PracticalCitation"
+          },
+          "priorPronunciationRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Priorpronunciationref"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "target",
+          "pronunciations",
+          "reportedVariantAccepted",
+          "citation"
+        ],
+        "title": "CoachPracticalModel",
+        "type": "object"
+      },
+      "CoachPracticalClarify": {
+        "properties": {
+          "status": {
+            "const": "practical_clarify",
+            "title": "Status",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "CoachPracticalClarify",
+        "type": "object"
       }
     },
     "securitySchemes": {

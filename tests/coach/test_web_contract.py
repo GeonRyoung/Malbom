@@ -56,7 +56,7 @@ def test_web_http_contract(pilot, monkeypatch, tmp_path):
             config_file.touch(mode=0o600)
             config_file.write_text(json.dumps(config))
             run = subprocess.run(
-                ['node', 'node_modules/vitest/vitest.mjs', 'run', '--config', '.gate-vitest.mts',
+                ['node', 'node_modules/vitest/vitest.mjs', 'run', '--config', 'vitest.config.ts',
                  'src/features/coach/tests/live-contract.test.tsx'],
                 text=True, capture_output=True, timeout=65, cwd=root,
                 env={**os.environ, 'MALBOM_LIVE_HTTP': str(config_file)},
