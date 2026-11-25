@@ -59,6 +59,7 @@ export const PATHS = {
   therapistAssignmentNew: '/therapist/assignments/:learnerId',
   // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
   therapistResults: '/therapist/results',
+  therapistResultNew: '/therapist/results/:learnerId',
   // 56 학습 통계
   therapistStatistics: '/therapist/statistics',
   // 06 결과 보고서
@@ -91,4 +92,9 @@ export function therapistUserPath(learnerId: string): string {
 /** 이용자에게 과제를 배정하는 화면(05) 주소 */
 export function therapistAssignmentPath(learnerId: string): string {
   return `/therapist/assignments/${encodeURIComponent(learnerId)}`
+}
+
+/** 이용자의 결과·피드백 화면(55) 주소 */
+export function therapistResultPath(learnerId: string): string {
+  return `/therapist/results/${encodeURIComponent(learnerId)}`
 }

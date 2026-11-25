@@ -18,7 +18,7 @@ import { Modal } from '../../components/Modal.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { PATHS, therapistAssignmentPath } from '../../routes/paths.ts'
+import { PATHS, therapistAssignmentPath, therapistResultPath } from '../../routes/paths.ts'
 import { formatDate } from '../../utils/date.ts'
 import {
   deliveryLabel,
@@ -177,7 +177,12 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
           </p>
         </div>
         {active && (
-          <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
+          <div className="detail__actions">
+            <ButtonLink variant="secondary" to={therapistResultPath(learner.learnerId)}>
+              결과·피드백
+            </ButtonLink>
+            <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
+          </div>
         )}
       </header>
 

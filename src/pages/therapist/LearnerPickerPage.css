@@ -1,25 +1,25 @@
-.assign-pick {
+.learner-pick {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.assign-pick__top {
+.learner-pick__top {
   min-height: 84px;
   padding-top: 16px;
 }
 
-.assign-pick__title {
+.learner-pick__title {
   font: var(--font-heading-1);
   color: var(--text-primary);
 }
 
-.assign-pick__sub {
+.learner-pick__sub {
   font: var(--font-caption);
   color: var(--text-secondary);
 }
 
-.assign-pick__list {
+.learner-pick__list {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -28,7 +28,7 @@
   list-style: none;
 }
 
-.assign-pick__item {
+.learner-pick__item {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -41,16 +41,16 @@
   border-radius: var(--radius-card-md);
 }
 
-.assign-pick__item:hover {
+.learner-pick__item:hover {
   border-color: var(--brand-primary);
 }
 
-.assign-pick__name {
+.learner-pick__name {
   font: var(--font-label-l);
   color: var(--text-primary);
 }
 
-.assign-pick__meta {
+.learner-pick__meta {
   font: var(--font-caption);
   color: var(--text-secondary);
 }
