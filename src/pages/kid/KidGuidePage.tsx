@@ -11,7 +11,7 @@ import { PATHS } from '../../routes/paths.ts'
 import { AvatarGuide, type GuideNotes } from '../practice/AvatarGuide.tsx'
 import { presetMaterial, type PracticeMaterial } from '../practice/material.ts'
 import { HintBubble } from './HintBubble.tsx'
-import { kidNoteText } from './kidNotes.ts'
+import { kidSteps } from './kidNotes.ts'
 import { catalogWord, rememberPractice, unitName } from './kidWords.ts'
 import './Kid.css'
 
@@ -93,11 +93,7 @@ function Guide({
   /** 아바타가 지금 보여 주는 소리의 단계별 설명. 아이가 읽기 쉬운 말로 바꿔 쓰고, 없으면 단어 설명 한 줄을 씁니다. */
   const [guide, setGuide] = useState<GuideNotes>({ syllable: null, notes: [] })
   const steps =
-    guide.notes.length > 0
-      ? guide.notes.map((note) => ({ text: kidNoteText(note) }))
-      : guideStep
-        ? [{ text: guideStep }]
-        : []
+    guide.notes.length > 0 ? kidSteps(guide.notes) : guideStep ? [{ text: guideStep }] : []
   const hintId = useId()
 
   // Esc로 말풍선을 닫습니다.

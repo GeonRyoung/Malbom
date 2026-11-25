@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cutInstruction, cutStep } from '../../chimera/syllables.ts'
-import { kidMovement, kidNoteText, kidStepText } from './kidNotes.ts'
+import { kidMovement, kidNoteText, kidStepText, kidSteps } from './kidNotes.ts'
 
 describe('아이용 입 모양 설명', () => {
   it('소리의 종류마다 아이가 알아듣는 짧은 말로 바꾼다', () => {
@@ -59,5 +59,39 @@ describe('어른용 단계 문구(변하지 않아야 함)', () => {
     expect(cutInstruction(cuts, 1, false)).toBe('입모양 천천히 이어 가기')
     expect(cutInstruction(cuts, 2, false)).toBe('마지막 소리 마무리하기')
     expect(cutInstruction(cuts, 2, true)).toBe('다음 음절로 이어 가기')
+  })
+})
+
+describe('말풍선 단계 만들기', () => {
+  const move = (phone: string) => ({ text: '', step: { kind: 'move', phone } as const })
+
+  it('바로 앞 단계와 같은 말은 한 단계로 합친다(소리는 둘이어도 입 모양이 같은 경우)', () => {
+    // "뭐": ㅁ → ㅜ → ㅝ 처럼 둘째·셋째가 같은 "입술을 동그랗게" 설명이 되는 경우
+    expect(kidSteps([move('ㅁ'), move('ㅜ'), move('ㅝ')])).toEqual([
+      { text: '입술을 꼭 붙여요' },
+      { text: '입술을 동그랗게 “오” 해요' },
+    ])
+  })
+
+  it('떨어져 있는 같은 말은 합치지 않는다', () => {
+    expect(kidSteps([move('ㅂ'), move('ㅏ'), move('ㅁ')]).map((step) => step.text)).toEqual([
+      '입술을 꼭 붙여요',
+      '입을 크게 “아” 벌려요',
+      '입술을 꼭 붙여요',
+    ])
+  })
+
+  it('이어 가기가 이어지면 하나로 합치고, 서버 문장은 그대로 둔다', () => {
+    expect(
+      kidSteps([
+        { text: '입술을 모아요.' },
+        { text: '', step: { kind: 'continue' } },
+        { text: '', step: { kind: 'continue' } },
+      ]),
+    ).toEqual([{ text: '입술을 모아요.' }, { text: '그대로 이어서 말해요' }])
+  })
+
+  it('설명이 없으면 빈 목록이다', () => {
+    expect(kidSteps([])).toEqual([])
   })
 })

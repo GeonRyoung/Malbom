@@ -35,11 +35,38 @@ describe('설명 말풍선', () => {
 
     await user.click(screen.getByRole('button', { name: '다음' }))
     expect(screen.getByText('혀 안쪽을 위로 올려요')).toBeInTheDocument()
-    // 마지막 단계에서는 더 넘어갈 수 없다.
-    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
+    // 마지막 단계에서는 더 넘길 곳이 없어서 "다음" 자리에 "닫기"가 나온다.
+    expect(screen.queryByRole('button', { name: '다음' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '이전' }))
     expect(screen.getByText('입을 크게 “아” 벌려요')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '다음' })).toBeInTheDocument()
+  })
+
+  it('마지막 단계의 "닫기"를 누르면 말풍선을 닫는다', async () => {
+    const { onClose, user } = open()
+
+    await user.click(screen.getByRole('button', { name: '다음' }))
+    await user.click(screen.getByRole('button', { name: '다음' }))
+    expect(screen.getByText('3 / 3')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+
+    // 마지막 단계에서는 닫기가 하나만 보인다(위쪽 "설명 닫기"는 숨김).
+    expect(screen.getAllByRole('button', { name: /닫기/ })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: '설명 닫기' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '닫기' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('단계가 하나뿐이어도 번호로 보여 주고, 그 단계에서 바로 닫을 수 있다', async () => {
+    const { onClose, user } = open({ steps: [{ text: '입술을 꼭 붙여요' }] })
+
+    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '다음' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '닫기' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('전체를 볼 때는 번호와 넘기기 없이 설명 한 줄만 보여 준다', () => {
@@ -105,7 +132,7 @@ describe('설명 말풍선', () => {
     expect(screen.getByText('2 / 3')).toBeInTheDocument()
   })
 
-  it('닫기를 누르면 닫는다', async () => {
+  it('마지막 단계가 아닐 때는 위쪽 "닫기"로 닫을 수 있다', async () => {
     const { onClose, user } = open()
 
     await user.click(screen.getByRole('button', { name: '설명 닫기' }))

@@ -46,9 +46,17 @@ export function HintBubble({
           <p className="kbubble__title">
             {syllable ? `‘${syllable}’ 소리를 낼 때` : '이렇게 해요'}
           </p>
-          <button type="button" className="kbubble__close" aria-label="설명 닫기" onClick={onClose}>
-            닫기
-          </button>
+          {/* 마지막 단계에서는 아래쪽 "다음" 자리의 "닫기"가 닫으므로, 닫기가 둘 보이지 않게 위쪽은 숨깁니다. */}
+          {!(numbered && position === last) && (
+            <button
+              type="button"
+              className="kbubble__close"
+              aria-label="설명 닫기"
+              onClick={onClose}
+            >
+              닫기
+            </button>
+          )}
         </div>
 
         {numbered ? (
@@ -75,14 +83,20 @@ export function HintBubble({
               >
                 {position + 1} / {steps.length}
               </span>
-              <button
-                type="button"
-                className="kbubble__nav kbubble__nav--next"
-                disabled={position === last}
-                onClick={() => setIndex(position + 1)}
-              >
-                다음
-              </button>
+              {position === last ? (
+                // 마지막 단계에서는 더 넘길 곳이 없으니 같은 자리의 버튼이 말풍선을 닫습니다.
+                <button type="button" className="kbubble__nav kbubble__nav--next" onClick={onClose}>
+                  닫기
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="kbubble__nav kbubble__nav--next"
+                  onClick={() => setIndex(position + 1)}
+                >
+                  다음
+                </button>
+              )}
             </div>
           </>
         ) : (

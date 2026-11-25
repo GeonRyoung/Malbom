@@ -36,3 +36,16 @@ export function kidStepText(step: CutStep): string {
 export function kidNoteText(note: GuideNote): string {
   return note.step ? kidStepText(note.step) : note.text
 }
+
+/**
+ * 말풍선에 보여 줄 단계들. 단계마다 아이용 문구로 바꾸고, 바로 앞 단계와 똑같은 말은 한 단계로 합칩니다.
+ * 소리가 둘이어도 입 모양이 같으면(예: "뭐"의 ㅜ와 ㅝ) 같은 설명이 두 번 나오기 때문입니다.
+ */
+export function kidSteps(notes: GuideNote[]): { text: string }[] {
+  const steps: { text: string }[] = []
+  for (const note of notes) {
+    const text = kidNoteText(note)
+    if (steps.at(-1)?.text !== text) steps.push({ text })
+  }
+  return steps
+}
