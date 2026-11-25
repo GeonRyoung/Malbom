@@ -197,6 +197,20 @@ describe('기관 소속이 없는 계정', () => {
     )
     expect(api.calls.some((call) => call.path.startsWith('/institutions'))).toBe(false)
   })
+
+  it('안내의 기관 코드 입력하기를 누르면 홈으로 되돌아가지 않고 기관 코드 화면이 열린다', async () => {
+    // 스위처로 고른 역할이 있어도 서버에 소속이 없으면 가입할 수 있어야 한다.
+    window.localStorage.setItem(`malbom.role.${account.id}`, 'therapist')
+    mockApi({ 'GET /users/me': account, 'GET /me/context': emptyContext })
+    const router = renderApp(PATHS.therapistHome)
+
+    await userEvent.setup().click(await screen.findByRole('link', { name: '기관 코드 입력하기' }))
+
+    expect(
+      await screen.findByRole('heading', { name: '기관 코드를 입력해 주세요' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.institutionJoin)
+  })
 })
 
 describe('학습 통계', () => {

@@ -45,7 +45,7 @@ function toMessage(error: unknown): { field?: string; form?: string } {
  */
 export function InstitutionJoinPage() {
   const { user, signOut } = useAuth()
-  const { role, reload } = useRole()
+  const { context, reload } = useRole()
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [code, setCode] = useState('')
@@ -54,7 +54,11 @@ export function InstitutionJoinPage() {
   const [submitting, setSubmitting] = useState(false)
 
   // 이미 소속이 있는 계정(직접 주소로 들어온 경우)은 가입할 것이 없어서 홈으로 보냅니다.
-  if (role) return <Navigate to={PATHS.home} replace />
+  // 개발용 역할 스위처로 고른 역할(role)이 아니라 서버가 알려 준 실제 소속으로 판단합니다.
+  // 역할로 판단하면 소속이 없는 계정이 스위처로 치료사를 고른 채 '기관 코드 입력하기'를 눌렀을 때 곧바로 홈으로 되돌려집니다.
+  if (context && (context.memberships.length > 0 || context.familyLearners.length > 0)) {
+    return <Navigate to={PATHS.home} replace />
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
