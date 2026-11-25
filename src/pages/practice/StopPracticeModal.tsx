@@ -11,6 +11,8 @@ import type { PracticeDraft } from './material'
 import type { StoppedState } from './flow.ts'
 
 interface StopPracticeModalProps {
+  /** 중단한 뒤에 갈 화면의 주소. 기본은 샘플 체험의 중단 화면입니다. */
+  destination?: string
   open: boolean
   /** "계속 연습하기"와 Esc */
   onContinue: () => void
@@ -35,6 +37,7 @@ export function StopPracticeModal({
   sessionId,
   word,
   draft,
+  destination = PATHS.stopped,
 }: StopPracticeModalProps) {
   const navigate = useNavigate()
   const [stopping, setStopping] = useState(false)
@@ -43,7 +46,7 @@ export function StopPracticeModal({
   async function handleStop() {
     if (stopping) return
     if (!sessionId) {
-      navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
+      navigate(destination, { replace: true, state: { ...word, draft } })
       return
     }
     setStopping(true)
@@ -61,7 +64,7 @@ export function StopPracticeModal({
         return
       }
     }
-    navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
+    navigate(destination, { replace: true, state: { ...word, draft } })
   }
 
   return (

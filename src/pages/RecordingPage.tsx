@@ -17,26 +17,38 @@ type SessionLoad =
   | { status: 'ready'; session: PracticeSession }
   | { status: 'error'; message: string }
 
+/** 녹음 흐름이 오가는 화면의 주소. 기본은 샘플 체험이고, 아이패드 연습은 /kid 아래의 주소를 넘깁니다. */
+export type RecordingRoutes = Record<'practice' | 'recording' | 'result' | 'stopped', string>
+
 /** Figma 08 · 녹음 중. 시작하면 바로 마이크 녹음이 시작되고, 12초가 지나거나 끝내기를 누르면 분석 화면으로 갑니다. */
-export function RecordingPage() {
+export function RecordingPage({ paths = PATHS }: { paths?: RecordingRoutes } = {}) {
   const location = useLocation()
   const state = readRecordingState(location.state)
   const draft = location.state?.draft
   const content = materialForDraft(draft)
   if (content && typeof location.state?.startKey === 'string')
-    return <PrepareRecording content={content} draft={draft} startKey={location.state.startKey} />
-  if (!state) return <Navigate to={PATHS.practice} replace />
-  return <Recording sessionId={state.sessionId} />
+    return (
+      <PrepareRecording
+        content={content}
+        draft={draft}
+        startKey={location.state.startKey}
+        paths={paths}
+      />
+    )
+  if (!state) return <Navigate to={paths.practice} replace />
+  return <Recording key={state.sessionId} sessionId={state.sessionId} paths={paths} />
 }
 
 function PrepareRecording({
   content,
   draft,
   startKey,
+  paths,
 }: {
   content: PracticeMaterial
   draft: PracticeDraft
   startKey: string
+  paths: RecordingRoutes
 }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -44,7 +56,7 @@ function PrepareRecording({
   async function resolveSession() {
     if (sessionId) return (await getPracticeSession(sessionId)).session
     const { session } = await createPracticeSession(draft, startKey)
-    navigate(PATHS.recording, { replace: true, state: { draft, startKey, sessionId: session.id } })
+    navigate(paths.recording, { replace: true, state: { draft, startKey, sessionId: session.id } })
     return session
   }
   return (
@@ -53,11 +65,12 @@ function PrepareRecording({
       draft={draft}
       sessionId={sessionId}
       resolveSession={resolveSession}
+      destinations={paths}
     />
   )
 }
 
-function Recording({ sessionId }: { sessionId: string }) {
+function Recording({ sessionId, paths }: { sessionId: string; paths: RecordingRoutes }) {
   const navigate = useNavigate()
   const [load, setLoad] = useState<SessionLoad>({ status: 'loading' })
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -97,7 +110,7 @@ function Recording({ sessionId }: { sessionId: string }) {
           actions={
             <>
               <Button onClick={() => setLoadAttempt((count) => count + 1)}>다시 불러오기</Button>
-              <Button variant="secondary" onClick={() => navigate(PATHS.practice)}>
+              <Button variant="secondary" onClick={() => navigate(paths.practice)}>
                 단어 고르기
               </Button>
             </>
@@ -108,7 +121,7 @@ function Recording({ sessionId }: { sessionId: string }) {
   }
 
   // 이미 끝났거나 만료된 연습이면 녹음할 수 없으니 연습 화면으로 돌려보냅니다.
-  if (load.session.status !== 'in_progress') return <Navigate to={PATHS.practice} replace />
+  if (load.session.status !== 'in_progress') return <Navigate to={paths.practice} replace />
   return (
     <PhoneRecording
       content={{
@@ -118,6 +131,7 @@ function Recording({ sessionId }: { sessionId: string }) {
       }}
       sessionId={sessionId}
       resolveSession={async () => load.session}
+      destinations={paths}
     />
   )
 }

@@ -107,6 +107,12 @@ export const PATHS = {
   kidAssessment: '/kid/assessment',
   // 14 오늘의 학습·스티커판
   kidHome: '/kid',
+  // 15 학습 지도(단어마다) → 녹음 → 결과(16·17·26·27)
+  kidGuide: '/kid/practice',
+  kidChoose: '/kid/practice/choose',
+  kidRecording: '/kid/practice/recording',
+  kidResult: '/kid/practice/result',
+  kidStopped: '/kid/practice/stopped',
 } as const
 
 /** 부모의 연습 결과 상세(29) 주소 */
