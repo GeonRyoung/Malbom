@@ -58,6 +58,8 @@ def pilot(configured_env, tmp_path, monkeypatch):
     monkeypatch.setenv(
         "COACH_EVIDENCE_FILE", str(Path(__file__).with_name("data") / "synthetic_evidence.json")
     )
+    # PostgreSQL setup runs Alembic before this fixture and caches the old flags.
+    get_settings.cache_clear()
     model = Mock(return_value='{"choice":"c1"}')
     monkeypatch.setattr(evidence, "selector", lambda: model)
     # Snapshot lacks migrations/. This fixture exercises actual routers and ORM tables without it.

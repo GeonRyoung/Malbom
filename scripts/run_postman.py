@@ -154,6 +154,10 @@ def main():
             if check.returncode:
                 # Exceptions identify the operation/status. Never expose cookies or fixture data.
                 message = check.stderr.decode("utf8", errors="replace").splitlines()
+                for line in message:
+                    frame = re.fullmatch(r'\s*File "<stdin>", line (\d+), in (\w+)', line)
+                    if frame:
+                        print(f"Institution scenario: {frame[2]} (line {frame[1]})")
                 print(
                     next(
                         (
