@@ -1,5 +1,6 @@
 import { apiRequest, apiRequestVoid } from './client.ts'
 import {
+  isAssignmentCreated,
   isFamilyInvite,
   isFamilyInviteList,
   isOrgContext,
@@ -10,6 +11,8 @@ import {
   isUsageView,
 } from './guards.ts'
 import type {
+  AssignmentCreated,
+  AssignmentRequest,
   FamilyInvite,
   InviteRequest,
   LearningPlanChange,
@@ -178,4 +181,22 @@ export function resendFamilyInvitation(invitationId: string): Promise<FamilyInvi
 /** 응답을 기다리는 초대를 취소합니다(204). 이용자는 "보관됨"이 됩니다. */
 export function cancelFamilyInvitation(invitationId: string): Promise<void> {
   return apiRequestVoid(`/invitations/${encodeURIComponent(invitationId)}`, { method: 'DELETE' })
+}
+
+/**
+ * 이용자에게 가정 연습 과제를 배정합니다(201). 배정하면 이용자 기기의 "오늘의 학습"에 나타나고, 완료 보상은 스티커 1장입니다.
+ * `idempotencyKey`(UUID v4)는 필수이고, 같은 키로 다시 보내면 새로 만들지 않고 같은 결과를 돌려줍니다(24시간).
+ * 이용 중(active)인 이용자만 받을 수 있고(아니면 409 ASSIGNMENT_TARGET_INVALID), 콘텐츠는 게시된 것만 됩니다(아니면 422 CONTENT_INVALID).
+ */
+export function createAssignment(
+  learnerId: string,
+  request: AssignmentRequest,
+  idempotencyKey: string,
+): Promise<AssignmentCreated> {
+  return apiRequest(`/learners/${encodeURIComponent(learnerId)}/assignments`, {
+    method: 'POST',
+    body: request,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    validate: isAssignmentCreated,
+  })
 }

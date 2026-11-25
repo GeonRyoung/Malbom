@@ -1,4 +1,5 @@
 import type {
+  AssignmentCreated,
   ContentCategoryList,
   ContentDetail,
   ContentList,
@@ -364,4 +365,20 @@ export function isFamilyInvite(value: unknown): value is FamilyInvite {
 
 export function isFamilyInviteList(value: unknown): value is { items: FamilyInvite[] } {
   return isRecord(value) && Array.isArray(value.items) && value.items.every(isFamilyInvite)
+}
+
+export function isAssignmentCreated(value: unknown): value is AssignmentCreated {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.assignmentId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.status === 'string' &&
+    isCount(value.revision) &&
+    Array.isArray(value.contentIds) &&
+    value.contentIds.every(isNonEmptyString) &&
+    typeof value.dueDate === 'string' &&
+    isCount(value.repetitionsPerDay) &&
+    isRecord(value.rewardPolicy) &&
+    isCount(value.rewardPolicy.stickersPerCompletion)
+  )
 }

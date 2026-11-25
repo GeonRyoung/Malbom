@@ -56,3 +56,10 @@ export function attemptsPerWeek(daily: DailyAttempts[], mondays: string[]): numb
   }
   return mondays.map((monday) => totals.get(monday) ?? 0)
 }
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+
+/** 11.15 (토)처럼 월.일과 요일을 함께 보여 줍니다. */
+export function formatMonthDayWeekday(date: string): string {
+  return `${formatMonthDay(date)} (${WEEKDAYS[new Date(toTime(date)).getUTCDay()]})`
+}

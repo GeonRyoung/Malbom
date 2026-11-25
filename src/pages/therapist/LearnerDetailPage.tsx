@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import {
   cancelFamilyInvitation,
@@ -18,7 +18,7 @@ import { Modal } from '../../components/Modal.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { PATHS } from '../../routes/paths.ts'
+import { PATHS, therapistAssignmentPath } from '../../routes/paths.ts'
 import { formatDate } from '../../utils/date.ts'
 import {
   deliveryLabel,
@@ -47,9 +47,15 @@ function saveMessage(error: unknown): string {
 
 function LearnerDetail({ initial }: { initial: OrgLearner }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const [learner, setLearner] = useState(initial)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string }>()
+  // 과제를 배정하고 돌아왔으면(과제 배정 화면이 state로 알려 줍니다) 먼저 안내합니다.
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | undefined>(
+    (location.state as { assigned?: boolean } | null)?.assigned
+      ? { kind: 'ok', text: '과제를 배정했어요. 이용자의 “오늘의 학습”에 나타나요.' }
+      : undefined,
+  )
   const [cancelOpen, setCancelOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -164,10 +170,15 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
         ← 이용자
       </Link>
       <header className="detail__top">
-        <h1 className="detail__title">{learner.alias}</h1>
-        <p className="detail__sub">
-          {learnerTypeLabel(learner)} · {learnerStageLabel(learner)} 단계
-        </p>
+        <div>
+          <h1 className="detail__title">{learner.alias}</h1>
+          <p className="detail__sub">
+            {learnerTypeLabel(learner)} · {learnerStageLabel(learner)} 단계
+          </p>
+        </div>
+        {active && (
+          <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
+        )}
       </header>
 
       {message && (

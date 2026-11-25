@@ -3,6 +3,7 @@ import {
   addDays,
   attemptsPerWeek,
   formatMonthDay,
+  formatMonthDayWeekday,
   mondayOf,
   recentMondays,
   todayInSeoul,
@@ -49,5 +50,12 @@ describe('한 주(월~일) 계산', () => {
     ]
     expect(attemptsPerWeek(daily, mondays)).toEqual([5, 4])
     expect(attemptsPerWeek([], mondays)).toEqual([0, 0])
+  })
+})
+
+describe('월.일 (요일) 표기', () => {
+  it('요일을 한글로 붙인다', () => {
+    expect(formatMonthDayWeekday('2026-11-15')).toBe('11.15 (일)')
+    expect(formatMonthDayWeekday('2026-11-23')).toBe('11.23 (월)')
   })
 })
