@@ -52,6 +52,8 @@ export const PATHS = {
   therapistHome: '/therapist',
   // 03 이용자 초대·04 이용자 상세가 들어올 이용자 목록
   therapistUsers: '/therapist/users',
+  // 04 이용자 상세 (:learnerId는 이용자 번호). 링크를 만들 때는 therapistUserPath를 씁니다.
+  therapistUserDetail: '/therapist/users/:learnerId',
   // 05 과제 배정
   therapistAssignments: '/therapist/assignments',
   // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
@@ -79,3 +81,8 @@ export const PATHS = {
   // 14 오늘의 학습·스티커판
   kidHome: '/kid',
 } as const
+
+/** 이용자 상세(04) 주소 */
+export function therapistUserPath(learnerId: string): string {
+  return `/therapist/users/${encodeURIComponent(learnerId)}`
+}

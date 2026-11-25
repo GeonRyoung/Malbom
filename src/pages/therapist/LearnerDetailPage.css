@@ -1,0 +1,170 @@
+/* Figma 04 · 이용자 상세(개요): 이름·설명 → 왼쪽(학습 단계, 최근 연습) / 오른쪽(결과 공유, 초대). 카드는 모서리 24. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail__back {
+  align-self: flex-start;
+  margin-top: 16px;
+  font: var(--font-label-m);
+}
+
+.detail__top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.detail__sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.detail__message {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+  border-radius: var(--radius-input);
+}
+
+.detail__message--error {
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+}
+
+.detail__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.detail__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* 카드: 안쪽 여백 20, 모서리 24, 항목 간격 12 */
+.detail__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.detail__card--row {
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+}
+
+.detail__row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail__card-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail__card-title {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.detail__card-title--small {
+  font: var(--font-label-l);
+}
+
+/* "치료사가 바꿀 수 있어요" 알약 */
+.detail__tag {
+  padding: 3px 10px;
+  font: var(--font-caption-bold);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.detail__muted,
+.detail__hint {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.detail__unit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 최근 7일: 날짜 · 막대 · 횟수 */
+.detail__days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.detail__day {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 40px;
+  gap: 10px;
+  align-items: center;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.detail__day-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--brand-primary-light);
+  border-radius: 4px;
+}
+
+.detail__day-bar {
+  display: block;
+  height: 100%;
+  background: var(--brand-primary);
+  border-radius: 4px;
+}
+
+.detail__day-count {
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.detail__invite-status {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (width <= 1100px) {
+  .detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

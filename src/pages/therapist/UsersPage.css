@@ -1,0 +1,23 @@
+.users {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.users__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.users__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.users__sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}

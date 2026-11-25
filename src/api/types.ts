@@ -323,3 +323,35 @@ export interface OrgSubscription {
   /** 포함된 이용자 수. 한도가 없으면 null */
   seatsIncluded: number | null
 }
+
+/**
+ * 보호자 초대 한 건(POST·GET /institutions/{org}/invitations, POST /invitations/{id}/resend).
+ * status는 pending(응답 대기) · expired(만료, 서버가 계산) · accepted · canceled, deliveryStatus는 메일 발송 상태로
+ * pending · retry · sent · failed 입니다(서버 코드 기준, 계약에는 문자열로만 정의).
+ */
+export interface FamilyInvite {
+  invitationId: string
+  learnerId: string
+  status: string
+  expiresAt: string
+  deliveryStatus: string
+}
+
+/** POST /institutions/{org}/invitations 요청 */
+export interface InviteRequest {
+  learnerType: 'child' | 'adult'
+  /** 이름 또는 별칭, 1~60자 */
+  alias: string
+  /** 초대 메일을 받는 이메일. 아동·성인 모두 필수입니다. */
+  guardianEmail: string
+  startAssessment: boolean
+  shareResults: boolean
+}
+
+/** PATCH /learners/{id}/learning-plan 요청. revision(이용자의 현재 revision)만 필수이고 나머지는 바꿀 것만 보냅니다. */
+export interface LearningPlanChange {
+  revision: number
+  stage?: 'establishment' | 'stabilization' | 'transfer' | 'maintenance'
+  unit?: 'syllable' | 'word' | 'phrase' | 'sentence'
+  shareResults?: boolean
+}

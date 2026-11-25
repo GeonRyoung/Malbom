@@ -1,0 +1,127 @@
+/* Figma 02 · 이용자 카드: 안쪽 여백 18/22/10, 모서리 24 */
+.learners {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.learners__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.learners__title {
+  flex: 1;
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+/* 이름 검색: 높이 38, 알약 모양 */
+.learners__search {
+  width: 240px;
+  height: 38px;
+  padding: 0 14px;
+  font: var(--font-caption);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  border: 0;
+  border-radius: 19px;
+}
+
+.learners__search::placeholder {
+  color: var(--text-secondary);
+}
+
+.learners__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.learners__table thead tr {
+  background: var(--bg-app);
+}
+
+.learners__table th,
+.learners__table td {
+  padding: 10px 8px;
+  text-align: left;
+}
+
+.learners__table thead th {
+  font: var(--font-caption-bold);
+  color: var(--text-secondary);
+}
+
+.learners__table thead th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.learners__table thead th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.learners__table tbody tr + tr {
+  border-top: 1px solid var(--border-default);
+}
+
+.learners__table td {
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.learners__name {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: var(--font-label-l);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.learners__name:hover {
+  text-decoration: underline;
+}
+
+/* 이름 앞 동그라미: 32, 연한 브랜드 바탕에 첫 글자 */
+.learners__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 16px;
+}
+
+/* 상태 알약: 높이 28, 모서리 14 */
+.learners__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  font: var(--font-caption-bold);
+  border-radius: 14px;
+}
+
+.learners__badge--ok {
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+}
+
+.learners__badge--weak {
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.learners__badge--neutral {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
