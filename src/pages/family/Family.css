@@ -1,0 +1,194 @@
+/* Figma 08~10 · 가족 계정 만들기·보호자 동의·누가 쓰나요?: 휴대폰 폭의 한 칸 화면 */
+.family__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.family__lead,
+.family__hint {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.family__lead {
+  font: var(--font-body-m);
+}
+
+.family__hint--center {
+  text-align: center;
+}
+
+.family__box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+
+.family__box--ok {
+  background: var(--status-ok-bg);
+}
+
+.family__box--note {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  font: var(--font-caption);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+.family__box-title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: var(--font-label-m);
+  color: var(--status-ok-text);
+}
+
+.family__box-main {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.family__alert {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+.family__alert--note {
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.family__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.family__actions--bottom {
+  margin-top: auto;
+}
+
+.family__link {
+  align-self: center;
+  padding: 8px;
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.family__consent {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.family__consent-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.family__consent-item + .family__consent-item {
+  border-top: 1px solid var(--bg-subtle);
+}
+
+.family__consent-text {
+  padding-left: 32px;
+}
+
+.family__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 12px;
+}
+
+.family__tag--optional {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.family__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.family__choice {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.family__choice--last {
+  border: 2px solid var(--brand-primary);
+}
+
+.family__choice:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.family__choice-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 50%;
+}
+
+.family__choice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.family__choice-title {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.family__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  margin: 0;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.family__foot {
+  margin-top: auto;
+}

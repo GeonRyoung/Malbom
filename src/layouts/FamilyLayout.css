@@ -1,0 +1,53 @@
+.family {
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  background: var(--bg-subtle);
+}
+
+.family__frame {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--bg-page, var(--bg-subtle));
+}
+
+.family__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 로고 SVG는 그림자까지 포함한 60×60 영역이라 36×36 자리에서 살짝 넘치게 놓습니다. */
+.family__logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.family__logo img {
+  flex: none;
+}
+
+.family__name {
+  font: var(--font-heading-2);
+  color: var(--brand-primary);
+}
+
+.family__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.family__main:focus {
+  outline: none;
+}
