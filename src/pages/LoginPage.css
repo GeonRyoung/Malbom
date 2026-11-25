@@ -81,5 +81,12 @@
 
 .login__hint-text {
   font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.login__hint-link {
+  display: inline-block;
+  margin-top: 4px;
+  font: var(--font-caption-bold);
   color: var(--brand-primary);
 }

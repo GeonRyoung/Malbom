@@ -163,7 +163,6 @@ export function LoginPage() {
 
         <div className="login__links">
           <Link to={PATHS.forgotPassword}>비밀번호 찾기</Link>
-          <Link to={PATHS.deviceConnect}>아이패드 연결하기</Link>
           <Link to={PATHS.signup}>치료사 회원가입</Link>
           {/* 기관 도입 문의를 받을 주소(화면·메일)가 아직 정해지지 않아 링크 없이 글자로만 둡니다(#57). */}
           <span>기관 도입 문의</span>
@@ -176,8 +175,13 @@ export function LoginPage() {
         <img src={usersIcon} alt="" width={18} height={18} />
         <div>
           <p className="login__hint-title">이용자(아동·성인)이신가요?</p>
-          {/* 이용자가 시작하는 화면(기관 코드 입력)은 아직 정해지지 않아 안내 문구로만 둡니다(#57). */}
-          <p className="login__hint-text">기관에서 받은 기관 코드로 시작해요</p>
+          {/* 보호자는 초대 메일의 링크로(#63), 아이는 아이패드의 연결 코드로(#64) 시작합니다. */}
+          <p className="login__hint-text">
+            보호자는 이메일로 받은 초대 링크로, 아이는 아이패드의 연결 코드로 시작해요
+          </p>
+          <Link to={PATHS.deviceConnect} className="login__hint-link">
+            아이패드 연결하기
+          </Link>
         </div>
       </div>
     </section>
