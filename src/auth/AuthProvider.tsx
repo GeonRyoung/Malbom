@@ -9,10 +9,16 @@ interface Session {
   status: AuthStatus
   user: User | null
   deviceLearnerId: string | null
+  deviceAlias: string | null
 }
 
-const LOADING: Session = { status: 'loading', user: null, deviceLearnerId: null }
-const SIGNED_OUT: Session = { status: 'unauthenticated', user: null, deviceLearnerId: null }
+const LOADING: Session = { status: 'loading', user: null, deviceLearnerId: null, deviceAlias: null }
+const SIGNED_OUT: Session = {
+  status: 'unauthenticated',
+  user: null,
+  deviceLearnerId: null,
+  deviceAlias: null,
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>(LOADING)
@@ -23,12 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function restore(): Promise<Session> {
       try {
         const user = await getMe(controller.signal)
-        return { status: 'authenticated', user, deviceLearnerId: null }
+        return { status: 'authenticated', user, deviceLearnerId: null, deviceAlias: null }
       } catch (error) {
         // 연결된 아이 기기는 사용자 정보를 읽지 못하게 막혀 있어서, 기기 쿠키로 아이 기기 세션을 이어 받습니다.
         if (!(error instanceof ApiError) || error.code !== 'DEVICE_ACCESS_DENIED') throw error
         const device = await resumeDeviceSession(controller.signal)
-        return { status: 'authenticated', user: null, deviceLearnerId: device.learnerId }
+        return {
+          status: 'authenticated',
+          user: null,
+          deviceLearnerId: device.learnerId,
+          deviceAlias: device.alias,
+        }
       }
     }
     restore().then(
@@ -51,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const user = await login(email, password)
-    setSession({ status: 'authenticated', user, deviceLearnerId: null })
+    setSession({ status: 'authenticated', user, deviceLearnerId: null, deviceAlias: null })
     return user
   }, [])
 
@@ -72,8 +83,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession((current) => (current.status === 'authenticated' ? { ...current, user } : current))
   }, [])
 
-  const startDeviceSession = useCallback((learnerId: string) => {
-    setSession({ status: 'authenticated', user: null, deviceLearnerId: learnerId })
+  const startDeviceSession = useCallback((learnerId: string, alias: string) => {
+    setSession({
+      status: 'authenticated',
+      user: null,
+      deviceLearnerId: learnerId,
+      deviceAlias: alias,
+    })
   }, [])
 
   const value = useMemo<AuthState>(
@@ -81,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status: session.status,
       user: session.user,
       deviceLearnerId: session.deviceLearnerId,
+      deviceAlias: session.deviceAlias,
       isAuthenticated: session.status === 'authenticated',
       signIn,
       signOut,
