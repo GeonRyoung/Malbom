@@ -100,6 +100,6 @@ def viewer():
     return send_from_directory(PUBLIC / "avatar", "index.html")
 
 
-@app.get("/<any(avatar,vendor,avatar-licenses):folder>/<path:filename>")
+@app.get('/<any(avatar,vendor,"avatar-licenses"):folder>/<path:filename>')
 def asset(folder, filename):
     return send_from_directory(PUBLIC / folder, filename)
