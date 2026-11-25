@@ -10,6 +10,7 @@ import {
   publishFeedback,
 } from '../../api/results.ts'
 import type { Feedback, OrgLearner } from '../../api/types.ts'
+import alertIcon from '../../assets/icons/alert-weak.svg'
 import { Button, ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
@@ -63,6 +64,11 @@ function sentFeedback(items: Feedback[]): Feedback[] {
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
 }
 
+/** 아직 보내지 않은 초안(서버가 준 순서 그대로) */
+function unsentFeedback(items: Feedback[]): Feedback[] {
+  return items.filter((item) => item.publishedAt === null)
+}
+
 function WordTable({ words }: { words: WordResult[] }) {
   return (
     <table className="results__table">
@@ -103,6 +109,7 @@ function WordTable({ words }: { words: WordResult[] }) {
 /**
  * 보호자 피드백 쓰기. 위쪽 "보호자에게 보내기"와 피드백 칸의 버튼이 같은 상태를 씁니다.
  * 같은 글을 다시 보낼 때는 같은 중복 방지 키를 쓰고, 초안을 만든 뒤 보내기에 실패하면 다시 눌렀을 때 그 초안을 보냅니다.
+ * 보내지 못하고 남은 초안은 restore로 입력 칸에 불러와, 새로 만들지 않고 그 초안을 보낼 수 있습니다.
  */
 function useFeedbackForm(learnerId: string, onSent: () => void) {
   const [text, setText] = useState('')
@@ -133,7 +140,13 @@ function useFeedbackForm(learnerId: string, onSent: () => void) {
     }
   }
 
-  return { text, setText, sending, message, canSend, send }
+  function restore(draft: Feedback) {
+    pending.current = { body: draft.body.trim(), key: crypto.randomUUID(), draft }
+    setText(draft.body)
+    setMessage(undefined)
+  }
+
+  return { text, setText, sending, message, canSend, send, restore }
 }
 
 type FeedbackForm = ReturnType<typeof useFeedbackForm>
@@ -147,16 +160,36 @@ interface FeedbackPanelProps {
 /** 보호자 피드백 쓰기와 최근 보낸 피드백 */
 function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
   const textId = useId()
-  const { text, setText, sending, message, canSend, send } = form
+  const { text, setText, sending, message, canSend, send, restore } = form
 
   const recent =
     feedback.status === 'ready' ? sentFeedback(feedback.data).slice(0, RECENT_FEEDBACK) : []
+  const drafts = feedback.status === 'ready' ? unsentFeedback(feedback.data) : []
 
   return (
     <section className="results__card results__feedback" aria-labelledby="results-feedback">
       <h2 id="results-feedback" className="results__card-title">
         보호자 피드백
       </h2>
+      {drafts.length > 0 && (
+        <details className="results__drafts">
+          <summary>보내지 않은 초안 {drafts.length}개</summary>
+          <ul className="results__sent">
+            {drafts.map((item) => (
+              <li key={item.feedbackId} className="results__sent-item">
+                <button
+                  type="button"
+                  className="results__link"
+                  disabled={sending || (text.trim() !== '' && text.trim() !== item.body.trim())}
+                  onClick={() => restore(item)}
+                >
+                  불러오기 · {item.body}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <form
         className="results__form"
         onSubmit={(event) => {
@@ -188,6 +221,16 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
             role={message.kind === 'ok' ? 'status' : 'alert'}
           >
             {message.text}
+          </p>
+        )}
+        {!learner.shareResults && (
+          <p className="results__warn">
+            <img src={alertIcon} alt="" width={16} height={16} />
+            <span>
+              결과 공유가 꺼져 있어서 지금은 보호자에게 보낼 수 없어요. 보내려고 하면 글은 초안으로
+              남아요. 이용자 상세에서 공유를 켠 뒤 초안을 불러와 보내 주세요.{' '}
+              <Link to={therapistUserPath(learner.learnerId)}>이용자 상세로 가기</Link>
+            </span>
           </p>
         )}
         <ButtonLink variant="secondary" fullWidth to={therapistExplanationPath(learner.learnerId)}>

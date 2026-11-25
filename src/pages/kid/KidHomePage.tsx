@@ -124,8 +124,8 @@ export function KidHomePage() {
               </span>
               <div className="kmission__text">
                 <p className="kmission__tags">
-                  <span className="kid-pill kid-pill--pink">선생님 숙제</span>
-                  <span className="kid-pill kid-pill--yellow">스티커 1장</span>
+                  <span className="kpill kpill--pink">선생님 숙제</span>
+                  <span className="kpill kpill--yellow">스티커 1장</span>
                 </p>
                 <h2 className="kmission__title">{mission.title}</h2>
                 <p className="kmission__note">
@@ -140,8 +140,8 @@ export function KidHomePage() {
                 }}
                 className={
                   index === 0
-                    ? 'kid-btn kid-btn--primary kmission__go'
-                    : 'kid-btn kid-btn--secondary kmission__go'
+                    ? 'kbtn kbtn--primary kmission__go'
+                    : 'kbtn kbtn--secondary kmission__go'
                 }
                 aria-label={`${mission.title} 시작`}
               >
@@ -155,15 +155,15 @@ export function KidHomePage() {
             </span>
             <div className="kmission__text">
               <p className="kmission__tags">
-                <span className="kid-pill kid-pill--mint">내가 고른 것</span>
-                <span className="kid-pill kid-pill--yellow">스티커 1장</span>
+                <span className="kpill kpill--mint">내가 고른 것</span>
+                <span className="kpill kpill--yellow">스티커 1장</span>
               </p>
               <h2 className="kmission__title">단어 1개 더</h2>
               <p className="kmission__note">쉬워도 괜찮아요</p>
             </div>
             <Link
               to={PATHS.kidChoose}
-              className="kid-btn kid-btn--secondary kmission__go"
+              className="kbtn kbtn--secondary kmission__go"
               aria-label="내가 고른 단어 시작"
             >
               시작

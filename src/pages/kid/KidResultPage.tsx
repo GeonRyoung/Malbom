@@ -81,7 +81,7 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
   return (
     <section className="kresult" aria-labelledby="kresult-title">
       <Mascot mood="think" size={130} label="" />
-      <p className="kid-pill kid-pill--pink">{attempt.ordinal}번째 시도</p>
+      <p className="kpill kpill--pink">{attempt.ordinal}번째 시도</p>
       <h1 id="kresult-title" className="kresult__title">
         {word.practiceText}
       </h1>
@@ -106,7 +106,7 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
       <div className="kguide__buttons kresult__buttons">
         <button
           type="button"
-          className="kid-btn kid-btn--secondary"
+          className="kbtn kbtn--secondary"
           disabled={busy}
           onClick={() => navigate(PATHS.kidRecording, { replace: true, state: { sessionId } })}
         >
@@ -114,7 +114,7 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
         </button>
         <button
           type="button"
-          className="kid-btn kid-btn--primary"
+          className="kbtn kbtn--primary"
           disabled={busy}
           onClick={() => void finish()}
         >
@@ -134,7 +134,7 @@ export function KidStoppedPage() {
         쉬었다 해도 괜찮아요
       </h1>
       <p className="khome__sub">준비되면 언제든 다시 할 수 있어요.</p>
-      <Link to={PATHS.kidHome} replace className="kid-btn kid-btn--primary">
+      <Link to={PATHS.kidHome} replace className="kbtn kbtn--primary">
         오늘의 연습으로
       </Link>
     </section>

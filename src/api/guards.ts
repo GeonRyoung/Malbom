@@ -42,6 +42,8 @@ import type {
   PracticeCounts,
   PracticeSession,
   PracticeStatistics,
+  TaskList,
+  TaskView,
   User,
 } from './types.ts'
 
@@ -608,4 +610,24 @@ export function isLinkedDevice(value: unknown): value is LinkedDevice {
       (device.linkedAt === undefined || typeof device.linkedAt === 'string') &&
       (device.lastSeenAt === undefined || typeof device.lastSeenAt === 'string'))
   )
+}
+
+export function isTaskView(value: unknown): value is TaskView {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.kind === 'string' &&
+    typeof value.status === 'string' &&
+    typeof value.revision === 'number' &&
+    typeof value.createdAt === 'string' &&
+    (value.assessmentKind === undefined || typeof value.assessmentKind === 'string') &&
+    (value.catalogKeys === undefined || isStringArray(value.catalogKeys)) &&
+    (value.contentIds === undefined || isStringArray(value.contentIds)) &&
+    (value.completedContentIds === undefined || isStringArray(value.completedContentIds))
+  )
+}
+
+export function isTaskList(value: unknown): value is TaskList {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isTaskView)
 }

@@ -16,7 +16,7 @@ export function KidChoosePage() {
           <h1 className="khome__title">어떤 단어를 해 볼까요?</h1>
           <p className="khome__sub">쉬워도 괜찮아요. 하나만 골라 봐요.</p>
         </div>
-        <Link to={PATHS.kidHome} className="kid-btn kid-btn--secondary">
+        <Link to={PATHS.kidHome} className="kbtn kbtn--secondary">
           돌아가기
         </Link>
       </header>

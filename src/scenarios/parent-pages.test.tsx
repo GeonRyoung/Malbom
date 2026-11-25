@@ -117,7 +117,11 @@ describe('부모 홈 (연결 뒤)', () => {
   })
 
   it('이미 본 피드백에는 새 표시를 달지 않는다', async () => {
-    window.localStorage.setItem('malbom:feedback-seen:learner-9', new Date().toISOString())
+    // 피드백이 만들어지는 시각보다 뒤로 잡아, 시계가 한 틱 넘어가도 이미 본 것으로 계산되게 합니다.
+    window.localStorage.setItem(
+      'malbom:feedback-seen:learner-9',
+      new Date(Date.now() + 60_000).toISOString(),
+    )
     home()
 
     await screen.findByText(/입술을 앞으로 모으는 게/)

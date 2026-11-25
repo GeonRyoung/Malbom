@@ -42,10 +42,10 @@ export function KidGuidePage() {
         <h1 className="kresult__title">단어를 불러오지 못했어요</h1>
         <p className="khome__sub">잠시 뒤에 다시 해 봐요.</p>
         <div className="kguide__buttons kresult__buttons">
-          <button type="button" className="kid-btn kid-btn--secondary" onClick={reload}>
+          <button type="button" className="kbtn kbtn--secondary" onClick={reload}>
             다시 불러오기
           </button>
-          <Link to={PATHS.kidHome} className="kid-btn kid-btn--primary">
+          <Link to={PATHS.kidHome} className="kbtn kbtn--primary">
             오늘의 연습으로
           </Link>
         </div>
@@ -145,17 +145,17 @@ function Guide({
       <header className="kguide__head">
         <div className="kguide__head-text">
           <p className="kguide__tags">
-            <span className={assignmentId ? 'kid-pill kid-pill--pink' : 'kid-pill kid-pill--mint'}>
+            <span className={assignmentId ? 'kpill kpill--pink' : 'kpill kpill--mint'}>
               {assignmentId ? '선생님 숙제' : '내가 고른 것'}
             </span>
-            <span className="kid-pill kid-pill--subtle">{unitName(unit)}</span>
+            <span className="kpill kpill--subtle">{unitName(unit)}</span>
           </p>
           <h1 className="kguide__title">{material.practiceText}</h1>
           <p className="kguide__sub">
             {assignmentId ? '선생님이랑 한 소리를 집에서 또 해 봐요' : '천천히 따라 해 봐요'}
           </p>
         </div>
-        <Link to={PATHS.kidChoose} className="kid-btn kid-btn--secondary">
+        <Link to={PATHS.kidChoose} className="kbtn kbtn--secondary">
           단어 바꾸기
         </Link>
       </header>
@@ -221,7 +221,7 @@ function Guide({
             </p>
             <button
               type="button"
-              className="kid-btn kid-btn--primary kstep__record"
+              className="kbtn kbtn--primary kstep__record"
               disabled={starting}
               onClick={() => void start()}
             >
@@ -250,7 +250,7 @@ function Guide({
           )}
           <button
             type="button"
-            className="kid-btn kid-btn--secondary"
+            className="kbtn kbtn--secondary"
             aria-expanded={steps.length > 0 ? hintOpen : undefined}
             aria-controls={hintOpen && steps.length > 0 ? hintId : undefined}
             onClick={() => {
@@ -263,7 +263,7 @@ function Guide({
         </div>
         <button
           type="button"
-          className="kid-btn kid-btn--primary"
+          className="kbtn kbtn--primary"
           disabled={starting}
           onClick={() => void start()}
         >
