@@ -1,5 +1,6 @@
 import { apiRequest } from './client'
 import { isPracticeAttempt } from './guards'
+import type { PracticeAttempt } from './types'
 import { MODEL_VERSION, type PhoneObservation } from '../practice/phoneTypes'
 
 interface Job {
@@ -48,10 +49,15 @@ export async function savePhoneAnalysis(
       })),
     },
   })
+  // 다른 작업·시도의 응답이 섞여 들어오면 성공으로 보지 않도록, 요청한 것과 같은 id인지 확인합니다.
+  const jobId = job.jobId
   for (let poll = 0; poll < 120 && ['queued', 'processing'].includes(job.status); poll++) {
     await new Promise((resolve) => setTimeout(resolve, 750))
     signal.throwIfAborted()
-    job = await apiRequest(path + '/' + encodeURIComponent(job.jobId), { signal, validate: isJob })
+    job = await apiRequest(path + '/' + encodeURIComponent(jobId), {
+      signal,
+      validate: (value): value is Job => isJob(value) && value.jobId === jobId,
+    })
   }
   if (job.status === 'failed' || job.status === 'canceled') {
     throw new TerminalJobError('서버 분석이 끝나지 않았어요. 다시 녹음해 주세요.')
@@ -59,9 +65,11 @@ export async function savePhoneAnalysis(
   if (job.status !== 'succeeded' || !job.attemptId)
     throw new Error('아직 분석 중이에요. 결과를 다시 확인해 주세요.')
   onAnalysisComplete()
-  const attempt = await apiRequest(session + '/attempts/' + encodeURIComponent(job.attemptId), {
+  const attemptId = job.attemptId
+  const attempt = await apiRequest(session + '/attempts/' + encodeURIComponent(attemptId), {
     signal,
-    validate: isPracticeAttempt,
+    validate: (value): value is PracticeAttempt =>
+      isPracticeAttempt(value) && value.id === attemptId,
   })
   return { attempt, assessment: job.assessment }
 }

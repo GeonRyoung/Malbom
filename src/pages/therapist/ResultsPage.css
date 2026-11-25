@@ -155,6 +155,48 @@
   font: var(--font-label-m);
 }
 
+/* 보내지 않은 초안을 불러오는 버튼: 링크처럼 보이게 합니다. */
+button.results__link {
+  padding: 0;
+  color: var(--brand-primary);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button.results__link:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* 결과 공유가 꺼져 있다는 경고: 보내기 버튼 바로 위에 눈에 띄게 둡니다. */
+.results__warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  font: var(--font-caption);
+  color: var(--text-primary);
+  background: var(--status-weak-bg);
+  border-radius: var(--radius-input);
+}
+
+.results__warn img {
+  flex: none;
+  margin-top: 1px;
+}
+
+.results__drafts .results__sent {
+  margin-top: 6px;
+}
+
+.results__drafts summary {
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
 .results__form {
   display: flex;
   flex-direction: column;

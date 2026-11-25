@@ -227,11 +227,61 @@ describe('결과·피드백', () => {
     expect(await screen.findByText('아직 연습 결과가 없어요')).toBeInTheDocument()
   })
 
-  it('최근 보낸 피드백을 보여 주고 초안은 빼 준다', async () => {
+  it('최근 보낸 피드백에는 보낸 것만 넣고, 초안은 따로 접어 둔다', async () => {
     open(therapistResultPath('learner-1'))
 
-    expect(await screen.findByText('입술을 앞으로 모으는 게 좋아졌어요.')).toBeInTheDocument()
-    expect(screen.queryByText('쓰다 만 초안')).not.toBeInTheDocument()
+    const sentItem = await screen.findByText('입술을 앞으로 모으는 게 좋아졌어요.')
+    const recent = sentItem.closest('ul') as HTMLElement
+    expect(within(recent).queryByText(/쓰다 만 초안/)).not.toBeInTheDocument()
+    expect(screen.getByText('보내지 않은 초안 1개')).toBeInTheDocument()
+  })
+
+  it('보내지 않은 초안을 불러와 새로 만들지 않고 그 초안을 보낸다', async () => {
+    const { api, user } = open(therapistResultPath('learner-1'), {
+      'POST /feedback/feedback-2/publish': () => json({ ...sent, feedbackId: 'feedback-2' }),
+    })
+
+    await user.click(await screen.findByText('보내지 않은 초안 1개'))
+    await user.click(screen.getByRole('button', { name: /불러오기 · 쓰다 만 초안/ }))
+    expect(screen.getByLabelText(/보호자에게 보낼 글/)).toHaveValue('쓰다 만 초안')
+    await user.click(submitButton())
+
+    expect(await screen.findByRole('status')).toHaveTextContent('보호자에게 보냈어요')
+    expect(api.requests('POST', '/learners/learner-1/feedback')).toHaveLength(0)
+    expect(api.requests('POST', '/feedback/feedback-2/publish')).toHaveLength(1)
+  })
+
+  it('쓰던 글이 있으면 초안을 불러와 덮어쓰지 못한다', async () => {
+    const { user } = open(therapistResultPath('learner-1'))
+
+    await screen.findByText('입술을 앞으로 모으는 게 좋아졌어요.')
+    await user.type(screen.getByLabelText(/보호자에게 보낼 글/), '쓰고 있던 글')
+    await user.click(screen.getByText('보내지 않은 초안 1개'))
+
+    expect(screen.getByRole('button', { name: /불러오기 · 쓰다 만 초안/ })).toBeDisabled()
+  })
+
+  it('결과 공유가 꺼진 이용자에게는 보낼 수 없다고 보내기 전에 알려 준다', async () => {
+    open(therapistResultPath('learner-1'), {
+      'GET /learners/learner-1': { ...active, shareResults: false },
+    })
+
+    expect(
+      await screen.findByText(/결과 공유가 꺼져 있어서 지금은 보호자에게 보낼 수 없어요/),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '이용자 상세로 가기' })).toHaveAttribute(
+      'href',
+      therapistUserPath('learner-1'),
+    )
+  })
+
+  it('결과 공유가 켜져 있으면 그 안내는 없다', async () => {
+    open(therapistResultPath('learner-1'), {
+      'GET /learners/learner-1': { ...active, shareResults: true },
+    })
+
+    await screen.findByText('입술을 앞으로 모으는 게 좋아졌어요.')
+    expect(screen.queryByText(/결과 공유가 꺼져 있어서/)).not.toBeInTheDocument()
   })
 
   it('피드백을 써서 만들고 보낸 뒤, 보낸 목록을 다시 불러온다', async () => {
