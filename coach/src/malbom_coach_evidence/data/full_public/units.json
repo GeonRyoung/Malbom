@@ -1,0 +1,5917 @@
+{
+  "schema": "full-reference-units.v1",
+  "scope": "internal_pilot_only",
+  "baseline_zip_sha256": "ec38a9d311921a6fa1c00acc3a7e607736d94c005045cbd87c1a6497c028dbb7",
+  "baseline_commit": "e9265d017f2bcfba746b3e61983e41e77c4f7c39",
+  "official_page_sha256": "92326dde0be587285335e4ac84f6a45aa18dbbe9ebf7dfdc63d5702c755cceeb",
+  "terms_sha256": "295f5c73c5d5fb8d52ff0d42499dfdbfc7a5cf4ab05fc4fe05b591706c7814ac",
+  "terms_url": "https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+  "use_conditions": {
+    "citation_internal_pilot": true,
+    "search_index_internal_pilot": true,
+    "retraining": false,
+    "public_distribution": false,
+    "expert_review": "not_reviewed",
+    "basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+    "baseline_display_policy": "null in original data/sources.json (nikl-spr): original text/examples are not republished"
+  },
+  "articles": [
+    {
+      "article": 1,
+      "source_id": "KORNORMS-PRON-01",
+      "baseline": {
+        "chunk_id": "nikl-spr:art01",
+        "chapter_chunk_id": "nikl-spr:ch01",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 1,
+          "chapter_title": "총칙",
+          "article": 1
+        },
+        "cite_label": "표준 발음법 제1항",
+        "rule_ids": [
+          "SPR-1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-1",
+            "where": "제1항",
+            "summary": "표준어의 실제 발음을 따르되 국어의 전통성과 합리성을 고려해 정한다",
+            "phenomena": [
+              "none"
+            ],
+            "requires": [],
+            "variant": null
+          }
+        ],
+        "phenomena": [
+          "none"
+        ],
+        "requires": [],
+        "target_phonemes": [],
+        "conditions": [],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "63332cff03d32ab1b7e833a3fa3e8cf9fb184df1f1034c51760a9fd3fffd128b",
+        "search_text_sha256": "56035fd07590adc46b6aa9ac0e9c15f24008daf980143e1a2692c173a2c40ecb",
+        "example_count": 0,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-1",
+          "baseline_rule_ids": [
+            "SPR-1"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "표준 발음법은 표준어의 실제 발음을 따르되, 국어의 전통성과 합리성을 고려하여 정함을 원칙으로 한다.",
+          "official_text_sha256": "a9716480747e7c8f21da2160950ebf4f4237503b7ce22c5c1122619b5ac450b6",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 2,
+      "source_id": "KORNORMS-PRON-02",
+      "baseline": {
+        "chunk_id": "nikl-spr:art02",
+        "chapter_chunk_id": "nikl-spr:ch02",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 2,
+          "chapter_title": "자음과 모음",
+          "article": 2
+        },
+        "cite_label": "표준 발음법 제2항",
+        "rule_ids": [
+          "SPR-2"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-2",
+            "where": "제2항",
+            "summary": "자음은 19개: ㄱ ㄲ ㄴ ㄷ ㄸ ㄹ ㅁ ㅂ ㅃ ㅅ ㅆ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ",
+            "phenomena": [
+              "none"
+            ],
+            "requires": [],
+            "variant": null
+          }
+        ],
+        "phenomena": [
+          "none"
+        ],
+        "requires": [],
+        "target_phonemes": [],
+        "conditions": [],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "1b247bf1f72a1cb35046ab8851147f41e8e32dbdcbba722b16d0fc91cd1027ea",
+        "search_text_sha256": "e6416a2c236f95d5169fbb8b5082455a0d316ef111a7a68c6523ebd0897f58f4",
+        "example_count": 0,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-2",
+          "baseline_rule_ids": [
+            "SPR-2"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "표준어의 자음은 다음 19개로 한다.",
+          "official_text_sha256": "acc9e8d51cb5f6378cbec1047ff1302c66fa70999c614e95b54c476bc5eb61c5",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": [],
+          "enumeration": [
+            "ㄱ",
+            "ㄲ",
+            "ㄴ",
+            "ㄷ",
+            "ㄸ",
+            "ㄹ",
+            "ㅁ",
+            "ㅂ",
+            "ㅃ",
+            "ㅅ",
+            "ㅆ",
+            "ㅇ",
+            "ㅈ",
+            "ㅉ",
+            "ㅊ",
+            "ㅋ",
+            "ㅌ",
+            "ㅍ",
+            "ㅎ"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 3,
+      "source_id": "KORNORMS-PRON-03",
+      "baseline": {
+        "chunk_id": "nikl-spr:art03",
+        "chapter_chunk_id": "nikl-spr:ch02",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 2,
+          "chapter_title": "자음과 모음",
+          "article": 3
+        },
+        "cite_label": "표준 발음법 제3항",
+        "rule_ids": [
+          "SPR-3"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-3",
+            "where": "제3항",
+            "summary": "모음은 21개: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅘ ㅙ ㅚ ㅛ ㅜ ㅝ ㅞ ㅟ ㅠ ㅡ ㅢ ㅣ",
+            "phenomena": [
+              "none"
+            ],
+            "requires": [],
+            "variant": null
+          }
+        ],
+        "phenomena": [
+          "none"
+        ],
+        "requires": [],
+        "target_phonemes": [],
+        "conditions": [],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "5d5aa9c1a234f9dcbd83e8a5dc2af3932033c35268149e3b495089c8c8c6cb63",
+        "search_text_sha256": "cce2dc2f1cab8e2cbfe6371c7160f32d967d99d8c84067498749096566a19285",
+        "example_count": 0,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-3",
+          "baseline_rule_ids": [
+            "SPR-3"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "표준어의 모음은 다음 21개로 한다.",
+          "official_text_sha256": "780b287312cb79c5ae57f68e6702c80e92713ab13760759744f510d046dccd7e",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": [],
+          "enumeration": [
+            "ㅏ",
+            "ㅐ",
+            "ㅑ",
+            "ㅒ",
+            "ㅓ",
+            "ㅔ",
+            "ㅕ",
+            "ㅖ",
+            "ㅗ",
+            "ㅘ",
+            "ㅙ",
+            "ㅚ",
+            "ㅛ",
+            "ㅜ",
+            "ㅝ",
+            "ㅞ",
+            "ㅟ",
+            "ㅠ",
+            "ㅡ",
+            "ㅢ",
+            "ㅣ"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 4,
+      "source_id": "KORNORMS-PRON-04",
+      "baseline": {
+        "chunk_id": "nikl-spr:art04",
+        "chapter_chunk_id": "nikl-spr:ch02",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 2,
+          "chapter_title": "자음과 모음",
+          "article": 4
+        },
+        "cite_label": "표준 발음법 제4항",
+        "rule_ids": [
+          "SPR-4",
+          "SPR-4-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-4",
+            "where": "제4항",
+            "summary": "ㅏ ㅐ ㅓ ㅔ ㅗ ㅚ ㅜ ㅟ ㅡ ㅣ는 단모음으로 발음",
+            "phenomena": [
+              "vowel_monophthong"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-4-b1",
+            "where": "제4항 붙임",
+            "summary": "ㅚ, ㅟ는 이중 모음으로 발음할 수 있음",
+            "phenomena": [
+              "vowel_monophthong"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "variants"
+          }
+        ],
+        "phenomena": [
+          "vowel_monophthong"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㅏ@nucleus",
+          "ㅐ@nucleus",
+          "ㅓ@nucleus",
+          "ㅔ@nucleus",
+          "ㅗ@nucleus",
+          "ㅚ@nucleus",
+          "ㅜ@nucleus",
+          "ㅟ@nucleus",
+          "ㅡ@nucleus",
+          "ㅣ@nucleus"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-4",
+            "position": "nucleus",
+            "self": [
+              "ㅏ",
+              "ㅐ",
+              "ㅓ",
+              "ㅔ",
+              "ㅗ",
+              "ㅚ",
+              "ㅜ",
+              "ㅟ",
+              "ㅡ",
+              "ㅣ"
+            ],
+            "left": null,
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅏ",
+              "ㅐ",
+              "ㅓ",
+              "ㅔ",
+              "ㅗ",
+              "ㅚ",
+              "ㅜ",
+              "ㅟ",
+              "ㅡ",
+              "ㅣ"
+            ]
+          },
+          {
+            "rule_id": "SPR-4-b1",
+            "position": "nucleus",
+            "self": [
+              "ㅚ",
+              "ㅟ"
+            ],
+            "left": null,
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅚ",
+              "ㅟ"
+            ],
+            "allows_variants": true,
+            "note": "단모음 발음과 이중 모음 발음을 모두 허용"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "94a8b4d613f5ca3c06bbc3bfd6ac469b02e24b58b95f4f949d33bc4c7c3c306c",
+        "search_text_sha256": "d89724863223d871d5b87cf7cb42ad6f66d77249cf41d74f0c05acfbccf280b0",
+        "example_count": 0,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-4",
+          "baseline_rule_ids": [
+            "SPR-4"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "‘ㅏ ㅐ ㅓ ㅔ ㅗ ㅚ ㅜ ㅟ ㅡ ㅣ’는 단모음(單母音)으로 발음한다.",
+          "official_text_sha256": "62f2f6689ff33960ad81a30dd7cf20013d4bc2d9d2ec5115f3718bb6484645b9",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-4-b1",
+          "baseline_rule_ids": [
+            "SPR-4-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] ‘ㅚ, ㅟ’는 이중 모음으로 발음할 수 있다.",
+          "official_text_sha256": "d9830c903a3716eeb09a9926bb6b8bb0635afc7584e28e0dfb3274afaeb71f8a",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 5,
+      "source_id": "KORNORMS-PRON-05",
+      "baseline": {
+        "chunk_id": "nikl-spr:art05",
+        "chapter_chunk_id": "nikl-spr:ch02",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 2,
+          "chapter_title": "자음과 모음",
+          "article": 5
+        },
+        "cite_label": "표준 발음법 제5항",
+        "rule_ids": [
+          "SPR-5",
+          "SPR-5-d1",
+          "SPR-5-d2",
+          "SPR-5-d3",
+          "SPR-5-d4"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-5",
+            "where": "제5항",
+            "summary": "ㅑ ㅒ ㅕ ㅖ ㅘ ㅙ ㅛ ㅝ ㅞ ㅠ ㅢ는 이중 모음으로 발음",
+            "phenomena": [
+              "vowel_diphthong"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-5-d1",
+            "where": "제5항 다만 1",
+            "summary": "용언 활용형의 '져, 쪄, 쳐'는 [저, 쩌, 처]",
+            "phenomena": [
+              "vowel_diphthong"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-5-d2",
+            "where": "제5항 다만 2",
+            "summary": "'예, 례' 이외의 ㅖ는 [ㅔ]로도 발음",
+            "phenomena": [
+              "vowel_diphthong"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "variants"
+          },
+          {
+            "rule_id": "SPR-5-d3",
+            "where": "제5항 다만 3",
+            "summary": "자음을 첫소리로 가진 음절의 ㅢ는 [ㅣ]",
+            "phenomena": [
+              "vowel_diphthong"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-5-d4",
+            "where": "제5항 다만 4",
+            "summary": "단어 첫음절 이외의 '의'는 [ㅣ]로, 조사 '의'는 [ㅔ]로 발음함도 허용",
+            "phenomena": [
+              "vowel_diphthong"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "variants"
+          }
+        ],
+        "phenomena": [
+          "vowel_diphthong"
+        ],
+        "requires": [
+          "phon",
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㅑ@nucleus",
+          "ㅒ@nucleus",
+          "ㅕ@nucleus",
+          "ㅖ@nucleus",
+          "ㅘ@nucleus",
+          "ㅙ@nucleus",
+          "ㅛ@nucleus",
+          "ㅝ@nucleus",
+          "ㅞ@nucleus",
+          "ㅠ@nucleus",
+          "ㅢ@nucleus",
+          "ㅓ@nucleus",
+          "ㅔ@nucleus",
+          "ㅣ@nucleus"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-5",
+            "position": "nucleus",
+            "self": [
+              "ㅑ",
+              "ㅒ",
+              "ㅕ",
+              "ㅖ",
+              "ㅘ",
+              "ㅙ",
+              "ㅛ",
+              "ㅝ",
+              "ㅞ",
+              "ㅠ",
+              "ㅢ"
+            ],
+            "left": null,
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅑ",
+              "ㅒ",
+              "ㅕ",
+              "ㅖ",
+              "ㅘ",
+              "ㅙ",
+              "ㅛ",
+              "ㅝ",
+              "ㅞ",
+              "ㅠ",
+              "ㅢ"
+            ]
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-5-d1",
+            "position": "nucleus",
+            "self": [
+              "ㅕ"
+            ],
+            "left": [
+              "ㅈ",
+              "ㅉ",
+              "ㅊ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅓ"
+            ],
+            "note": "용언의 활용형"
+          },
+          {
+            "rule_id": "SPR-5-d2",
+            "position": "nucleus",
+            "self": [
+              "ㅖ"
+            ],
+            "left": [
+              "ㄱ",
+              "ㄲ",
+              "ㄴ",
+              "ㄷ",
+              "ㄸ",
+              "ㅁ",
+              "ㅂ",
+              "ㅃ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅉ",
+              "ㅊ",
+              "ㅋ",
+              "ㅌ",
+              "ㅍ",
+              "ㅎ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅖ",
+              "ㅔ"
+            ],
+            "allows_variants": true,
+            "note": "'예, 례' 이외의 ㅖ. left는 ㄹ과 초성 없음을 뺀 자음"
+          },
+          {
+            "rule_id": "SPR-5-d3",
+            "position": "nucleus",
+            "self": [
+              "ㅢ"
+            ],
+            "left": [
+              "C"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅣ"
+            ]
+          },
+          {
+            "rule_id": "SPR-5-d4",
+            "position": "nucleus",
+            "self": [
+              "ㅢ"
+            ],
+            "left": [
+              "∅"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅢ",
+              "ㅣ"
+            ],
+            "allows_variants": true,
+            "note": "단어의 첫음절이 아닌 '의'"
+          },
+          {
+            "rule_id": "SPR-5-d4",
+            "position": "nucleus",
+            "self": [
+              "ㅢ"
+            ],
+            "left": [
+              "∅"
+            ],
+            "right": null,
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㅢ",
+              "ㅔ"
+            ],
+            "allows_variants": true,
+            "note": "조사 '의'"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "a1a5f32ab8a9f53611fbac1507173ed9b02f3fada8cb0c48be9d886f169670e6",
+        "search_text_sha256": "a4ce74f91aea03264d05566e9d4c61c3a12d1d9763ef02868ccce2a5025da39c",
+        "example_count": 25,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-5",
+          "baseline_rule_ids": [
+            "SPR-5"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "‘ㅑ ㅒ ㅕ ㅖ ㅘ ㅙ ㅛ ㅝ ㅞ ㅠ ㅢ’는 이중 모음으로 발음한다.",
+          "official_text_sha256": "1ec4d04e218df557ebbc0c67bc144b205b6302c58d1fbc6b81b81b67f1c050a6",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-5-d1",
+          "baseline_rule_ids": [
+            "SPR-5-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만 1. 용언의 활용형에 나타나는 ‘져, 쪄, 쳐’는 [저, 쩌, 처]로 발음한다.",
+          "official_text_sha256": "cdd713fb777fc1a8886da2376b88023c87346add8dc92b80801f5b82bb9f071d",
+          "official_example_count": 3,
+          "official_example_list_sha256": "6823aa19f19fa97d796919bd058b0e7276823dc6c2f9a9718d4c42ecdb200685",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:morph"
+          ]
+        },
+        {
+          "unit_id": "SPR-5-d2",
+          "baseline_rule_ids": [
+            "SPR-5-d2"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "exception",
+          "official_text": "다만 2. ‘예, 례' 이외의 ‘ㅖ’는 [ㅔ]로도 발음한다.",
+          "official_text_sha256": "736df3e063644e2d3d516ea9a946ab8b802dcf6f51225365d223c22e22046fe7",
+          "official_example_count": 8,
+          "official_example_list_sha256": "e2022b0d6ba2c9e01fd66eacd7cd30fc5ce43fd12c929cf8bc4769199df9e086",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:phon"
+          ]
+        },
+        {
+          "unit_id": "SPR-5-d3",
+          "baseline_rule_ids": [
+            "SPR-5-d3"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "exception",
+          "official_text": "다만 3. 자음을 첫소리로 가지고 있는 음절의 ‘ㅢ’는 [ㅣ]로 발음한다.",
+          "official_text_sha256": "23dbe9f95cceb56c728a1ad2e7daee407477aee45cb3fc508152de58a21788bf",
+          "official_example_count": 10,
+          "official_example_list_sha256": "e6b38908176b830ac6d9e3718447b4467a3664eea73200949890cca1c76228c0",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:phon"
+          ]
+        },
+        {
+          "unit_id": "SPR-5-d4",
+          "baseline_rule_ids": [
+            "SPR-5-d4"
+          ],
+          "derived_id": null,
+          "ordinal": 5,
+          "kind": "exception",
+          "official_text": "다만 4. 단어의 첫음절 이외의 ‘의’는 [ㅣ]로, 조사 ‘의’는 [ㅔ]로 발음함도 허용한다.",
+          "official_text_sha256": "bcbbe9bea568269162fefc5f1c284f9f57c4cf01722bb8f95a16db07f5104bee",
+          "official_example_count": 4,
+          "official_example_list_sha256": "ba22b27c8a2e789379031460063dfe64fcb5266f224a5d85e131b26a6085c810",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:morph"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 6,
+      "source_id": "KORNORMS-PRON-06",
+      "baseline": {
+        "chunk_id": "nikl-spr:art06",
+        "chapter_chunk_id": "nikl-spr:ch03",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 3,
+          "chapter_title": "음의 길이",
+          "article": 6
+        },
+        "cite_label": "표준 발음법 제6항",
+        "rule_ids": [
+          "SPR-6",
+          "SPR-6-d1",
+          "SPR-6-b1",
+          "SPR-6-b1-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-6",
+            "where": "제6항",
+            "summary": "모음의 장단을 구별하되, 긴소리는 단어의 첫음절에서만 나타나는 것이 원칙",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-6-d1",
+            "where": "제6항 다만",
+            "summary": "합성어는 둘째 음절 이하에서도 분명한 긴소리를 인정",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-6-b1",
+            "where": "제6항 붙임",
+            "summary": "용언의 단음절 어간에 '-아/-어'가 결합해 한 음절로 축약되면 긴소리",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-6-b1-d1",
+            "where": "제6항 붙임의 다만",
+            "summary": "'오아→와, 지어→져, 찌어→쪄, 치어→쳐' 등은 긴소리로 발음하지 않음",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "vowel_length"
+        ],
+        "requires": [
+          "lexical",
+          "morph"
+        ],
+        "target_phonemes": [],
+        "conditions": [],
+        "has_exception": true,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "c2b176b25512be2aa58d744c345cc955415e803a5bb9da6f205cad3c603a2459",
+        "search_text_sha256": "bb77fbd773c8a491b8cc7e13bfb06513eb268d0ec5a30b5c8e2d7b0c7907e727",
+        "example_count": 19,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-6",
+          "baseline_rule_ids": [
+            "SPR-6"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "모음의 장단을 구별하여 발음하되, 단어의 첫음절에서만 긴소리가 나타나는 것을 원칙으로 한다.",
+          "official_text_sha256": "a07517eda1e0ad2e5599cf2cb2722d7972e6a37b885ea2341b75a4614e343f61",
+          "official_example_count": 12,
+          "official_example_list_sha256": "ff70a2e60143f847229de1893451b7898b98c4f5362c57f9969652f5786947c3",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-6-d1",
+          "baseline_rule_ids": [
+            "SPR-6-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 합성어의 경우에는 둘째 음절 이하에서도 분명한 긴소리를 인정한다.",
+          "official_text_sha256": "5cb7b9208edcd44c63e2db93eaf6b666e0627147b9183189a5833c61588d23f7",
+          "official_example_count": 2,
+          "official_example_list_sha256": "91a9241b9dacbeb4c41951ff2308e425ade9a58cff49b8fde0b3399dff6c2048",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical"
+          ]
+        },
+        {
+          "unit_id": "SPR-6-b1",
+          "baseline_rule_ids": [
+            "SPR-6-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "addendum",
+          "official_text": "[붙임] 용언의 단음절 어간에 어미 ‘-아/-어’가 결합되어 한 음절로 축약되는 경우에도 긴소리로 발음한다.",
+          "official_text_sha256": "9008c072b6b49250f7ffac22d4ca9e2233f2d7fb151de193f9e39f1e489f10fc",
+          "official_example_count": 5,
+          "official_example_list_sha256": "218998764633a9fed2a9f2bdb003962a83641b324932c40fb7c8142433f6e131",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-6-b1-d1",
+          "baseline_rule_ids": [
+            "SPR-6-b1-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "exception",
+          "official_text": "다만, ‘오아→와, 지어→져, 찌어→쪄, 치어→쳐’ 등은 긴소리로 발음하지 않는다.",
+          "official_text_sha256": "7b307da9936b83bba76368e050be6853031239615bc5c1b8314bb53cf8ba8fc4",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 7,
+      "source_id": "KORNORMS-PRON-07",
+      "baseline": {
+        "chunk_id": "nikl-spr:art07",
+        "chapter_chunk_id": "nikl-spr:ch03",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 3,
+          "chapter_title": "음의 길이",
+          "article": 7
+        },
+        "cite_label": "표준 발음법 제7항",
+        "rule_ids": [
+          "SPR-7-1",
+          "SPR-7-1-d1",
+          "SPR-7-2",
+          "SPR-7-2-d1",
+          "SPR-7-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-7-1",
+            "where": "제7항 1",
+            "summary": "단음절 용언 어간에 모음으로 시작된 어미가 결합되면 짧게 발음",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-7-1-d1",
+            "where": "제7항 1 다만",
+            "summary": "예외적으로 긴소리를 유지하는 경우",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-7-2",
+            "where": "제7항 2",
+            "summary": "용언 어간에 피동·사동 접미사가 결합되면 짧게 발음",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-7-2-d1",
+            "where": "제7항 2 다만",
+            "summary": "예외적으로 긴소리를 유지하는 경우",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-7-b1",
+            "where": "제7항 붙임",
+            "summary": "일부 복합어는 본디의 길이와 관계없이 짧게 발음",
+            "phenomena": [
+              "vowel_length"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "vowel_length"
+        ],
+        "requires": [
+          "morph",
+          "lexical"
+        ],
+        "target_phonemes": [],
+        "conditions": [],
+        "has_exception": true,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "8974de9bf5bf546d3f1646a1091495ee70ed60ee64707dc144e661d21244fe49",
+        "search_text_sha256": "4561ccb6c3bec9c1a6a75a295ad3c37d06682c179980d690e06cceae3cbcafeb",
+        "example_count": 19,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "X-SPR-7-lead",
+          "baseline_rule_ids": [],
+          "derived_id": "X-SPR-7-lead",
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "긴소리를 가진 음절이라도, 다음과 같은 경우에는 짧게 발음한다.",
+          "official_text_sha256": "cbf41847bf17a758c5301f9ffbf8056c8cc07624c0284a9e2da1ccabcd0d8f39",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-7-1",
+          "baseline_rule_ids": [
+            "SPR-7-1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "numbered",
+          "official_text": "1. 단음절인 용언 어간에 모음으로 시작된 어미가 결합되는 경우",
+          "official_text_sha256": "00e4d3d2fa28a09ce951165f1dfb41de6293732a845588ed9040aacd37dbb650",
+          "official_example_count": 4,
+          "official_example_list_sha256": "bbf2f065ebe6523afe8cd73dc706c2250ebdbd59d282f1af90bfe6ac67cc2fd1",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-7-1-d1",
+          "baseline_rule_ids": [
+            "SPR-7-1-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "exception",
+          "official_text": "다만, 다음과 같은 경우에는 예외적이다.",
+          "official_text_sha256": "ffce6fb08ca1607bf86b2a40585f16615a32a3baab7651165e21540b6968035f",
+          "official_example_count": 5,
+          "official_example_list_sha256": "1d02e8c283cf0ffe11fd003915463d94358b2128324800d3c747e084882f5095",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        },
+        {
+          "unit_id": "SPR-7-2",
+          "baseline_rule_ids": [
+            "SPR-7-2"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "numbered",
+          "official_text": "2. 용언 어간에 피동, 사동의 접미사가 결합되는 경우",
+          "official_text_sha256": "feec01288ab2b06408c4c62dbf7f61d9267c59be45a589ee0acffd0b70094213",
+          "official_example_count": 3,
+          "official_example_list_sha256": "50910b2fcd18086094bf3bb06bbf9d601305ec4208779044d87ef829c16ac3d8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-7-2-d1",
+          "baseline_rule_ids": [
+            "SPR-7-2-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 5,
+          "kind": "exception",
+          "official_text": "다만, 다음과 같은 경우에는 예외적이다.",
+          "official_text_sha256": "ffce6fb08ca1607bf86b2a40585f16615a32a3baab7651165e21540b6968035f",
+          "official_example_count": 3,
+          "official_example_list_sha256": "6ce991cc0c36e1145411133588e915648b8ed3dbb247576057dc8883010ef28b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        },
+        {
+          "unit_id": "SPR-7-b1",
+          "baseline_rule_ids": [
+            "SPR-7-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 6,
+          "kind": "addendum",
+          "official_text": "[붙임] 다음과 같은 복합어에서는 본디의 길이에 관계없이 짧게 발음한다.",
+          "official_text_sha256": "440c9ea285ba4031bb0c8c9acb2bca653915be53a3838f5239d9cb677e68d63a",
+          "official_example_count": 4,
+          "official_example_list_sha256": "d03e45ebc5e9e08c5bd1f458bc3d4af8a29f5bcc2e5e9e2fa123966d245b7df2",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 8,
+      "source_id": "KORNORMS-PRON-08",
+      "baseline": {
+        "chunk_id": "nikl-spr:art08",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 8
+        },
+        "cite_label": "표준 발음법 제8항",
+        "rule_ids": [
+          "SPR-8"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-8",
+            "where": "제8항",
+            "summary": "받침소리로는 ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ 7개 자음만 발음",
+            "phenomena": [
+              "coda_neutralization"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "coda_neutralization"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㄱ@coda",
+          "ㄴ@coda",
+          "ㄷ@coda",
+          "ㄹ@coda",
+          "ㅁ@coda",
+          "ㅂ@coda",
+          "ㅇ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-8",
+            "position": "coda",
+            "self": [
+              "C"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄱ",
+              "ㄴ",
+              "ㄷ",
+              "ㄹ",
+              "ㅁ",
+              "ㅂ",
+              "ㅇ"
+            ]
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "94524ad9cff526091ced18169cdaa72d7430028ec2621c2c3f3827aa0ff48d4f",
+        "search_text_sha256": "886dc382151e17c94af9e865e34b9db4b87c7c107c183b7f9603f002627ef639",
+        "example_count": 0,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-8",
+          "baseline_rule_ids": [
+            "SPR-8"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침소리로는 ‘ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ’의 7개 자음만 발음한다.",
+          "official_text_sha256": "b1771b80922c5587758050e4dd66dc04f65748a087eb2cd88c055394a2385155",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 9,
+      "source_id": "KORNORMS-PRON-09",
+      "baseline": {
+        "chunk_id": "nikl-spr:art09",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 9
+        },
+        "cite_label": "표준 발음법 제9항",
+        "rule_ids": [
+          "SPR-9"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-9",
+            "where": "제9항",
+            "summary": "받침 'ㄲ, ㅋ' / 'ㅅ, ㅆ, ㅈ, ㅊ, ㅌ' / 'ㅍ'은 어말 또는 자음 앞에서 각각 [ㄱ] / [ㄷ] / [ㅂ]",
+            "phenomena": [
+              "coda_neutralization"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "coda_neutralization"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㄱ@coda",
+          "ㄷ@coda",
+          "ㅂ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-9",
+            "position": "coda",
+            "self": [
+              "ㄲ",
+              "ㅋ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄱ"
+            ]
+          },
+          {
+            "rule_id": "SPR-9",
+            "position": "coda",
+            "self": [
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄷ"
+            ]
+          },
+          {
+            "rule_id": "SPR-9",
+            "position": "coda",
+            "self": [
+              "ㅍ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅂ"
+            ]
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "bf882ac6620cc3c833cc568598b96538cad33034a60683f483d747dffb8dba1b",
+        "search_text_sha256": "85e25f27412f36131510ce14997f6098faebc7536fd6ce211df43a5495da25b5",
+        "example_count": 14,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-9",
+          "baseline_rule_ids": [
+            "SPR-9"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㄲ, ㅋ’, ‘ㅅ, ㅆ, ㅈ, ㅊ, ㅌ’, ‘ㅍ’은 어말 또는 자음 앞에서 각각 대표음 [ㄱ, ㄷ, ㅂ]으로 발음한다.",
+          "official_text_sha256": "91ca2ee8757761e8378d3731879e43571b41957734f7a6dd50d09e7062bd9d9d",
+          "official_example_count": 14,
+          "official_example_list_sha256": "201e33576ab33592c7670bd9d67a9402b1e2a45d4654c30299f609ff078af5b9",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 10,
+      "source_id": "KORNORMS-PRON-10",
+      "baseline": {
+        "chunk_id": "nikl-spr:art10",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 10
+        },
+        "cite_label": "표준 발음법 제10항",
+        "rule_ids": [
+          "SPR-10",
+          "SPR-10-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-10",
+            "where": "제10항",
+            "summary": "겹받침 'ㄳ' / 'ㄵ' / 'ㄼ, ㄽ, ㄾ' / 'ㅄ'은 어말 또는 자음 앞에서 각각 [ㄱ] / [ㄴ] / [ㄹ] / [ㅂ]",
+            "phenomena": [
+              "cluster_simplification"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-10-d1",
+            "where": "제10항 다만",
+            "summary": "'밟-'은 자음 앞에서 [밥], '넓-'은 '넓죽하다, 넓둥글다'에서 [넙]",
+            "phenomena": [
+              "cluster_simplification"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "cluster_simplification"
+        ],
+        "requires": [
+          "phon",
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄱ@coda",
+          "ㄴ@coda",
+          "ㄹ@coda",
+          "ㅂ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-10",
+            "position": "coda",
+            "self": [
+              "ㄳ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄱ"
+            ]
+          },
+          {
+            "rule_id": "SPR-10",
+            "position": "coda",
+            "self": [
+              "ㄵ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ]
+          },
+          {
+            "rule_id": "SPR-10",
+            "position": "coda",
+            "self": [
+              "ㄼ",
+              "ㄽ",
+              "ㄾ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄹ"
+            ]
+          },
+          {
+            "rule_id": "SPR-10",
+            "position": "coda",
+            "self": [
+              "ㅄ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅂ"
+            ]
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-10-d1",
+            "position": "coda",
+            "self": [
+              "ㄼ"
+            ],
+            "left": null,
+            "right": [
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅂ"
+            ],
+            "note": "'밟-'의 모든 자음 앞, '넓-'은 '넓죽하다, 넓둥글다'에서만"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "ad6d97e94d8d5b30b1a9bab682c2d92a8d05bc3b729f121c7ba26b2044857e70",
+        "search_text_sha256": "501c3644f5c779b00e9841adab6d2db3131da6d8b55f060c45c98668b06c87ef",
+        "example_count": 17,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-10",
+          "baseline_rule_ids": [
+            "SPR-10"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "겹받침 ‘ㄳ’, ‘ㄵ’, ‘ㄼ, ㄽ, ㄾ’, ‘ㅄ’은 어말 또는 자음 앞에서 각각 [ㄱ, ㄴ, ㄹ, ㅂ]으로 발음한다.",
+          "official_text_sha256": "c3c6526bf46254f59acb79c35af7adb6749e7bbeebef0b0caf87e77a941dcffc",
+          "official_example_count": 9,
+          "official_example_list_sha256": "d9b6b0dd8a9db829100efaf67f900375d9abf9aefb598545c0799da96d41dc8b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-10-d1",
+          "baseline_rule_ids": [
+            "SPR-10-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, ‘밟-’은 자음 앞에서 [밥]으로 발음하고, ‘넓-’은 다음과 같은 경우에 [넙]으로 발음한다.",
+          "official_text_sha256": "781ec47a96857a83f6e2479ba9c8e2113b6c1abe25764d6b6f08442765df86a9",
+          "official_example_count": 8,
+          "official_example_list_sha256": "9c3c2e5a868e4f4e0fc5c0a3eac22c311dc6c8ccf6534db261d8d82be7ad9992",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 11,
+      "source_id": "KORNORMS-PRON-11",
+      "baseline": {
+        "chunk_id": "nikl-spr:art11",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 11
+        },
+        "cite_label": "표준 발음법 제11항",
+        "rule_ids": [
+          "SPR-11",
+          "SPR-11-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-11",
+            "where": "제11항",
+            "summary": "겹받침 'ㄺ, ㄻ, ㄿ'은 어말 또는 자음 앞에서 각각 [ㄱ, ㅁ, ㅂ]",
+            "phenomena": [
+              "cluster_simplification"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-11-d1",
+            "where": "제11항 다만",
+            "summary": "용언의 어간 말음 'ㄺ'은 'ㄱ' 앞에서 [ㄹ]",
+            "phenomena": [
+              "cluster_simplification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "cluster_simplification"
+        ],
+        "requires": [
+          "phon",
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㄱ@coda",
+          "ㅁ@coda",
+          "ㅂ@coda",
+          "ㄹ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-11",
+            "position": "coda",
+            "self": [
+              "ㄺ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄱ"
+            ]
+          },
+          {
+            "rule_id": "SPR-11",
+            "position": "coda",
+            "self": [
+              "ㄻ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅁ"
+            ]
+          },
+          {
+            "rule_id": "SPR-11",
+            "position": "coda",
+            "self": [
+              "ㄿ"
+            ],
+            "left": null,
+            "right": [
+              "#",
+              "C"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅂ"
+            ]
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-11-d1",
+            "position": "coda",
+            "self": [
+              "ㄺ"
+            ],
+            "left": null,
+            "right": [
+              "ㄱ"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㄹ"
+            ],
+            "note": "용언의 어간 말음"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "a6757c1d5edaf38e526de309b63d3029e08f077a7f6a0e76cae85236fd90d85a",
+        "search_text_sha256": "1ceafd04e96666587bf8c0fbd874c14d8f807322e797f1e744b561009101b622",
+        "example_count": 11,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-11",
+          "baseline_rule_ids": [
+            "SPR-11"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "겹받침 ‘ㄺ, ㄻ, ㄿ’은 어말 또는 자음 앞에서 각각 [ㄱ, ㅁ, ㅂ]으로 발음한다.",
+          "official_text_sha256": "d3760dae3b31d900565b2b93e8b224b1895b172395609daa372aeac589ec1242",
+          "official_example_count": 8,
+          "official_example_list_sha256": "02f939fdcbc61044dbbc2c5183298dd0dbe2270fa2bdb6d55a1fffdf2e905985",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-11-d1",
+          "baseline_rule_ids": [
+            "SPR-11-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 용언의 어간 말음 ‘ㄺ’은 ‘ㄱ’ 앞에서 [ㄹ]로 발음한다.",
+          "official_text_sha256": "91a4244aa63ea4bc8fe159f5c29d14b7091e930142cabc7c6ab0707c1b1a98db",
+          "official_example_count": 3,
+          "official_example_list_sha256": "2b95916241a2edd67441225df38093a0b5eb0c465ce6ce76a2201427e1f39ae8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:morph"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 12,
+      "source_id": "KORNORMS-PRON-12",
+      "baseline": {
+        "chunk_id": "nikl-spr:art12",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 12
+        },
+        "cite_label": "표준 발음법 제12항",
+        "rule_ids": [
+          "SPR-12-1",
+          "SPR-12-1-b1",
+          "SPR-12-1-b2",
+          "SPR-12-2",
+          "SPR-12-3",
+          "SPR-12-3-b1",
+          "SPR-12-4"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-12-1",
+            "where": "제12항 1",
+            "summary": "'ㅎ(ㄶ, ㅀ)' 뒤에 'ㄱ, ㄷ, ㅈ'이 오면 뒤 음절 첫소리와 합쳐 [ㅋ, ㅌ, ㅊ]",
+            "phenomena": [
+              "h_aspiration"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-1-b1",
+            "where": "제12항 1 붙임 1",
+            "summary": "받침 'ㄱ(ㄺ), ㄷ, ㅂ(ㄼ), ㅈ(ㄵ)'이 뒤 음절 첫소리 'ㅎ'과 만나도 합쳐서 [ㅋ, ㅌ, ㅍ, ㅊ]",
+            "phenomena": [
+              "h_aspiration"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-1-b2",
+            "where": "제12항 1 붙임 2",
+            "summary": "규정에 따라 [ㄷ]으로 발음되는 'ㅅ, ㅈ, ㅊ, ㅌ'도 'ㅎ'과 만나면 같은 방식으로 발음",
+            "phenomena": [
+              "h_aspiration",
+              "coda_neutralization"
+            ],
+            "requires": [
+              "phon",
+              "prosody"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-2",
+            "where": "제12항 2",
+            "summary": "'ㅎ(ㄶ, ㅀ)' 뒤에 'ㅅ'이 오면 'ㅅ'을 [ㅆ]",
+            "phenomena": [
+              "h_fortis_s"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-3",
+            "where": "제12항 3",
+            "summary": "'ㅎ' 뒤에 'ㄴ'이 오면 [ㄴ]",
+            "phenomena": [
+              "h_nasal"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-3-b1",
+            "where": "제12항 3 붙임",
+            "summary": "'ㄶ, ㅀ' 뒤에 'ㄴ'이 오면 'ㅎ'을 발음하지 않음",
+            "phenomena": [
+              "h_deletion"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-12-4",
+            "where": "제12항 4",
+            "summary": "'ㅎ(ㄶ, ㅀ)' 뒤에 모음으로 시작된 어미나 접미사가 오면 'ㅎ'을 발음하지 않음",
+            "phenomena": [
+              "h_deletion"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "h_aspiration",
+          "coda_neutralization",
+          "h_fortis_s",
+          "h_nasal",
+          "h_deletion"
+        ],
+        "requires": [
+          "phon",
+          "prosody",
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㅋ@onset",
+          "ㅌ@onset",
+          "ㅊ@onset",
+          "ㅍ@onset",
+          "ㅆ@onset",
+          "ㄴ@coda",
+          "ㄹ@coda",
+          "ㄴ@onset",
+          "ㄹ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-12-1",
+            "position": "coda",
+            "self": [
+              "ㅎ",
+              "ㄶ",
+              "ㅀ"
+            ],
+            "left": null,
+            "right": [
+              "ㄱ",
+              "ㄷ",
+              "ㅈ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅋ",
+              "ㅌ",
+              "ㅊ"
+            ],
+            "note": "뒤 음절 첫소리와 합쳐짐"
+          },
+          {
+            "rule_id": "SPR-12-1-b1",
+            "position": "coda",
+            "self": [
+              "ㄱ",
+              "ㄺ",
+              "ㄷ",
+              "ㅂ",
+              "ㄼ",
+              "ㅈ",
+              "ㄵ"
+            ],
+            "left": null,
+            "right": [
+              "ㅎ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅋ",
+              "ㅌ",
+              "ㅍ",
+              "ㅊ"
+            ],
+            "note": "뒤 음절 첫소리 ㅎ과 합쳐짐"
+          },
+          {
+            "rule_id": "SPR-12-1-b2",
+            "position": "coda",
+            "self": [
+              "ㅅ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ"
+            ],
+            "left": null,
+            "right": [
+              "ㅎ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅌ"
+            ],
+            "note": "[ㄷ]으로 발음되는 받침이 ㅎ과 합쳐짐"
+          },
+          {
+            "rule_id": "SPR-12-2",
+            "position": "coda",
+            "self": [
+              "ㅎ",
+              "ㄶ",
+              "ㅀ"
+            ],
+            "left": null,
+            "right": [
+              "ㅅ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅆ"
+            ],
+            "note": "뒤의 ㅅ이 [ㅆ]"
+          },
+          {
+            "rule_id": "SPR-12-3",
+            "position": "coda",
+            "self": [
+              "ㅎ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ]
+          },
+          {
+            "rule_id": "SPR-12-3-b1",
+            "position": "coda",
+            "self": [
+              "ㄶ",
+              "ㅀ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ",
+              "ㄹ"
+            ],
+            "note": "ㅎ을 발음하지 않음. ㅀ 뒤의 ㄴ은 제20항에 따라 [ㄹ]"
+          },
+          {
+            "rule_id": "SPR-12-4",
+            "position": "coda",
+            "self": [
+              "ㅎ",
+              "ㄶ",
+              "ㅀ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "∅",
+              "ㄴ",
+              "ㄹ"
+            ],
+            "note": "ㅎ을 발음하지 않음. ㄶ, ㅀ은 남은 ㄴ, ㄹ이 뒤 음절 첫소리로 옮겨짐"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "d0636e590c67e88eba22feffba2b68b1debb1c274e60ac2e5616df067b26708d",
+        "search_text_sha256": "dbe134499cd1198a9f02abb4d3bf41d58bab2d6c2c0bd52df22325b02b5e35fe",
+        "example_count": 34,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "X-SPR-12-lead",
+          "baseline_rule_ids": [],
+          "derived_id": "X-SPR-12-lead",
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㅎ’의 발음은 다음과 같다.",
+          "official_text_sha256": "97fe0d8c12984dc725c0f6a211f2973a6b179aa15c75785b1ee78767ece74021",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-1",
+          "baseline_rule_ids": [
+            "SPR-12-1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "numbered",
+          "official_text": "1. ‘ㅎ(ㄶ, ㅀ)’ 뒤에 ‘ㄱ, ㄷ, ㅈ’이 결합되는 경우에는, 뒤 음절 첫소리와 합쳐서 [ㅋ, ㅌ, ㅊ]으로 발음한다.",
+          "official_text_sha256": "880ca717b561e9992f7abc231d393e83bb0632537eaaf9ca076867cbf3e57aea",
+          "official_example_count": 6,
+          "official_example_list_sha256": "e0531672988af353836d403641b5ce222676a31d63679c020d00d151a9285ac6",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-1-b1",
+          "baseline_rule_ids": [
+            "SPR-12-1-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "addendum",
+          "official_text": "[붙임 1] 받침 ‘ㄱ(ㄺ), ㄷ, ㅂ(ㄼ), ㅈ(ㄵ)’이 뒤 음절 첫소리 ‘ㅎ’과 결합되는 경우에도, 역시 두 음을 합쳐서 [ㅋ, ㅌ, ㅍ, ㅊ]으로 발음한다.",
+          "official_text_sha256": "7d45fa84085e2f110f7ebba0eec0ef834f84aef266e95d06300f581e6fde8393",
+          "official_example_count": 8,
+          "official_example_list_sha256": "435c57bde70c95e24f9087a301990dc0366dec1040be50ccb9f4189e141b048b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-1-b2",
+          "baseline_rule_ids": [
+            "SPR-12-1-b2"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "addendum",
+          "official_text": "[붙임 2] 규정에 따라 'ㄷ'으로 발음되는 ‘ㅅ, ㅈ, ㅊ, ㅌ’의 경우에도 이에 준한다.",
+          "official_text_sha256": "7f9cccf96fc035636f85e41d15e8c40c7985f97815572768db200c0e6a79e2b6",
+          "official_example_count": 4,
+          "official_example_list_sha256": "e1d6df47834c2f733925c8c384d849bb0bc7ce7d18979e6c4bf8ae911ddacff8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon",
+            "prosody"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-2",
+          "baseline_rule_ids": [
+            "SPR-12-2"
+          ],
+          "derived_id": null,
+          "ordinal": 5,
+          "kind": "numbered",
+          "official_text": "2. ‘ㅎ(ㄶ, ㅀ)’ 뒤에 ‘ㅅ’이 결합되는 경우에는, ‘ㅅ’을 [ㅆ]으로 발음한다.",
+          "official_text_sha256": "b80431b226ef962133b5ad6ecf885d16507cd7de4e9231e58eb1e38fee201b28",
+          "official_example_count": 3,
+          "official_example_list_sha256": "06871b82c5798a34daf4a2bac207612890c620d2dd82dd7f837e9baf0d5957e8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-3",
+          "baseline_rule_ids": [
+            "SPR-12-3"
+          ],
+          "derived_id": null,
+          "ordinal": 6,
+          "kind": "numbered",
+          "official_text": "3. ‘ㅎ’ 뒤에 ‘ㄴ’이 결합되는 경우에는, [ㄴ]으로 발음한다.",
+          "official_text_sha256": "be404958241665c9695b6356a4eab9610d468f5d0f7e9f80464bf2d4cf04ab4d",
+          "official_example_count": 2,
+          "official_example_list_sha256": "8d65e09ad2c728fd58a737f8c35f38ef19f58f5d87d96cb999317ae964cdb56e",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-3-b1",
+          "baseline_rule_ids": [
+            "SPR-12-3-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 7,
+          "kind": "addendum",
+          "official_text": "[붙임] ‘ㄶ, ㅀ’ 뒤에 ‘ㄴ’이 결합되는 경우에는, ‘ㅎ’을 발음하지 않는다.",
+          "official_text_sha256": "41dddbab6503af265d266e5b3ec061c42b5e617e6e0c08465075390f6f243281",
+          "official_example_count": 4,
+          "official_example_list_sha256": "e3e2bcd47bf871e7e30c5982a6d9573b097b66fd7aa11b718f749ad86189dc7b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "X-SPR-12-xref1",
+          "baseline_rule_ids": [],
+          "derived_id": "X-SPR-12-xref1",
+          "ordinal": 8,
+          "kind": "cross_reference",
+          "official_text": "* ‘뚫네[뚤네→뚤레], 뚫는[뚤는→뚤른]’에 대해서는 제20항 참조.",
+          "official_text_sha256": "3a4639a10a98520dd526c6b16b003f46e0639500068961bd44fc687fc30efb63",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-12-4",
+          "baseline_rule_ids": [
+            "SPR-12-4"
+          ],
+          "derived_id": null,
+          "ordinal": 9,
+          "kind": "numbered",
+          "official_text": "4. ‘ㅎ(ㄶ, ㅀ)’ 뒤에 모음으로 시작된 어미나 접미사가 결합되는 경우에는, ‘ㅎ’을 발음하지 않는다.",
+          "official_text_sha256": "eb95f21d8b1bdb2e921f27e619b700bc163201f62622d04bc27f95f92611370f",
+          "official_example_count": 7,
+          "official_example_list_sha256": "a1864293ec1f0f4a17115b60e93c6423b161e175599d520f067cc17bccc9305b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 13,
+      "source_id": "KORNORMS-PRON-13",
+      "baseline": {
+        "chunk_id": "nikl-spr:art13",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 13
+        },
+        "cite_label": "표준 발음법 제13항",
+        "rule_ids": [
+          "SPR-13"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-13",
+            "where": "제13항",
+            "summary": "홑받침·쌍받침이 모음으로 시작된 조사·어미·접미사와 결합되면 제 음가대로 뒤 음절 첫소리로 옮겨 발음",
+            "phenomena": [
+              "liaison"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "liaison"
+        ],
+        "requires": [
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㄱ@onset",
+          "ㄲ@onset",
+          "ㄴ@onset",
+          "ㄷ@onset",
+          "ㄹ@onset",
+          "ㅁ@onset",
+          "ㅂ@onset",
+          "ㅅ@onset",
+          "ㅆ@onset",
+          "ㅈ@onset",
+          "ㅊ@onset",
+          "ㅋ@onset",
+          "ㅌ@onset",
+          "ㅍ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-13",
+            "position": "coda",
+            "self": [
+              "ㄱ",
+              "ㄲ",
+              "ㄴ",
+              "ㄷ",
+              "ㄹ",
+              "ㅁ",
+              "ㅂ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅋ",
+              "ㅌ",
+              "ㅍ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㄱ",
+              "ㄲ",
+              "ㄴ",
+              "ㄷ",
+              "ㄹ",
+              "ㅁ",
+              "ㅂ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅋ",
+              "ㅌ",
+              "ㅍ"
+            ],
+            "note": "제 음가대로 뒤 음절 첫소리로 옮김. 원문은 받침을 나열하지 않음(self 목록은 이 프로젝트의 풀이). ㅎ은 제12항"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "c10805fa21bdbaad4521a86292ef8d8967761d3a25e6d16ed6409a89a1be4904",
+        "search_text_sha256": "ae5c8c3bed72ac3e28a18d2d34a5129fe04187b9c17d0d58b91fcfbf41abc060",
+        "example_count": 10,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-13",
+          "baseline_rule_ids": [
+            "SPR-13"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "홑받침이나 쌍받침이 모음으로 시작된 조사나 어미, 접미사와 결합되는 경우에는, 제 음가대로 뒤 음절 첫소리로 옮겨 발음한다.",
+          "official_text_sha256": "8eadd1c5ccdd70f6f695415abb6df636ea8d08199bffad3ca99a2582d46bbb09",
+          "official_example_count": 10,
+          "official_example_list_sha256": "d35b78d32518a5209c690bc55ce0cc4902e41d45e9aa3984ec71c5731efa6cb8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 14,
+      "source_id": "KORNORMS-PRON-14",
+      "baseline": {
+        "chunk_id": "nikl-spr:art14",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 14
+        },
+        "cite_label": "표준 발음법 제14항",
+        "rule_ids": [
+          "SPR-14"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-14",
+            "where": "제14항",
+            "summary": "겹받침이 모음으로 시작된 조사·어미·접미사와 결합되면 뒤엣것만 뒤 음절 첫소리로 옮겨 발음 (이때 'ㅅ'은 된소리)",
+            "phenomena": [
+              "liaison"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "liaison"
+        ],
+        "requires": [
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㅆ@onset",
+          "ㅈ@onset",
+          "ㄱ@onset",
+          "ㅁ@onset",
+          "ㅂ@onset",
+          "ㅌ@onset",
+          "ㅍ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-14",
+            "position": "coda",
+            "self": [
+              "ㄳ",
+              "ㄵ",
+              "ㄺ",
+              "ㄻ",
+              "ㄼ",
+              "ㄽ",
+              "ㄾ",
+              "ㄿ",
+              "ㅄ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㅆ",
+              "ㅈ",
+              "ㄱ",
+              "ㅁ",
+              "ㅂ",
+              "ㅌ",
+              "ㅍ"
+            ],
+            "note": "뒤엣것만 뒤 음절 첫소리로 옮김. ㅅ은 된소리 [ㅆ]. ㄶ, ㅀ은 제12항"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "6dcc40afcc5ea87474913ff1a09ae85efa8c3fd43f32e0c29c24874ad660588f",
+        "search_text_sha256": "9dcb81337ca2bc9aeaaf14d95c44df314ff5a4f4236af42ac8915094e24d55f1",
+        "example_count": 9,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-14",
+          "baseline_rule_ids": [
+            "SPR-14"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "겹받침이 모음으로 시작된 조사나 어미, 접미사와 결합되는 경우에는, 뒤엣것만을 뒤 음절 첫소리로 옮겨 발음한다.(이 경우, ‘ㅅ’은 된소리로 발음함.)",
+          "official_text_sha256": "336c65e09ed946e9a59a6cce659a0888ba223beeeb0093d2c359712723a772ed",
+          "official_example_count": 9,
+          "official_example_list_sha256": "0910bdfa6c9e6a535d6d285635df9a7cd78fb7ac57c053cd22057f99c7b430f7",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 15,
+      "source_id": "KORNORMS-PRON-15",
+      "baseline": {
+        "chunk_id": "nikl-spr:art15",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 15
+        },
+        "cite_label": "표준 발음법 제15항",
+        "rule_ids": [
+          "SPR-15",
+          "SPR-15-d1",
+          "SPR-15-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-15",
+            "where": "제15항",
+            "summary": "받침 뒤에 'ㅏ, ㅓ, ㅗ, ㅜ, ㅟ'로 시작되는 실질 형태소가 오면 대표음으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+            "phenomena": [
+              "liaison_after_neutral"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-15-d1",
+            "where": "제15항 다만",
+            "summary": "'맛있다, 멋있다'는 [마싣따], [머싣따]로도 발음할 수 있음",
+            "phenomena": [
+              "liaison_after_neutral"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "variants"
+          },
+          {
+            "rule_id": "SPR-15-b1",
+            "where": "제15항 붙임",
+            "summary": "겹받침의 경우에는 그중 하나만 옮겨 발음",
+            "phenomena": [
+              "liaison_after_neutral",
+              "cluster_simplification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "liaison_after_neutral",
+          "cluster_simplification"
+        ],
+        "requires": [
+          "morph",
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄱ@onset",
+          "ㄷ@onset",
+          "ㅂ@onset",
+          "ㅅ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-15",
+            "position": "coda",
+            "self": [
+              "ㄲ",
+              "ㅋ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ",
+              "ㅍ"
+            ],
+            "left": null,
+            "right": [
+              "ㅏ",
+              "ㅓ",
+              "ㅗ",
+              "ㅜ",
+              "ㅟ"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ"
+            ],
+            "note": "대표음으로 바꾼 뒤 옮김. self는 대표음이 표기와 달라지는 받침만 적음"
+          },
+          {
+            "rule_id": "SPR-15-b1",
+            "position": "coda",
+            "self": [
+              "ㄳ",
+              "ㄺ",
+              "ㅄ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄱ",
+              "ㅂ"
+            ],
+            "note": "겹받침 중 하나만 옮김. self는 원문 예시에 나온 겹받침만 적음"
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-15-d1",
+            "position": "coda",
+            "self": [
+              "ㅅ"
+            ],
+            "left": null,
+            "right": [
+              "ㅣ"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄷ",
+              "ㅅ"
+            ],
+            "allows_variants": true,
+            "note": "'맛있다, 멋있다'에 한함"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "aa3df87d770ef37431fda91aa8f5c0697d6dfc09cf6c7f888cd0c32a6d34ae9a",
+        "search_text_sha256": "b4176fec4a630c4ee63ad3ed1c7e1a08acc89349e93efcedecc461dd9764db6f",
+        "example_count": 11,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-15",
+          "baseline_rule_ids": [
+            "SPR-15"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 뒤에 모음 ‘ㅏ, ㅓ, ㅗ, ㅜ, ㅟ’ 들로 시작되는 실질 형태소가 연결되는 경우에는, 대표음으로 바꾸어서 뒤 음절 첫소리로 옮겨 발음한다.",
+          "official_text_sha256": "253257163f8b3717c273d94db2b36f880238a7eb82101712d1ccc24375c7ef10",
+          "official_example_count": 7,
+          "official_example_list_sha256": "064c90ea3f159ef8b068f935039bf1ca0777f3e582a150776d2caaf1d2f28f1f",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-15-d1",
+          "baseline_rule_ids": [
+            "SPR-15-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, ‘맛있다, 멋있다’는 [마싣따], [머싣따]로도 발음할 수 있다.",
+          "official_text_sha256": "bbcb031e6a3d4a93736c3c56500a0f2894e654cd344f8d15406b734d41d6f76f",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical"
+          ]
+        },
+        {
+          "unit_id": "SPR-15-b1",
+          "baseline_rule_ids": [
+            "SPR-15-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "addendum",
+          "official_text": "[붙임] 겹받침의 경우에는, 그중 하나만을 옮겨 발음한다.",
+          "official_text_sha256": "7c1d659a54f7654f3751e7e14a0056f89adbfc8193cf206e97ec9dc11f55fd7f",
+          "official_example_count": 4,
+          "official_example_list_sha256": "b0e4893e37278f77c70a4ad9ff22cb5a5c035b6b11349b7ab18e5dd9d58b0dd9",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 16,
+      "source_id": "KORNORMS-PRON-16",
+      "baseline": {
+        "chunk_id": "nikl-spr:art16",
+        "chapter_chunk_id": "nikl-spr:ch04",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 4,
+          "chapter_title": "받침의 발음",
+          "article": 16
+        },
+        "cite_label": "표준 발음법 제16항",
+        "rule_ids": [
+          "SPR-16"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-16",
+            "where": "제16항",
+            "summary": "한글 자모의 이름은 받침소리를 연음하되, 'ㄷ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ'은 특별히 정한 대로 발음",
+            "phenomena": [
+              "letter_name"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "letter_name"
+        ],
+        "requires": [
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㅅ@onset",
+          "ㄱ@onset",
+          "ㅂ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-16",
+            "position": "coda",
+            "self": [
+              "ㄷ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ",
+              "ㅎ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅅ"
+            ],
+            "note": "한글 자모 이름 디귿, 지읒, 치읓, 티읕, 히읗"
+          },
+          {
+            "rule_id": "SPR-16",
+            "position": "coda",
+            "self": [
+              "ㅋ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄱ"
+            ],
+            "note": "한글 자모 이름 키읔"
+          },
+          {
+            "rule_id": "SPR-16",
+            "position": "coda",
+            "self": [
+              "ㅍ"
+            ],
+            "left": null,
+            "right": [
+              "V"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅂ"
+            ],
+            "note": "한글 자모 이름 피읖"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "f9a039bd742e14d4dba299c2dddc2758a74d9e40769577ac85373cb21442a3c4",
+        "search_text_sha256": "85a78dfdbd09ba7fc3f06b6ad83c49a99065cbe0cb786eea590069652f443651",
+        "example_count": 21,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-16",
+          "baseline_rule_ids": [
+            "SPR-16"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "한글 자모의 이름은 그 받침소리를 연음하되, ‘ㄷ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ’의 경우에는 특별히 다음과 같이 발음한다.",
+          "official_text_sha256": "b24168e608d14d41b7bb2e04e9d1de55b4e21612fbcda66d544765aadcaaa557",
+          "official_example_count": 21,
+          "official_example_list_sha256": "b5b9ee958a741c3591172cb6e4cebe85d0d9101ea2b8395e5f25a3e62d0416c5",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 17,
+      "source_id": "KORNORMS-PRON-17",
+      "baseline": {
+        "chunk_id": "nikl-spr:art17",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 17
+        },
+        "cite_label": "표준 발음법 제17항",
+        "rule_ids": [
+          "SPR-17",
+          "SPR-17-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-17",
+            "where": "제17항",
+            "summary": "받침 'ㄷ, ㅌ(ㄾ)'이 조사나 접미사의 모음 'ㅣ'와 결합되면 [ㅈ, ㅊ]으로 바꾸어 뒤 음절 첫소리로 옮겨 발음",
+            "phenomena": [
+              "palatalization"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-17-b1",
+            "where": "제17항 붙임",
+            "summary": "'ㄷ' 뒤에 접미사 '히'가 결합되어 '티'를 이루는 것은 [치]",
+            "phenomena": [
+              "palatalization",
+              "h_aspiration"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "palatalization",
+          "h_aspiration"
+        ],
+        "requires": [
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㅈ@onset",
+          "ㅊ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-17",
+            "position": "coda",
+            "self": [
+              "ㄷ",
+              "ㅌ",
+              "ㄾ"
+            ],
+            "left": null,
+            "right": [
+              "ㅣ"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㅈ",
+              "ㅊ"
+            ],
+            "note": "조사나 접미사의 모음 ㅣ"
+          },
+          {
+            "rule_id": "SPR-17-b1",
+            "position": "coda",
+            "self": [
+              "ㄷ"
+            ],
+            "left": null,
+            "right": [
+              "ㅎ"
+            ],
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㅊ"
+            ],
+            "note": "접미사 '히'"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "bf32b6ba02d90c6dea96b46df16b42b7706b3bfa3c74dcdf51cef643b4c799cd",
+        "search_text_sha256": "b45623c636998c2f523787351bb70c2831cea788f65fd4280793e902d3fd7b96",
+        "example_count": 9,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-17",
+          "baseline_rule_ids": [
+            "SPR-17"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㄷ, ㅌ(ㄾ)’이 조사나 접미사의 모음 ‘ㅣ’와 결합되는 경우에는, [ㅈ, ㅊ]으로 바꾸어서 뒤 음절 첫소리로 옮겨 발음한다.",
+          "official_text_sha256": "f760cb7fdfff1dd4bfd606eb1dbb8ee8fc6e9cb056b4668e8ab16e145ac8bd00",
+          "official_example_count": 6,
+          "official_example_list_sha256": "8b976d1900766df4919d0726434728443bc49f4d8ce112b8e7517df4dd7619df",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-17-b1",
+          "baseline_rule_ids": [
+            "SPR-17-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] ‘ㄷ’ 뒤에 접미사 ‘히’가 결합되어 ‘티’를 이루는 것은 [치]로 발음한다.",
+          "official_text_sha256": "9e7b34e84bf9cb4e254cd425fb02fb7969d33c0d3d78cc437d78ddc61a4cf412",
+          "official_example_count": 3,
+          "official_example_list_sha256": "3cd096bdc3f88efd07cbd1f50103321cf55b9788f53e597f49710211190ba9b4",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 18,
+      "source_id": "KORNORMS-PRON-18",
+      "baseline": {
+        "chunk_id": "nikl-spr:art18",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 18
+        },
+        "cite_label": "표준 발음법 제18항",
+        "rule_ids": [
+          "SPR-18",
+          "SPR-18-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-18",
+            "where": "제18항",
+            "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ)' / 'ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ)' / 'ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)'은 'ㄴ, ㅁ' 앞에서 [ㅇ] / [ㄴ] / [ㅁ]",
+            "phenomena": [
+              "nasalization_obstruent"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-18-b1",
+            "where": "제18항 붙임",
+            "summary": "두 단어를 이어서 한 마디로 발음하는 경우에도 같음",
+            "phenomena": [
+              "nasalization_obstruent"
+            ],
+            "requires": [
+              "phon",
+              "prosody"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "nasalization_obstruent"
+        ],
+        "requires": [
+          "phon",
+          "prosody"
+        ],
+        "target_phonemes": [
+          "ㅇ@coda",
+          "ㄴ@coda",
+          "ㅁ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-18",
+            "position": "coda",
+            "self": [
+              "ㄱ",
+              "ㄲ",
+              "ㅋ",
+              "ㄳ",
+              "ㄺ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ",
+              "ㅁ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅇ"
+            ]
+          },
+          {
+            "rule_id": "SPR-18",
+            "position": "coda",
+            "self": [
+              "ㄷ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ",
+              "ㅎ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ",
+              "ㅁ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ]
+          },
+          {
+            "rule_id": "SPR-18",
+            "position": "coda",
+            "self": [
+              "ㅂ",
+              "ㅍ",
+              "ㄼ",
+              "ㄿ",
+              "ㅄ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ",
+              "ㅁ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅁ"
+            ]
+          },
+          {
+            "rule_id": "SPR-18-b1",
+            "position": "coda",
+            "self": [
+              "ㄱ",
+              "ㄲ",
+              "ㅋ",
+              "ㄳ",
+              "ㄺ",
+              "ㄷ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ",
+              "ㅎ",
+              "ㅂ",
+              "ㅍ",
+              "ㄼ",
+              "ㄿ",
+              "ㅄ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ",
+              "ㅁ"
+            ],
+            "boundary": "word",
+            "result": [
+              "ㅇ",
+              "ㄴ",
+              "ㅁ"
+            ],
+            "note": "두 단어를 이어서 한 마디로 발음할 때. 대응은 SPR-18과 같음"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "41b29e2dac47c67a09018e276876fd035369ed849912cfd72e609a414b7a158f",
+        "search_text_sha256": "dfa76ae848d58291599fcf78c55564e3d564a1fcf571b817bcbf92fdffdad2c0",
+        "example_count": 28,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-18",
+          "baseline_rule_ids": [
+            "SPR-18"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)’은 ‘ㄴ, ㅁ’ 앞에서 [ㅇ, ㄴ, ㅁ]으로 발음한다.",
+          "official_text_sha256": "c013b8c0950acb22033ce7837f0ced95be9181bbfefa841b45254d859c43bc39",
+          "official_example_count": 23,
+          "official_example_list_sha256": "cb3242cce4adc03fcffe418b9c81d15cee1a955d8c6b960d24dd3c42f76208c9",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-18-b1",
+          "baseline_rule_ids": [
+            "SPR-18-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] 두 단어를 이어서 한 마디로 발음하는 경우에도 이와 같다.",
+          "official_text_sha256": "c1e1099e9435358a5a5a1790ce2fab32a8fc048795b24d7ff34e45cdc56e23b2",
+          "official_example_count": 5,
+          "official_example_list_sha256": "ebb8742a18c784bfc9511efb8b02b46992c29b4cc39271e25b7b50ab064e564b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon",
+            "prosody"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 19,
+      "source_id": "KORNORMS-PRON-19",
+      "baseline": {
+        "chunk_id": "nikl-spr:art19",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 19
+        },
+        "cite_label": "표준 발음법 제19항",
+        "rule_ids": [
+          "SPR-19",
+          "SPR-19-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-19",
+            "where": "제19항",
+            "summary": "받침 'ㅁ, ㅇ' 뒤에 연결되는 'ㄹ'은 [ㄴ]",
+            "phenomena": [
+              "nasalization_liquid"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-19-b1",
+            "where": "제19항 붙임",
+            "summary": "받침 'ㄱ, ㅂ' 뒤에 연결되는 'ㄹ'도 [ㄴ]",
+            "phenomena": [
+              "nasalization_liquid",
+              "nasalization_obstruent"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "nasalization_liquid",
+          "nasalization_obstruent"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㄴ@onset",
+          "ㅇ@coda",
+          "ㅁ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-19",
+            "position": "onset",
+            "self": [
+              "ㄹ"
+            ],
+            "left": [
+              "ㅁ",
+              "ㅇ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ]
+          },
+          {
+            "rule_id": "SPR-19-b1",
+            "position": "onset",
+            "self": [
+              "ㄹ"
+            ],
+            "left": [
+              "ㄱ",
+              "ㅂ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "이어서 앞의 ㄱ, ㅂ은 제18항에 따라 [ㅇ, ㅁ]"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "95fca7359a04850e3be558a6892c6c9fef6f94c77d1e9346e9562ba3f3d53d04",
+        "search_text_sha256": "bfbdf3d181706e50318ffc8cc86a53c16d6c338458a7a1115276e8e724a90927",
+        "example_count": 9,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-19",
+          "baseline_rule_ids": [
+            "SPR-19"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㅁ, ㅇ’ 뒤에 연결되는 ‘ㄹ’은 [ㄴ]으로 발음한다.",
+          "official_text_sha256": "341ff618d92e3a81b8cb002b9ed85b2d593f0662e1e4199e95446afe607d14e9",
+          "official_example_count": 5,
+          "official_example_list_sha256": "e891a016ca8edda830f51c61c53eb60f644b32c05ebafa0db825e38b5b7fed35",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-19-b1",
+          "baseline_rule_ids": [
+            "SPR-19-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] 받침 ‘ㄱ, ㅂ’ 뒤에 연결되는 ‘ㄹ’도 [ㄴ]으로 발음한다.",
+          "official_text_sha256": "1f09f24f7ee74618e712e32566878ac8554563698533189cd9741383b0b2485b",
+          "official_example_count": 4,
+          "official_example_list_sha256": "fbb02e32f92a9c334003a510765f3fa7160c82fc22158397a4837444bc1caa43",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 20,
+      "source_id": "KORNORMS-PRON-20",
+      "baseline": {
+        "chunk_id": "nikl-spr:art20",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 20
+        },
+        "cite_label": "표준 발음법 제20항",
+        "rule_ids": [
+          "SPR-20-1",
+          "SPR-20-2",
+          "SPR-20-b1",
+          "SPR-20-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-20-1",
+            "where": "제20항 (1)",
+            "summary": "'ㄴ'은 'ㄹ'의 앞에서 [ㄹ]",
+            "phenomena": [
+              "lateralization"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-20-2",
+            "where": "제20항 (2)",
+            "summary": "'ㄴ'은 'ㄹ'의 뒤에서 [ㄹ]",
+            "phenomena": [
+              "lateralization"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-20-b1",
+            "where": "제20항 붙임",
+            "summary": "첫소리 'ㄴ'이 'ㅀ, ㄾ' 뒤에 연결되는 경우에도 같음",
+            "phenomena": [
+              "lateralization",
+              "cluster_simplification"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-20-d1",
+            "where": "제20항 다만",
+            "summary": "일부 단어는 'ㄴ' 뒤의 'ㄹ'을 [ㄴ]으로 발음",
+            "phenomena": [
+              "nasalization_liquid"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "lateralization",
+          "cluster_simplification",
+          "nasalization_liquid"
+        ],
+        "requires": [
+          "phon",
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄹ@coda",
+          "ㄹ@onset",
+          "ㄴ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-20-1",
+            "position": "coda",
+            "self": [
+              "ㄴ"
+            ],
+            "left": null,
+            "right": [
+              "ㄹ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄹ"
+            ]
+          },
+          {
+            "rule_id": "SPR-20-2",
+            "position": "onset",
+            "self": [
+              "ㄴ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄹ"
+            ]
+          },
+          {
+            "rule_id": "SPR-20-b1",
+            "position": "onset",
+            "self": [
+              "ㄴ"
+            ],
+            "left": [
+              "ㅀ",
+              "ㄾ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄹ"
+            ]
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-20-d1",
+            "position": "onset",
+            "self": [
+              "ㄹ"
+            ],
+            "left": [
+              "ㄴ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "원문이 든 단어들에 한함"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "d26f645861e929568cdeb1292c8d947b95ca162e4dc43e0518a3595644f9d6e2",
+        "search_text_sha256": "d7b29434bbda588fff52aa8221c7d146322612d175b80ad3da4410b644874bd0",
+        "example_count": 23,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-20-1+SPR-20-2",
+          "baseline_rule_ids": [
+            "SPR-20-1",
+            "SPR-20-2"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "‘ㄴ’은 ‘ㄹ’의 앞이나 뒤에서 [ㄹ]로 발음한다.",
+          "official_text_sha256": "a3af164e7b36fe875d0f7c02ecbf95ccffed4128b1c5fcfec1a4a44d9420edf3",
+          "official_example_count": 9,
+          "official_example_list_sha256": "3fba6a808677056410eb3f7435008a507abf2e585f7df3cbc5793bc249c09017",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-20-b1",
+          "baseline_rule_ids": [
+            "SPR-20-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] 첫소리 ‘ㄴ’이 ‘ㅀ’, ‘ㄾ’ 뒤에 연결되는 경우에도 이에 준한다.",
+          "official_text_sha256": "ced7a26e72da0fe9ea415330901b5062a0675986631255c66f1a104cfcb29dd7",
+          "official_example_count": 3,
+          "official_example_list_sha256": "cd0c94d7657f898dc381916fceb3dc33c9d08320fdc7da47fbff2c9214e13817",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-20-d1",
+          "baseline_rule_ids": [
+            "SPR-20-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "exception",
+          "official_text": "다만, 다음과 같은 단어들은 ‘ㄹ’을 [ㄴ]으로 발음한다.",
+          "official_text_sha256": "c4e605da12209f844d00b8040cd6e9df2d823e6aade35fd678baf5a2c9f274e4",
+          "official_example_count": 11,
+          "official_example_list_sha256": "ae772fda4d03c00f393e301b4ed7852e89c8cf4ea6ad8fb231054c2894fdafd1",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 21,
+      "source_id": "KORNORMS-PRON-21",
+      "baseline": {
+        "chunk_id": "nikl-spr:art21",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 21
+        },
+        "cite_label": "표준 발음법 제21항",
+        "rule_ids": [
+          "SPR-21"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-21",
+            "where": "제21항",
+            "summary": "제17~20항에서 정한 것 이외의 자음 동화는 인정하지 않음",
+            "phenomena": [
+              "place_assim_disallowed"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "disallowed"
+          }
+        ],
+        "phenomena": [
+          "place_assim_disallowed"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㅁ@coda",
+          "ㄷ@coda",
+          "ㄴ@coda"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-21",
+            "position": "coda",
+            "self": [
+              "ㅁ"
+            ],
+            "left": null,
+            "right": [
+              "ㄱ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㅁ"
+            ],
+            "disallowed": [
+              "ㅇ"
+            ],
+            "note": "감기"
+          },
+          {
+            "rule_id": "SPR-21",
+            "position": "coda",
+            "self": [
+              "ㅅ",
+              "ㅆ",
+              "ㅊ"
+            ],
+            "left": null,
+            "right": [
+              "ㄱ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄷ"
+            ],
+            "disallowed": [
+              "ㄱ"
+            ],
+            "note": "옷감, 있고, 꽃길"
+          },
+          {
+            "rule_id": "SPR-21",
+            "position": "coda",
+            "self": [
+              "ㅈ"
+            ],
+            "left": null,
+            "right": [
+              "ㅁ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ],
+            "disallowed": [
+              "ㅁ"
+            ],
+            "note": "젖먹이. [ㄴ]은 제18항을 적용한 결과"
+          },
+          {
+            "rule_id": "SPR-21",
+            "position": "coda",
+            "self": [
+              "ㄴ"
+            ],
+            "left": null,
+            "right": [
+              "ㅂ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄴ"
+            ],
+            "disallowed": [
+              "ㅁ"
+            ],
+            "note": "문법"
+          },
+          {
+            "rule_id": "SPR-21",
+            "position": "coda",
+            "self": [
+              "ㅊ"
+            ],
+            "left": null,
+            "right": [
+              "ㅂ"
+            ],
+            "boundary": "any",
+            "result": [
+              "ㄷ"
+            ],
+            "disallowed": [
+              "ㅂ"
+            ],
+            "note": "꽃밭"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "353ce2e8794b798894209d0789a967849bd4215af6157b5c9dbe4227cae386e1",
+        "search_text_sha256": "7f1f4475e6ad59c6f08417f1d4878257be0fb2965c2ee3ea07b3e1aa229efe18",
+        "example_count": 7,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-21",
+          "baseline_rule_ids": [
+            "SPR-21"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "위에서 지적한 이외의 자음 동화는 인정하지 않는다.",
+          "official_text_sha256": "3607eab138d9bcf6201b49a7fb212e0f3a8619f6bdd47f93df14283b275bd03e",
+          "official_example_count": 7,
+          "official_example_list_sha256": "33f398c0f959abac34f9a005846aede8190050829e41faff70ffd17054f12476",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "disallowed"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 22,
+      "source_id": "KORNORMS-PRON-22",
+      "baseline": {
+        "chunk_id": "nikl-spr:art22",
+        "chapter_chunk_id": "nikl-spr:ch05",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 5,
+          "chapter_title": "음의 동화",
+          "article": 22
+        },
+        "cite_label": "표준 발음법 제22항",
+        "rule_ids": [
+          "SPR-22",
+          "SPR-22-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-22",
+            "where": "제22항",
+            "summary": "일부 용언의 어미 '어'는 [어]가 원칙, [여]도 허용",
+            "phenomena": [
+              "glide_insertion_allowed"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "variants"
+          },
+          {
+            "rule_id": "SPR-22-b1",
+            "where": "제22항 붙임",
+            "summary": "'이오, 아니오'도 [이요, 아니요]로 발음함을 허용",
+            "phenomena": [
+              "glide_insertion_allowed"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "variants"
+          }
+        ],
+        "phenomena": [
+          "glide_insertion_allowed"
+        ],
+        "requires": [
+          "morph",
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㅓ@nucleus",
+          "ㅕ@nucleus",
+          "ㅗ@nucleus",
+          "ㅛ@nucleus"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-22",
+            "position": "nucleus",
+            "self": [
+              "ㅓ"
+            ],
+            "left": [
+              "∅"
+            ],
+            "right": null,
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㅓ",
+              "ㅕ"
+            ],
+            "allows_variants": true,
+            "note": "원문은 환경을 밝히지 않고 '되어, 피어'만 예로 듦"
+          },
+          {
+            "rule_id": "SPR-22-b1",
+            "position": "nucleus",
+            "self": [
+              "ㅗ"
+            ],
+            "left": [
+              "∅"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㅗ",
+              "ㅛ"
+            ],
+            "allows_variants": true,
+            "note": "'이오, 아니오'에 한함"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "ae7b9d4b58d75bcc8e1a3a4361d8c0c52a0c4a58cba2be0927a1cada4bae2241",
+        "search_text_sha256": "02e63038e1808d58701b16e6543fbcda35b8776fb248eb513eab7625a5fcb807",
+        "example_count": 2,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-22",
+          "baseline_rule_ids": [
+            "SPR-22"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "다음과 같은 용언의 어미는 [어]로 발음함을 원칙으로 하되, [여]로 발음함도 허용한다.",
+          "official_text_sha256": "bc073dc2bea5d05969084078939764910a01b15fbe1574a4ba4a5faa57f1573a",
+          "official_example_count": 2,
+          "official_example_list_sha256": "8dc0475420ba3f8f518255bdd4e933b6c4e44c71c515ebf376f88e551c67e5c8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-22-b1",
+          "baseline_rule_ids": [
+            "SPR-22-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "addendum",
+          "official_text": "[붙임] ‘이오, 아니오’도 이에 준하여 [이요, 아니요]로 발음함을 허용한다.",
+          "official_text_sha256": "32fed1e969333293d3651df10323b324d22ae3a3a566310f435d58d628cace5e",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 23,
+      "source_id": "KORNORMS-PRON-23",
+      "baseline": {
+        "chunk_id": "nikl-spr:art23",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 23
+        },
+        "cite_label": "표준 발음법 제23항",
+        "rule_ids": [
+          "SPR-23"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-23",
+            "where": "제23항",
+            "summary": "받침 'ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "phon"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "phon"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅃ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-23",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄱ",
+              "ㄲ",
+              "ㅋ",
+              "ㄳ",
+              "ㄺ",
+              "ㄷ",
+              "ㅅ",
+              "ㅆ",
+              "ㅈ",
+              "ㅊ",
+              "ㅌ",
+              "ㅂ",
+              "ㅍ",
+              "ㄼ",
+              "ㄿ",
+              "ㅄ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅃ",
+              "ㅆ",
+              "ㅉ"
+            ]
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "3fbf41b31cdb164e47176ecb3a746445a6e489c5fbea4ad4b97807b349b67339",
+        "search_text_sha256": "004429c222a2392c6173046fe03f91427062d219d2da7d8a8ff596006bbfe217",
+        "example_count": 20,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-23",
+          "baseline_rule_ids": [
+            "SPR-23"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "받침 ‘ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’은 된소리로 발음한다.",
+          "official_text_sha256": "16d97039563f871a08d31e7808b5fc773db0a27a34a3c0b669ed05f794b07f53",
+          "official_example_count": 20,
+          "official_example_list_sha256": "900b8f05c58bd8f5da94f775429fb59eaf9cf0aa9026d5e72ded7e8258bba319",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "phon"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 24,
+      "source_id": "KORNORMS-PRON-24",
+      "baseline": {
+        "chunk_id": "nikl-spr:art24",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 24
+        },
+        "cite_label": "표준 발음법 제24항",
+        "rule_ids": [
+          "SPR-24",
+          "SPR-24-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-24",
+            "where": "제24항",
+            "summary": "어간 받침 'ㄴ(ㄵ), ㅁ(ㄻ)' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-24-d1",
+            "where": "제24항 다만",
+            "summary": "피동·사동의 접미사 '-기-'는 된소리로 발음하지 않음",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset",
+          "ㄱ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-24",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄴ",
+              "ㄵ",
+              "ㅁ",
+              "ㄻ"
+            ],
+            "right": null,
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "용언 어간 뒤 어미의 첫소리"
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-24-d1",
+            "position": "onset",
+            "self": [
+              "ㄱ"
+            ],
+            "left": [
+              "ㄴ",
+              "ㄵ",
+              "ㅁ",
+              "ㄻ"
+            ],
+            "right": null,
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㄱ"
+            ],
+            "note": "피동·사동 접미사 '-기-'"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "bd7935c08f021327a5e1daefc83878c4dd717fac2650e140428ff3a5996ab0eb",
+        "search_text_sha256": "8b9b012dcf40a096f9f59356f732a0b16b30052b75f57d5d9d1d050bcf52c268",
+        "example_count": 12,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-24",
+          "baseline_rule_ids": [
+            "SPR-24"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "어간 받침 ‘ㄴ(ㄵ), ㅁ(ㄻ)’ 뒤에 결합되는 어미의 첫소리 ‘ㄱ, ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+          "official_text_sha256": "bbbaaf8a428b7e7b91366545ed4bd50b0ad3ec4bd86ae6f4dede7ff493cf3055",
+          "official_example_count": 8,
+          "official_example_list_sha256": "42d27e4a3cc16825e8569cecb5e2a6bb9e701e6cbf78c459be85ae81fd3bb796",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-24-d1",
+          "baseline_rule_ids": [
+            "SPR-24-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 피동, 사동의 접미사 ‘-기-’는 된소리로 발음하지 않는다.",
+          "official_text_sha256": "7a2e48f3890c572a5120d8a8bdc749da7b7f6bff765d937e9b3f86e3feed6f5c",
+          "official_example_count": 4,
+          "official_example_list_sha256": "bda86e88abe3a3b7927da4fbee5f1c8452a92b7fd3d962cabac4991b9349476b",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:morph"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 25,
+      "source_id": "KORNORMS-PRON-25",
+      "baseline": {
+        "chunk_id": "nikl-spr:art25",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 25
+        },
+        "cite_label": "표준 발음법 제25항",
+        "rule_ids": [
+          "SPR-25"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-25",
+            "where": "제25항",
+            "summary": "어간 받침 'ㄼ, ㄾ' 뒤에 결합되는 어미의 첫소리 'ㄱ, ㄷ, ㅅ, ㅈ'은 된소리",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "morph"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-25",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄼ",
+              "ㄾ"
+            ],
+            "right": null,
+            "boundary": "grammatical_morpheme",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "용언 어간 뒤 어미의 첫소리"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "0a42faaee0de875bad2d4722ead1845fa38f2e13c00cedd6a7a333feb18948e8",
+        "search_text_sha256": "caff5b7b053e57b3da0057c8e645a9c6a8848fe46f07c873338e79fd5e32bd36",
+        "example_count": 4,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-25",
+          "baseline_rule_ids": [
+            "SPR-25"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "어간 받침 ‘ㄼ, ㄾ’ 뒤에 결합되는 어미의 첫소리 ‘ㄱ, ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+          "official_text_sha256": "6e8e5351b09619d0fc00b171cf171c22f847e9aabe3b2c89cb417eb685d75992",
+          "official_example_count": 4,
+          "official_example_list_sha256": "e8a8dcb003d3a26db888840fa1ed6b7dac4dcf3a0493871f90969feb0d21b80c",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 26,
+      "source_id": "KORNORMS-PRON-26",
+      "baseline": {
+        "chunk_id": "nikl-spr:art26",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 26
+        },
+        "cite_label": "표준 발음법 제26항",
+        "rule_ids": [
+          "SPR-26",
+          "SPR-26-d1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-26",
+            "where": "제26항",
+            "summary": "한자어에서 'ㄹ' 받침 뒤의 'ㄷ, ㅅ, ㅈ'은 된소리",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-26-d1",
+            "where": "제26항 다만",
+            "summary": "같은 한자가 겹쳐진 단어는 된소리로 발음하지 않음",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄸ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset",
+          "ㄷ@onset",
+          "ㅅ@onset",
+          "ㅈ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-26",
+            "position": "onset",
+            "self": [
+              "ㄷ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄸ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "한자어"
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-26-d1",
+            "position": "onset",
+            "self": [
+              "ㄷ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "any",
+            "result": [
+              "ㄷ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "note": "같은 한자가 겹쳐진 단어"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "885291f54ee9d4ed3d2d42477e59e60d8137121df03606ac417bdf4ca2e04c7d",
+        "search_text_sha256": "7db58894f7af3f7dfade646e529c350597ca220f6327fbc48317c50451144f1f",
+        "example_count": 13,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-26",
+          "baseline_rule_ids": [
+            "SPR-26"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "한자어에서, ‘ㄹ’ 받침 뒤에 연결되는 ‘ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+          "official_text_sha256": "0103959dae50b4d10bca70a180696839411fd388806dd6284befd1ae0276da54",
+          "official_example_count": 11,
+          "official_example_list_sha256": "daddc8696fe3b99659340997505308d3dd269942c147c3c2f795d71ef870050c",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-26-d1",
+          "baseline_rule_ids": [
+            "SPR-26-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 같은 한자가 겹쳐진 단어의 경우에는 된소리로 발음하지 않는다.",
+          "official_text_sha256": "34e1825b4001f5127a261c508fd893b85db2963a0e4378c0144df011e991778e",
+          "official_example_count": 2,
+          "official_example_list_sha256": "3d2f0db1cda96ddb6bcb5c1a53a1564a87bcf4fcc175f1333a72d8a8482a69a5",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 27,
+      "source_id": "KORNORMS-PRON-27",
+      "baseline": {
+        "chunk_id": "nikl-spr:art27",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 27
+        },
+        "cite_label": "표준 발음법 제27항",
+        "rule_ids": [
+          "SPR-27",
+          "SPR-27-d1",
+          "SPR-27-b1"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-27",
+            "where": "제27항",
+            "summary": "관형사형 '-(으)ㄹ' 뒤의 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'은 된소리",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-27-d1",
+            "where": "제27항 다만",
+            "summary": "끊어서 말할 때에는 예사소리로 발음",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "prosody"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-27-b1",
+            "where": "제27항 붙임",
+            "summary": "'-(으)ㄹ'로 시작되는 어미의 경우에도 같음",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "morph"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "morph",
+          "prosody"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅃ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset",
+          "ㄱ@onset",
+          "ㄷ@onset",
+          "ㅂ@onset",
+          "ㅅ@onset",
+          "ㅈ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-27",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "word",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅃ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "관형사형 '-(으)ㄹ' 뒤"
+          },
+          {
+            "rule_id": "SPR-27-b1",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "none",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅃ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "'-(으)ㄹ'로 시작되는 어미 안에서"
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-27-d1",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": null,
+            "boundary": "word",
+            "result": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "note": "끊어서 말할 때"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "6184aedd475dba850b50309e63434ecff8789521a6d9755f9d04be9f07730b8e",
+        "search_text_sha256": "23407b880751e675a31b9ef292bc3c125e87e7ad7e6aff8b2ef1db6adf93545d",
+        "example_count": 15,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-27",
+          "baseline_rule_ids": [
+            "SPR-27"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "관형사형 ‘-(으)ㄹ’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’은 된소리로 발음한다.",
+          "official_text_sha256": "d823fbef4d80fda840db20d81fc171f3c59416ab0e04a12c3e0bafbd3e551133",
+          "official_example_count": 8,
+          "official_example_list_sha256": "2016b127c9e0fca6587fa8cf42692888a23810ebb1a4cd3e923abf38d16ecd13",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-27-d1",
+          "baseline_rule_ids": [
+            "SPR-27-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 끊어서 말할 적에는 예사소리로 발음한다.",
+          "official_text_sha256": "069899f269dfdb27b4b68cf2e293aa79c34046e47a26781474ba3668cf5ebc2b",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "prosody"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:prosody",
+            "depends_on_pause_or_connected_speech"
+          ]
+        },
+        {
+          "unit_id": "SPR-27-b1",
+          "baseline_rule_ids": [
+            "SPR-27-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "addendum",
+          "official_text": "[붙임] ‘-(으)ㄹ’로 시작되는 어미의 경우에도 이에 준한다.",
+          "official_text_sha256": "c773ab1c8f1ebc4da8b0229128700bc207537af99712e2b893c37f8933d7ebd3",
+          "official_example_count": 7,
+          "official_example_list_sha256": "b9f895277fc3720ae573eb6d2ec1e08751803458aaa9632d2d3c6de178ab01e2",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 28,
+      "source_id": "KORNORMS-PRON-28",
+      "baseline": {
+        "chunk_id": "nikl-spr:art28",
+        "chapter_chunk_id": "nikl-spr:ch06",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 6,
+          "chapter_title": "경음화",
+          "article": 28
+        },
+        "cite_label": "표준 발음법 제28항",
+        "rule_ids": [
+          "SPR-28"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-28",
+            "where": "제28항",
+            "summary": "표기에 사이시옷이 없어도 관형격 기능의 사이시옷이 있어야 할(휴지가 성립되는) 합성어는 뒤 단어의 첫소리 'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'을 된소리로 발음",
+            "phenomena": [
+              "tensification"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "tensification"
+        ],
+        "requires": [
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅃ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-28",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": null,
+            "right": null,
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅃ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "사이시옷 표기가 없는 합성어의 뒤 단어 첫소리. 원문은 앞말 받침을 제한하지 않음"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "1d878790f451ebf6399471c8afb22c10b63a47dac8de912616d003606820bc11",
+        "search_text_sha256": "e48c51fd41f84a3a3976be2f49c73ae438fe8bfff1fd9068c9d83c36b64c28e4",
+        "example_count": 19,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-28",
+          "baseline_rule_ids": [
+            "SPR-28"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "표기상으로는 사이시옷이 없더라도, 관형격 기능을 지니는 사이시옷이 있어야 할(휴지가 성립되는) 합성어의 경우에는, 뒤 단어의 첫소리 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’을 된소리로 발음한다.",
+          "official_text_sha256": "efc1a199b57f63048aeca2bdbb311ab138505d30b24bc52c28ec19b7553a0bdf",
+          "official_example_count": 19,
+          "official_example_list_sha256": "a86a0ea67d441b2b901168b33c594e0dc10be072ce3eebd2f19e8d9359116cca",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 29,
+      "source_id": "KORNORMS-PRON-29",
+      "baseline": {
+        "chunk_id": "nikl-spr:art29",
+        "chapter_chunk_id": "nikl-spr:ch07",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 7,
+          "chapter_title": "음의 첨가",
+          "article": 29
+        },
+        "cite_label": "표준 발음법 제29항",
+        "rule_ids": [
+          "SPR-29",
+          "SPR-29-d1",
+          "SPR-29-b1",
+          "SPR-29-b2",
+          "SPR-29-d2"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-29",
+            "where": "제29항",
+            "summary": "합성어·파생어에서 앞말의 끝이 자음이고 뒷말의 첫음절이 '이, 야, 여, 요, 유'이면 'ㄴ'을 첨가해 [니, 냐, 녀, 뇨, 뉴]",
+            "phenomena": [
+              "n_insertion"
+            ],
+            "requires": [
+              "morph",
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-29-d1",
+            "where": "제29항 다만 (첫째)",
+            "summary": "일부 말은 'ㄴ'을 첨가해 발음하되, 표기대로 발음할 수도 있음",
+            "phenomena": [
+              "n_insertion"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "variants"
+          },
+          {
+            "rule_id": "SPR-29-b1",
+            "where": "제29항 붙임 1",
+            "summary": "'ㄹ' 받침 뒤에 첨가되는 'ㄴ'은 [ㄹ]",
+            "phenomena": [
+              "n_insertion",
+              "lateralization"
+            ],
+            "requires": [
+              "morph",
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-29-b2",
+            "where": "제29항 붙임 2",
+            "summary": "두 단어를 이어서 한 마디로 발음하는 경우에도 같음",
+            "phenomena": [
+              "n_insertion"
+            ],
+            "requires": [
+              "prosody"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-29-d2",
+            "where": "제29항 다만 (둘째, 붙임 2 뒤)",
+            "summary": "일부 단어는 'ㄴ(ㄹ)'을 첨가하지 않음",
+            "phenomena": [
+              "n_insertion"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "n_insertion",
+          "lateralization"
+        ],
+        "requires": [
+          "morph",
+          "lexical",
+          "prosody"
+        ],
+        "target_phonemes": [
+          "ㄴ@onset",
+          "ㄹ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-29",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "C"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "합성어·파생어의 경계"
+          },
+          {
+            "rule_id": "SPR-29-b1",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "ㄹ"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄹ"
+            ]
+          },
+          {
+            "rule_id": "SPR-29-b2",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "C"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "word",
+            "result": [
+              "ㄴ",
+              "ㄹ"
+            ],
+            "note": "두 단어를 이어서 한 마디로 발음할 때. ㄹ 받침 뒤는 [ㄹ]"
+          }
+        ],
+        "has_exception": true,
+        "exceptions": [
+          {
+            "rule_id": "SPR-29-d1",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "C"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄴ",
+              "∅"
+            ],
+            "allows_variants": true,
+            "note": "원문이 든 말들에 한함. 표기대로(연음) 발음해도 됨"
+          },
+          {
+            "rule_id": "SPR-29-d2",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "C"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "any",
+            "result": [
+              "∅"
+            ],
+            "note": "원문이 든 단어들에 한함. ㄴ(ㄹ)을 첨가하지 않고 연음"
+          }
+        ],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "59ec51912932e930d3a3ee5963639cf47cfc6e97bad69c2e82ebd53c56e47234",
+        "search_text_sha256": "af0aa05ea5c1670064198704353fc4472147a6e3212c98128a79c8e68cba91db",
+        "example_count": 48,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "SPR-29",
+          "baseline_rule_ids": [
+            "SPR-29"
+          ],
+          "derived_id": null,
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "합성어 및 파생어에서, 앞 단어나 접두사의 끝이 자음이고 뒤 단어나 접미사의 첫음절이 ‘이, 야, 여, 요, 유’인 경우에는, ‘ㄴ’ 음을 첨가하여 [니, 냐, 녀, 뇨, 뉴]로 발음한다.",
+          "official_text_sha256": "803dca57c56cecbc3d4027479234a7ff8ebd1e88aca87fa5db139f4efdd5f8f9",
+          "official_example_count": 20,
+          "official_example_list_sha256": "cd176bbd05b2a30505558075f361b1fc2eeefe6e51d59764a4e9b9851e7e6bb5",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical",
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-29-d1",
+          "baseline_rule_ids": [
+            "SPR-29-d1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "exception",
+          "official_text": "다만, 다음과 같은 말들은 ‘ㄴ’ 음을 첨가하여 발음하되, 표기대로 발음할 수 있다.",
+          "official_text_sha256": "4fbf9ef76f108445927e24388d7e972f1b61cc43d5c437745197242b9fd6e334",
+          "official_example_count": 5,
+          "official_example_list_sha256": "9fa9d6a3ae791a86658e66458420241595269f021ea7952776155ddedff80923",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        },
+        {
+          "unit_id": "SPR-29-b1",
+          "baseline_rule_ids": [
+            "SPR-29-b1"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "addendum",
+          "official_text": "[붙임 1] ‘ㄹ’ 받침 뒤에 첨가되는 ‘ㄴ’ 음은 [ㄹ]로 발음한다.",
+          "official_text_sha256": "c4641158502620377e64630fc78bb0dfc362656c84e451b569c0eaeaaf4e5710",
+          "official_example_count": 9,
+          "official_example_list_sha256": "7462ce9f88420329f878c9af802fbfb093514c3bd9d8269fc5adb0dc5512f1ac",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical",
+            "morph"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-29-b2",
+          "baseline_rule_ids": [
+            "SPR-29-b2"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "addendum",
+          "official_text": "[붙임 2] 두 단어를 이어서 한 마디로 발음하는 경우에도 이에 준한다.",
+          "official_text_sha256": "2d1e3d407190bc7e4d3e431ceaffafd027ab8cf08e190309b74a2b03c7d5ce4c",
+          "official_example_count": 10,
+          "official_example_list_sha256": "62f66531973139076ab4445b763b76f604c8e2f57406a3e602d5f829964be2d8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "prosody"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-29-d2",
+          "baseline_rule_ids": [
+            "SPR-29-d2"
+          ],
+          "derived_id": null,
+          "ordinal": 5,
+          "kind": "exception",
+          "official_text": "다만, 다음과 같은 단어에서는 ‘ㄴ(ㄹ)’ 음을 첨가하여 발음하지 않는다.",
+          "official_text_sha256": "0777cbaa356d7003d06e98361ed2758ed1be8ec56878a9e15417597760a5ab5b",
+          "official_example_count": 4,
+          "official_example_list_sha256": "ee4adb78c1ee32ca4a67a60e58f69bbd50d465d1582fecefa6407244ab1137ad",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "partial_exception",
+          "partial_reasons": [
+            "application_decision_unsupported",
+            "baseline_requires:lexical",
+            "operative_word_list_not_copied"
+          ]
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    },
+    {
+      "article": 30,
+      "source_id": "KORNORMS-PRON-30",
+      "baseline": {
+        "chunk_id": "nikl-spr:art30",
+        "chapter_chunk_id": "nikl-spr:ch07",
+        "source_id": "nikl-spr",
+        "chunk_role": "rule",
+        "locator": {
+          "chapter": 7,
+          "chapter_title": "음의 첨가",
+          "article": 30
+        },
+        "cite_label": "표준 발음법 제30항",
+        "rule_ids": [
+          "SPR-30-1",
+          "SPR-30-2",
+          "SPR-30-3"
+        ],
+        "rules": [
+          {
+            "rule_id": "SPR-30-1",
+            "where": "제30항 1",
+            "summary": "'ㄱ, ㄷ, ㅂ, ㅅ, ㅈ'으로 시작하는 단어 앞의 사이시옷: 뒤 자음만 된소리로 발음하는 것이 원칙, 사이시옷을 [ㄷ]으로 발음하는 것도 허용",
+            "phenomena": [
+              "sai_siot",
+              "tensification"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "variants"
+          },
+          {
+            "rule_id": "SPR-30-2",
+            "where": "제30항 2",
+            "summary": "사이시옷 뒤에 'ㄴ, ㅁ'이 오면 [ㄴ]",
+            "phenomena": [
+              "sai_siot",
+              "nasalization_obstruent"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          },
+          {
+            "rule_id": "SPR-30-3",
+            "where": "제30항 3",
+            "summary": "사이시옷 뒤에 '이' 음이 오면 [ㄴㄴ]",
+            "phenomena": [
+              "sai_siot",
+              "n_insertion"
+            ],
+            "requires": [
+              "lexical"
+            ],
+            "variant": "single"
+          }
+        ],
+        "phenomena": [
+          "sai_siot",
+          "tensification",
+          "nasalization_obstruent",
+          "n_insertion"
+        ],
+        "requires": [
+          "lexical"
+        ],
+        "target_phonemes": [
+          "ㄲ@onset",
+          "ㄸ@onset",
+          "ㅃ@onset",
+          "ㅆ@onset",
+          "ㅉ@onset",
+          "ㄷ@coda",
+          "ㄴ@coda",
+          "ㄴ@onset"
+        ],
+        "conditions": [
+          {
+            "rule_id": "SPR-30-1",
+            "position": "onset",
+            "self": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "left": [
+              "ㅅ"
+            ],
+            "right": null,
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄲ",
+              "ㄸ",
+              "ㅃ",
+              "ㅆ",
+              "ㅉ"
+            ],
+            "note": "사이시옷 뒤 단어의 첫소리"
+          },
+          {
+            "rule_id": "SPR-30-1",
+            "position": "coda",
+            "self": [
+              "ㅅ"
+            ],
+            "left": null,
+            "right": [
+              "ㄱ",
+              "ㄷ",
+              "ㅂ",
+              "ㅅ",
+              "ㅈ"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "∅",
+              "ㄷ"
+            ],
+            "allows_variants": true,
+            "note": "사이시옷. 발음하지 않는 것이 원칙, [ㄷ]도 허용"
+          },
+          {
+            "rule_id": "SPR-30-2",
+            "position": "coda",
+            "self": [
+              "ㅅ"
+            ],
+            "left": null,
+            "right": [
+              "ㄴ",
+              "ㅁ"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "사이시옷"
+          },
+          {
+            "rule_id": "SPR-30-3",
+            "position": "coda",
+            "self": [
+              "ㅅ"
+            ],
+            "left": null,
+            "right": [
+              "V_i"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "사이시옷"
+          },
+          {
+            "rule_id": "SPR-30-3",
+            "position": "onset",
+            "self": [
+              "∅"
+            ],
+            "left": [
+              "ㅅ"
+            ],
+            "right": [
+              "V_i"
+            ],
+            "boundary": "lexical_morpheme",
+            "result": [
+              "ㄴ"
+            ],
+            "note": "사이시옷 뒤 '이' 음 앞에 ㄴ 첨가"
+          }
+        ],
+        "has_exception": false,
+        "exceptions": [],
+        "error_origins": [
+          "rule_not_applied"
+        ],
+        "review_status": "draft",
+        "schema_version": "0.3",
+        "text_sha256": "6d5c1535acde6e4addbcbb48a8005ac59b47ff826abfc165a5a7d43421bee3c4",
+        "search_text_sha256": "fa797e55add9e8187962fe2370df3c6a9a884e09c7497f20ed0f7786c2c99ba6",
+        "example_count": 19,
+        "text_and_examples_republished": false
+      },
+      "official_units": [
+        {
+          "unit_id": "X-SPR-30-lead",
+          "baseline_rule_ids": [],
+          "derived_id": "X-SPR-30-lead",
+          "ordinal": 1,
+          "kind": "main",
+          "official_text": "사이시옷이 붙은 단어는 다음과 같이 발음한다.",
+          "official_text_sha256": "db3f7c51e46072b3455005e8fb053bd692a50041bf9a3db20a20c297240fc4f4",
+          "official_example_count": 0,
+          "official_example_list_sha256": null,
+          "official_example_lists_copied": false,
+          "baseline_variant": null,
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-30-1",
+          "baseline_rule_ids": [
+            "SPR-30-1"
+          ],
+          "derived_id": null,
+          "ordinal": 2,
+          "kind": "numbered",
+          "official_text": "1. ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’으로 시작하는 단어 앞에 사이시옷이 올 때는 이들 자음만을 된소리로 발음하는 것을 원칙으로 하되, 사이시옷을 [ㄷ]으로 발음하는 것도 허용한다.",
+          "official_text_sha256": "5dd5332d3fef4bbec804e2bb25265ed0ba0c305fe24bce0395a9ba68d4e2dcfe",
+          "official_example_count": 10,
+          "official_example_list_sha256": "c36b3530eb67606f8b665ca939ba8f9442e191690707666e6af8d453d71480b1",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "variants"
+          ],
+          "official_text_mentions_variant_allowance": true,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-30-2",
+          "baseline_rule_ids": [
+            "SPR-30-2"
+          ],
+          "derived_id": null,
+          "ordinal": 3,
+          "kind": "numbered",
+          "official_text": "2. 사이시옷 뒤에 ‘ㄴ, ㅁ’이 결합되는 경우에는 [ㄴ]으로 발음한다.",
+          "official_text_sha256": "d681189190b4c6d6690b8f3d90efbb865b03061ad7c2ef355ebaa179666a912b",
+          "official_example_count": 4,
+          "official_example_list_sha256": "11a9283c63b78cbea307af7066260805d87ca6f604b10afc31364995cd51dca8",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        },
+        {
+          "unit_id": "SPR-30-3",
+          "baseline_rule_ids": [
+            "SPR-30-3"
+          ],
+          "derived_id": null,
+          "ordinal": 4,
+          "kind": "numbered",
+          "official_text": "3. 사이시옷 뒤에 ‘이’ 음이 결합되는 경우에는 [ㄴㄴ]으로 발음한다.",
+          "official_text_sha256": "170b35ae35d83f4d1a06ec43d57da20a4e95ab654c3b909250610e5c13d12946",
+          "official_example_count": 5,
+          "official_example_list_sha256": "c3f9a1375abee9fe505f09b61d68d2ee7a9d8ac46ed7573769204b4d2e3db0b2",
+          "official_example_lists_copied": false,
+          "baseline_variant": [
+            "single"
+          ],
+          "official_text_mentions_variant_allowance": false,
+          "baseline_requires": [
+            "lexical"
+          ],
+          "coverage": "official_text_only",
+          "partial_reasons": []
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "flags": {
+          "baseline_chunk_text_equals_source_txt": true,
+          "baseline_source_txt_equals_official_snapshot": true,
+          "rules_align_with_official_units": true,
+          "anchor_present_in_snapshot": true,
+          "all_units_within_300_chars": true
+        }
+      }
+    }
+  ]
+}
