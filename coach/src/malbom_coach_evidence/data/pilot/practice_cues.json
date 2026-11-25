@@ -1,0 +1,537 @@
+{
+  "_note": "내부 비공개 파일럿 전용 음절별 고정 연습 문구 목록. 팀(Grace) 작성·합성 예시만. 전문가 검수 전. 임상 주장 없음. 표준 발음법 제18·19항 첫 문장 범위 밖(붙임 등)과 확인되지 않은 낱말은 withheld. digest 는 'python -m malbom_coach_evidence.practice digest FILE --write' 로 갱신.",
+  "schema": "practice-cues.v1",
+  "catalog_id": "malbom-pilot-practice-cues",
+  "catalog_version": "pilot-1.0.0",
+  "scope": "internal_pilot_only",
+  "public": false,
+  "scope_articles": [
+    18,
+    19
+  ],
+  "uses": {
+    "retraining": false,
+    "clinical_claims": false,
+    "generated_text": false,
+    "expert_review_claimed": false
+  },
+  "templates": {
+    "target": "목표 발음  ‘{word}’ → [{word_pron}]",
+    "syllable": "표시된 음절  ‘{syl}’ → [{syl_pron}]",
+    "change": {
+      "18": "소리 변화  받침 {from} → {to}  (뒤 음절 ‘{trigger_syl}’의 첫소리 {trigger_jamo} 앞)",
+      "19": "소리 변화  첫소리 {from} → {to}  (앞 음절 ‘{trigger_syl}’의 받침 {trigger_jamo} 뒤)"
+    },
+    "practice": [
+      "연습 1  음절 따라 말하기: [{syl_pron}]",
+      "연습 2  낱말 따라 말하기: [{word_pron}]",
+      "연습 3  낱말 두 번 이어 말하기: [{word_pron}] [{word_pron}]"
+    ]
+  },
+  "bindings": [
+    {
+      "article": 18,
+      "clause_label": "제18항",
+      "evidence_id": "KN-PRON-18",
+      "version": "v1",
+      "source_id": "KORNORMS-PRON-18",
+      "problem_code": "PILOT_NASALIZATION_18",
+      "excerpt_id": "e1",
+      "excerpt_sha256": "826fe719d3c19e0d09d0cfa49f4c8f27a3fef6926534bd9f102762436d9690c6",
+      "official_text_sha256": "0095035d9a6a934a51726bfc68352398050fa45f305e253f06560349d6dab713",
+      "review_status": "not_reviewed"
+    },
+    {
+      "article": 19,
+      "clause_label": "제19항",
+      "evidence_id": "KN-PRON-19",
+      "version": "v1",
+      "source_id": "KORNORMS-PRON-19",
+      "problem_code": "PILOT_LIQUID_NASALIZATION_19",
+      "excerpt_id": "e1",
+      "excerpt_sha256": "8872477016428caeba91996e8c8f81ee03973409519a3f9a531572ae4088b04d",
+      "official_text_sha256": "f81071839c97065f49e1b6fe8ae14293c12bda867e7c9157abde92b0bf955854",
+      "review_status": "not_reviewed"
+    }
+  ],
+  "examples": [
+    {
+      "example_id": "P18-001",
+      "article": 18,
+      "word": "학문",
+      "word_pronunciation": "항문",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "학",
+          "pronunciation": "항",
+          "change": {
+            "position": "coda",
+            "from": "ㄱ",
+            "to": "ㅇ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "문",
+              "jamo": "ㅁ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-002",
+      "article": 18,
+      "word": "작문",
+      "word_pronunciation": "장문",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "작",
+          "pronunciation": "장",
+          "change": {
+            "position": "coda",
+            "from": "ㄱ",
+            "to": "ㅇ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "문",
+              "jamo": "ㅁ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-003",
+      "article": 18,
+      "word": "꽃나무",
+      "word_pronunciation": "꼰나무",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "꽃",
+          "pronunciation": "꼰",
+          "change": {
+            "position": "coda",
+            "from": "ㅊ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "나",
+              "jamo": "ㄴ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-004",
+      "article": 18,
+      "word": "낮말",
+      "word_pronunciation": "난말",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "낮",
+          "pronunciation": "난",
+          "change": {
+            "position": "coda",
+            "from": "ㅈ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "말",
+              "jamo": "ㅁ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-005",
+      "article": 18,
+      "word": "앞날",
+      "word_pronunciation": "암날",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "앞",
+          "pronunciation": "암",
+          "change": {
+            "position": "coda",
+            "from": "ㅍ",
+            "to": "ㅁ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "날",
+              "jamo": "ㄴ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-006",
+      "article": 18,
+      "word": "앞문",
+      "word_pronunciation": "암문",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "앞",
+          "pronunciation": "암",
+          "change": {
+            "position": "coda",
+            "from": "ㅍ",
+            "to": "ㅁ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "문",
+              "jamo": "ㅁ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-007",
+      "article": 18,
+      "word": "입니다",
+      "word_pronunciation": "임니다",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "입",
+          "pronunciation": "임",
+          "change": {
+            "position": "coda",
+            "from": "ㅂ",
+            "to": "ㅁ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "니",
+              "jamo": "ㄴ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-008",
+      "article": 18,
+      "word": "읽는",
+      "word_pronunciation": "잉는",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "읽",
+          "pronunciation": "잉",
+          "change": {
+            "position": "coda",
+            "from": "ㄺ",
+            "to": "ㅇ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "는",
+              "jamo": "ㄴ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P18-009",
+      "article": 18,
+      "word": "닦는",
+      "word_pronunciation": "당는",
+      "syllables": [
+        {
+          "offset": 0,
+          "syllable": "닦",
+          "pronunciation": "당",
+          "change": {
+            "position": "coda",
+            "from": "ㄲ",
+            "to": "ㅇ",
+            "trigger": {
+              "offset": 1,
+              "syllable": "는",
+              "jamo": "ㄴ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P19-001",
+      "article": 19,
+      "word": "심리",
+      "word_pronunciation": "심니",
+      "syllables": [
+        {
+          "offset": 1,
+          "syllable": "리",
+          "pronunciation": "니",
+          "change": {
+            "position": "onset",
+            "from": "ㄹ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 0,
+              "syllable": "심",
+              "jamo": "ㅁ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P19-002",
+      "article": 19,
+      "word": "종로",
+      "word_pronunciation": "종노",
+      "syllables": [
+        {
+          "offset": 1,
+          "syllable": "로",
+          "pronunciation": "노",
+          "change": {
+            "position": "onset",
+            "from": "ㄹ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 0,
+              "syllable": "종",
+              "jamo": "ㅇ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P19-003",
+      "article": 19,
+      "word": "정리",
+      "word_pronunciation": "정니",
+      "syllables": [
+        {
+          "offset": 1,
+          "syllable": "리",
+          "pronunciation": "니",
+          "change": {
+            "position": "onset",
+            "from": "ㄹ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 0,
+              "syllable": "정",
+              "jamo": "ㅇ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "P19-004",
+      "article": 19,
+      "word": "공룡",
+      "word_pronunciation": "공뇽",
+      "syllables": [
+        {
+          "offset": 1,
+          "syllable": "룡",
+          "pronunciation": "뇽",
+          "change": {
+            "position": "onset",
+            "from": "ㄹ",
+            "to": "ㄴ",
+            "trigger": {
+              "offset": 0,
+              "syllable": "공",
+              "jamo": "ㅇ"
+            }
+          }
+        }
+      ],
+      "mapping": {
+        "status": "verified",
+        "method": "jamo_cross_check.v1+team_table",
+        "checked_by": "grace-claude",
+        "checked_at": "2026-11-25",
+        "expert_review": {
+          "status": "not_reviewed"
+        }
+      }
+    },
+    {
+      "example_id": "U18-001",
+      "article": 18,
+      "word": "앉는",
+      "mapping": {
+        "status": "unverified",
+        "reason": "coda_cluster_not_in_cited_art18_list"
+      }
+    },
+    {
+      "example_id": "U18-002",
+      "article": 18,
+      "word": "닮는",
+      "mapping": {
+        "status": "unverified",
+        "reason": "coda_cluster_not_in_cited_art18_list"
+      }
+    },
+    {
+      "example_id": "U18-003",
+      "article": 18,
+      "word": "여덟마리",
+      "mapping": {
+        "status": "unverified",
+        "reason": "cluster_simplification_is_word_specific"
+      }
+    },
+    {
+      "example_id": "U18-004",
+      "article": 18,
+      "word": "달님",
+      "mapping": {
+        "status": "unverified",
+        "reason": "liquid_coda_outside_art18_art19"
+      }
+    },
+    {
+      "example_id": "U19-001",
+      "article": 19,
+      "word": "입력",
+      "mapping": {
+        "status": "unverified",
+        "reason": "coda_g_b_before_rieul_is_outside_cited_first_sentence"
+      }
+    },
+    {
+      "example_id": "U19-002",
+      "article": 19,
+      "word": "독립",
+      "mapping": {
+        "status": "unverified",
+        "reason": "coda_g_b_before_rieul_is_outside_cited_first_sentence"
+      }
+    }
+  ],
+  "changelog": [
+    {
+      "version": "pilot-1.0.0",
+      "date": "2026-11-25",
+      "note": "최초 목록. 제18항 9개, 제19항 4개 검증 항목(합성·팀 검토), 확인 불가 6개는 withheld."
+    }
+  ],
+  "digest": "a861d91d74862e5b3b4ddd6811dd3035a3a80e9af8db8a723081ffc2992fc690"
+}
