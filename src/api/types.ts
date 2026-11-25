@@ -318,10 +318,12 @@ export interface UsageView {
   initialAssessments?: number
   finalAssessments?: number
   /**
-   * 입술·소리 둘 다 맞은 비율(0~1). 채점된 소리가 없으면 null이고, 서버가 아직 주지 않으면 없습니다.
-   * 대시보드는 쓰지 않고, 월별 보고서와 이용자 결과가 보여 줍니다.
+   * 입술·소리·둘 다 맞은 비율(0~1). 채점된 소리가 없으면 null이고, 서버가 아직 주지 않으면 없습니다.
+   * 대시보드는 쓰지 않고, 월별 보고서와 이용자 한 명의 결과·피드백 화면이 둘 다 맞은 비율(combinedAccuracy)을 보여 줍니다.
    */
   combinedAccuracy?: number | null
+  lipAccuracy?: number | null
+  soundAccuracy?: number | null
 }
 
 /** GET /institutions/{org}/subscription (관리자 전용) */
@@ -450,4 +452,63 @@ export interface AssignmentCreated {
   dueDate: string
   repetitionsPerDay: number
   rewardPolicy: { stickersPerCompletion: number }
+}
+
+/** GET /learners/{id}/results 의 연습 한 건 */
+export interface ResultEntry {
+  attemptId: string
+  sessionId: string
+  /** 연습한 단어 */
+  word: string
+  recordedAt: string
+  status: string
+}
+
+/** 입술·소리 판단에 든 소리 하나. decision이 match면 맞은 것이고, difficult_to_assess는 판단하기 어려웠다는 뜻입니다. */
+export interface ChannelPhone {
+  targetPhoneId: number | null
+  observedPhoneId: number | null
+  decision: string
+}
+
+export interface ChannelResult {
+  decision: string
+  phones: ChannelPhone[]
+}
+
+/** 목표 소리 하나를 입술·소리를 합쳐 본 판단(서버가 둘 다 맞은 비율을 셀 때 쓰는 값) */
+export interface AssessmentSegment {
+  targetPhoneId?: number | null
+  /** match · substitution · deletion · insertion 등 */
+  operation?: string
+  confidence?: number | null
+}
+
+export interface PhoneAssessment {
+  decision: string
+  summary: string
+  /** input_quality면 입력(녹음) 품질 때문에 판단하지 못한 것입니다. */
+  decisionReason?: string
+  lipDecision: ChannelResult | null
+  soundDecision: ChannelResult | null
+  segments: AssessmentSegment[]
+}
+
+/** GET /learners/{id}/results/{attempt} */
+export interface ResultDetail extends ResultEntry {
+  assessment: PhoneAssessment | null
+}
+
+/**
+ * 보호자 피드백 한 건. status는 서버가 문자열로만 정의하고, 보호자에게 보낸(공개한) 것은 publishedAt이 채워집니다.
+ * 보내기 전의 초안은 publishedAt이 null입니다.
+ */
+export interface Feedback {
+  feedbackId: string
+  body: string
+  attemptId: string | null
+  explanationId: string | null
+  revision: number
+  status: string
+  publishedAt: string | null
 }

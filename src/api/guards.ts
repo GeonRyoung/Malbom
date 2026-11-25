@@ -4,6 +4,12 @@ import type {
   MonthlyReport,
   PlanChange,
   ReportExport,
+  AssessmentSegment,
+  ChannelResult,
+  Feedback,
+  PhoneAssessment,
+  ResultDetail,
+  ResultEntry,
   ContentCategoryList,
   ContentDetail,
   ContentList,
@@ -385,6 +391,69 @@ export function isAssignmentCreated(value: unknown): value is AssignmentCreated 
     isRecord(value.rewardPolicy) &&
     isCount(value.rewardPolicy.stickersPerCompletion)
   )
+}
+
+function isResultEntryShape(value: unknown): value is ResultEntry {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.attemptId) &&
+    isNonEmptyString(value.sessionId) &&
+    typeof value.word === 'string' &&
+    isNonEmptyString(value.recordedAt) &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isResultList(value: unknown): value is { items: ResultEntry[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isResultEntryShape)
+}
+
+function isChannelResult(value: unknown): value is ChannelResult | null {
+  return (
+    value === null ||
+    value === undefined ||
+    (isRecord(value) &&
+      Array.isArray(value.phones) &&
+      value.phones.every((phone) => isRecord(phone) && typeof phone.decision === 'string'))
+  )
+}
+
+function isSegment(value: unknown): value is AssessmentSegment {
+  return isRecord(value)
+}
+
+function isPhoneAssessment(value: unknown): value is PhoneAssessment {
+  return (
+    isRecord(value) &&
+    typeof value.decision === 'string' &&
+    isChannelResult(value.lipDecision) &&
+    isChannelResult(value.soundDecision) &&
+    Array.isArray(value.segments) &&
+    value.segments.every(isSegment)
+  )
+}
+
+export function isResultDetail(value: unknown): value is ResultDetail {
+  return (
+    isResultEntryShape(value) &&
+    ((value as unknown as Record<string, unknown>).assessment === null ||
+      isPhoneAssessment((value as unknown as Record<string, unknown>).assessment))
+  )
+}
+
+export function isFeedback(value: unknown): value is Feedback {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.feedbackId) &&
+    typeof value.body === 'string' &&
+    isCount(value.revision) &&
+    typeof value.status === 'string' &&
+    (value.publishedAt === null || typeof value.publishedAt === 'string')
+  )
+}
+
+export function isFeedbackList(value: unknown): value is { items: Feedback[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isFeedback)
 }
 
 export function isMonthlyReport(value: unknown): value is MonthlyReport {
