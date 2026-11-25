@@ -1,0 +1,44 @@
+/* Figma 50 · 6자리 코드 입력: 칸 여섯 개 위에 투명한 입력 하나를 겹쳐 둡니다. */
+.code-input {
+  position: relative;
+}
+
+.code-input__field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  font-size: 16px;
+  color: transparent;
+  caret-color: transparent;
+  cursor: text;
+  background: transparent;
+  border: 0;
+  opacity: 0;
+}
+
+.code-input__boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.code-input__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  font: var(--font-display-score);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 2px solid var(--brand-primary);
+  border-radius: 14px;
+}
+
+.code-input:focus-within .code-input__box--current {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
