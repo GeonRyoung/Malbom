@@ -80,7 +80,7 @@ describe('아이패드 연결 (아이패드)', () => {
     expect(api.requests('POST', '/device-pairings/pairing-1/exchange')).toHaveLength(1)
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     await user.click(screen.getByRole('button', { name: '시작하기' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidWho))
   })
 
   it('승인이 아직 반영되지 않아 교환이 거절되면 다음 확인 때 다시 시도한다', async () => {
@@ -165,7 +165,7 @@ describe('연결된 아이 기기 이어 쓰기', () => {
     })
     const router = renderApp(PATHS.home)
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidWho))
     expect(api.requests('POST', '/device-sessions/resume')).toHaveLength(1)
     // 사용자 정보와 소속은 읽지 못하게 막혀 있어서 부르지 않는다.
     expect(api.requests('GET', '/me/context')).toHaveLength(0)

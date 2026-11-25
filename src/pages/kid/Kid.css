@@ -1,0 +1,347 @@
+/*
+ * Figma 11~13 · 아이패드 시작 화면. 제목·버튼·숫자는 Jua(--font-kid-*), 설명은 Noto Sans KR Medium.
+ * 배경·헤더·바닥 안내는 KidLayout이 그립니다.
+ */
+.kid-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 32px;
+  gap: 14px;
+  text-align: center;
+}
+
+.kid-page--center {
+  justify-content: center;
+}
+
+.kid-page__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kid-page__body {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kid-page__caption {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kid-page__title--left,
+.kid-page__body--left {
+  align-self: flex-start;
+  text-align: left;
+}
+
+/* 버튼: 높이 56~60, 모서리 22, Jua 20 */
+.kid-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 24px;
+  font: var(--font-kid-label);
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid var(--kid-border);
+  border-radius: 22px;
+}
+
+.kid-btn--primary {
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-color: var(--kid-pink);
+}
+
+.kid-btn--primary:hover:not(:disabled) {
+  background: var(--kid-pink-dark);
+  border-color: var(--kid-pink-dark);
+}
+
+.kid-btn--secondary {
+  color: var(--kid-ink);
+  background: var(--kid-surface);
+}
+
+.kid-btn--secondary:hover:not(:disabled) {
+  background: var(--kid-subtle);
+}
+
+.kid-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.kid-btn:focus-visible {
+  outline: 3px solid var(--kid-ink);
+  outline-offset: 2px;
+}
+
+/* 알약: 상태·안내 */
+.kid-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 10px;
+  font: 700 12px/18px var(--font-sans);
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.kid-pill--ok {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kid-pill--warn {
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+}
+
+.kid-pill--wait,
+.kid-pill--muted {
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+}
+
+.kid-pill--off {
+  color: var(--kid-coral);
+  background: var(--kid-coral-light);
+}
+
+.kid-pill--soft {
+  align-self: center;
+  font: var(--font-kid-caption);
+  background: var(--kid-pink-light);
+}
+
+/* ── 11 누구예요? ── */
+.kid-who__choices {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.kid-who__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  width: 440px;
+  padding: 32px 32px 28px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-pink-light);
+  border-radius: 45px;
+}
+
+.kid-who__card--child {
+  border: 3px solid var(--kid-pink);
+}
+
+.kid-who__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  background: var(--kid-pink-light);
+  border-radius: 60px;
+}
+
+.kid-who__avatar--child {
+  background: var(--kid-pink);
+}
+
+.kid-who__name {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kid-who__desc {
+  text-align: center;
+}
+
+.kid-who__action {
+  width: 100%;
+  height: 60px;
+  margin-top: 24px;
+}
+
+.kid-who__card--child .kid-who__action {
+  margin-top: 24px;
+}
+
+.kid-who__card .kid-pill--soft + .kid-who__action {
+  margin-top: 0;
+}
+
+/* ── 12 영상·음성 안내 ── */
+.kid-notice {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 980px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px 0;
+  align-items: stretch;
+}
+
+.kid-notice__lanes {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.kid-lane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 22px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kid-lane__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.kid-lane__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--kid-pink-light);
+  border-radius: 17px;
+}
+
+.kid-lane__title {
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kid-lane__note {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kid-flow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kid-flow__node {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 10px;
+  font: 700 12px/18px var(--font-sans);
+  color: var(--kid-ink);
+  text-align: center;
+  background: var(--kid-bg);
+  border: 2px solid var(--kid-border);
+  border-radius: 22px;
+}
+
+.kid-flow__node--active {
+  color: var(--kid-pink-dark);
+  background: var(--kid-pink-light);
+  border-color: var(--kid-pink);
+}
+
+.kid-flow__arrow {
+  display: flex;
+  flex: none;
+}
+
+.kid-perms {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  text-align: left;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kid-perm {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 22px;
+}
+
+.kid-perm + .kid-perm {
+  border-top: 1px solid var(--kid-border);
+}
+
+.kid-perm img {
+  flex: none;
+}
+
+.kid-perm__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kid-perm__title {
+  font: 500 14px/20px var(--font-sans);
+  color: var(--kid-ink);
+}
+
+.kid-perm__desc {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kid-perm .kid-pill {
+  align-self: center;
+}
+
+.kid-note {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  font: 400 12px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+  text-align: left;
+  background: var(--kid-subtle);
+  border-radius: 21px;
+}
+
+.kid-note img {
+  flex: none;
+}
+
+.kid-notice__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.kid-notice__buttons .kid-btn {
+  flex: 1;
+}

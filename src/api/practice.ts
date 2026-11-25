@@ -10,16 +10,16 @@ export interface SessionSnapshot {
 
 /**
  * 연습 세션을 만듭니다(201). 사용자당 진행 중인 세션은 하나라서, 이미 있으면 409(`ACTIVE_SESSION_EXISTS`),
+ * 아이 기기가 시작 평가 문항을 연습할 때는 `assessmentId`를 함께 보냅니다(평가에 지정된 단어가 아니거나 이미 끝난 평가면 409 `TASK_TARGET_INVALID`).
  * 콘텐츠가 그사이 바뀌었으면 409(`CONTENT_REVISION_MISMATCH`), 약관 재동의가 필요하면 403(`POLICY_CONSENT_REQUIRED`)입니다.
  *
  * `Idempotency-Key`는 필수입니다. 같은 요청을 다시 보낼 때(예: 네트워크 오류 뒤 재시도) 같은 키를 쓰면
  * 세션이 둘 만들어지지 않고 같은 결과가 돌아옵니다. 그래서 키는 호출하는 쪽에서 정해 넘깁니다.
  */
 export async function createPracticeSession(
-  target:
-    | { contentId: string; contentRevision: number }
-    | { catalogKey: string }
-    | { customText: string },
+  target: (
+    { contentId: string; contentRevision: number } | { catalogKey: string } | { customText: string }
+  ) & { assessmentId?: string },
   idempotencyKey: string,
 ): Promise<SessionSnapshot> {
   const { data, etag } = await apiRequestWithEtag('/practice-sessions', {

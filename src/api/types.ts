@@ -668,3 +668,29 @@ export interface DeviceSession {
 export interface LinkedDevice {
   device: { name: string; linkedAt?: string; lastSeenAt?: string } | null
 }
+
+/**
+ * 이용자에게 지정된 평가·과제 한 건(GET /learners/{id}/assessments, POST …/complete). 계약이 kind·status를
+ * 문자열로만 정의해서 값은 좁히지 않습니다. 시작 평가는 `kind`가 평가이고 `contentIds`에 문항 8개가 담깁니다.
+ */
+export interface TaskView {
+  id: string
+  learnerId: string
+  kind: string
+  status: string
+  revision: number
+  createdAt: string
+  /** 시작 평가(initial)인지 마침 평가(final)인지 */
+  assessmentKind?: string
+  /** 시작 평가 문항 8개의 단어 키(연습 세션을 만들 때 catalogKey로 보냅니다). */
+  catalogKeys?: string[]
+  /** 과제에 쓰는 단어(콘텐츠) 번호 */
+  contentIds?: string[]
+  /** 이미 마친 문항의 콘텐츠 번호 */
+  completedContentIds?: string[]
+}
+
+/** GET /learners/{id}/assessments */
+export interface TaskList {
+  items: TaskView[]
+}
