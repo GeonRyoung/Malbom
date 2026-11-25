@@ -1,5 +1,4 @@
 import type { RouteObject } from 'react-router'
-import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
 
@@ -121,5 +120,28 @@ export const parentRoutes: RouteObject[] = [
 
 /** 아이(아이패드): #65~#68, #71 */
 export const kidRoutes: RouteObject[] = [
-  { path: PATHS.kidHome, element: <PagePlaceholder screen="14" title="오늘의 학습·스티커판" /> },
+  {
+    path: PATHS.kidHome,
+    ...lazyPage(() => import('../pages/kid/KidHomePage.tsx'), 'KidHomePage'),
+  },
+  {
+    path: PATHS.kidChoose,
+    ...lazyPage(() => import('../pages/kid/KidChoosePage.tsx'), 'KidChoosePage'),
+  },
+  {
+    path: PATHS.kidGuide,
+    ...lazyPage(() => import('../pages/kid/KidGuidePage.tsx'), 'KidGuidePage'),
+  },
+  {
+    path: PATHS.kidRecording,
+    ...lazyPage(() => import('../pages/kid/KidRecordingPage.tsx'), 'KidRecordingPage'),
+  },
+  {
+    path: PATHS.kidResult,
+    ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidResultPage'),
+  },
+  {
+    path: PATHS.kidStopped,
+    ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidStoppedPage'),
+  },
 ]

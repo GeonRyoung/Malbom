@@ -1,0 +1,582 @@
+/* 시안 14·15 · 아이패드의 오늘의 학습·학습 지도. 위쪽 바·배경 장식·아래 안내는 KidLayout이 그립니다. */
+
+/* ── 공용: 아이용 버튼·알약 ── */
+.kid-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  font: var(--font-kid-label);
+  color: var(--kid-ink);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 22px;
+}
+
+.kid-btn--primary {
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-color: var(--kid-pink);
+}
+
+.kid-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.kid-btn:focus-visible,
+.kid-link:focus-visible,
+.kchoose__word:focus-visible {
+  outline: 3px solid var(--kid-ink);
+  outline-offset: 3px;
+}
+
+.kid-link {
+  font: inherit;
+  color: var(--kid-pink-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.kid-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font: 700 16px/18px var(--font-sans);
+  white-space: nowrap;
+  border-radius: 12px;
+}
+
+.kid-pill--pink {
+  color: var(--kid-pink);
+  background: var(--kid-pink-light);
+}
+
+.kid-pill--yellow {
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+}
+
+.kid-pill--mint {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kid-pill--subtle {
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+}
+
+/* ── 14 오늘의 학습·스티커판 ── */
+.khome {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.khome__today {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.khome__greeting {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.khome__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.khome__sub {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.khome__done {
+  padding: 10px 16px;
+  font: var(--font-kid-body);
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+  border-radius: 20px;
+}
+
+.khome__alert {
+  padding: 10px 16px;
+  font: var(--font-kid-body);
+  color: var(--kid-coral);
+  background: var(--kid-coral-light);
+  border-radius: 20px;
+}
+
+.khome__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* 오늘 할 일 카드: 모서리 39, 안쪽 14·24, 첫 카드는 분홍 굵은 테두리 */
+.kmission {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 24px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 39px;
+}
+
+.kmission--first {
+  border: 3px solid var(--kid-pink);
+}
+
+.kmission__num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font: var(--font-kid-h1);
+  border-radius: 26px;
+}
+
+.kmission--pink .kmission__num {
+  color: var(--kid-pink);
+  background: var(--kid-pink-light);
+}
+
+.kmission--yellow .kmission__num {
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+}
+
+.kmission--mint .kmission__num {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kmission__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kmission__tags {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kmission__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+  overflow-wrap: anywhere;
+}
+
+.kmission__note {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kmission__go {
+  flex: none;
+  width: 120px;
+  min-height: 60px;
+}
+
+/* 스티커판: 노란 카드, 모서리 45, 너비 400 */
+.kboard {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  align-self: stretch;
+  width: 400px;
+  padding: 22px;
+  background: var(--kid-yellow-light);
+  border-radius: 45px;
+}
+
+.kboard__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kboard__sub {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kboard__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 70px);
+  gap: 12px;
+  justify-content: center;
+  padding: 16px;
+  margin: 0;
+  list-style: none;
+  background: var(--kid-surface);
+  border-radius: 34px;
+}
+
+.kboard__track {
+  height: 12px;
+  overflow: hidden;
+  background: var(--kid-surface);
+  border-radius: 6px;
+}
+
+.kboard__bar {
+  height: 12px;
+  background: var(--kid-orange);
+  border-radius: 6px;
+}
+
+/* ── 내가 고른 단어 ── */
+.kchoose {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.kchoose__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kchoose__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kchoose__name {
+  font: var(--font-kid-label);
+  color: var(--kid-ink-sub);
+}
+
+.kchoose__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kchoose__word {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  min-height: 60px;
+  padding: 0 18px;
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+  text-decoration: none;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 24px;
+}
+
+/* ── 15 학습 지도 ── */
+.kguide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 32px 20px;
+}
+
+.kguide__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.kguide__head-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kguide__tags {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kguide__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+  overflow-wrap: anywhere;
+}
+
+.kguide__sub {
+  font: var(--font-kid-caption);
+  color: var(--kid-ink-sub);
+}
+
+.kguide__note {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+  background: var(--kid-pink-light);
+  border-radius: 28px;
+}
+
+.kguide__teacher {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font: var(--font-kid-caption);
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-radius: 16px;
+}
+
+.kguide__steps {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.kstep {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kstep__title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kstep__num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font: var(--font-kid-caption);
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-radius: 15px;
+}
+
+.kstep__title .kid-pill,
+.kstep__title .kview {
+  margin-left: auto;
+}
+
+/* 정면 / 측면 고르기: 알약 두 개, 고른 쪽이 민트색 */
+.kview {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--kid-subtle);
+  border-radius: 18px;
+}
+
+.kview__button {
+  padding: 4px 14px;
+  font: 700 16px/24px var(--font-sans);
+  color: var(--kid-ink-sub);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 15px;
+}
+
+.kview__button[aria-pressed='true'] {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kview__button:focus-visible {
+  outline: 3px solid var(--kid-ink);
+  outline-offset: 2px;
+}
+
+.kstep__text {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kstep__guide {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.kstep__rec {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: var(--kid-bg);
+  border-radius: 28px;
+}
+
+.kstep__hint {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px 8px 16px;
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-yellow);
+  border-radius: 22px;
+}
+
+.kstep__record {
+  padding: 0 28px;
+  border-radius: 28px;
+}
+
+.kstep__small {
+  font: var(--font-kid-caption);
+  color: var(--kid-ink-sub);
+}
+
+.kguide__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.kguide__buttons .kid-btn {
+  flex: 1;
+}
+
+/* ── 결과(임시)·중단 ── */
+.kresult {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+  padding: 24px 32px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kresult__title {
+  font: var(--font-kid-display);
+  color: var(--kid-ink);
+}
+
+.kresult__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kresult__card {
+  padding: 14px 20px;
+  text-align: left;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 28px;
+}
+
+.kresult__card-title {
+  font: var(--font-kid-label);
+  color: var(--kid-ink);
+}
+
+.kresult__card-text {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kresult__buttons {
+  width: 100%;
+}
+
+/* 학습 지도의 아바타: 시안처럼 카드 가운데에 크게 하나만 보이게 하고, 어른용 제목은 숨깁니다(스크린리더는 section 이름으로 읽음). */
+.kstep__guide .avatar-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.kstep__guide .avatar-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.kstep__guide .avatar-body {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+}
+
+.kstep__guide .avatar-body iframe {
+  width: 100%;
+  height: clamp(190px, 22vh, 200px);
+  background: var(--kid-bg);
+  border-radius: 28px;
+}
+
+.kstep__guide .avatar-footer {
+  justify-content: center;
+}
