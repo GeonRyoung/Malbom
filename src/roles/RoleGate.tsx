@@ -4,6 +4,7 @@ import { Button } from '../components/Button.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/Spinner.tsx'
 import { PATHS } from '../routes/paths.ts'
+import { readPendingInvite } from '../utils/familyInvite.ts'
 import type { Role } from './roles.ts'
 import { useRole } from './useRole.ts'
 
@@ -27,6 +28,9 @@ export function RoleGate({ children }: { children: (role: Role) => ReactNode }) 
     )
   }
 
-  if (!role) return <Navigate to={PATHS.institutionJoin} replace />
+  if (!role) {
+    // 초대 메일 링크로 들어와 가입·로그인한 보호자는 기관 코드 대신 초대 수락으로 이어 줍니다.
+    return <Navigate to={readPendingInvite() ? PATHS.familyJoin : PATHS.institutionJoin} replace />
+  }
   return children(role)
 }

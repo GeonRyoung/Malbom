@@ -74,6 +74,11 @@ export const PATHS = {
   // 07 구독·이용자 관리
   therapistSubscription: '/therapist/subscription',
 
+  // ── 가족 계정 만들기(모바일): 초대 메일 링크로 들어와 계정을 연결하고(08), 보호자 동의(09), 누가 쓰나요?(10)
+  familyJoin: '/family/join',
+  familyConsent: '/family/consent',
+  familyRole: '/family/role',
+
   // ── 부모(모바일) 영역: 아래 탭 홈·통계·피드백·설정 ──
   // 21 부모 홈
   parentHome: '/parent',

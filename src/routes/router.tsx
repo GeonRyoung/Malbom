@@ -85,6 +85,33 @@ export const routes: RouteObject[] = [
     ],
   },
 
+  // 가족 계정 만들기(시안 08~10): 초대 메일 링크로 들어옵니다. 초대 확인과 수락은 로그인 없이 시작하고,
+  // 동의(09)와 누가 쓰나요?(10)는 로그인한 보호자만 봅니다.
+  {
+    ...lazyPage(() => import('../layouts/FamilyLayout.tsx'), 'FamilyLayout'),
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
+    children: [
+      {
+        path: PATHS.familyJoin,
+        ...lazyPage(() => import('../pages/family/FamilyJoinPage.tsx'), 'FamilyJoinPage'),
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: PATHS.familyConsent,
+            ...lazyPage(() => import('../pages/family/FamilyConsentPage.tsx'), 'FamilyConsentPage'),
+          },
+          {
+            path: PATHS.familyRole,
+            ...lazyPage(() => import('../pages/family/FamilyRolePage.tsx'), 'FamilyRolePage'),
+          },
+        ],
+      },
+    ],
+  },
+
   // 역할별 영역(시안 사용자 플로우): 치료사(데스크탑) · 부모(모바일) · 아이(아이패드).
   // 다른 역할이 주소로 들어오면 자기 역할의 홈으로 보냅니다.
   {
