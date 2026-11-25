@@ -1,0 +1,57 @@
+name: Publish demo web
+
+on:
+  push:
+    branches: [feature/demo-integration-1125]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-demo-web
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[deploy-demo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_FAMILY_ORIGIN: https://211.233.219.6:8445
+      - run: node deploy/verify-model.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-web-${{ github.sha }}
+          path: |
+            dist/
+            deploy/demo/Caddyfile
+            deploy/demo/compose.yml
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: [self-hosted, malbom-web-deploy]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-web-${{ github.sha }}
+          path: /opt/malbom-web/demo/releases/${{ github.sha }}
+      - name: Activate completed demo build
+        working-directory: /opt/malbom-web/demo
+        run: |
+          set -eu
+          test -s "releases/$GITHUB_SHA/dist/index.html"
+          ln -s "releases/$GITHUB_SHA" "current-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mv -Tf "current-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" current

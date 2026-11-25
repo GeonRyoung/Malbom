@@ -1,0 +1,43 @@
+{
+	auto_https off
+	servers {
+		protocols h1 h2
+	}
+}
+
+(demo) {
+	tls /cert/211.233.219.6.crt /cert/211.233.219.6.key
+	root * /demo/current/dist
+
+	@foreignWrite {
+		not method GET HEAD OPTIONS
+		not header Origin https://211.233.219.6:{args[2]}
+	}
+	route {
+		respond @foreignWrite 403
+		redir / {args[1]} 302
+		@backend path /api/* /avatar/* /avatar-licenses/* /vendor/three/* /vendor/utils/*
+		reverse_proxy @backend nginx:80 {
+			# Only the cookies for this listener belong to its upstream session.
+			header_up Cookie "malbom_session={http.request.cookie.mb_demo_{args[0]}_session}; malbom_device={http.request.cookie.mb_demo_{args[0]}_device}"
+			header_down Set-Cookie "^malbom_(session|device)=(.*)$" "mb_demo_{args[0]}_$1=$2; Secure"
+			# The dev WAS accepts its configured frontend origin after the check above.
+			header_up Origin http://localhost:5173
+		}
+		@bundle path /assets/* /models/* /chimera/*
+		file_server @bundle
+		try_files {path} /index.html
+		header Cache-Control no-cache
+		file_server
+	}
+}
+
+https://211.233.219.6:8443 {
+	import demo therapist /login 8443
+}
+https://211.233.219.6:8444 {
+	import demo child /device/connect 8444
+}
+https://211.233.219.6:8445 {
+	import demo parent /family/login 8445
+}

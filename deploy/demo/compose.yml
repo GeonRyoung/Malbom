@@ -1,0 +1,41 @@
+name: malbom-demo-web
+services:
+  web:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+      - "8444:8444"
+      - "8445:8445"
+    volumes:
+      - /opt/malbom-web/demo:/demo:ro
+      - ${DEMO_CERT_DIR:?}:/cert:ro
+    networks:
+      - development
+    security_opt:
+      - no-new-privileges:true
+    # The production TLS service renews the IP certificate in this directory.
+    # Reload on renewal so long-running demos pick up the new certificate.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        config=/demo/current/deploy/demo/Caddyfile
+        signature() { sha256sum /cert/211.233.219.6.crt "$$config"; }
+        (
+          previous=$$(signature)
+          while sleep 120; do
+            current=$$(signature) || continue
+            if [ "$$previous" != "$$current" ]; then
+              caddy reload --force --config "$$config" && previous=$$current
+            fi
+          done
+        ) &
+        exec caddy run --config "$$config"
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+networks:
+  development:
+    external: true
+    name: malbom-dev_default
