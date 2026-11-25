@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ApiError, apiRequest, clearCsrfToken } from '../api/client.ts'
+import { ApiError } from '../api/client.ts'
+import { resumeDevice } from '../api/familyConnection.ts'
 import { getInstitutionContext } from '../api/institution.ts'
 import type { OrgContext } from '../api/types.ts'
 import { useAuth } from '../auth/useAuth.ts'
@@ -51,7 +52,7 @@ type Load =
  * 개발 서버에서는 개발용 역할 스위처로 서버와 상관없이 역할을 바꿔 미리 볼 수 있습니다.
  */
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { user, deviceLearnerId: sessionLearnerId } = useAuth()
   const userId = user?.id ?? null
   const [load, setLoad] = useState<Load | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -68,16 +69,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         // Bound devices cannot read /me/context. The WAS resume response confirms the actor.
         if (controller.signal.aborted || !(error instanceof ApiError) || error.code !== 'DEVICE_ACCESS_DENIED') throw error
-        const device = await apiRequest('/device-sessions/resume', {
-          method: 'POST',
-          signal: controller.signal,
-          validate: (value): value is { learnerId: string; alias: string; csrfToken: string } =>
-            !!value && typeof value === 'object' &&
-            'learnerId' in value && typeof value.learnerId === 'string' && !!value.learnerId &&
-            'alias' in value && typeof value.alias === 'string' &&
-            'csrfToken' in value && typeof value.csrfToken === 'string' && !!value.csrfToken,
-        })
-        clearCsrfToken() // Resume can rotate the access cookie.
+        const device = await resumeDevice(controller.signal)
         if (!controller.signal.aborted) setLoad({ userId, status: 'device', learnerId: device.learnerId })
       }
     }
@@ -91,11 +83,12 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   // 다른 계정의 불러오기 결과는 쓰지 않습니다.
   const current = load && load.userId === userId ? load : null
-  const status: RoleStatus = !userId ? 'idle' : (current?.status === 'device' ? 'ready' : current?.status ?? 'loading')
+  const deviceLearnerId = sessionLearnerId ?? (current?.status === 'device' ? current.learnerId : null)
+  const status: RoleStatus = deviceLearnerId ? 'ready' : !userId ? 'idle' : current?.status === 'error' ? 'error' : current?.status === 'ready' ? 'ready' : 'loading'
   const context = current?.status === 'ready' ? current.context : null
 
   const role = useMemo<Role | null>(() => {
-    if (current?.status === 'device') return 'child'
+    if (deviceLearnerId) return 'child'
     const stored = readStoredRole(userId)
     // 개발 서버에서는 기억한 역할(역할 스위처)을 서버 소속과 상관없이 따릅니다.
     if (import.meta.env.DEV && stored) return stored
@@ -104,7 +97,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     return stored && roles.includes(stored) ? stored : (roles[0] ?? null)
     // version은 setRole 뒤에 저장소를 다시 읽기 위한 값입니다.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [userId, context, current, version])
+  }, [userId, context, deviceLearnerId, version])
 
   const setRole = useCallback(
     (next: Role) => {
@@ -119,7 +112,6 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     setAttempt((count) => count + 1)
   }, [])
 
-  const deviceLearnerId = current?.status === 'device' ? current.learnerId : null
   const value = useMemo<RoleState>(
     () => ({ role, status, context, deviceLearnerId, setRole, reload }),
     [role, status, context, deviceLearnerId, setRole, reload],

@@ -1,4 +1,4 @@
-import { apiRequest, apiRequestVoid } from './client'
+import { apiRequest, apiRequestVoid, setCsrfToken } from './client'
 import { isRecord } from './guards'
 
 const tokenPath = '/family-invitations/'
@@ -74,4 +74,16 @@ export const approvePair = (learnerId: string, code: string) =>
   apiRequestVoid('/device-pairings/approve', { method: 'POST', body: { learnerId, code } })
 export const exchangePair = (id: string) =>
   apiRequestVoid('/device-pairings/' + encodeURIComponent(id) + '/exchange', { method: 'POST' })
-export const resumeDevice = () => apiRequestVoid('/device-sessions/resume', { method: 'POST' })
+export async function resumeDevice(signal?: AbortSignal) {
+  const device = await apiRequest('/device-sessions/resume', {
+    method: 'POST',
+    signal,
+    validate: (value): value is { learnerId: string; alias: string; csrfToken: string } =>
+      isRecord(value) &&
+      typeof value.learnerId === 'string' && !!value.learnerId &&
+      typeof value.alias === 'string' &&
+      typeof value.csrfToken === 'string' && !!value.csrfToken,
+  })
+  if (!signal?.aborted) setCsrfToken(device.csrfToken)
+  return device
+}

@@ -112,15 +112,16 @@ export function ChildResult({
   attemptId: string
   onRecordAgain: () => void
 }) {
-  const { user, status } = useAuth()
+  const { user, status, deviceLearnerId } = useAuth()
+  const actorId = user?.id ?? deviceLearnerId
   const reader = useCallback(
     (signal: AbortSignal) => childCard(sessionId, attemptId, signal),
     [sessionId, attemptId],
   )
-  if (!user || status !== 'authenticated') return null
+  if (!actorId || status !== 'authenticated') return null
   return (
     <Load
-      key={JSON.stringify([user.id, sessionId, attemptId])}
+      key={JSON.stringify([actorId, sessionId, attemptId])}
       read={reader}
       loading={
         <>

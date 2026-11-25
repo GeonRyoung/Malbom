@@ -17,12 +17,12 @@ function readPair(): Pair | null {
   }
 }
 export function DeviceConnectPage() {
-  const { user } = useAuth()
+  const { isAuthenticated } = useAuth()
   const [pair, setPair] = useState(readPair)
   const [connected, setConnected] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  if (user) return <Navigate to={PATHS.home} replace />
+  if (isAuthenticated) return <Navigate to={PATHS.home} replace />
   async function connect(action: 'issue' | 'exchange' | 'resume') {
     setBusy(true)
     setError('')

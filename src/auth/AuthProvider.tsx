@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getMe, login, logout } from '../api/auth.ts'
-import { clearCsrfToken, setUnauthorizedHandler } from '../api/client.ts'
+import { ApiError, clearCsrfToken, setUnauthorizedHandler } from '../api/client.ts'
+import { resumeDevice } from '../api/familyConnection.ts'
 import type { User } from '../api/types.ts'
 import { AuthContext, type AuthState, type AuthStatus } from './AuthContext.ts'
 
 interface Session {
   status: AuthStatus
   user: User | null
+  deviceLearnerId?: string
 }
 
 const LOADING: Session = { status: 'loading', user: null }
@@ -18,12 +20,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 새로고침해도 로그인이 유지되도록 서버 세션(쿠키)으로 상태를 복원합니다.
   useEffect(() => {
     const controller = new AbortController()
-    getMe(controller.signal)
-      .then((user) => setSession({ status: 'authenticated', user }))
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-        setSession(SIGNED_OUT)
-      })
+    async function restore(): Promise<Session> {
+      try {
+        const user = await getMe(controller.signal)
+        return { status: 'authenticated', user }
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== 'DEVICE_ACCESS_DENIED') throw error
+        const device = await resumeDevice(controller.signal)
+        return { status: 'authenticated', user: null, deviceLearnerId: device.learnerId }
+      }
+    }
+    restore().then(
+      (restored) => { if (!controller.signal.aborted) setSession(restored) },
+      () => { if (!controller.signal.aborted) setSession(SIGNED_OUT) },
+    )
     return () => controller.abort()
   }, [])
 
@@ -62,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status: session.status,
       user: session.user,
+      deviceLearnerId: session.deviceLearnerId,
       isAuthenticated: session.status === 'authenticated',
       signIn,
       signOut,

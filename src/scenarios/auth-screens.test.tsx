@@ -6,6 +6,15 @@ import { json, mockApi, problem } from '../test/api.ts'
 import { policies, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
 
+it('계정 프로필 접근이 제한된 아이 기기도 연결한 이용자로 복원한다', async () => {
+  mockApi({
+    'GET /users/me': () => problem(403, 'DEVICE_ACCESS_DENIED'),
+    'POST /device-sessions/resume': () => json({ learnerId: 'learner-1', alias: '연습', csrfToken: 'device-token' }),
+  })
+  renderApp(PATHS.kidWelcome)
+  expect(await screen.findByRole('heading', { name: '누구예요?' })).toBeInTheDocument()
+})
+
 describe('치료사 로그인 화면', () => {
   it('치료사 · 보호자 안내와 링크, 이용자 안내를 보여 준다', async () => {
     mockApi({ 'GET /users/me': () => problem(401, 'AUTHENTICATION_REQUIRED') })

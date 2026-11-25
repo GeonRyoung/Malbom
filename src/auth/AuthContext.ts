@@ -7,6 +7,7 @@ export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 export interface AuthState {
   status: AuthStatus
   user: User | null
+  deviceLearnerId?: string
   isAuthenticated: boolean
   /** 로그인에 실패하면 ApiError를 던집니다. */
   signIn: (email: string, password: string) => Promise<User>
