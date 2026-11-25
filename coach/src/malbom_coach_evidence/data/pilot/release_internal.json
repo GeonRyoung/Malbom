@@ -1,0 +1,17 @@
+{
+  "_note": "내부 비공개 파일럿 배포 목록. 공개 목록 data/release/enabled.json과 무관하며 수정하지 않았다. 명시적 로드(allow_internal_pilot=True)로만 읽힌다. decision 은 MalBom-rag 출시 점검의 internal-test 단계 결정 기록으로 쓰인다.",
+  "public": false,
+  "scope": "internal_pilot_only",
+  "stages": {
+    "internal_pilot": {
+      "items": [
+        "KN-PRON-18@v1",
+        "KN-PRON-19@v1"
+      ]
+    }
+  },
+  "decision": {
+    "decided_at": "2026-11-25",
+    "ref": "malbom/ROLE-HANDOFF.md '09:58 비공개 파일럿 결정' (내부 RAG 근거 건별 PM 승인 대기 없이 진행)"
+  }
+}

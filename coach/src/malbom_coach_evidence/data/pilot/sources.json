@@ -1,0 +1,88 @@
+{
+  "_note": "내부 비공개 파일럿 출처 목록. 공개 목록(data/release/enabled.json)과 별개이며 공개 배포를 의미하지 않는다. 합성 데이터 파일과 섞지 않는다. gate 블록은 MalBom-rag 의 기존 출시 점검(scripts/release_tools.py, scripts/evidence.py)이 읽는 청크/출처 형식으로 변환할 때 쓰는 식별자다. gate.rule_ids 의 하위 규칙 ID(SPR-18-b1 등)는 실제 data/chunks 와 대조하지 않았다.",
+  "schema": "pilot-sources.v1",
+  "fetch_url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+  "scope": "internal_pilot_only",
+  "exclusions": {
+    "source_ids": [],
+    "components": [
+      "해설",
+      "더 알아보기",
+      "연혁",
+      "북한 규정",
+      "공식 예시 단어 목록"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "KORNORMS-PRON-18",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정 [시행 2017. 3. 28.]",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제18항",
+      "clause_path": "제2부>제5장>제18항",
+      "page_clause_no": "411",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=411",
+      "retrieved_at": "2026-11-25T10:00:00+09:00",
+      "official_quote": "받침 ‘ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)’은 ‘ㄴ, ㅁ’ 앞에서 [ㅇ, ㄴ, ㅁ]으로 발음한다.",
+      "official_text_sha256": "0095035d9a6a934a51726bfc68352398050fa45f305e253f06560349d6dab713",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "2026-11-25 09:58 PM 비공개 파일럿 결정(내부 RAG 근거 건별 승인 불필요). 페이지에서 별도 이용 조건 표시는 찾지 못함(법률 판단 아님). 재학습 권한은 부여되지 않음. 인용은 조항 첫 문장 1개로 제한하고 해설·더 알아보기·연혁·북한 규정·공식 예시 목록은 색인하지 않음.",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "kornorms-pron-18",
+        "chunk_id": "kornorms-pron-18:art18",
+        "rule_ids": [
+          "SPR-18"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 18
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-19",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정 [시행 2017. 3. 28.]",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제19항",
+      "clause_path": "제2부>제5장>제19항",
+      "page_clause_no": "412",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=412",
+      "retrieved_at": "2026-11-25T10:00:00+09:00",
+      "official_quote": "받침 ‘ㅁ, ㅇ’ 뒤에 연결되는 ‘ㄹ’은 [ㄴ]으로 발음한다.",
+      "official_text_sha256": "f81071839c97065f49e1b6fe8ae14293c12bda867e7c9157abde92b0bf955854",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "2026-11-25 09:58 PM 비공개 파일럿 결정(내부 RAG 근거 건별 승인 불필요). 페이지에서 별도 이용 조건 표시는 찾지 못함(법률 판단 아님). 재학습 권한은 부여되지 않음. 인용은 조항 첫 문장 1개로 제한하고 해설·더 알아보기·연혁·북한 규정·공식 예시 목록은 색인하지 않음.",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "kornorms-pron-19",
+        "chunk_id": "kornorms-pron-19:art19",
+        "rule_ids": [
+          "SPR-19"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 19
+        }
+      }
+    }
+  ]
+}
