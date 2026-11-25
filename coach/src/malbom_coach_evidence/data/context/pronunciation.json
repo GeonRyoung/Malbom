@@ -1,0 +1,214 @@
+{
+  "source": "https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+  "articles": {
+    "5": "소유나 관계를 나타내는 조사 ‘의’는 [의]와 [에]로 모두 읽을 수 있어요.",
+    "8": "한국어 받침에서 구별하는 소리는 ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ이에요.",
+    "15": "‘맛있다’와 ‘멋있다’는 ‘있’의 첫소리를 ㄷ이나 ㅅ으로 읽을 수 있어요.",
+    "18": "다음 음절이 ㄴ이나 ㅁ으로 시작할 때 앞 받침의 목표 소리가 달라져요.",
+    "20": "ㄹ 받침 바로 뒤에서 다음 음절의 첫소리 ㄴ이 ㄹ로 이어져요.",
+    "23": "앞 받침의 영향으로 다음 음절의 첫소리가 된소리가 돼요."
+  },
+  "background": {"8": ["kf", "nf", "tf", "ll", "mf", "pf", "ng"]},
+  "entries": [
+    {
+      "article": 18,
+      "target": "ng",
+      "observed": "kf",
+      "spellingCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ"
+      ],
+      "right": [
+        "nn",
+        "mm"
+      ],
+      "nextOnset": [
+        "ㄴ",
+        "ㅁ"
+      ]
+    },
+    {
+      "article": 18,
+      "target": "nf",
+      "observed": "tf",
+      "spellingCoda": [
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ"
+      ],
+      "right": [
+        "nn",
+        "mm"
+      ],
+      "nextOnset": [
+        "ㄴ",
+        "ㅁ"
+      ]
+    },
+    {
+      "article": 18,
+      "target": "mf",
+      "observed": "pf",
+      "spellingCoda": [
+        "ㅂ",
+        "ㅍ"
+      ],
+      "right": [
+        "nn",
+        "mm"
+      ],
+      "nextOnset": [
+        "ㄴ",
+        "ㅁ"
+      ]
+    },
+    {
+      "article": 23,
+      "target": "kk",
+      "observed": "k0",
+      "spellingOnset": [
+        "ㄱ"
+      ],
+      "left": [
+        "kf",
+        "tf",
+        "pf"
+      ],
+      "previousCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ",
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ",
+        "ㅂ",
+        "ㅍ"
+      ]
+    },
+    {
+      "article": 23,
+      "target": "tt",
+      "observed": "t0",
+      "spellingOnset": [
+        "ㄷ"
+      ],
+      "left": [
+        "kf",
+        "tf",
+        "pf"
+      ],
+      "previousCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ",
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ",
+        "ㅂ",
+        "ㅍ"
+      ]
+    },
+    {
+      "article": 23,
+      "target": "pp",
+      "observed": "p0",
+      "spellingOnset": [
+        "ㅂ"
+      ],
+      "left": [
+        "kf",
+        "tf",
+        "pf"
+      ],
+      "previousCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ",
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ",
+        "ㅂ",
+        "ㅍ"
+      ]
+    },
+    {
+      "article": 23,
+      "target": "ss",
+      "observed": "s0",
+      "spellingOnset": [
+        "ㅅ"
+      ],
+      "left": [
+        "kf",
+        "tf",
+        "pf"
+      ],
+      "previousCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ",
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ",
+        "ㅂ",
+        "ㅍ"
+      ]
+    },
+    {
+      "article": 23,
+      "target": "cc",
+      "observed": "c0",
+      "spellingOnset": [
+        "ㅈ"
+      ],
+      "left": [
+        "kf",
+        "tf",
+        "pf"
+      ],
+      "previousCoda": [
+        "ㄱ",
+        "ㄲ",
+        "ㅋ",
+        "ㄷ",
+        "ㅅ",
+        "ㅆ",
+        "ㅈ",
+        "ㅊ",
+        "ㅌ",
+        "ㅂ",
+        "ㅍ"
+      ]
+    },
+    {
+      "article": 20,
+      "target": "rr",
+      "observed": "nn",
+      "left": [
+        "ll"
+      ],
+      "previousCoda": [
+        "ㄹ"
+      ],
+      "spellingOnset": [
+        "ㄴ"
+      ]
+    }
+  ]
+}

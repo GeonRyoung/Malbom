@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "malbom-coach-evidence"
-version = "0.1.0"
+version = "0.1.2"
 description = "MalBom guardian-coach evidence retriever (release-gated, therapist-approved)"
 requires-python = ">=3.11"
 dependencies = [
@@ -19,4 +19,4 @@ dependencies = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-malbom_coach_evidence = ["data/pilot/*.json", "data/real_public/*.json", "data/full_public/*.json"]
+malbom_coach_evidence = ["data/pilot/*.json", "data/real_public/*.json", "data/full_public/*.json", "data/context/*.json"]

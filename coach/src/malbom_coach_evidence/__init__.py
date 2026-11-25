@@ -17,7 +17,7 @@ from .pilot import (GATE_STAGE, NOT_REVIEWED_LABEL, PILOT_STAGE, PilotBundle, Pi
                     derive_gate_inputs, load_internal_pilot, load_pilot, make_pilot_release_loader)
 from .snapshot import SNAPSHOT_SCHEMA, build_snapshot, load_release_snapshot, snapshot_digest
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 __all__ = [
     "ApprovedEvidenceRetriever", "EvidenceDataError", "EvidenceRecord", "EvidenceStore",
     "GATE_STAGE", "INVALID_REQUEST", "NOT_REVIEWED_LABEL", "NO_EVIDENCE", "OK", "PILOT_STAGE",

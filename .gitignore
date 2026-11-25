@@ -12,6 +12,8 @@ data/articulation/reviewer-map.*
 __pycache__/
 *.pyc
 .venv/
+coach/build/
+coach/src/*.egg-info/
 .env
 .env.*
 .DS_Store
