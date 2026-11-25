@@ -64,6 +64,11 @@ export const PATHS = {
   therapistExplanation: '/therapist/results/:learnerId/attempts/:attemptId?',
   // 56 학습 통계
   therapistStatistics: '/therapist/statistics',
+  // 57 내 정보, 58 프로필 수정, 59 비밀번호 변경 (계정 삭제 확인은 같은 틀 안에서)
+  therapistAccount: '/therapist/account',
+  therapistAccountProfile: '/therapist/account/profile',
+  therapistAccountPassword: '/therapist/account/password',
+  therapistAccountDelete: '/therapist/account/delete',
   // 06 결과 보고서
   therapistReports: '/therapist/reports',
   // 07 구독·이용자 관리

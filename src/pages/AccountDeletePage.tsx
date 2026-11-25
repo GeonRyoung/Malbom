@@ -17,7 +17,7 @@ const LOSSES = ['연습 기록과 학습 통계', '프로필과 계정 정보 (�
 const GENERIC_ERROR = '계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 /** Figma 26 · 계정 삭제 확인: 되돌릴 수 없음을 알리고 현재 비밀번호로 본인 확인 후 삭제합니다. */
-export function AccountDeletePage() {
+export function AccountDeletePage({ accountPath = PATHS.account }: { accountPath?: string }) {
   const navigate = useNavigate()
   const passwordRef = useRef<HTMLInputElement>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -146,7 +146,7 @@ export function AccountDeletePage() {
         </div>
 
         <div className="account-panel__buttons">
-          <ButtonLink to={PATHS.account} variant="secondary">
+          <ButtonLink to={accountPath} variant="secondary">
             취소
           </ButtonLink>
           <Button type="submit" className="account-panel__danger" disabled={submitting}>
