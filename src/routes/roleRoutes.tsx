@@ -8,7 +8,7 @@ import { PATHS } from './paths.ts'
  * 번호는 시안(언어재활 기관) 화면 번호입니다.
  */
 
-/** 치료사(데스크탑): #58~#62, #70. 대시보드·학습 통계(#58), 이용자 초대·목록·상세(#59), 과제 배정(#60)은 구현했고 나머지는 자리표시입니다. */
+/** 치료사(데스크탑): #58~#62, #70. 대시보드·학습 통계(#58), 이용자 초대·목록·상세(#59), 과제 배정(#60), 결과 보고서·구독(#62)은 구현했고 나머지는 자리표시입니다. */
 export const therapistRoutes: RouteObject[] = [
   {
     path: PATHS.therapistHome,
@@ -38,10 +38,13 @@ export const therapistRoutes: RouteObject[] = [
     path: PATHS.therapistStatistics,
     ...lazyPage(() => import('../pages/therapist/StatisticsPage.tsx'), 'StatisticsPage'),
   },
-  { path: PATHS.therapistReports, element: <PagePlaceholder screen="06" title="결과 보고서" /> },
+  {
+    path: PATHS.therapistReports,
+    ...lazyPage(() => import('../pages/therapist/ReportsPage.tsx'), 'ReportsPage'),
+  },
   {
     path: PATHS.therapistSubscription,
-    element: <PagePlaceholder screen="07" title="구독·이용자 관리" />,
+    ...lazyPage(() => import('../pages/therapist/SubscriptionPage.tsx'), 'SubscriptionPage'),
   },
 ]
 

@@ -1,0 +1,210 @@
+/* Figma 06 · 결과 보고서: 위에 지표 네 칸, 아래 왼쪽 이용자별 표 / 오른쪽 다음 목표·안내·내보내기. 카드는 모서리 24. */
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reports__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.reports__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.reports__sub,
+.reports__hint {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.reports__month {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+.reports__month .btn {
+  min-width: 56px;
+  padding-inline: 16px;
+}
+
+.reports__month-label {
+  min-width: 96px;
+  font: var(--font-label-l);
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.reports__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reports__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.reports__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.reports__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.reports__card-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.reports__card-title {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.reports__tag {
+  padding: 3px 10px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 12px;
+}
+
+.reports__table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--font-body-m);
+}
+
+.reports__table th,
+.reports__table td {
+  padding: 14px 8px;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.reports__table thead th {
+  padding-block: 10px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.reports__table tbody th {
+  font: var(--font-label-l);
+}
+
+.reports__table tbody tr + tr {
+  border-top: 1px solid var(--bg-subtle);
+}
+
+.reports__strong {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+}
+
+.reports__goals,
+.reports__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reports__goal {
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.reports__goal strong {
+  font: var(--font-label-m);
+}
+
+.reports__goal span {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.reports__notes {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+
+.reports__list {
+  padding-left: 18px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  list-style: disc;
+}
+
+.reports__export {
+  margin-top: auto;
+  background: var(--brand-primary-light);
+  border-color: transparent;
+}
+
+.reports__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.reports__note {
+  padding: 10px 14px;
+  font: var(--font-body-m);
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+  border-radius: var(--radius-input);
+}
+
+.reports__note--error {
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+}
+
+@media (width <= 1280px) {
+  .reports__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.reports__warn {
+  padding: 10px 14px;
+  font: var(--font-caption);
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+  border-radius: var(--radius-input);
+}

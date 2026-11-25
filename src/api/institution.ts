@@ -1,25 +1,35 @@
-import { apiRequest, apiRequestVoid } from './client.ts'
+import { apiRequest, apiRequestBlob, apiRequestVoid } from './client.ts'
 import {
   isAssignmentCreated,
+  isDeletionRequest,
   isFamilyInvite,
   isFamilyInviteList,
   isOrgContext,
   isOrgJoin,
   isOrgLearner,
   isOrgLearnerList,
+  isMonthlyReport,
   isOrgSubscription,
+  isPlanChange,
+  isReportExport,
   isUsageView,
 } from './guards.ts'
 import type {
   AssignmentCreated,
   AssignmentRequest,
+  DeletionRequest,
+  DeletionScope,
   FamilyInvite,
   InviteRequest,
   LearningPlanChange,
   OrgContext,
   OrgJoin,
   OrgLearner,
+  MonthlyReport,
   OrgSubscription,
+  PlanChange,
+  ReportExport,
+  ReportExportRequest,
   UsageView,
 } from './types.ts'
 
@@ -199,4 +209,81 @@ export function createAssignment(
     headers: { 'Idempotency-Key': idempotencyKey },
     validate: isAssignmentCreated,
   })
+}
+
+/** 기관의 월별 결과 보고서(`month`는 YYYY-MM). 기관 관리자만 볼 수 있습니다(아니면 403). */
+export function getMonthlyReport(
+  institutionId: string,
+  month: string,
+  signal?: AbortSignal,
+): Promise<MonthlyReport> {
+  const query = new URLSearchParams({ month })
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/reports/monthly?${query}`, {
+    signal,
+    validate: isMonthlyReport,
+  })
+}
+
+/**
+ * 월별 보고서 내보내기를 요청합니다(202). 만든 뒤 15분 안에 downloadReportExport로 받아야 합니다(지나면 410).
+ * `idempotencyKey`(UUID v4)로 같은 요청을 다시 보내도 새로 만들지 않습니다(24시간).
+ */
+export function createReportExport(
+  institutionId: string,
+  request: ReportExportRequest,
+  idempotencyKey: string,
+): Promise<ReportExport> {
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/report-exports`, {
+    method: 'POST',
+    body: request,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    validate: isReportExport,
+  })
+}
+
+/** 만든 보고서(CSV) 파일을 받습니다. */
+export function downloadReportExport(exportId: string): Promise<Blob> {
+  return apiRequestBlob(`/report-exports/${encodeURIComponent(exportId)}/file`)
+}
+
+/**
+ * 요금제 변경을 요청합니다. 바로 바뀌는 것이 아니라 요청이 접수되는 것이고, `revision`은 구독 조회에서 받은 값입니다
+ * (그사이 바뀌었으면 412 REVISION_MISMATCH).
+ */
+export function requestPlanChange(
+  institutionId: string,
+  change: { requestedPlan: string; revision: number },
+): Promise<PlanChange> {
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/subscription`, {
+    method: 'PATCH',
+    body: change,
+    validate: isPlanChange,
+  })
+}
+
+/** 이용자를 보관(archived)하거나 다시 사용 중(active)으로 되돌립니다. 기관 관리자만 할 수 있습니다. */
+export function setLearnerLifecycle(
+  learnerId: string,
+  change: { status: 'active' | 'archived'; revision: number },
+): Promise<OrgLearner> {
+  return apiRequest(`/learners/${encodeURIComponent(learnerId)}/lifecycle`, {
+    method: 'PATCH',
+    body: change,
+    validate: isOrgLearner,
+  })
+}
+
+/**
+ * 이용자의 기록 삭제를 요청합니다(202). 바로 지워지는 것이 아니라 접수되고, 이용자는 "삭제 요청 중"이 되며 이용자 기기 연결이 끊깁니다.
+ * 기관 관리자만 할 수 있습니다.
+ */
+export function requestLearnerDeletion(
+  institutionId: string,
+  learnerId: string,
+  scope: DeletionScope,
+): Promise<DeletionRequest> {
+  return apiRequest(
+    `/institutions/${encodeURIComponent(institutionId)}/learners/${encodeURIComponent(learnerId)}`,
+    { method: 'DELETE', body: { scope, confirmation: true }, validate: isDeletionRequest },
+  )
 }

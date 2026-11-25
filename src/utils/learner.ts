@@ -28,6 +28,7 @@ const STATUSES: Record<string, { label: string; tone: LearnerTone }> = {
   active: { label: '이용 중', tone: 'ok' },
   invited: { label: '초대 중', tone: 'weak' },
   archived: { label: '보관됨', tone: 'neutral' },
+  deletion_requested: { label: '삭제 요청 중', tone: 'weak' },
 }
 
 export function learnerTypeLabel(learner: OrgLearner): string {
