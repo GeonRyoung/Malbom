@@ -60,6 +60,8 @@ export const PATHS = {
   // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
   therapistResults: '/therapist/results',
   therapistResultNew: '/therapist/results/:learnerId',
+  // 28 AI 설명·근거 검토 (:attemptId는 연습 한 건. 없으면 가장 최근 시도)
+  therapistExplanation: '/therapist/results/:learnerId/attempts/:attemptId?',
   // 56 학습 통계
   therapistStatistics: '/therapist/statistics',
   // 06 결과 보고서
@@ -97,4 +99,10 @@ export function therapistAssignmentPath(learnerId: string): string {
 /** 이용자의 결과·피드백 화면(55) 주소 */
 export function therapistResultPath(learnerId: string): string {
   return `/therapist/results/${encodeURIComponent(learnerId)}`
+}
+
+/** AI 설명·근거 검토(28) 주소. attemptId가 없으면 가장 최근 시도를 엽니다. */
+export function therapistExplanationPath(learnerId: string, attemptId?: string): string {
+  const base = `/therapist/results/${encodeURIComponent(learnerId)}/attempts`
+  return attemptId ? `${base}/${encodeURIComponent(attemptId)}` : base
 }

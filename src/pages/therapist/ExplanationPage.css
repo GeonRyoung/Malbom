@@ -1,0 +1,300 @@
+/* Figma 28 · AI 설명·근거 검토: 왼쪽에 최근 시도, 오른쪽에 ① 모델 판정 ② AI 설명 ③ 근거 ④ 응답 검증. 카드는 모서리 24. */
+.expl {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.expl__side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.expl__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.expl__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.expl__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.expl__sub,
+.expl__hint {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.expl__actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+.expl__message {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+  border-radius: var(--radius-input);
+}
+
+.expl__message--error {
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+}
+
+.expl__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.expl__attempt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.expl__attempt--on {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
+.expl__attempt-word {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.expl__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.expl__card--ai {
+  background: var(--brand-primary-light);
+  border-color: transparent;
+}
+
+.expl__card--warn {
+  background: var(--status-weak-bg);
+  border-color: var(--status-weak);
+}
+
+.expl__card--error {
+  background: var(--status-sub-bg);
+  border-color: var(--status-sub);
+}
+
+.expl__card-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.expl__card-title {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.expl__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.expl__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  font: var(--font-caption-bold);
+  white-space: nowrap;
+  border-radius: 13px;
+}
+
+.expl__badge--ok {
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+}
+
+.expl__badge--weak {
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.expl__badge--neutral {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.expl__badge--brand {
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+}
+
+.expl__channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.expl__channel {
+  padding: 12px 16px;
+  background: var(--bg-subtle);
+  border-radius: 16px;
+}
+
+.expl__channel-name {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.expl__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.expl__sentence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-radius: 16px;
+}
+
+.expl__sentence--fixed {
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.expl__sentence--omitted {
+  background: var(--status-sub-bg);
+  border: 1px solid var(--status-sub);
+}
+
+.expl__sentence-text {
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.expl__strike {
+  color: var(--status-sub-text);
+  text-decoration: line-through;
+}
+
+.expl__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.expl__row--end {
+  justify-content: space-between;
+}
+
+.expl__row--end .checkbox {
+  width: auto;
+}
+
+.expl__evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+}
+
+.expl__tag {
+  padding: 2px 8px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 10px;
+}
+
+.expl__evidence-title {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.expl__used {
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+.expl__checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.expl__check {
+  display: flex;
+  gap: 8px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.expl__check--ok > span {
+  color: var(--status-ok-text);
+}
+
+.expl__check--warn > span {
+  color: var(--status-weak-text);
+}
+
+.expl__check--error > span {
+  color: var(--status-sub-text);
+}
+
+@media (width <= 1100px) {
+  .expl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -39,6 +39,10 @@ export const therapistRoutes: RouteObject[] = [
     ...lazyPage(() => import('../pages/therapist/ResultsPage.tsx'), 'ResultsPage'),
   },
   {
+    path: PATHS.therapistExplanation,
+    ...lazyPage(() => import('../pages/therapist/ExplanationPage.tsx'), 'ExplanationPage'),
+  },
+  {
     path: PATHS.therapistStatistics,
     ...lazyPage(() => import('../pages/therapist/StatisticsPage.tsx'), 'StatisticsPage'),
   },

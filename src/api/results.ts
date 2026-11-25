@@ -41,15 +41,18 @@ export async function listLearnerFeedback(
 /**
  * 보호자 피드백 초안을 만듭니다(201). 1~2000자이고, 보호자에게는 아직 보이지 않습니다. 보내려면 publishFeedback을 부릅니다.
  * `idempotencyKey`(UUID v4)로 같은 요청을 다시 보내도 새로 만들지 않습니다(24시간).
+ * `link`로 연습 한 건(attemptId)과 그 AI 설명(explanationId)에 묶을 수 있고, 묶은 설명은 승인되거나 설명 없이 판정 문구만 보내는
+ * 상태여야 공개할 수 있습니다(아니면 409 REVIEW_REQUIRED).
  */
 export function createFeedback(
   learnerId: string,
   body: string,
   idempotencyKey: string,
+  link: { attemptId: string; explanationId: string } | null = null,
 ): Promise<Feedback> {
   return apiRequest(`/learners/${encodeURIComponent(learnerId)}/feedback`, {
     method: 'POST',
-    body: { body },
+    body: link ? { body, ...link } : { body },
     headers: { 'Idempotency-Key': idempotencyKey },
     validate: isFeedback,
   })

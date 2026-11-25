@@ -478,10 +478,30 @@ export interface ChannelResult {
 
 /** 목표 소리 하나를 입술·소리를 합쳐 본 판단(서버가 둘 다 맞은 비율을 셀 때 쓰는 값) */
 export interface AssessmentSegment {
+  /** 구간 번호(s0, s1…). 설명 문장의 id와 같습니다. */
+  segmentId?: string
   targetPhoneId?: number | null
   /** match · substitution · deletion · insertion 등 */
   operation?: string
   confidence?: number | null
+  /** 서버의 규칙이 이 구간에 붙인 안내와 연습 방법 */
+  message?: string | null
+  practice?: string | null
+  /** 이 구간에 이어진 근거 자료의 chunk_id */
+  evidenceIds?: string[]
+}
+
+/**
+ * 근거 자료 한 건(검색된 자료). 서버가 자료마다 다른 필드를 줄 수 있어서, 화면에 쓰는 것만 이름을 두고 나머지는 열어 둡니다.
+ * display_policy는 verbatim · paraphrase_only · internal_only 중 하나입니다.
+ */
+export interface EvidenceItem {
+  chunk_id: string
+  source_id?: string
+  display_policy?: string
+  review_status?: string
+  title?: string
+  [key: string]: unknown
 }
 
 export interface PhoneAssessment {
@@ -489,6 +509,12 @@ export interface PhoneAssessment {
   summary: string
   /** input_quality면 입력(녹음) 품질 때문에 판단하지 못한 것입니다. */
   decisionReason?: string
+  /** 입력(녹음) 품질. 판단에 쓸 만한지 알려 줍니다. */
+  inputQuality?: string
+  /** 분석 버전. 설명을 만들 때 그대로 보냅니다(assessmentRevision). */
+  contentRevision?: number
+  /** 이 시도에서 찾은 근거 자료 */
+  evidence?: EvidenceItem[]
   lipDecision: ChannelResult | null
   soundDecision: ChannelResult | null
   segments: AssessmentSegment[]
@@ -497,6 +523,8 @@ export interface PhoneAssessment {
 /** GET /learners/{id}/results/{attempt} */
 export interface ResultDetail extends ResultEntry {
   assessment: PhoneAssessment | null
+  /** 이 시도에서 보호자에게 이미 보낸 AI 설명. 없으면 null */
+  publishedExplanation?: Explanation | null
 }
 
 /**
@@ -511,4 +539,37 @@ export interface Feedback {
   revision: number
   status: string
   publishedAt: string | null
+}
+
+/** 설명 문장 하나. verification이 grounded_comparison이면 연결된 근거와 비교해 확인된 문장입니다. */
+export interface ExplanationSentence {
+  /** 구간 번호(segmentId)와 같습니다. */
+  id: string
+  text: string
+  practice: string | null
+  evidenceIds: string[]
+  verification: string
+}
+
+/**
+ * 연습 결과의 AI 설명(POST /learners/{id}/results/{attempt}/explanations 등).
+ * status는 draft(검토 전) · returned(돌려보냄) · approved(승인) · fixed_fallback(설명 없이 판정 문구만)입니다(서버 코드 기준).
+ */
+export interface Explanation {
+  explanationId: string
+  attemptId: string
+  status: string
+  revision: number
+  /** 다시 만든 횟수(최대 2번) */
+  generationCount: number
+  reviewedAt: string | null
+  sentences: ExplanationSentence[]
+  evidence: EvidenceItem[]
+  /** 설명을 쓰지 않을 때 대신 나가는 판정 문구 */
+  fixedText: string
+  decision: string | null
+  /** 근거가 이어지지 않아 문장에서 빠진 구간 번호 */
+  omittedSentenceIds: string[]
+  /** comparison(규칙으로 비교) · local_model(내부 모델이 표현을 고름) */
+  generator?: string
 }
