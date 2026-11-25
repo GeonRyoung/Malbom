@@ -50,7 +50,7 @@ type Load =
  * 개발 서버에서는 개발용 역할 스위처로 서버와 상관없이 역할을 바꿔 미리 볼 수 있습니다.
  */
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { user, deviceLearnerId } = useAuth()
   const userId = user?.id ?? null
   const [load, setLoad] = useState<Load | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -71,10 +71,16 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   // 다른 계정의 불러오기 결과는 쓰지 않습니다.
   const current = load && load.userId === userId ? load : null
-  const status: RoleStatus = !userId ? 'idle' : (current?.status ?? 'loading')
+  // 연결된 아이 기기는 서버에서 소속을 읽지 않고(막혀 있음) 항상 아이 역할입니다.
+  const status: RoleStatus = deviceLearnerId
+    ? 'ready'
+    : !userId
+      ? 'idle'
+      : (current?.status ?? 'loading')
   const context = current?.status === 'ready' ? current.context : null
 
   const role = useMemo<Role | null>(() => {
+    if (deviceLearnerId) return 'child'
     const stored = readStoredRole(userId)
     // 개발 서버에서는 기억한 역할(역할 스위처)을 서버 소속과 상관없이 따릅니다.
     if (import.meta.env.DEV && stored) return stored
@@ -83,7 +89,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     return stored && roles.includes(stored) ? stored : (roles[0] ?? null)
     // version은 setRole 뒤에 저장소를 다시 읽기 위한 값입니다.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [userId, context, version])
+  }, [userId, context, deviceLearnerId, version])
 
   const setRole = useCallback(
     (next: Role) => {
