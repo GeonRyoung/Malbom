@@ -86,7 +86,14 @@ export const therapistRoutes: RouteObject[] = [
 
 /** 부모(모바일): #63, #64, #69, #72 */
 export const parentRoutes: RouteObject[] = [
-  { path: PATHS.parentHome, element: <PagePlaceholder screen="21" title="부모 홈" /> },
+  {
+    path: PATHS.parentHome,
+    ...lazyPage(() => import('../pages/parent/ParentHomePage.tsx'), 'ParentHomePage'),
+  },
+  {
+    path: PATHS.parentDevice,
+    ...lazyPage(() => import('../pages/parent/ParentDevicePage.tsx'), 'ParentDevicePage'),
+  },
   {
     path: PATHS.parentStatistics,
     element: <PagePlaceholder screen="22" title="학습 통계·단계" />,

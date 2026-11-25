@@ -63,3 +63,8 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 export function formatMonthDayWeekday(date: string): string {
   return `${formatMonthDay(date)} (${WEEKDAYS[new Date(toTime(date)).getUTCDay()]})`
 }
+
+/** 11월 27일 (목)처럼 한글로 월·일과 요일을 보여 줍니다. */
+export function formatKoreanDate(date: string): string {
+  return `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 (${WEEKDAYS[new Date(toTime(date)).getUTCDay()]})`
+}

@@ -27,9 +27,12 @@ describe('로그인 후 역할 정하기', () => {
   })
 
   it('이용자가 연결된 보호자는 부모 홈으로 간다', async () => {
-    const { router } = openHome({ 'GET /me/context': guardianContext })
+    const { router } = openHome({
+      'GET /me/context': guardianContext,
+      'GET /learners/learner-1/device': { device: null },
+    })
 
-    expect(await screen.findByRole('heading', { name: '부모 홈' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '서아 님의 오늘' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.parentHome)
   })
 
