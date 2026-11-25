@@ -96,11 +96,27 @@ export const parentRoutes: RouteObject[] = [
   },
   {
     path: PATHS.parentStatistics,
-    element: <PagePlaceholder screen="22" title="학습 통계·단계" />,
+    ...lazyPage(() => import('../pages/parent/ParentStatisticsPage.tsx'), 'ParentStatisticsPage'),
   },
-  { path: PATHS.parentFeedback, element: <PagePlaceholder screen="23" title="치료사 피드백" /> },
-  { path: PATHS.parentResults, element: <PagePlaceholder screen="24" title="연습 결과" /> },
-  { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
+  {
+    path: PATHS.parentFeedback,
+    ...lazyPage(() => import('../pages/parent/ParentFeedbackPage.tsx'), 'ParentFeedbackPage'),
+  },
+  {
+    path: PATHS.parentResults,
+    ...lazyPage(() => import('../pages/parent/ParentResultsPage.tsx'), 'ParentResultsPage'),
+  },
+  {
+    path: PATHS.parentResultDetail,
+    ...lazyPage(
+      () => import('../pages/parent/ParentResultDetailPage.tsx'),
+      'ParentResultDetailPage',
+    ),
+  },
+  {
+    path: PATHS.parentSettings,
+    ...lazyPage(() => import('../pages/parent/ParentSettingsPage.tsx'), 'ParentSettingsPage'),
+  },
 ]
 
 /** 아이(아이패드): #65~#68, #71 */

@@ -91,6 +91,8 @@ export const PATHS = {
   parentFeedback: '/parent/feedback',
   // 24 연습 결과(피드백 탭 안의 탭)
   parentResults: '/parent/feedback/results',
+  // 29 연습 결과 상세(AI 설명)
+  parentResultDetail: '/parent/feedback/results/:attemptId',
   // 25 설정·동의
   parentSettings: '/parent/settings',
   // 50 모바일 코드 입력·51 연결된 기기
@@ -100,6 +102,11 @@ export const PATHS = {
   // 14 오늘의 학습·스티커판
   kidHome: '/kid',
 } as const
+
+/** 부모의 연습 결과 상세(29) 주소 */
+export function parentResultPath(attemptId: string): string {
+  return `/parent/feedback/results/${encodeURIComponent(attemptId)}`
+}
 
 /** 이용자 상세(04) 주소 */
 export function therapistUserPath(learnerId: string): string {

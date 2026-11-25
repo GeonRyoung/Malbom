@@ -1,0 +1,244 @@
+/* Figma 21 · 부모 홈(아이패드 연결 뒤). 위쪽 바·양옆 여백·카드 간격은 ParentLayout이 정합니다. */
+
+/* 오늘 카드: 모서리 22, 안쪽 16, 아이콘 원 44 */
+.hov__today {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 22px;
+}
+
+.hov__today--ok {
+  background: var(--status-ok-bg);
+}
+
+.hov__today--wait {
+  background: var(--status-weak-bg);
+}
+
+.hov__today-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.hov__today-icon--ok {
+  background: var(--status-ok);
+}
+
+.hov__today-icon--wait {
+  background: var(--bg-surface);
+}
+
+.hov__today-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hov__today-title {
+  font: var(--font-heading-2);
+  color: var(--status-weak);
+}
+
+.hov__today-title--ok {
+  color: var(--status-ok);
+}
+
+.hov__today-sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.hov__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+}
+
+.hov__card-head {
+  display: flex;
+  align-items: center;
+}
+
+.hov__card-title {
+  flex: 1;
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.hov__pill {
+  padding: 3px 10px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  white-space: nowrap;
+  background: var(--brand-primary-light);
+  border-radius: 12px;
+}
+
+/* 요일별 점: 지름 34, 연습한 날은 초록 체크 */
+.hov__days {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.hov__day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.hov__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--bg-subtle);
+  border-radius: 17px;
+}
+
+.hov__dot--on {
+  background: var(--status-ok);
+}
+
+.hov__day-name {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.hov__compare {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-app);
+  border-radius: 14px;
+}
+
+.hov__compare-label {
+  flex: 1;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.hov__compare-value {
+  font: 700 14px/20px var(--font-sans);
+  color: var(--status-ok);
+  white-space: nowrap;
+}
+
+/* 새 치료사 피드백: 연한 브랜드색, 모서리 22 */
+.hov__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--brand-primary-light);
+  border-radius: 22px;
+}
+
+.hov__feedback-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.hov__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 13px;
+}
+
+.hov__feedback-from {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-label-m);
+  color: var(--brand-primary-dark);
+}
+
+.hov__new {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--status-sub);
+  border-radius: 4px;
+}
+
+.hov__feedback-body {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.hov__feedback-link {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+/* 칭찬 스티커: 겹친 작은 스티커 셋과 개수 */
+.hov__stickers {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+}
+
+.hov__sticker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--bg-surface);
+  border-radius: 15px;
+}
+
+.hov__sticker--star {
+  background: var(--brand-primary);
+}
+
+.hov__sticker--heart {
+  background: var(--status-sub);
+}
+
+.hov__sticker--sun {
+  background: var(--status-weak);
+}
+
+.hov__sticker-text {
+  flex: 1;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}

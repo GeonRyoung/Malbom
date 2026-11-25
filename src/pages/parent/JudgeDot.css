@@ -1,0 +1,22 @@
+.judge-dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+.judge-dot--ok {
+  background: var(--status-ok);
+}
+
+.judge-dot--no {
+  background: var(--status-sub);
+}
+
+.judge-dot--none {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}

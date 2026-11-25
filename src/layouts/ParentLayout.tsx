@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router'
 import tabChartIcon from '../assets/icons/tab-chart.svg'
 import tabChatIcon from '../assets/icons/tab-chat.svg'
 import tabHomeIcon from '../assets/icons/tab-home.svg'
@@ -28,11 +28,13 @@ export function ParentLayout() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
   const detail = DETAIL_PATHS.includes(useLocation().pathname)
+  // 연습 결과 상세(시안 29)는 위쪽 바 대신 "‹ 연습 결과" 줄을 화면이 직접 그리고, 아래 탭은 그대로 둡니다.
+  const resultDetail = useMatch(PATHS.parentResultDetail) !== null
 
   return (
     <div className={detail ? 'parent parent--detail' : 'parent'}>
       <SkipLink />
-      {!detail && (
+      {!detail && !resultDetail && (
         <header className="parent__top">
           <Link to={PATHS.parentHome} className="parent__brand">
             <span className="parent__logo-mark">

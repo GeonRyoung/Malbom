@@ -10,11 +10,12 @@ import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
 import { formatKoreanDate, todayInSeoul } from '../../utils/week.ts'
+import { HomeOverview } from './HomeOverview.tsx'
 import './ParentDevice.css'
 
 /**
  * Figma 20 · 부모 홈(아이패드 연결 전): 아이패드를 연결해 달라는 안내와 연결하기, "나중에 할게요".
- * 연결된 뒤에는 연결 상태 카드로 바뀝니다. 오늘의 연습 기록·치료사 피드백 요약은 부모 홈의 나머지(#69)에서 이어서 만듭니다.
+ * 연결된 뒤에는 Figma 21(오늘 연습·이번 주·치료사 피드백·스티커)로 바뀌고, 연결 정보는 설정(25)에서 봅니다.
  */
 export function ParentHomePage() {
   const { context } = useRole()
@@ -92,13 +93,7 @@ export function ParentHomePage() {
         </section>
       )}
 
-      {device && (
-        <section className="phome__card" aria-label="아이패드 연결 상태">
-          <h2 className="phome__card-title">아이패드가 연결돼 있어요</h2>
-          <p className="phome__desc">{device.name}</p>
-          <Link to={PATHS.parentDevice}>연결 정보 보기</Link>
-        </section>
-      )}
+      {device && <HomeOverview learner={learner} />}
 
       {load.status === 'error' && (
         <p className="pdev__alert" role="alert">
