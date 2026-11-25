@@ -144,7 +144,7 @@ export function DeviceConnectPage() {
         <button
           type="button"
           className="device__button device__button--primary"
-          onClick={() => navigate(PATHS.kidHome, { replace: true })}
+          onClick={() => navigate(PATHS.kidWho, { replace: true })}
         >
           시작하기
         </button>

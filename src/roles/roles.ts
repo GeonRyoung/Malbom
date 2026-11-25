@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLE_HOME: Record<Role, string> = {
   therapist: PATHS.therapistHome,
   parent: PATHS.parentHome,
-  child: PATHS.kidHome,
+  child: PATHS.kidWho,
 }
 
 export function isRole(value: unknown): value is Role {

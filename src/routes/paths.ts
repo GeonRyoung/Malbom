@@ -99,6 +99,12 @@ export const PATHS = {
   parentDevice: '/parent/device',
 
   // ── 아이(아이패드) 영역: 어른 메뉴 없음 ──
+  // 11 누구예요?(로그인 직후 첫 화면)
+  kidWho: '/kid/who',
+  // 12 영상·음성 안내(처음 한 번만)
+  kidNotice: '/kid/notice',
+  // 13 시작 평가(처음 또는 치료사가 다시 지정했을 때만)
+  kidAssessment: '/kid/assessment',
   // 14 오늘의 학습·스티커판
   kidHome: '/kid',
 } as const

@@ -1,58 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
-import { savePhoneAnalysis, TerminalJobError } from '../../api/phoneAnalysis'
-import { capturePhoneClip } from '../../practice/capturePhoneClip'
-import type { LocalClip, PhoneObservation } from '../../practice/phoneTypes'
 import { PATHS } from '../../routes/paths'
 import type { PracticeSession } from '../../api/types'
 import type { PracticeMaterial, PracticeDraft } from './material'
 import { ApiError } from '../../api/client'
 import { PracticeStartError } from './PracticeStartError'
 import { CameraConnect } from './CameraConnect'
-import { cameraMessage } from './cameraMessage'
 import { RecordingStudio } from './RecordingStudio'
 import { PhoneAnalysisCard } from './PhoneAnalysisCard'
 import { StopPracticeModal } from './StopPracticeModal'
-
-type Phase =
-  | 'idle'
-  | 'loading'
-  | 'warming'
-  | 'ready'
-  | 'recording'
-  | 'inferring'
-  | 'saving'
-  | 'finishing'
-  | 'error'
-  | 'retry'
-interface Submission {
-  key: string
-  durationMs: number
-  observations: PhoneObservation[]
-}
-
-function runWorker(
-  worker: Worker,
-  input: 'load' | LocalClip,
-  signal: AbortSignal,
-): Promise<PhoneObservation[]> {
-  return new Promise((resolve, reject) => {
-    signal.throwIfAborted()
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    worker.onmessage = ({ data }) => {
-      signal.removeEventListener('abort', abort)
-      if (data.error) reject(new Error(data.error))
-      else resolve(data.observations ?? [])
-    }
-    worker.onerror = (event) => {
-      signal.removeEventListener('abort', abort)
-      reject(new Error(event.message || '모델을 열지 못했어요.'))
-    }
-    worker.postMessage(input, input === 'load' ? [] : [input.frames.buffer, input.waveform.buffer])
-  })
-}
+import { usePhoneTake } from './usePhoneTake'
 
 export function PhoneRecording({
   content,
@@ -66,235 +23,37 @@ export function PhoneRecording({
   resolveSession: () => Promise<PracticeSession>
 }) {
   const navigate = useNavigate()
-  const video = useRef<HTMLVideoElement>(null)
-  const worker = useRef<Worker | null>(null)
-  const stream = useRef<MediaStream | null>(null)
-  const cycle = useRef<AbortController | null>(null)
-  const finish = useRef<AbortController | null>(null)
-  const take = useRef<AbortController | null>(null)
-  const pending = useRef<Submission | null>(null)
-  const busy = useRef(false)
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [message, setMessage] = useState('')
-  const [stopOpen, setStopOpen] = useState(false)
-  const paused = useRef(false)
-  const resumeGate = useRef<(() => void) | null>(null)
-  const [levels, setLevels] = useState<number[]>([])
-  const [elapsed, setElapsed] = useState(0)
-  const [playback, setPlayback] = useState<{ audio: Blob; duration: number } | null>(null)
+  const {
+    video,
+    phase,
+    message,
+    stopOpen,
+    levels,
+    elapsed,
+    playback,
+    connecting,
+    serverError,
+    connectCamera,
+    record,
+    retrySave,
+    finishRecording,
+    retake,
+    requestStop,
+    resume,
+  } = usePhoneTake({
+    resolveSession,
+    onSaved: ({ session, attempt, assessment }) => {
+      navigate(PATHS.result, {
+        replace: true,
+        state: { sessionId: session.id, attempt, assessment, word: session.content },
+      })
+    },
+  })
   const word = {
     contentId: content.id,
     contentRevision: content.revision,
     practiceText: content.practiceText,
     pronunciationText: content.pronunciationText,
-  }
-  const [connecting, setConnecting] = useState(false)
-  const [serverError, setServerError] = useState<unknown>()
-  async function openSession() {
-    setConnecting(true)
-    setServerError(undefined)
-    try {
-      return await resolveSession()
-    } catch (error) {
-      setServerError(error)
-      throw error
-    } finally {
-      setConnecting(false)
-    }
-  }
-  function release() {
-    stream.current?.getTracks().forEach((track) => track.stop())
-    stream.current = null
-    worker.current?.terminate()
-    worker.current = null
-  }
-  useEffect(
-    () => () => {
-      cycle.current?.abort()
-      take.current?.abort()
-      resumeGate.current?.()
-      release()
-    },
-    [],
-  )
-  async function waitForDecision(signal: AbortSignal) {
-    signal.throwIfAborted()
-    if (paused.current)
-      await new Promise<void>((resolve) => {
-        resumeGate.current = resolve
-      })
-    signal.throwIfAborted()
-  }
-
-  async function save(submission: Submission, signal: AbortSignal) {
-    await waitForDecision(signal)
-    setPhase('saving')
-    const session = await openSession()
-    signal.throwIfAborted()
-    const { attempt, assessment } = await savePhoneAnalysis(
-      session.id,
-      submission.key,
-      submission.durationMs,
-      submission.observations,
-      signal,
-      () => setPhase('finishing'),
-    )
-    await waitForDecision(signal)
-    navigate(PATHS.result, {
-      replace: true,
-      state: { sessionId: session.id, attempt, assessment, word: session.content },
-    })
-  }
-
-  async function connectCamera() {
-    if (busy.current) return
-    busy.current = true
-    const controller = new AbortController()
-    const { signal } = controller
-    cycle.current = controller
-    setPhase('loading')
-    setPlayback(null)
-    setMessage('')
-    try {
-      if (!navigator.mediaDevices?.getUserMedia)
-        throw new Error('카메라를 지원하는 브라우저에서 열어 주세요.')
-      const devices = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1 },
-        video: { facingMode: 'user', frameRate: 30 },
-      })
-      if (signal.aborted) {
-        devices.getTracks().forEach((track) => track.stop())
-        return
-      }
-      stream.current = devices
-      for (const track of devices.getTracks()) {
-        track.addEventListener(
-          'ended',
-          () => {
-            controller.abort()
-            take.current?.abort()
-            release()
-            busy.current = false
-            setMessage('기기 연결이 끊겼어요. 다시 연결해 주세요.')
-            setPhase('error')
-          },
-          { once: true, signal },
-        )
-      }
-      const preview = video.current!
-      preview.srcObject = devices
-      await preview.play()
-      signal.throwIfAborted()
-      setPhase('warming')
-      worker.current = new Worker(
-        new URL('../../practice/phoneInference.worker.ts', import.meta.url),
-        { type: 'module' },
-      )
-      await runWorker(worker.current, 'load', signal)
-      signal.throwIfAborted()
-      setPhase('ready')
-    } catch (error) {
-      if (signal.aborted) return
-      release()
-      setMessage(
-        error instanceof DOMException
-          ? cameraMessage(error)
-          : error instanceof Error
-            ? error.message
-            : '카메라를 연결하지 못했어요.',
-      )
-      setPhase('error')
-    } finally {
-      if (cycle.current === controller) busy.current = false
-    }
-  }
-
-  async function record() {
-    const devices = stream.current
-    const model = worker.current
-    const preview = video.current
-    const controller = cycle.current
-    if (busy.current || !controller || !devices || !model || !preview || phase !== 'ready') return
-    busy.current = true
-    const { signal } = controller
-    try {
-      let clip: Awaited<ReturnType<typeof capturePhoneClip>>
-      while (true) {
-        signal.throwIfAborted()
-        const currentTake = new AbortController()
-        take.current = currentTake
-        finish.current = new AbortController()
-        setElapsed(0)
-        setLevels([])
-        setPhase('recording')
-        try {
-          clip = await capturePhoneClip(
-            preview,
-            devices,
-            finish.current.signal,
-            AbortSignal.any([signal, currentTake.signal]),
-            () => paused.current,
-            (ms, level) => {
-              setElapsed(ms / 1000)
-              setLevels((values) => [...values.slice(-31), level])
-            },
-          )
-          break
-        } catch (error) {
-          if (!currentTake.signal.aborted || signal.aborted) throw error
-        }
-      }
-      take.current = null
-      signal.throwIfAborted()
-      setPhase('inferring')
-      setPlayback({ audio: clip.audio, duration: clip.durationMs })
-      // Local inference only needs the captured clip.
-      devices.getTracks().forEach((track) => track.stop())
-      const observations = await runWorker(
-        model,
-        { frames: clip.frames, waveform: clip.waveform, durationMs: clip.durationMs },
-        signal,
-      )
-      signal.throwIfAborted()
-      release()
-      pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations }
-      await save(pending.current, signal)
-    } catch (error) {
-      if (signal.aborted) return
-      release()
-      if (error instanceof TerminalJobError) pending.current = null
-      setMessage(error instanceof Error ? error.message : '다시 시도해 주세요.')
-      setPhase(pending.current ? 'retry' : 'error')
-    } finally {
-      take.current = null
-      if (cycle.current === controller) busy.current = false
-    }
-  }
-  async function retrySave() {
-    const submission = pending.current
-    const signal = cycle.current?.signal
-    if (!submission || !signal || busy.current) return
-    busy.current = true
-    try {
-      await save(submission, signal)
-    } catch (error) {
-      if (signal.aborted) return
-      if (error instanceof TerminalJobError) pending.current = null
-      setMessage(error instanceof Error ? error.message : '다시 시도해 주세요.')
-      setPhase(pending.current ? 'retry' : 'error')
-    } finally {
-      busy.current = false
-    }
-  }
-  function requestStop() {
-    paused.current = true
-    setStopOpen(true)
-  }
-  function resume() {
-    paused.current = false
-    setStopOpen(false)
-    resumeGate.current?.()
-    resumeGate.current = null
   }
   const status = {
     idle: '카메라를 연결한 뒤 녹음을 시작해 주세요.',
@@ -335,7 +94,7 @@ export function PhoneRecording({
           status={status}
           guideLocked={recording || processing}
           onStop={requestStop}
-          onRetake={() => take.current?.abort()}
+          onRetake={retake}
           canRetake={recording && !stopOpen}
           camera={
             <>
@@ -374,7 +133,7 @@ export function PhoneRecording({
                 type="button"
                 className="studio-rec__finish"
                 disabled={!recording || elapsed < 1.2}
-                onClick={() => finish.current?.abort()}
+                onClick={finishRecording}
               >
                 녹음 끝내기
               </button>

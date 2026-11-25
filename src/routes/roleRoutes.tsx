@@ -119,7 +119,16 @@ export const parentRoutes: RouteObject[] = [
   },
 ]
 
-/** 아이(아이패드): #65~#68, #71 */
+/** 아이(아이패드): #65~#68, #71. 누구예요?·영상·음성 안내·시작 평가(#65)는 구현했고 나머지는 자리표시입니다. */
 export const kidRoutes: RouteObject[] = [
+  { path: PATHS.kidWho, ...lazyPage(() => import('../pages/kid/KidWhoPage.tsx'), 'KidWhoPage') },
+  {
+    path: PATHS.kidNotice,
+    ...lazyPage(() => import('../pages/kid/KidNoticePage.tsx'), 'KidNoticePage'),
+  },
+  {
+    path: PATHS.kidAssessment,
+    ...lazyPage(() => import('../pages/kid/KidAssessmentPage.tsx'), 'KidAssessmentPage'),
+  },
   { path: PATHS.kidHome, element: <PagePlaceholder screen="14" title="오늘의 학습·스티커판" /> },
 ]

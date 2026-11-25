@@ -1,0 +1,286 @@
+/* Figma 13 · 시작 평가(아이패드): 왼쪽 단어 목록(230) · 가운데 읽을 단어 · 오른쪽 카메라(340) */
+.kid-assess {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  align-items: stretch;
+  padding: 24px 32px;
+}
+
+.kid-assess__progress,
+.kid-assess__camera {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding: 18px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kid-assess__progress {
+  gap: 8px;
+  width: 230px;
+}
+
+.kid-assess__camera {
+  gap: 12px;
+  width: 340px;
+}
+
+.kid-assess__title {
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kid-assess__count {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kid-assess__words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kid-word {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+  border: 2px solid transparent;
+  border-radius: 17px;
+}
+
+.kid-word__dot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font: 700 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+  border-radius: 11px;
+}
+
+.kid-word--done {
+  color: var(--kid-ink);
+}
+
+.kid-word--done .kid-word__dot {
+  background: var(--kid-mint);
+}
+
+.kid-word--current {
+  font: var(--font-kid-label);
+  color: var(--kid-ink);
+  background: var(--kid-pink-light);
+  border-color: var(--kid-pink);
+}
+
+.kid-word--current .kid-word__dot {
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+}
+
+.kid-assess__rest {
+  margin-top: auto;
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+/* 가운데: 읽을 단어 */
+.kid-assess__prompt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 28px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 39px;
+}
+
+.kid-pill--ask {
+  align-self: center;
+  font: 700 16px/18px var(--font-sans);
+  color: var(--kid-pink);
+  background: var(--kid-pink-light);
+}
+
+.kid-pill--big {
+  align-self: auto;
+  font-size: 16px;
+}
+
+.kid-assess__word {
+  font: var(--font-kid-display);
+  color: var(--kid-ink);
+}
+
+.kid-assess__record {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding: 0 36px;
+  font: var(--font-kid-h2);
+  color: var(--kid-surface);
+  cursor: pointer;
+  background: var(--kid-pink);
+  border: 0;
+  border-radius: 32px;
+}
+
+.kid-assess__record:hover:not(:disabled) {
+  background: var(--kid-pink-dark);
+}
+
+.kid-assess__record:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.kid-assess__record--live {
+  background: var(--kid-coral);
+}
+
+.kid-assess__record:focus-visible {
+  outline: 3px solid var(--kid-ink);
+  outline-offset: 2px;
+}
+
+.kid-assess__status {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kid-assess__problem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kid-assess__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 430px;
+  max-width: 100%;
+  padding: 14px 16px;
+  margin: 0;
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+  list-style: none;
+  background: var(--kid-subtle);
+  border-radius: 22px;
+}
+
+.kid-assess__notes li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kid-assess__notes img {
+  flex: none;
+}
+
+/* 오른쪽: 카메라 */
+.kid-assess__camera-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kid-assess__preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  container-type: size;
+  background: var(--kid-ink);
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.kid-assess__frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--camera-ratio, 1.3333)));
+  aspect-ratio: var(--camera-ratio, 1.3333);
+  max-height: 100%;
+}
+
+/* 보이지 않을 때도 영상은 계속 재생해야 해서 display:none 대신 투명하게 둡니다. */
+.kid-assess__frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.kid-assess__frame video.is-shown {
+  opacity: 1;
+}
+
+.kid-assess__guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--mouth-width, 170px);
+  height: auto;
+  opacity: 0.8;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kid-assess__hint {
+  position: absolute;
+  bottom: 28px;
+  width: 100%;
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-surface);
+  text-align: center;
+}
+
+.kid-assess__toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--kid-bg);
+  border-radius: 22px;
+}
+
+.kid-assess__toggle-title {
+  font: 500 16px/20px var(--font-sans);
+  color: var(--kid-ink);
+}
+
+.kid-assess__toggle-state {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
