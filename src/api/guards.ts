@@ -1,5 +1,8 @@
 import type {
   AssignmentCreated,
+  ConsentView,
+  FamilyAccept,
+  FamilyPreview,
   Explanation,
   DeletionRequest,
   MonthlyReport,
@@ -520,5 +523,33 @@ export function isExplanation(value: unknown): value is Explanation {
     value.evidence.every((item) => isRecord(item) && isNonEmptyString(item.chunk_id)) &&
     typeof value.fixedText === 'string' &&
     isStringArray(value.omittedSentenceIds)
+  )
+}
+
+export function isFamilyPreview(value: unknown): value is FamilyPreview {
+  return (
+    isRecord(value) &&
+    typeof value.institutionName === 'string' &&
+    typeof value.alias === 'string' &&
+    typeof value.expiresAt === 'string'
+  )
+}
+
+export function isFamilyAccept(value: unknown): value is FamilyAccept {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.familyId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.consentRequired === 'boolean'
+  )
+}
+
+export function isConsentView(value: unknown): value is ConsentView {
+  return (
+    isRecord(value) &&
+    typeof value.policyVersion === 'string' &&
+    isCount(value.revision) &&
+    isRecord(value.choices) &&
+    Object.values(value.choices).every((choice) => typeof choice === 'boolean')
   )
 }

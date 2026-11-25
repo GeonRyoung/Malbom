@@ -573,3 +573,38 @@ export interface Explanation {
   /** comparison(규칙으로 비교) · local_model(내부 모델이 표현을 고름) */
   generator?: string
 }
+
+/** POST /family-invitations/preview 의 응답(로그인 없이 볼 수 있는 초대 요약) */
+export interface FamilyPreview {
+  institutionName: string
+  /** 초대받은 이용자의 이름(별칭) */
+  alias: string
+  expiresAt: string
+}
+
+/** POST /family-invitations/accept 의 응답(201) */
+export interface FamilyAccept {
+  familyId: string
+  learnerId: string
+  /** 보호자 동의를 아직 받지 않았으면 true(수락 직후에는 항상 true) */
+  consentRequired: boolean
+}
+
+/**
+ * 보호자 동의 항목. 앞의 세 가지는 필수이고, research(연구 참여)는 선택입니다.
+ * - practiceStorage: 연습 기록 저장
+ * - phoneObservationTransfer: 음성·결과를 서버로 전송(분석·AI 설명)
+ * - localMediaProcessing: 영상은 이 기기 안에서만 처리
+ */
+export type ConsentKind =
+  'practiceStorage' | 'phoneObservationTransfer' | 'localMediaProcessing' | 'research'
+
+export type ConsentChoices = Partial<Record<ConsentKind, boolean>>
+
+/** GET·PUT /learners/{id}/consents. 아직 동의한 적이 없으면 revision 0, choices는 빈 객체입니다. */
+export interface ConsentView {
+  policyVersion: string
+  revision: number
+  choices: ConsentChoices
+  updatedAt: string | null
+}
