@@ -1,5 +1,10 @@
 import type {
   AssignmentCreated,
+  DevicePairing,
+  DeviceSession,
+  LinkedDevice,
+  PairingApproval,
+  PairingStatus,
   ConsentView,
   FamilyAccept,
   FamilyPreview,
@@ -551,5 +556,45 @@ export function isConsentView(value: unknown): value is ConsentView {
     isCount(value.revision) &&
     isRecord(value.choices) &&
     Object.values(value.choices).every((choice) => typeof choice === 'boolean')
+  )
+}
+
+export function isDevicePairing(value: unknown): value is DevicePairing {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.pairingId) &&
+    typeof value.code === 'string' &&
+    /^\d{6}$/.test(value.code) &&
+    typeof value.expiresAt === 'string' &&
+    Number.isFinite(Date.parse(value.expiresAt))
+  )
+}
+
+export function isPairingStatus(value: unknown): value is PairingStatus {
+  return isRecord(value) && typeof value.status === 'string'
+}
+
+export function isPairingApproval(value: unknown): value is PairingApproval {
+  return isRecord(value) && isNonEmptyString(value.pairingId) && typeof value.status === 'string'
+}
+
+export function isDeviceSession(value: unknown): value is DeviceSession {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.alias === 'string' &&
+    isNonEmptyString(value.csrfToken)
+  )
+}
+
+export function isLinkedDevice(value: unknown): value is LinkedDevice {
+  if (!isRecord(value)) return false
+  const device = value.device
+  return (
+    device === null ||
+    (isRecord(device) &&
+      typeof device.name === 'string' &&
+      (device.linkedAt === undefined || typeof device.linkedAt === 'string') &&
+      (device.lastSeenAt === undefined || typeof device.lastSeenAt === 'string'))
   )
 }

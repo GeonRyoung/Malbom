@@ -608,3 +608,36 @@ export interface ConsentView {
   choices: ConsentChoices
   updatedAt: string | null
 }
+
+/** POST /device-pairings 의 응답(201): 아이 기기에 보여 줄 연결 코드 */
+export interface DevicePairing {
+  pairingId: string
+  /** 6자리 숫자 */
+  code: string
+  /** 코드를 쓸 수 있는 시각(만든 뒤 10분) */
+  expiresAt: string
+}
+
+/** GET /device-pairings/{id}: pending(승인 전) · approved(승인함) · expired(만료) · exchanged(연결 끝) */
+export interface PairingStatus {
+  status: string
+}
+
+/** POST /device-pairings/approve 의 응답 */
+export interface PairingApproval {
+  pairingId: string
+  status: string
+}
+
+/** POST /device-pairings/{id}/exchange, POST /device-sessions/resume 의 응답: 연결된 아이 기기의 세션 */
+export interface DeviceSession {
+  learnerId: string
+  /** 이용자 이름(별칭) */
+  alias: string
+  csrfToken: string
+}
+
+/** GET /learners/{id}/device 의 연결된 기기. 마지막 사용 시각은 서버가 주지 않을 수 있습니다. */
+export interface LinkedDevice {
+  device: { name: string; linkedAt?: string; lastSeenAt?: string } | null
+}
