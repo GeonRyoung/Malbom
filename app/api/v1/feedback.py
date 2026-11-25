@@ -8,6 +8,7 @@ from app.analysis.explanation import phrases, select_wording
 from app.api.v1.institutions import DB, MemberRoute
 from app.api.v1.learning import READ, STAFF, event_view, events, revision_check, write_event
 from app.core import auth
+from app.core.config import get_settings
 from app.core.errors import ProblemError
 from app.core.institution import conflict, consent_valid, learner_access
 from app.core.institution_receipts import Creation
@@ -53,6 +54,8 @@ def result_view(row):
 @router.get("/learners/{id}/results", operation_id="listLearnerResults")
 def results(id: ResourceId, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, READ, shared=True)
+    if get_settings().coach_enabled and request.state.auth_user_id == learner.guardian_id:
+        return {"items": []}  # Private pilot uses only explicit coach grants.
     return {
         "items": [
             {k: v for k, v in result_view(r).items() if k != "assessment"}
@@ -78,6 +81,8 @@ def explanation_view(row):
 @router.get("/learners/{id}/results/{attempt}", operation_id="getLearnerResult")
 def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
     learner = learner_access(db, id, request.state.auth_user_id, READ, shared=True)
+    if get_settings().coach_enabled and request.state.auth_user_id == learner.guardian_id:
+        raise not_found()  # The legacy raw-result projection is not a coach grant.
     data = result_view(scoped_result(db, learner, attempt))
     sent = db.scalar(
         select(LearnerFeedback)

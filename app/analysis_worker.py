@@ -150,6 +150,10 @@ def finish(work, result):
         session.revision += 1
         db.flush()
         job.attempt_id = row.id
+        # This worker only receives legacy phone alignment; it has no validated
+        # syllable producer. Never pass upstream coach fields into persisted results.
+        if result:
+            result = {key: value for key, value in result.items() if key != "coachComparison"}
         job.result = (
             {"assessment": result, "analysisSummary": summary}
             if result

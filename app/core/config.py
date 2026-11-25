@@ -14,6 +14,12 @@ SERVICE_NAME = "malbom-was"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    coach_enabled: bool = False
+    coach_ollama_enabled: bool = False
+    coach_ollama_port: int = Field(default=11434, ge=1, le=65535)
+    coach_evidence_file: str | None = None
+    coach_release_file: str | None = None
+
     database_url: SecretStr
     csrf_secret_key: SecretStr = Field(min_length=32)
     allowed_origins: Annotated[list[str], NoDecode] = []
