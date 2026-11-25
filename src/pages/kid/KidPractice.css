@@ -1,0 +1,51 @@
+/* Child-only tablet treatment, from frames 12/14/15/18/27. */
+.kid { background: #fcf8e3; color: #2b274e; }
+.kid__top { height: auto; min-height: 72px; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; border-color: #ffc7df; }
+.kid__top .kid__name { color: #c21861; font-weight: 850; }
+.kid__main { padding: clamp(16px, 3vw, 32px); }
+.kid__notice { border-color: #ffc7df; }
+.kip { --pink: #c21861; --pink-line: #ffc7df; --cream: #fcf8e3; --ink: #2b274e; color: var(--ink); width: min(100%, 1240px); margin-inline: auto; }
+.kip h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; margin: 0; font-weight: 850; overflow-wrap: anywhere; }
+.kip h2 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.25; }
+.kip p { line-height: 1.5; }
+.kip--home { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.kip__hello, .kip__celebrate, .kip__guide-head { display: flex; gap: 16px; align-items: center; }
+.kip__guide-head { justify-content: space-between; margin-bottom: 18px; }
+.kip__list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 12px; }
+.kip__lesson { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: clamp(12px, 2vw, 24px); border: 2px solid var(--pink-line); border-radius: 30px; background: white; }
+.kip__lesson:first-child { border-color: var(--pink); }
+.kip__lesson h2 { margin-top: 6px; }
+.kip__number, .kip__tag { color: #a51751; background: #fde4ee; display: inline-grid; place-items: center; font-weight: 750; }
+.kip__number { border-radius: 50%; width: 3rem; height: 3rem; font-size: 1.4rem; }
+.kip__tag { border-radius: 1em; padding: .2em .75em; margin-bottom: 5px; }
+.kip__action, .kip--status [aria-label="연습 결과"] button { display: inline-grid; place-items: center; min-height: 52px; padding: 10px clamp(14px, 3vw, 30px); border: 2px solid var(--pink-line); border-radius: 20px; background: white; color: var(--ink); text-decoration: none; font-weight: 750; text-align: center; cursor: pointer; }
+.kip__action--primary { color: white; background: var(--pink); border-color: var(--pink); }
+.kip__action:focus-visible, .kip--status button:focus-visible { outline: 3px solid #2346ae; outline-offset: 3px; }
+.kip__action:disabled { opacity: .75; cursor: wait; }
+.kip__stickers, .kip__panel { padding: clamp(16px, 2.4vw, 28px); border-radius: 32px; }
+.kip__panel { border: 2px solid var(--pink-line); min-width: 0; background: white; }
+.kip__stickers { background: #fff3bc; }
+.kip__sticker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; justify-items: center; background: white; padding: 16px; border-radius: 22px; margin-top: 20px; }
+.kip__sticker-grid img { max-width: 100%; height: auto; }
+.kip__columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block: 14px; }
+.kip__say { display: flex; flex-direction: column; }
+.kip__prompt { background: var(--cream); border-radius: 24px; padding: 18px; margin-top: 12px; flex: 1; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.kip--status { display: grid; justify-items: center; align-content: center; gap: 14px; text-align: center; min-height: min(62vh, 570px); }
+.kip--status .kip__panel { width: min(100%, 620px); }
+.kip--status .kip__panel p { margin-block: 10px; }
+.kip--status .kip__panel button { margin-top: 6px; }
+.kip--status [role="alert"] { color: #a0162e; }
+.kip--record button { min-height: 44px; }
+@media (max-width: 720px) {
+  .kip--home, .kip__columns { grid-template-columns: minmax(0, 1fr); }
+  .kip__guide-head { flex-wrap: wrap; }
+  .kip__number { width: 2.2rem; height: 2.2rem; }
+}
+.kip__action, .kip--status [aria-label="연습 결과"] button { font-family: inherit; font-size: 1rem; }
+.kid__main:has(.kip--home, .kip--status) {
+  background: radial-gradient(circle at 4% 103%, #fff3bc 0 13%, transparent 13.2%),
+    radial-gradient(circle at 99% -5%, #fce5ec 0 14%, transparent 14.2%),
+    radial-gradient(circle at 73% 105%, #dff1f9 0 8%, transparent 8.2%);
+}
+.kip--record button { font-family: inherit; }
+.kip button { font-family: inherit; }

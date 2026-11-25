@@ -47,12 +47,14 @@ function ControlIcon({ kind }: { kind: 'play' | 'pause' | 'slow' | 'repeat' }) {
 export function AvatarGuide({
   content,
   recordingMode = false,
+  showCutLink = true,
   locked = false,
   view = 'front',
   onViewChange,
 }: {
   content: PracticeMaterial
   recordingMode?: boolean
+  showCutLink?: boolean
   locked?: boolean
   view?: Direction
   onViewChange?: (view: Direction) => void
@@ -377,7 +379,7 @@ export function AvatarGuide({
             반복
           </button>
         </div>
-        {!recordingMode && (
+        {!recordingMode && showCutLink && (
           <Link
             className="practice-link"
             state={content.id === freeId ? { sentence: content.practiceText } : undefined}

@@ -6,10 +6,12 @@ export function GuideCard({
   content,
   view,
   onViewChange,
+  showCutLink,
 }: {
   content: PracticeMaterial | undefined
   view: Direction
   onViewChange: (view: Direction) => void
+  showCutLink?: boolean
 }) {
   if (content)
     return (
@@ -18,6 +20,7 @@ export function GuideCard({
         content={content}
         view={view}
         onViewChange={onViewChange}
+        showCutLink={showCutLink}
       />
     )
   return (

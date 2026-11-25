@@ -74,9 +74,10 @@ it.skipIf(!config)(
     await screen.findByText(/확인하기 어려워요/)
     expect(screen.queryByText('무')).toBeNull()
     expect(traffic.at(-1)?.status).toBe(404)
-    mount('manager', PATHS.therapistResults)
+    mount('manager', PATHS.therapistReview)
     await screen.findByText('검토할 결과가 없습니다.')
-    mount('staff', PATHS.therapistResults)
+    mount('staff', PATHS.therapistReview)
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(ids.difference0.slice(-8)) }))
     const form = (await screen.findAllByRole('checkbox'))[0].closest('form')!
     const review = within(form)
     const select = review.getByRole('combobox') as HTMLSelectElement
@@ -115,7 +116,8 @@ it.skipIf(!config)(
     await screen.findByText(/추가 설명을 표시할 수 없/)
     expect(within(log).queryByRole('listitem')).toBeNull()
     expect(screen.getByText('무')).toBeInTheDocument()
-    mount('staff', PATHS.therapistResults)
+    mount('staff', PATHS.therapistReview)
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(published.resultId.slice(-8)) }))
     await screen.findByRole('button', { name: '공유 철회' })
     press('공유 철회')
     await screen.findByText('공유를 철회했습니다.')

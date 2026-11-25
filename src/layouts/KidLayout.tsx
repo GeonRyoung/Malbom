@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import shieldSmallIcon from '../assets/icons/shield-small.svg'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
@@ -13,17 +13,22 @@ import './KidLayout.css'
  */
 export function KidLayout() {
   useViewportDevice('tablet')
+  const { pathname } = useLocation()
+  const inSession = ['recording', 'result'].includes(pathname.split('/').filter(Boolean).at(-1) ?? '')
+  const brand = (
+    <>
+          <span className="kid__logo-mark">
+            <img src={logoMark} alt="" width={60} height={60} />
+          </span>
+          <span className="kid__name">말봄</span>
+    </>
+  )
 
   return (
     <div className="kid">
       <SkipLink />
       <header className="kid__top">
-        <Link to={PATHS.kidHome} className="kid__brand">
-          <span className="kid__logo-mark">
-            <img src={logoMark} alt="" width={60} height={60} />
-          </span>
-          <span className="kid__name">말봄</span>
-        </Link>
+        {inSession ? <span className="kid__brand">{brand}</span> : <Link to={PATHS.kidHome} className="kid__brand">{brand}</Link>}
         <p className="kid__tagline">눈으로 확인하는 한국어 발음 연습</p>
       </header>
 
@@ -35,7 +40,7 @@ export function KidLayout() {
         <img src={shieldSmallIcon} alt="" width={16} height={16} />
         <p>
           의료기기가 아니며 진단·치료에 사용할 수 없습니다 · 영상은 이 기기 안에서만 처리돼요 ·
-          음성과 결과는 서버로 전송돼요
+          녹음 원본 대신 음소 관측값만 보내요
         </p>
       </footer>
     </div>

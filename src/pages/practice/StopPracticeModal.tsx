@@ -16,6 +16,7 @@ interface StopPracticeModalProps {
   onContinue: () => void
   sessionId?: string
   draft?: PracticeDraft
+  destination?: string
   /** 중단한 뒤 "이 단어 다시 시작"에 쓰는 단어 정보 */
   word: StoppedState
 }
@@ -35,6 +36,7 @@ export function StopPracticeModal({
   sessionId,
   word,
   draft,
+  destination = PATHS.stopped,
 }: StopPracticeModalProps) {
   const navigate = useNavigate()
   const [stopping, setStopping] = useState(false)
@@ -43,7 +45,7 @@ export function StopPracticeModal({
   async function handleStop() {
     if (stopping) return
     if (!sessionId) {
-      navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
+      navigate(destination, { replace: true, state: { ...word, draft } })
       return
     }
     setStopping(true)
@@ -61,7 +63,7 @@ export function StopPracticeModal({
         return
       }
     }
-    navigate(PATHS.stopped, { replace: true, state: { ...word, draft } })
+    navigate(destination, { replace: true, state: { ...word, draft } })
   }
 
   return (

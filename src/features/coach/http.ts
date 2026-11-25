@@ -1,3 +1,4 @@
+import { practicalPilot, practicalReply } from './practical'
 import { ApiError, apiRequest, apiRequestVoid } from '../../api/client'
 import { sliceCard, type Slice, type Scope, type Evidence } from './cards'
 import type { Grant, Ask, Reply, Detail } from './ApprovedParentChat'
@@ -40,6 +41,7 @@ function slice(x: unknown): x is Slice {
 const review = (x: unknown): x is Review =>
   obj(x) &&
   slice(x.slice) &&
+  (x.practicalTarget == null || str(x.practicalTarget)) &&
   refs(x.candidates, evidence) &&
   refs(x.recipients, recipient) &&
   (x.publishedGrant === null ||
@@ -74,7 +76,7 @@ const grantReply = async (
       signal,
       validate: (x): x is Reply =>
         obj(x) &&
-        (x.status === 'card_only' ||
+        ((action === 'chat' && practicalPilot() && practicalReply(x)) || x.status === 'card_only' ||
           (x.status === 'approved' &&
             str(x.resultId) &&
             str(x.revision) &&
@@ -104,7 +106,7 @@ export const childCard = (sessionId: string, attemptId: string, signal: AbortSig
       '/coach-card',
     {
       signal,
-      validate: (x): x is { utteranceId: string; card: unknown } =>
+      validate: (x): x is { utteranceId: string; card: unknown; practiceCue?: unknown } =>
         obj(x) && x.utteranceId === attemptId && obj(x.card),
     },
   )

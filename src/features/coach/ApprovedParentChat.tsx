@@ -1,10 +1,11 @@
+import { needsPronunciationRef, practicalPilot, type PracticalReply } from './practical'
 import { useEffect, useRef, useState } from 'react'
 import { CardBody } from './FixedCards'
 import { scopeOf, sliceCard, type Slice, type Scope, type Evidence } from './cards'
 export type Grant = { grantRef: string; slice: Slice; evidence: Evidence[] }
 export type Reply =
-  { status: 'denied' | 'card_only' } | (Scope & { status: 'approved'; sentenceRef: string })
-export type Ask = (request: Scope & { question: string }, signal: AbortSignal) => Promise<Reply>
+  PracticalReply | { status: 'denied' | 'card_only' } | (Scope & { status: 'approved'; sentenceRef: string })
+export type Ask = (request: Scope & { question: string; priorPronunciationRef?: string }, signal: AbortSignal) => Promise<Reply>
 export type Detail = (request: Scope, signal: AbortSignal) => Promise<Reply>
 const detailLabel = '승인된 설명 확인'
 const prompts = ['어떤 차이인가요?', '어떻게 도울 수 있나요?'] as const
@@ -29,7 +30,9 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
     [denied, deny] = useState(false),
     [busy, pending] = useState(false),
     [notice, setNotice] = useState('')
-  const [turns, update] = useState<{ q: string; entry: Evidence }[]>([])
+  const [draft, setDraft] = useState('')
+  const [turns, update] = useState<{ q: string; message: string; source?: string }[]>([])
+  const prior = useRef<string | undefined>(undefined)
   const active = useRef<AbortController | null>(null)
   useEffect(
     () => () => {
@@ -39,8 +42,12 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
   )
   const c = sliceCard(g.slice),
     enabled = c.code === 'SYLLABLE_DIFFERENCE' && g.evidence.length > 0
-  async function send(q?: (typeof prompts)[number]) {
+  async function send(q?: string) {
     if (active.current || !open || !enabled || denied || (!q && !detail)) return
+    if (q !== undefined && (!q.trim() || q.length > 120)) return
+    setDraft('')
+    const priorPronunciationRef = q && needsPronunciationRef(q) ? prior.current : undefined
+    prior.current = undefined
     const ctrl = new AbortController()
     active.current = ctrl
     pending(true)
@@ -57,7 +64,7 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
     try {
       const scope = scopeOf(g.slice)
       const a = q
-        ? await ask({ ...scope, question: q }, ctrl.signal)
+        ? await ask({ ...scope, question: q, ...(priorPronunciationRef ? { priorPronunciationRef } : {}) }, ctrl.signal)
         : await detail?.(scope, ctrl.signal)
       if (!a) return
       if (ctrl.signal.aborted) return
@@ -66,13 +73,19 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
         deny(true)
         return
       }
+      if (q && practicalPilot() && (a.status === 'practical_model' || a.status === 'practical_clarify')) {
+        prior.current = a.status === 'practical_model' ? a.priorPronunciationRef : undefined
+        const source = a.status === 'practical_model' ? a.citation.label : undefined
+        update((prev) => [...prev.slice(-5), { q: '연습 낱말 질문', message: a.message, source }])
+        return
+      }
       const entry =
         a.status === 'approved' &&
         a.resultId === g.slice.resultId &&
         a.revision === g.slice.revision &&
         a.syllableRef === g.slice.syllableRef &&
         g.evidence.find((e) => e.ref === a.sentenceRef)
-      if (entry) update((prev) => [...prev.slice(-5), { q: q ?? detailLabel, entry }])
+      if (entry) update((prev) => [...prev.slice(-5), { q: prompts.find(p => p === q) ?? (q ? '연습 낱말 질문' : detailLabel), message: entry.sentence, source: entry.source }])
       else {
         update([])
         setNotice(fallback)
@@ -104,6 +117,8 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
               if (open) {
                 active.current?.abort()
                 active.current = null
+                prior.current = undefined
+                setDraft('')
                 pending(false)
                 update([])
                 setNotice('')
@@ -126,12 +141,22 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
                   {q}
                 </button>
               ))}
+              {practicalPilot() && (
+                <form autoComplete="off" onSubmit={e => { e.preventDefault(); if (draft.trim()) void send(draft.trim()) }}>
+                  <label>공유된 연습 낱말 질문 (120자 이내)
+                    <input value={draft} maxLength={120} disabled={busy} spellCheck={false}
+                      onChange={e => setDraft(e.target.value)} />
+                  </label>
+                  <p>이름이나 연락처 없이, 공유된 낱말의 표준 발음이나 집에서 들려줄 예문을 물어보세요. 아이의 발음을 판정하지는 않아요.</p>
+                  <button disabled={busy || !draft.trim()} type="submit">질문 보내기</button>
+                </form>
+              )}
               <ol aria-label="대화 기록" aria-live="polite">
                 {turns.map((t, i) => (
                   <li key={i}>
                     <p>{t.q}</p>
                     <p>
-                      {t.entry.sentence} <cite>{t.entry.source}</cite>
+                      {t.message} {t.source && <cite>{t.source}</cite>}
                     </p>
                   </li>
                 ))}

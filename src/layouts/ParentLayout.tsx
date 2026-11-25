@@ -1,3 +1,4 @@
+import {mobilePreview as mobile} from '../pages/parent/MobilePage'
 import { Link, NavLink, Outlet } from 'react-router'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
@@ -14,7 +15,7 @@ const TABS = [
 /** 부모 모바일 틀(시안 20~25, 29, 41~46): 위에 로고, 아래에 탭(홈·통계·피드백·설정). */
 export function ParentLayout() {
   return (
-    <div className="parent">
+    <div className={mobile ? "parent mb" : "parent"}>
       <SkipLink />
       <header className="parent__top">
         <Link to={PATHS.parentHome} className="parent__brand">
@@ -23,6 +24,7 @@ export function ParentLayout() {
           </span>
           <span className="parent__name">말봄</span>
         </Link>
+      {mobile && <span className="family"><b>서</b> 서아 · 예시 가족</span>}
       </header>
 
       <main id={MAIN_ID} tabIndex={-1} className="parent__main">
@@ -30,7 +32,7 @@ export function ParentLayout() {
       </main>
 
       <nav className="parent__tabs" aria-label="부모 메뉴">
-        {TABS.map((tab) => (
+        {TABS.map((tab,i) => (
           <NavLink
             key={tab.to}
             to={tab.to}
@@ -39,7 +41,7 @@ export function ParentLayout() {
               isActive ? 'parent__tab parent__tab--active' : 'parent__tab'
             }
           >
-            {tab.label}
+            {mobile && <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={['M3 10l9-7 9 7v11h-6v-7H9v7H3z','M3 3v17h18M6 14l5-5 4 3 5-7','M3 4h18v13H9l-6 4z','M3 6h7m5 0h6M3 12h12m4 0h2M3 18h2m5 0h11M10 3v6m5 0v6M6 15v6'][i]}/></svg>}{tab.label}
           </NavLink>
         ))}
       </nav>

@@ -31,6 +31,8 @@ it('therapist results uses the session client and posts only explicit scope', as
     'POST /coach/shares': new Response(null, { status: 204 }),
   })
   renderApp(PATHS.therapistResults)
+  fireEvent.click(await screen.findByRole('link', { name: '연습 결과 검토·공유' }))
+  fireEvent.click(await screen.findByRole('button', { name: /demo-02/ }))
   fireEvent.change(await screen.findByRole('combobox'), {
     target: { value: 'p1' },
   })

@@ -59,6 +59,7 @@ export const PATHS = {
   therapistAssignmentNew: '/therapist/assignments/:learnerId',
   // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
   therapistResults: '/therapist/results',
+  therapistReview: '/therapist/results/review',
   therapistResultNew: '/therapist/results/:learnerId',
   // 56 학습 통계
   therapistStatistics: '/therapist/statistics',

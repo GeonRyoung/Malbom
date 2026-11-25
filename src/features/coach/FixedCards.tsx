@@ -34,19 +34,69 @@ export function CardBody({ card, child = false }: { card: Card; child?: boolean 
       )
   }
 }
+// A reference selects catalog copy, never response prose or a browser prediction.
+function PracticeCue({
+  reference,
+  card,
+  attemptId,
+}: {
+  reference: unknown
+  card: Card
+  attemptId: string
+}) {
+  if (
+    card.code !== 'SYLLABLE_DIFFERENCE' ||
+    !reference ||
+    typeof reference !== 'object' ||
+    Array.isArray(reference)
+  )
+    return null
+  const ref = reference as Record<string, unknown>
+  if (
+    Object.keys(ref).length !== 6 ||
+    ref.schemaVersion !== 'practice-cue.v1' ||
+    ref.catalogVersion !== 'pilot-1.0.0' ||
+    ref.exampleId !== 'P18-003' ||
+    ref.utteranceId !== attemptId ||
+    ref.targetCharIndex !== 0 ||
+    ref.targetSyllable !== '꽃' ||
+    !card.rows.some(
+      (r) =>
+        r.target_char_index === ref.targetCharIndex && r.target_syllable === ref.targetSyllable,
+    )
+  )
+    return null
+  return (
+    <section aria-label="고정 연습 문구">
+      <h3>표시된 음절 ‘꽃’ → [꼰]</h3>
+      <p>목표 발음 ‘꽃나무’ → [꼰나무]</p>
+      <p>소리 변화 받침 ㅊ → ㄴ (뒤 음절 ‘나’의 첫소리 ㄴ 앞)</p>
+      <ol>
+        <li>연습 1 음절 따라 말하기: [꼰]</li>
+        <li>연습 2 낱말 따라 말하기: [꼰나무]</li>
+        <li>연습 3 낱말 두 번 이어 말하기: [꼰나무] [꼰나무]</li>
+      </ol>
+      <p>KN-PRON-18 · 팀 작성 설명 · 전문가 검수 전</p>
+    </section>
+  )
+}
 export function ChildCards({
   card,
+  practiceCue,
   utteranceId,
   onRecordAgain,
 }: {
   card: unknown
+  practiceCue?: unknown
   utteranceId: string
   onRecordAgain: () => void
 }) {
+  const validated = fixedCard(card, utteranceId)
   return (
     <section aria-label="연습 결과">
       <h2>내 연습 결과</h2>
-      <CardBody child card={fixedCard(card, utteranceId)} />
+      <CardBody child card={validated} />
+      <PracticeCue reference={practiceCue} card={validated} attemptId={utteranceId} />
       <button type="button" onClick={onRecordAgain}>
         다시 녹음
       </button>

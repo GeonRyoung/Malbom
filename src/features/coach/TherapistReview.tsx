@@ -5,9 +5,10 @@ export type Review = {
   slice: Slice
   recipients: { ref: string; label: string }[]
   candidates: Evidence[]
+  practicalTarget?: string | null
   publishedGrant: { grantRef: string; revision: string } | null
 }
-export type Share = Scope & { recipientRef: string; evidenceRefs: string[] }
+export type Share = Scope & { recipientRef: string; evidenceRefs: string[]; practicalTarget?: string }
 type Props = {
   review: Review
   onShare: (request: Share) => Promise<void>

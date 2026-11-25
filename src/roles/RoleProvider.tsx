@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ApiError, apiRequest, clearCsrfToken } from '../api/client.ts'
 import { getInstitutionContext } from '../api/institution.ts'
 import type { OrgContext } from '../api/types.ts'
 import { useAuth } from '../auth/useAuth.ts'
@@ -40,7 +41,7 @@ function availableRoles(context: OrgContext): Role[] {
 }
 
 type Load =
-  { userId: string; status: 'ready'; context: OrgContext } | { userId: string; status: 'error' }
+  { userId: string; status: 'ready'; context: OrgContext } | { userId: string; status: 'device' } | { userId: string; status: 'error' }
 
 /**
  * 로그인한 사용자의 역할을 제공합니다. 역할은 서버의 `GET /me/context`로 정합니다(#56, #38).
@@ -60,8 +61,27 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) return
     const controller = new AbortController()
-    getInstitutionContext(controller.signal)
-      .then((context) => setLoad({ userId, status: 'ready', context }))
+    async function loadRole(userId: string) {
+      try {
+        const context = await getInstitutionContext(controller.signal)
+        if (!controller.signal.aborted) setLoad({ userId, status: 'ready', context })
+      } catch (error) {
+        // Bound devices cannot read /me/context. The WAS resume response confirms the actor.
+        if (controller.signal.aborted || !(error instanceof ApiError) || error.code !== 'DEVICE_ACCESS_DENIED') throw error
+        await apiRequest('/device-sessions/resume', {
+          method: 'POST',
+          signal: controller.signal,
+          validate: (value): value is { learnerId: string; alias: string; csrfToken: string } =>
+            !!value && typeof value === 'object' &&
+            'learnerId' in value && typeof value.learnerId === 'string' && !!value.learnerId &&
+            'alias' in value && typeof value.alias === 'string' &&
+            'csrfToken' in value && typeof value.csrfToken === 'string' && !!value.csrfToken,
+        })
+        clearCsrfToken() // Resume can rotate the access cookie.
+        if (!controller.signal.aborted) setLoad({ userId, status: 'device' })
+      }
+    }
+    loadRole(userId)
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === 'AbortError') return
         setLoad({ userId, status: 'error' })
@@ -71,10 +91,11 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   // 다른 계정의 불러오기 결과는 쓰지 않습니다.
   const current = load && load.userId === userId ? load : null
-  const status: RoleStatus = !userId ? 'idle' : (current?.status ?? 'loading')
+  const status: RoleStatus = !userId ? 'idle' : (current?.status === 'device' ? 'ready' : current?.status ?? 'loading')
   const context = current?.status === 'ready' ? current.context : null
 
   const role = useMemo<Role | null>(() => {
+    if (current?.status === 'device') return 'child'
     const stored = readStoredRole(userId)
     // 개발 서버에서는 기억한 역할(역할 스위처)을 서버 소속과 상관없이 따릅니다.
     if (import.meta.env.DEV && stored) return stored
@@ -83,7 +104,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     return stored && roles.includes(stored) ? stored : (roles[0] ?? null)
     // version은 setRole 뒤에 저장소를 다시 읽기 위한 값입니다.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [userId, context, version])
+  }, [userId, context, current, version])
 
   const setRole = useCallback(
     (next: Role) => {

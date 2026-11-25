@@ -6,7 +6,7 @@ import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useInstitution } from '../../roles/useInstitution.ts'
-import { therapistAssignmentPath, therapistResultPath } from '../../routes/paths.ts'
+import { PATHS, therapistAssignmentPath, therapistResultPath } from '../../routes/paths.ts'
 import { learnerStageLabel, learnerTypeLabel } from '../../utils/learner.ts'
 import { NoInstitution } from './NoInstitution.tsx'
 import './LearnerPickerPage.css'
@@ -44,12 +44,15 @@ export function AssignmentLearnersPage() {
 /** 결과·피드백 메뉴: 결과를 보고 보호자에게 피드백을 보낼 이용자를 고릅니다(55). */
 export function ResultLearnersPage() {
   return (
+    <>
+      <Link to={PATHS.therapistReview}>연습 결과 검토·공유</Link>
     <LearnerPickerPage
       title="결과·피드백"
       description="결과를 보고 피드백을 보낼 이용자를 골라 주세요."
       pathFor={therapistResultPath}
       emptyDescription="이용 중인 이용자의 연습 결과가 이곳에 모여요. 초대한 보호자가 가입하면 나타나요."
     />
+    </>
   )
 }
 

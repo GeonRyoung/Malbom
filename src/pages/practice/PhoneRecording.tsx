@@ -59,11 +59,13 @@ export function PhoneRecording({
   draft,
   sessionId,
   resolveSession,
+  destinations = PATHS,
 }: {
   content: PracticeMaterial
   draft?: PracticeDraft
   sessionId?: string
   resolveSession: () => Promise<PracticeSession>
+  destinations?: Record<'result' | 'stopped', string>
 }) {
   const navigate = useNavigate()
   const video = useRef<HTMLVideoElement>(null)
@@ -140,7 +142,7 @@ export function PhoneRecording({
       () => setPhase('finishing'),
     )
     await waitForDecision(signal)
-    navigate(PATHS.result, {
+    navigate(destinations.result, {
       replace: true,
       state: { sessionId: session.id, attempt, assessment, word: session.content },
     })
@@ -405,6 +407,7 @@ export function PhoneRecording({
         sessionId={sessionId}
         word={word}
         draft={draft}
+        destination={destinations.stopped}
       />
     </>
   )

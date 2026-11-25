@@ -9,7 +9,7 @@ import { RoleRoute } from '../roles/RoleRoute.tsx'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
 import { ProtectedRoute } from './ProtectedRoute.tsx'
-import { kidRoutes, parentRoutes, therapistRoutes } from './roleRoutes.tsx'
+import { parentRoutes, therapistRoutes } from './roleRoutes.tsx'
 
 /** 화면 경로 목록. 테스트에서 메모리 라우터로 같은 경로를 쓰려고 따로 내보냅니다. */
 export const routes: RouteObject[] = [
@@ -115,7 +115,15 @@ export const routes: RouteObject[] = [
         children: [
           {
             ...lazyPage(() => import('../layouts/KidLayout.tsx'), 'KidLayout'),
-            children: kidRoutes,
+            children: [
+              { path: PATHS.kidHome, ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidHome') },
+              { path: '/kid/practice/notice', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidNotice') },
+              { path: '/kid/practice/word/:word', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidGuide') },
+              { path: '/kid/practice/recording', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidRecording') },
+              { path: '/kid/practice/result', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidResult') },
+              { path: '/kid/practice/finished', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidFinished') },
+              { path: '/kid/practice/stopped', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidStopped') },
+            ],
           },
         ],
       },

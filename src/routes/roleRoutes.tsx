@@ -1,3 +1,4 @@
+import { MobilePage, mobilePreview } from '../pages/parent/MobilePage'
 import { CoachPage } from '../features/coach/CoachPages'
 import { Link, type RouteObject } from 'react-router'
 import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
@@ -43,6 +44,10 @@ export const therapistRoutes: RouteObject[] = [
     path: PATHS.therapistStatistics,
     ...lazyPage(() => import('../pages/therapist/StatisticsPage.tsx'), 'StatisticsPage'),
   },
+  {
+    path: PATHS.therapistReview,
+    ...lazyPage(() => import('../features/coach/ReviewDesk'), 'ReviewDesk'),
+  },
   { path: PATHS.therapistReports, element: <PagePlaceholder screen="06" title="결과 보고서" /> },
   {
     path: PATHS.therapistSubscription,
@@ -51,7 +56,7 @@ export const therapistRoutes: RouteObject[] = [
 ]
 
 /** 부모(모바일): #63, #64, #69, #72 */
-export const parentRoutes: RouteObject[] = [
+const originalParentRoutes: RouteObject[] = [
   { path: PATHS.parentHome, element: <PagePlaceholder screen="21" title="부모 홈" /> },
   {
     path: PATHS.parentStatistics,
@@ -70,7 +75,4 @@ export const parentRoutes: RouteObject[] = [
   { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
 ]
 
-/** 아이(아이패드): #65~#68, #71 */
-export const kidRoutes: RouteObject[] = [
-  { path: PATHS.kidHome, element: <PagePlaceholder screen="14" title="오늘의 학습·스티커판" /> },
-]
+export const parentRoutes = mobilePreview ? [ ...[PATHS.parentHome, PATHS.parentStatistics, PATHS.parentSettings, PATHS.parentFeedback, PATHS.parentResults, '/parent/gifts/:step'].map(path=>({path,element:<MobilePage/>})) ] : originalParentRoutes
