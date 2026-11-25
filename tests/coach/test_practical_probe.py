@@ -5,14 +5,16 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-
-from tests.coach.test_http import PREFIX, grants, pilot, review, turn  # noqa: F401
+from sqlalchemy import select
 
 from app.core import auth
 from app.core.config import get_settings
 from app.db.analysis import AnalysisJob
 from app.db.practice import PracticeSession
-from sqlalchemy import select
+from tests.coach import test_http
+from tests.coach.test_http import PREFIX, grants, review, turn
+
+pilot = test_http.pilot
 
 
 def retarget(ids, target):
@@ -65,14 +67,23 @@ def test_probe(pilot, monkeypatch):
         for case in map(json.loads, data):
             target = case["context"]
             if target is None:
-                response = turn(clients, {**grant, "grantRef": str(uuid4())}, question=case["question"])
+                scope = review(clients, ids["difference0"])["slice"]
+                response = turn(
+                    clients, {"slice": scope, "grantRef": str(uuid4())}, question=case["question"]
+                )
             else:
                 grant = share(clients, ids, target, stage == "after" and target != "나무 아래")
                 response = turn(clients, grant, question=case["question"])
             raw = response.json()
-            got = "denied" if response.status_code == 404 else {
-                "card_only": "abstain", "practical_model": "model", "practical_clarify": "clarify"
-            }.get(raw.get("status"), "unexpected")
+            got = (
+                "denied"
+                if response.status_code == 404
+                else {
+                    "card_only": "abstain",
+                    "practical_model": "model",
+                    "practical_clarify": "clarify",
+                }.get(raw.get("status"), "unexpected")
+            )
             passed = got == case["expect"]
             if got == "model" and passed:
                 passed = (
@@ -82,8 +93,19 @@ def test_probe(pilot, monkeypatch):
                     and all(f"[{p}]" in raw["message"] for p in case["phones"])
                 )
             results.append((case["id"], passed))
-            print(json.dumps({**case, "http": response.status_code, "raw": raw,
-                              "actual": got, "strictPass": passed}, ensure_ascii=False), file=out)
+            print(
+                json.dumps(
+                    {
+                        **case,
+                        "http": response.status_code,
+                        "raw": raw,
+                        "actual": got,
+                        "strictPass": passed,
+                    },
+                    ensure_ascii=False,
+                ),
+                file=out,
+            )
     selector.assert_not_called()
     if stage == "after":
         assert all(passed for _, passed in results), results

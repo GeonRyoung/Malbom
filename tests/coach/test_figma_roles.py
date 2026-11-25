@@ -1,4 +1,5 @@
 """Synthetic public HTTP across roles; no media and no remote service calls."""
+
 from datetime import datetime, timedelta
 from uuid import uuid4
 
@@ -10,10 +11,14 @@ from app.core import auth
 from app.core.config import get_settings
 from app.db.device import DeviceBinding
 from app.main import create_app
-from tests.coach.test_http import PREFIX, grants, pilot, review, scopes, turn  # noqa: F401
+from tests import test_worker_comparison_provenance
+from tests.coach import test_http
+from tests.coach.test_http import PREFIX, grants, review, scopes, turn
 from tests.coach.test_practical_probe import retarget
 from tests.test_analysis import BODY
-from tests.test_worker_comparison_provenance import internal_routes  # noqa: F401
+
+pilot = test_http.pilot
+internal_routes = test_worker_comparison_provenance.internal_routes
 
 QUESTION = "이렇게 발음했는데 집에서 어떻게 들려주죠?"
 
@@ -21,15 +26,21 @@ QUESTION = "이렇게 발음했는데 집에서 어떻게 들려주죠?"
 def bind_devices(clients, ids):
     with auth.transaction() as db:
         for n, actor in enumerate(("child", "child2")):
-            db.add(DeviceBinding(
-                learner_id=ids[f"learner{n}"], name="Synthetic device", linked_at=auth.now(),
-                session_hash=auth.token_hash(clients[actor].cookies.get(auth.COOKIE)),
-            ))
+            db.add(
+                DeviceBinding(
+                    learner_id=ids[f"learner{n}"],
+                    name="Synthetic device",
+                    linked_at=auth.now(),
+                    session_hash=auth.token_hash(clients[actor].cookies.get(auth.COOKIE)),
+                )
+            )
 
 
 def publish_body(item):
     return {
-        **scopes(item["slice"]), "recipientRef": item["recipients"][0]["ref"], "evidenceRefs": [],
+        **scopes(item["slice"]),
+        "recipientRef": item["recipients"][0]["ref"],
+        "evidenceRefs": [],
     }
 
 
@@ -41,7 +52,8 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
     child, staff, parent = (clients[actor] for actor in ("child", "staff", "parent"))
     assert grants(parent) == []
     created = child.post(
-        "/api/v1/practice-sessions", json={"customText": "나무"},
+        "/api/v1/practice-sessions",
+        json={"customText": "나무"},
         headers={"Idempotency-Key": str(uuid4())},
     )
     assert created.status_code == 201, created.text
@@ -50,15 +62,21 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
     result_ids = []
     for flags in ([], ["noise_detected"]):
         body = {
-            **BODY, "observations": [
-                {"phoneId": ai.PHONES.index(p), "startMs": i * 100,
-                 "endMs": (i + 1) * 100, "confidence": 0.99}
+            **BODY,
+            "observations": [
+                {
+                    "phoneId": ai.PHONES.index(p),
+                    "startMs": i * 100,
+                    "endMs": (i + 1) * 100,
+                    "confidence": 0.99,
+                }
                 for i, p in enumerate(("nn", "aa", "mm", "uu"))
             ],
             "qualitySignals": {"captureVersion": "local-quality-v1", "flags": flags},
         }
-        accepted = child.post(session_path + "/analysis-jobs", json=body,
-                              headers={"Idempotency-Key": str(uuid4())})
+        accepted = child.post(
+            session_path + "/analysis-jobs", json=body, headers={"Idempotency-Key": str(uuid4())}
+        )
         assert accepted.status_code == 202, accepted.text
         assert run_once()
         polled = child.get(accepted.headers["location"])
@@ -76,7 +94,9 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
     path = f"{session_path}/attempts/{attempt_id}/coach-card"
     child_card = child.get(path)
     assert child_card.status_code == 200, child_card.text
-    assert child_card.json()["utteranceId"] == child_card.json()["card"]["utterance_id"] == attempt_id
+    assert (
+        child_card.json()["utteranceId"] == child_card.json()["card"]["utterance_id"] == attempt_id
+    )
     assert child_card.json()["card"]["code"] == "REVIEW_REQUIRED"
     assert staff.get(path).json() == child_card.json()
     assert clients["child2"].get(path).status_code == 404
@@ -99,7 +119,9 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
     unseen = {"grantRef": str(uuid4()), "slice": item["slice"]}
     baseline = turn(clients, unseen, question=QUESTION)
     assert baseline.status_code == 404
-    assert staff.post(PREFIX + "/shares", json={**body, "practicalTarget": "국밥"}).status_code == 404
+    assert (
+        staff.post(PREFIX + "/shares", json={**body, "practicalTarget": "국밥"}).status_code == 404
+    )
     for actor in ("parent", "other", "manager", "child"):
         assert clients[actor].post(PREFIX + "/shares", json=body).status_code in (403, 404)
     bad_csrf = staff.post(PREFIX + "/shares", json=body, headers={"x-csrf-token": "invalid"})
@@ -110,7 +132,8 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
     assert staff.post(PREFIX + "/shares", json=body).status_code == 409
     (grant,) = grants(parent)
     assert review(clients, attempt_id)["publishedGrant"] == {
-        "grantRef": grant["grantRef"], "revision": grant["slice"]["revision"],
+        "grantRef": grant["grantRef"],
+        "revision": grant["slice"]["revision"],
     }
     assert review(clients, sibling_id)["publishedGrant"] is None
     assert grant["slice"]["resultId"] == grant["slice"]["utteranceId"] == attempt_id
@@ -158,9 +181,16 @@ def test_explicit_practical_reference_from_validated_fixture(pilot, monkeypatch)
     assert response.status_code == 200 and response.json()["status"] == "practical_clarify"
     assert "햇살" not in response.text
     item = review(clients, attempt_id)
-    assert staff.post(PREFIX + "/shares", json={
-        **publish_body(item), "practicalTarget": item["practicalTarget"],
-    }).status_code == 204
+    assert (
+        staff.post(
+            PREFIX + "/shares",
+            json={
+                **publish_body(item),
+                "practicalTarget": item["practicalTarget"],
+            },
+        ).status_code
+        == 204
+    )
     (approved,) = grants(parent)
     assert approved["grantRef"] == plain["grantRef"]  # Re-approval replaces the revision.
     assert approved["slice"]["resultId"] == attempt_id

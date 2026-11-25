@@ -36,7 +36,9 @@ COACH_HTTP_OPERATIONS = {
 
 PREFIX = "/api/v1/coach"
 ORIGIN = "https://pilot.example.test"
-CASES = json.loads((Path(__file__).with_name("data") / "synthetic_cases.json").read_text(encoding="utf-8"))
+CASES = json.loads(
+    (Path(__file__).with_name("data") / "synthetic_cases.json").read_text(encoding="utf-8")
+)
 
 
 @pytest.fixture
@@ -237,14 +239,11 @@ def test_real_http_publish_grant_two_turns_and_deterrents(pilot):
     model.assert_not_called()
     first = turn(clients, grant, which="detail")
     second = turn(clients, grant, question="다음에는 무엇을 하면 되나요?")
-    assert (
-        first.json()
-        == {
-            "status": "approved",
-            **scopes(grant["slice"]),
-            "sentenceRef": grant["evidence"][0]["ref"],
-        }
-    )
+    assert first.json() == {
+        "status": "approved",
+        **scopes(grant["slice"]),
+        "sentenceRef": grant["evidence"][0]["ref"],
+    }
     assert second.json() == {"status": "card_only"}
     model.assert_called_once()
     assert model.call_args.args[0].intent == "summary"
@@ -318,7 +317,9 @@ def test_auth_and_consent_recheck_after_generation(pilot):
 @pytest.mark.parametrize("change", ["relabeled", "legacy", "unrelated", "ambiguous"])
 def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_path, change):
     clients, ids, model, release = pilot
-    corpus = json.loads((Path(__file__).with_name("data") / "synthetic_evidence.json").read_text(encoding="utf-8"))
+    corpus = json.loads(
+        (Path(__file__).with_name("data") / "synthetic_evidence.json").read_text(encoding="utf-8")
+    )
     target = corpus["evidence"][0]
     excerpt = target["excerpts"][0]
     path = tmp_path / "curated.json"
@@ -329,9 +330,15 @@ def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_p
     elif change == "unrelated":
         excerpt["caregiver_intent"] = "irrelevant"
     elif change == "ambiguous":
-        corpus["evidence"].append({**target, "evidence_id": "SYN-AMB", "excerpts": [
-            {**excerpt, "text": "[합성 예시] 승인 후보인 또 다른 설명입니다."},
-        ]})
+        corpus["evidence"].append(
+            {
+                **target,
+                "evidence_id": "SYN-AMB",
+                "excerpts": [
+                    {**excerpt, "text": "[합성 예시] 승인 후보인 또 다른 설명입니다."},
+                ],
+            }
+        )
         manifest = json.loads(release.read_text(encoding="utf-8"))
         manifest["stages"]["internal_pilot"]["items"].append("SYN-AMB@v1")
         release.write_text(json.dumps(manifest))
@@ -346,5 +353,7 @@ def test_intent_gate_applies_to_grant_sidecar_and_turn(pilot, monkeypatch, tmp_p
     (grant,) = grants(clients["parent"])
     assert grant["evidence"] == []
     assert turn(clients, grant, which="detail").json() == {"status": "card_only"}
-    assert turn(clients, grant, question="다음에는 무엇을 하면 되나요?").json() == {"status": "card_only"}
+    assert turn(clients, grant, question="다음에는 무엇을 하면 되나요?").json() == {
+        "status": "card_only"
+    }
     model.assert_not_called()

@@ -3,6 +3,9 @@
 
 !pyproject.toml
 !uv.lock
+!vendor/
+vendor/*
+!vendor/*.whl
 !.python-version
 !alembic.ini
 !app/

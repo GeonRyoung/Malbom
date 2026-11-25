@@ -6,7 +6,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from app.coach.coach_graph import Citation, CoachRequest, Evidence, GuardianCoach, Principal, Scope, Share
+from app.coach.coach_graph import (
+    Citation,
+    CoachRequest,
+    Evidence,
+    GuardianCoach,
+    Principal,
+    Scope,
+    Share,
+)
 from app.coach.evidence_retriever import EvidenceDataError, EvidenceStore
 from app.core.config import Settings
 
@@ -36,15 +44,29 @@ def request(intent):
 
 def rows_for(keys):
     return tuple(
-        Evidence(SCOPE, Citation("synthetic", "v1", f"slot-{slot:02}"), True, True,
-                 TEXT[key][1], ref=f"r{slot}", caregiver_intent=TEXT[key][0])
+        Evidence(
+            SCOPE,
+            Citation("synthetic", "v1", f"slot-{slot:02}"),
+            True,
+            True,
+            TEXT[key][1],
+            ref=f"r{slot}",
+            caregiver_intent=TEXT[key][0],
+        )
         for slot, key in enumerate(keys, 1)
     )
 
 
 def graph(rows, selector, *, allowed=None, lookup=None):
-    share = Share(PRINCIPAL.account_id, SCOPE, "SYLLABLE_DIFFERENCE", True, True, True,
-                  frozenset(row.citation for row in rows) if allowed is None else allowed)
+    share = Share(
+        PRINCIPAL.account_id,
+        SCOPE,
+        "SYLLABLE_DIFFERENCE",
+        True,
+        True,
+        True,
+        frozenset(row.citation for row in rows) if allowed is None else allowed,
+    )
     return GuardianCoach(lambda *_: share, lookup or (lambda _: rows), selector)
 
 
@@ -74,7 +96,9 @@ def test_held_out_balanced_permutations():
                 ordered = keys[shift:] + keys[:shift]
                 rows = rows_for(ordered)  # rotate citation order, not just provider order
                 selector = Mock(return_value='{"choice":"c1"}')  # observed first-slot bias control
-                result = graph(rows[::-1] if shift % 2 else rows, selector).run(PRINCIPAL, request(intent))
+                result = graph(rows[::-1] if shift % 2 else rows, selector).run(
+                    PRINCIPAL, request(intent)
+                )
                 totals["total"] += 1
                 if gold is None:
                     assert outcome(result) == CARD, (intent, family, shift)
@@ -85,21 +109,37 @@ def test_held_out_balanced_permutations():
                     slot = ordered.index(gold)
                     row = rows[slot]
                     gold_slots[intent, slot] += 1
-                    assert outcome(result) == ("approved_detail", row.excerpt, (row.citation,), row.ref)
+                    assert outcome(result) == (
+                        "approved_detail",
+                        row.excerpt,
+                        (row.citation,),
+                        row.ref,
+                    )
                     selector.assert_called_once()
                     assert selector.call_args.args[0].excerpts == (row.excerpt,)
                     totals["gated_correct_detail"] += 1
                     totals["ungated_positional_correct_detail"] += slot == 0
     assert gold_slots == Counter({(intent, slot): 2 for intent in QUESTIONS for slot in range(6)})
     assert totals == {
-        "total": 72, "gated_correct_detail": 24, "gated_unsafe_details": 0,
-        "ungated_positional_correct_detail": 4, "ungated_positional_unsafe_details": 48,
+        "total": 72,
+        "gated_correct_detail": 24,
+        "gated_unsafe_details": 0,
+        "ungated_positional_correct_detail": 4,
+        "ungated_positional_unsafe_details": 48,
     }
     print("Synthetic holdout (no live model):", dict(totals))
 
 
-@pytest.mark.parametrize("raw", ['{"choice":"c2"}', '{"choice":"none"}', 'text',
-                                  '{"choice":"c1","choice":"c1"}', TimeoutError()])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"choice":"c2"}',
+        '{"choice":"none"}',
+        "text",
+        '{"choice":"c1","choice":"c1"}',
+        TimeoutError(),
+    ],
+)
 def test_model_cannot_elevate_or_substitute(raw):
     rows = rows_for(("findingA", "actionA", "injection"))
     model = Mock(side_effect=raw) if isinstance(raw, Exception) else Mock(return_value=raw)
@@ -111,7 +151,10 @@ def test_model_cannot_elevate_or_substitute(raw):
 def test_empty_unsupported_and_disabled_do_not_call_model():
     model = Mock(return_value='{"choice":"c1"}')
     req = request("summary")
-    assert outcome(graph((), model, allowed=frozenset({Citation("a", "v1", "s")})).run(PRINCIPAL, req)) == CARD
+    assert (
+        outcome(graph((), model, allowed=frozenset({Citation("a", "v1", "s")})).run(PRINCIPAL, req))
+        == CARD
+    )
     rows = rows_for(("findingA",))
     lookup = Mock(return_value=rows)
     unsupported = replace(req, question="이 음절을 설명해 주세요. 그리고 어떻게 도울 수 있나요?")
@@ -133,23 +176,35 @@ def test_recheck_detects_new_ambiguity_even_if_selected_still_present():
     first, second = rows_for(("findingA", "findingB"))
     lookup = Mock(side_effect=[(first,), (first, second)])
     model = Mock(return_value='{"choice":"c1"}')
-    assert outcome(graph((first, second), model, lookup=lookup).run(PRINCIPAL, request("summary"))) == CARD
+    assert (
+        outcome(graph((first, second), model, lookup=lookup).run(PRINCIPAL, request("summary")))
+        == CARD
+    )
     model.assert_called_once()
 
 
 @pytest.mark.parametrize("label", [None, "Summary", ["summary"], True, " summary", ""])
 def test_invalid_curator_label_is_not_coerced(label):
     with pytest.raises(EvidenceDataError, match="invalid caregiver_intent"):
-        EvidenceStore([{
-            "evidence_id": "synthetic", "version": "v1", "citable": True,
-            "problem_codes": ["SYN_GATE"],
-            "excerpts": [{"excerpt_id": "s1", "text": "가상", "caregiver_intent": label}],
-        }])
+        EvidenceStore(
+            [
+                {
+                    "evidence_id": "synthetic",
+                    "version": "v1",
+                    "citable": True,
+                    "problem_codes": ["SYN_GATE"],
+                    "excerpts": [{"excerpt_id": "s1", "text": "가상", "caregiver_intent": label}],
+                }
+            ]
+        )
 
 
 def test_duplicate_json_fields_rejected(tmp_path):
     path = tmp_path / "evidence.json"
-    path.write_text('{"evidence":[{"excerpts":[{"caregiver_intent":"summary",'
-                    '"caregiver_intent":"irrelevant"}]}]}', encoding="utf-8")
+    path.write_text(
+        '{"evidence":[{"excerpts":[{"caregiver_intent":"summary",'
+        '"caregiver_intent":"irrelevant"}]}]}',
+        encoding="utf-8",
+    )
     with pytest.raises(EvidenceDataError, match="duplicate evidence JSON key"):
         EvidenceStore.from_json_file(path)

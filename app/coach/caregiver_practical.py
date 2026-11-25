@@ -44,7 +44,9 @@ _ASK = (
     r"(?:면 (?:될까요|되죠|돼요|좋을까요|좋을지 알려 주세요)|죠|나요))"
 )
 _TURN = re.compile(rf"(?:{_SAY})?{_ASK}[?.]?")
-_TWO = re.compile(rf"'?([가-힣]{{1,12}})'?(?:이랑|하고|와|과) '?([가-힣]{{1,12}})'? 둘 다 {_ASK}[?.]?")
+_TWO = re.compile(
+    rf"'?([가-힣]{{1,12}})'?(?:이랑|하고|와|과) '?([가-힣]{{1,12}})'? 둘 다 {_ASK}[?.]?"
+)
 # Explicit one-target questions only. Match the entire turn: no arbitrary lead-in,
 # multi-target comparison, or suffix that could change the scope of a yes/no answer.
 _WORD = r"(?P<wq>'?)(?P<word>[가-힣]{1,12})(?P=wq)"
@@ -54,9 +56,7 @@ _PERMISSION = (
     r"(?:될까요|되나요|돼요|괜찮나요|괜찮을까요)"
 )
 _PERMISSION_TURNS = (
-    re.compile(
-        rf"{_WORD}(?:을|를|은|는) {_SOUND}(?:으로|로) {_PERMISSION}(?:\? 집에서요)?[?.]?"
-    ),
+    re.compile(rf"{_WORD}(?:을|를|은|는) {_SOUND}(?:으로|로) {_PERMISSION}(?:\? 집에서요)?[?.]?"),
     # One fixed sentence-final particle, not an inferred target from the sound.
     re.compile(rf"{_SOUND}(?:으로|로) {_PERMISSION}\? {_WORD}이요[?.]?"),
 )

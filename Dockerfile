@@ -8,6 +8,7 @@ ENV UV_PYTHON_DOWNLOADS=never \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
+COPY vendor/*.whl ./vendor/
 RUN uv sync --frozen --no-dev --group analysis
 RUN .venv/bin/python -c "import nltk; nltk.download('cmudict',download_dir='/app/nltk_data',raise_on_error=True)"
 

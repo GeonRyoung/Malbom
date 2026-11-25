@@ -1,4 +1,5 @@
 """Internal-only, source-rights-based reference lookup, not private coaching."""
+
 import re
 import unicodedata
 

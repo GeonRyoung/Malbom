@@ -37,11 +37,19 @@ class CoachTests(unittest.TestCase):
         )
         self.rows = (
             Evidence(
-                self.scope, self.next_step, True, True, "가상 기록의 표시를 확인합니다.",
+                self.scope,
+                self.next_step,
+                True,
+                True,
+                "가상 기록의 표시를 확인합니다.",
                 caregiver_intent="next_step",
             ),
             Evidence(
-                self.scope, self.summary, True, True, "합성 예시의 무 위치에 차이 표시가 있습니다.",
+                self.scope,
+                self.summary,
+                True,
+                True,
+                "합성 예시의 무 위치에 차이 표시가 있습니다.",
                 caregiver_intent="summary",
             ),
         )

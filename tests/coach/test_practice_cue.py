@@ -4,9 +4,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-from jsonschema import Draft202012Validator
-
 import pytest
+from jsonschema import Draft202012Validator
 from sqlalchemy import select
 
 from app.coach.practice_cue import practice_cue
@@ -15,28 +14,78 @@ from app.core import auth
 from app.core.config import get_settings
 from app.db.analysis import AnalysisJob
 from app.db.practice import PracticeSession
-from tests.coach.test_http import pilot  # noqa: F401 - fixture
+from tests.coach import test_http
+
+pilot = test_http.pilot
 
 
 def fixture_result(uid, sid):
-    ref = dict(utteranceId=uid, sessionId=sid, catalogVersion="pilot-1.0.0",
-               exampleId="P18-003", targetCharIndex=0, targetSyllable="꽃")
-    row = dict(utterance_id=uid, target_char_index=0, target_syllable="꽃",
-               problem_code="PILOT_NASALIZATION_18", practiceCueRef=ref)
-    comparison = dict(utterance_id=uid, assessment="difference", differences=[row],
-                      assessment_source="validated_comparison", target_text="꽃나무")
-    return dict(assessment=dict(decisionReason="comparison_available", inputQuality="unflagged",
-                                contentRevision=1, displayText="꽃나무", coachComparison=comparison))
+    ref = dict(
+        utteranceId=uid,
+        sessionId=sid,
+        catalogVersion="pilot-1.0.0",
+        exampleId="P18-003",
+        targetCharIndex=0,
+        targetSyllable="꽃",
+    )
+    row = dict(
+        utterance_id=uid,
+        target_char_index=0,
+        target_syllable="꽃",
+        problem_code="PILOT_NASALIZATION_18",
+        practiceCueRef=ref,
+    )
+    comparison = dict(
+        utterance_id=uid,
+        assessment="difference",
+        differences=[row],
+        assessment_source="validated_comparison",
+        target_text="꽃나무",
+    )
+    return dict(
+        assessment=dict(
+            decisionReason="comparison_available",
+            inputQuality="unflagged",
+            contentRevision=1,
+            displayText="꽃나무",
+            coachComparison=comparison,
+        )
+    )
 
 
-@pytest.mark.parametrize("bad", ["absent", "catalogVersion", "exampleId", "utteranceId", "sessionId",
-                                 "targetCharIndex", "targetSyllable", "extra", "wrong_row", "flagged",
-                                 "stale", "unvalidated", "duplicate", "wrong_code", "wrong_job", "other_text", "missing_revision"])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "absent",
+        "catalogVersion",
+        "exampleId",
+        "utteranceId",
+        "sessionId",
+        "targetCharIndex",
+        "targetSyllable",
+        "extra",
+        "wrong_row",
+        "flagged",
+        "stale",
+        "unvalidated",
+        "duplicate",
+        "wrong_code",
+        "wrong_job",
+        "other_text",
+        "missing_revision",
+    ],
+)
 def test_withhold(bad):
     attempt = NS(id="u", analysis_status="succeeded", session_id="s")
     session = NS(id="s", content={"practiceText": "꽃나무", "contentRevision": 1})
-    job = NS(id="j", session_id="s", attempt_id="u", generation=1, status="succeeded",
-             result=fixture_result("u", "s"))
+    job = NS(
+        id="j",
+        session_id="s",
+        attempt_id="u",
+        generation=1,
+        status="succeeded",
+        result=fixture_result("u", "s"),
+    )
     assessment = job.result["assessment"]
     report = assessment["coachComparison"]
     row = report["differences"][0]
@@ -83,13 +132,23 @@ def test_scoped_get_only(pilot, monkeypatch):
     assert response.status_code == 200
     spec = json.loads((Path(__file__).parents[2] / "contracts/openapi.draft.json").read_text())
     endpoint = "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card"
-    schema = spec["paths"][endpoint]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    schema = spec["paths"][endpoint]["get"]["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ]
     validator = Draft202012Validator({**schema, "components": spec["components"]})
     validator.validate(base)
     validator.validate(response.json())
-    assert response.json() == {**base, "practiceCue": dict(schemaVersion="practice-cue.v1",
-                              utteranceId=uid, catalogVersion="pilot-1.0.0", exampleId="P18-003",
-                              targetCharIndex=0, targetSyllable="꽃")}
+    assert response.json() == {
+        **base,
+        "practiceCue": dict(
+            schemaVersion="practice-cue.v1",
+            utteranceId=uid,
+            catalogVersion="pilot-1.0.0",
+            exampleId="P18-003",
+            targetCharIndex=0,
+            targetSyllable="꽃",
+        ),
+    }
     assert clients["staff"].get(path.replace(sid, ids["session1"])).status_code == 404
     assert clients["manager"].get(path).status_code == 404
     assert "practiceCue" not in clients["staff"].get("/api/v1/coach/reviews").text

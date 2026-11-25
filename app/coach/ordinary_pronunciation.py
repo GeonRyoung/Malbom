@@ -30,8 +30,10 @@ _SUBJECT = rf"(?:(?:{_DEICTIC})(?:은|는|을|를|이|가)?|{_WORD}(?:은|는|�
 _CHECK = re.compile(
     rf"(?:(?:그럼|그러면) )?(?:{_SUBJECT})?(?:읽을 때 )?"
     r"(?:표준 발음(?:으로는|으로|은|이) )?"
-    r"(?:어떻게 (?:발음하는 게 맞나요|발음하면 (?:되나요|돼요)|읽어요|읽나요|읽으면 (?:되나요|돼요))|"
-    r"뭐예요|두 가지(?:예요|인가요)|(?:두 소리|두 발음|둘) 다 (?:써도|말해도|들려줘도) (?:되나요|돼요))"
+    r"(?:어떻게 (?:발음하는 게 맞나요|발음하면 (?:되나요|"
+    r"돼요)|읽어요|읽나요|읽으면 (?:되나요|돼요))|"
+    r"뭐예요|두 가지(?:예요|인가요)|(?:두 소리|두 발음|"
+    r"둘) 다 (?:써도|말해도|들려줘도) (?:되나요|돼요))"
 )
 _VARIANT = re.compile(
     r"(?:(?:저는|제가) )?(?:'(?P<quote>[가-힣]{1,12})'|\[(?P<bracket>[가-힣]{1,12})\])"
@@ -105,7 +107,11 @@ def render(intent: Intent, authorized_target: str | None, prior: int | None):
         output["message"] = explanation
     elif intent.selector:
         if intent.selector == "그":
-            selected = 1 if len(entry.pronunciations) == 1 else (prior - 2 if prior and prior > 2 else prior or 0)
+            selected = (
+                1
+                if len(entry.pronunciations) == 1
+                else (prior - 2 if prior and prior > 2 else prior or 0)
+            )
         elif prior is None or prior > 2:
             selected = 0
         else:

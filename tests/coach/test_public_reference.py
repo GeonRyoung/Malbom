@@ -1,14 +1,12 @@
+import unittest
 from contextlib import contextmanager
 from types import SimpleNamespace
-import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from app.core import auth
-from app.core import institution
+from app.core import auth, institution
 from app.main import create_app
-
 
 PATH = "/api/v1/coach/public-reference/search"
 ENV = "MALBOM_PUBLIC_REFERENCE_PILOT"
@@ -29,9 +27,14 @@ class ReferenceHTTPTest(unittest.TestCase):
 
         # Exercise real ContractRoute and auth/CSRF branches; no DB or user fixtures.
         patch.object(auth, "transaction", fake_transaction).start()
-        patch.object(auth, "session_record", return_value=SimpleNamespace(user_id="synthetic-account")).start()
-        patch.object(auth, "auth_settings", return_value=SimpleNamespace(
-            allowed_origins=["https://pilot.invalid"])).start()
+        patch.object(
+            auth, "session_record", return_value=SimpleNamespace(user_id="synthetic-account")
+        ).start()
+        patch.object(
+            auth,
+            "auth_settings",
+            return_value=SimpleNamespace(allowed_origins=["https://pilot.invalid"]),
+        ).start()
         patch.object(auth, "csrf_token", return_value=self.token).start()
         self.rate = patch.object(auth, "rate_limit").start()
         patch.object(auth, "refresh_idle").start()
@@ -44,7 +47,9 @@ class ReferenceHTTPTest(unittest.TestCase):
         with patch.dict("os.environ", {ENV: "0"}):
             app = create_app()
             self.assertFalse(hasattr(app.state, "public_reference_search"))
-            self.assertEqual(TestClient(app).post(PATH, json={"question": "제18항"}).status_code, 404)
+            self.assertEqual(
+                TestClient(app).post(PATH, json={"question": "제18항"}).status_code, 404
+            )
 
     def test_quoted_clauses_keep_source_and_terms(self):
         for section in (9, 11, 12, 13, 14, 17, 18, 19, 20, 23, 29, 30):
@@ -53,7 +58,7 @@ class ReferenceHTTPTest(unittest.TestCase):
             self.assertEqual(r.headers["cache-control"], "no-store")
             result = r.json()
             self.assertEqual(result["status"], "answer")
-            hit, = result["hits"]
+            (hit,) = result["hits"]
             c = hit["citation"]
             self.assertEqual(c["doc_id"], f"KORNORMS-PRON-{section:02d}")
             self.assertEqual(c["section"], f"제{section}항")
@@ -75,10 +80,12 @@ class ReferenceHTTPTest(unittest.TestCase):
             self.assertNotIn("quote", r.text)
 
     def test_schema_rejects_extra_input_without_echo(self):
-        for url, payload in ((PATH, {"question": "제18항", "unexpectedMarker": "synthetic value"}),
-                             (PATH + "?unexpectedMarker=1", {"question": "제18항"}),
-                             (PATH, {"question": "가" * 301}),
-                             (PATH, {"question": 18})):
+        for url, payload in (
+            (PATH, {"question": "제18항", "unexpectedMarker": "synthetic value"}),
+            (PATH + "?unexpectedMarker=1", {"question": "제18항"}),
+            (PATH, {"question": "가" * 301}),
+            (PATH, {"question": 18}),
+        ):
             r = self.client.post(url, json=payload, headers=self.headers)
             self.assertEqual(r.status_code, 422, r.text)
             self.assertNotIn("unexpectedMarker", r.text)
@@ -90,8 +97,10 @@ class ReferenceHTTPTest(unittest.TestCase):
         self.assertEqual(self.ask("제18항").status_code, 401)
 
     def test_eligible_data_is_required_at_startup(self):
-        with patch("malbom_coach_evidence.caregiver_reference.load_real_docs",
-                   side_effect=ValueError("invalid source data")):
+        with patch(
+            "malbom_coach_evidence.caregiver_reference.load_real_docs",
+            side_effect=ValueError("invalid source data"),
+        ):
             with self.assertRaisesRegex(ValueError, "invalid source data"):
                 create_app()
 
@@ -99,6 +108,8 @@ class ReferenceHTTPTest(unittest.TestCase):
         from malbom_coach_evidence.caregiver_reference import load_real_docs
 
         docs = load_real_docs()
-        with patch("malbom_coach_evidence.caregiver_reference.load_real_docs", return_value=docs[:-1]):
+        with patch(
+            "malbom_coach_evidence.caregiver_reference.load_real_docs", return_value=docs[:-1]
+        ):
             with self.assertRaisesRegex(ValueError, "requires the 12 frozen provisions"):
                 create_app()

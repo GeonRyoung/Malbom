@@ -619,14 +619,19 @@ def coach_response(grant_ref, body, request, mode):
                 if item.card["code"] != "SYLLABLE_DIFFERENCE":
                     return {"status": "card_only"}
                 target = item.report.get("target_text")
-                authorized = (
-                    caregiver_practical.supported_target(target)
-                    and binding == practical_binding(target, scope.approval_revision)
-                )
+                authorized = caregiver_practical.supported_target(
+                    target
+                ) and binding == practical_binding(target, scope.approval_revision)
                 digest = item.digest
             context = (
-                uid, auth.token_hash(raw), grant_ref, scope.result_id,
-                scope.approval_revision, scope.syllable_ref, digest, binding,
+                uid,
+                auth.token_hash(raw),
+                grant_ref,
+                scope.result_id,
+                scope.approval_revision,
+                scope.syllable_ref,
+                digest,
+                binding,
             )
             approved_target = target if authorized else None
             if ordinary is None:

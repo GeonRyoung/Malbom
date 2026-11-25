@@ -84,7 +84,7 @@ jobs:
           enable-cache: true
 
       - name: 의존성 설치
-        run: uv sync --frozen
+        run: uv sync --frozen --group analysis
 
       - name: 린트
         run: uv run ruff check .
@@ -93,7 +93,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: 테스트
-        run: uv run pytest
+        run: uv run --group analysis pytest
 
   image:
     name: 이미지 빌드와 실행 확인

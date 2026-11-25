@@ -3,8 +3,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from scripts import run_postman
 
+from scripts import run_postman
 from tests.coach.test_http import COACH_HTTP_OPERATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
