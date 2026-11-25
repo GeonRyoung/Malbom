@@ -1,5 +1,6 @@
 import type {
   AssignmentCreated,
+  Explanation,
   DeletionRequest,
   MonthlyReport,
   PlanChange,
@@ -488,5 +489,36 @@ export function isPlanChange(value: unknown): value is PlanChange {
 export function isDeletionRequest(value: unknown): value is DeletionRequest {
   return (
     isRecord(value) && isNonEmptyString(value.deletionRequestId) && typeof value.status === 'string'
+  )
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isExplanationSentence(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    typeof value.text === 'string' &&
+    isStringArray(value.evidenceIds) &&
+    typeof value.verification === 'string'
+  )
+}
+
+export function isExplanation(value: unknown): value is Explanation {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.explanationId) &&
+    isNonEmptyString(value.attemptId) &&
+    typeof value.status === 'string' &&
+    isCount(value.revision) &&
+    isCount(value.generationCount) &&
+    Array.isArray(value.sentences) &&
+    value.sentences.every(isExplanationSentence) &&
+    Array.isArray(value.evidence) &&
+    value.evidence.every((item) => isRecord(item) && isNonEmptyString(item.chunk_id)) &&
+    typeof value.fixedText === 'string' &&
+    isStringArray(value.omittedSentenceIds)
   )
 }

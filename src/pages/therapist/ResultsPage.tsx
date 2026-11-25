@@ -16,7 +16,7 @@ import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { StatTile } from '../../components/StatTile.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { PATHS, therapistUserPath } from '../../routes/paths.ts'
+import { PATHS, therapistExplanationPath, therapistUserPath } from '../../routes/paths.ts'
 import { toSeoulDate } from '../../utils/date.ts'
 import { learnerStageLabel } from '../../utils/learner.ts'
 import {
@@ -47,6 +47,9 @@ function sendMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return generic
   if (error.code === 'NETWORK_ERROR' || error.code === 'SERVICE_UNAVAILABLE') return error.message
   if (error.code === 'RATE_LIMITED') return error.message
+  if (error.code === 'CONSENT_REQUIRED') {
+    return '보호자 결과 공유 동의가 없어서 보낼 수 없어요. 이용자 상세에서 결과 공유를 확인해 주세요.'
+  }
   if (error.code === 'REVISION_MISMATCH') {
     return '다른 곳에서 먼저 바뀌었어요. 목록을 확인한 뒤 다시 보내 주세요.'
   }
@@ -187,6 +190,9 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
             {message.text}
           </p>
         )}
+        <ButtonLink variant="secondary" fullWidth to={therapistExplanationPath(learner.learnerId)}>
+          AI 설명 검토하기
+        </ButtonLink>
         <Button type="submit" fullWidth disabled={!canSend}>
           {sending ? '보내는 중…' : '보호자에게 보내기'}
         </Button>
@@ -360,7 +366,6 @@ function Results({ learner }: { learner: OrgLearner }) {
  * 시안과 달라진 점(백엔드 계약 기준):
  * - 음소별 표는 서버에 소리별 집계가 없어서 최근 연습 결과를 단어별로 모은 표로 바꿨습니다(예시 단어 열은 단어가 곧 기준이라 뺌).
  * - 요약의 "시작 평가 대비 비율", "가장 자주 나온 교정 포인트"는 API에 없어 "이번 주 기준 비율", "이번 주 과제 수행"으로 바꿨습니다.
- * - "AI 설명 검토하기"는 AI 설명 검토 화면(#70)이 생기면 이어 붙입니다.
  */
 export function ResultsPage() {
   const { learnerId = '' } = useParams()
