@@ -1,5 +1,9 @@
 import type {
   AssignmentCreated,
+  DeletionRequest,
+  MonthlyReport,
+  PlanChange,
+  ReportExport,
   AssessmentSegment,
   ChannelResult,
   Feedback,
@@ -450,4 +454,39 @@ export function isFeedback(value: unknown): value is Feedback {
 
 export function isFeedbackList(value: unknown): value is { items: Feedback[] } {
   return isRecord(value) && Array.isArray(value.items) && value.items.every(isFeedback)
+}
+
+export function isMonthlyReport(value: unknown): value is MonthlyReport {
+  return (
+    isRecord(value) &&
+    isUsageView(value.summary) &&
+    Array.isArray(value.nextGoals) &&
+    value.nextGoals.every(
+      (goal) =>
+        isRecord(goal) &&
+        isNonEmptyString(goal.learnerId) &&
+        typeof goal.alias === 'string' &&
+        typeof goal.nextGoal === 'string',
+    ) &&
+    typeof value.notice === 'string'
+  )
+}
+
+export function isReportExport(value: unknown): value is ReportExport {
+  return isRecord(value) && isNonEmptyString(value.exportId) && typeof value.status === 'string'
+}
+
+export function isPlanChange(value: unknown): value is PlanChange {
+  return (
+    isRecord(value) &&
+    typeof value.requestedPlan === 'string' &&
+    isCount(value.revision) &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isDeletionRequest(value: unknown): value is DeletionRequest {
+  return (
+    isRecord(value) && isNonEmptyString(value.deletionRequestId) && typeof value.status === 'string'
+  )
 }

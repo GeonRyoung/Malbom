@@ -314,9 +314,12 @@ export interface UsageView {
   completedOccurrences: number
   /** 배정된 과제가 없으면 null */
   completionRate: number | null
+  /** 기간에 시작·마침 평가를 마친 이용자 수. 서버가 아직 주지 않으면 없습니다. */
+  initialAssessments?: number
+  finalAssessments?: number
   /**
    * 입술·소리·둘 다 맞은 비율(0~1). 채점된 소리가 없으면 null이고, 서버가 아직 주지 않으면 없습니다.
-   * 대시보드는 쓰지 않고, 이용자 한 명의 결과·피드백 화면이 둘 다 맞은 비율(combinedAccuracy)을 보여 줍니다.
+   * 대시보드는 쓰지 않고, 월별 보고서와 이용자 한 명의 결과·피드백 화면이 둘 다 맞은 비율(combinedAccuracy)을 보여 줍니다.
    */
   combinedAccuracy?: number | null
   lipAccuracy?: number | null
@@ -329,6 +332,61 @@ export interface OrgSubscription {
   seatsUsed: number
   /** 포함된 이용자 수. 한도가 없으면 null */
   seatsIncluded: number | null
+  /** 다음 결제 예정 금액. 정해진 요금이 없으면(시범 운영) null */
+  estimate?: number | null
+  currency?: string
+  /** 변경을 요청해 둔 요금제. 없으면 null */
+  requestedPlan?: string | null
+  /** 요금제 변경을 요청할 때 함께 보내는 번호 */
+  revision?: number
+}
+
+/** PATCH /institutions/{org}/subscription 의 응답(요금제 변경 요청의 접수 결과) */
+export interface PlanChange {
+  requestedPlan: string
+  revision: number
+  status: string
+}
+
+/** GET /institutions/{org}/reports/monthly 의 "다음 목표" 한 건(치료사가 정한 목표가 있는 이용자만) */
+export interface NextGoal {
+  learnerId: string
+  alias: string
+  nextGoal: string
+}
+
+/** GET /institutions/{org}/reports/monthly (기관 관리자 전용). summary는 대시보드와 같은 집계를 그 달 전체로 센 것입니다. */
+export interface MonthlyReport {
+  summary: UsageView
+  nextGoals: NextGoal[]
+  /** 서버가 보고서에 붙이는 안내("연습 기록 요약이며 진단 결과가 아닙니다.") */
+  notice: string
+}
+
+/** POST /institutions/{org}/report-exports 요청 */
+export interface ReportExportRequest {
+  /** YYYY-MM */
+  month: string
+  format: 'csv'
+  /** true면 이용자 이름을 "이용자 1"처럼 가리고 다음 목표도 넣지 않습니다. */
+  anonymize: boolean
+  /** 보고서에 넣을 다음 목표의 이용자 번호(이름을 가리지 않았을 때만 들어갑니다). */
+  includedGoals: string[]
+}
+
+/** POST /institutions/{org}/report-exports 의 응답(내보내기 요청). 만든 뒤 15분 동안 받을 수 있습니다. */
+export interface ReportExport {
+  exportId: string
+  status: string
+}
+
+/** 삭제를 요청할 범위: 연습 기록만, 가족(보호자) 연결만, 전부 */
+export type DeletionScope = 'practice_records' | 'family_link' | 'all'
+
+/** DELETE /institutions/{org}/learners/{id} 의 응답(삭제 요청 접수) */
+export interface DeletionRequest {
+  deletionRequestId: string
+  status: string
 }
 
 /**
