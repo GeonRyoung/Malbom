@@ -1,0 +1,1069 @@
+{
+  "_note": "검색 실험 전용. 고시 조문 단위 일부(예시 단어 목록 제외)와 팀 요약만. 내부 인용/색인만; 공개 배포·재학습 금지. 전문가·치료사 미검수, 릴리스와 별개.",
+  "schema": "pilot-sources.v1",
+  "fetch_url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+  "scope": "internal_pilot_only",
+  "exclusions": {
+    "source_ids": [],
+    "components": [
+      "해설",
+      "더 알아보기",
+      "연혁",
+      "북한 규정",
+      "공식 예시 단어 목록",
+      "각주"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "KORNORMS-PRON-01",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제1항",
+      "clause_path": "제2부>제1장>제1항",
+      "page_clause_no": "394",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=394#a394",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "표준 발음법은 표준어의 실제 발음을 따르되, 국어의 전통성과 합리성을 고려하여 정함을 원칙으로 한다.",
+      "official_text_sha256": "a9716480747e7c8f21da2160950ebf4f4237503b7ce22c5c1122619b5ac450b6",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art01",
+        "rule_ids": [
+          "SPR-1"
+        ],
+        "locator": {
+          "chapter": 1,
+          "article": 1
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-02",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제2항",
+      "clause_path": "제2부>제2장>제2항",
+      "page_clause_no": "395",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=395#a395",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "표준어의 자음은 다음 19개로 한다.",
+      "official_text_sha256": "acc9e8d51cb5f6378cbec1047ff1302c66fa70999c614e95b54c476bc5eb61c5",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art02",
+        "rule_ids": [
+          "SPR-2"
+        ],
+        "locator": {
+          "chapter": 2,
+          "article": 2
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-03",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제3항",
+      "clause_path": "제2부>제2장>제3항",
+      "page_clause_no": "396",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=396#a396",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "표준어의 모음은 다음 21개로 한다.",
+      "official_text_sha256": "780b287312cb79c5ae57f68e6702c80e92713ab13760759744f510d046dccd7e",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art03",
+        "rule_ids": [
+          "SPR-3"
+        ],
+        "locator": {
+          "chapter": 2,
+          "article": 3
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-04",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제4항",
+      "clause_path": "제2부>제2장>제4항",
+      "page_clause_no": "397",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=397#a397",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "‘ㅏ ㅐ ㅓ ㅔ ㅗ ㅚ ㅜ ㅟ ㅡ ㅣ’는 단모음(單母音)으로 발음한다.",
+      "official_text_sha256": "62f2f6689ff33960ad81a30dd7cf20013d4bc2d9d2ec5115f3718bb6484645b9",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art04",
+        "rule_ids": [
+          "SPR-4"
+        ],
+        "locator": {
+          "chapter": 2,
+          "article": 4
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-05",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제5항",
+      "clause_path": "제2부>제2장>제5항",
+      "page_clause_no": "398",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=398#a398",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "‘ㅑ ㅒ ㅕ ㅖ ㅘ ㅙ ㅛ ㅝ ㅞ ㅠ ㅢ’는 이중 모음으로 발음한다.",
+      "official_text_sha256": "1ec4d04e218df557ebbc0c67bc144b205b6302c58d1fbc6b81b81b67f1c050a6",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art05",
+        "rule_ids": [
+          "SPR-5"
+        ],
+        "locator": {
+          "chapter": 2,
+          "article": 5
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-06",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제6항",
+      "clause_path": "제2부>제3장>제6항",
+      "page_clause_no": "399",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=399#a399",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "모음의 장단을 구별하여 발음하되, 단어의 첫음절에서만 긴소리가 나타나는 것을 원칙으로 한다.",
+      "official_text_sha256": "a07517eda1e0ad2e5599cf2cb2722d7972e6a37b885ea2341b75a4614e343f61",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art06",
+        "rule_ids": [
+          "SPR-6"
+        ],
+        "locator": {
+          "chapter": 3,
+          "article": 6
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-07",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제7항",
+      "clause_path": "제2부>제3장>제7항",
+      "page_clause_no": "400",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=400#a400",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "긴소리를 가진 음절이라도, 다음과 같은 경우에는 짧게 발음한다.",
+      "official_text_sha256": "cbf41847bf17a758c5301f9ffbf8056c8cc07624c0284a9e2da1ccabcd0d8f39",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art07",
+        "rule_ids": [
+          "SPR-7"
+        ],
+        "locator": {
+          "chapter": 3,
+          "article": 7
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-08",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제8항",
+      "clause_path": "제2부>제4장>제8항",
+      "page_clause_no": "401",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=401#a401",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침소리로는 ‘ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ’의 7개 자음만 발음한다.",
+      "official_text_sha256": "b1771b80922c5587758050e4dd66dc04f65748a087eb2cd88c055394a2385155",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art08",
+        "rule_ids": [
+          "SPR-8"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 8
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-09",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제9항",
+      "clause_path": "제2부>제4장>제9항",
+      "page_clause_no": "402",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=402#a402",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 ‘ㄲ, ㅋ’, ‘ㅅ, ㅆ, ㅈ, ㅊ, ㅌ’, ‘ㅍ’은 어말 또는 자음 앞에서 각각 대표음 [ㄱ, ㄷ, ㅂ]으로 발음한다.",
+      "official_text_sha256": "91ca2ee8757761e8378d3731879e43571b41957734f7a6dd50d09e7062bd9d9d",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art09",
+        "rule_ids": [
+          "SPR-9"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 9
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-10",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제10항",
+      "clause_path": "제2부>제4장>제10항",
+      "page_clause_no": "403",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=403#a403",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "겹받침 ‘ㄳ’, ‘ㄵ’, ‘ㄼ, ㄽ, ㄾ’, ‘ㅄ’은 어말 또는 자음 앞에서 각각 [ㄱ, ㄴ, ㄹ, ㅂ]으로 발음한다.",
+      "official_text_sha256": "c3c6526bf46254f59acb79c35af7adb6749e7bbeebef0b0caf87e77a941dcffc",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art10",
+        "rule_ids": [
+          "SPR-10"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 10
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-11",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제11항",
+      "clause_path": "제2부>제4장>제11항",
+      "page_clause_no": "404",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=404#a404",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "겹받침 ‘ㄺ, ㄻ, ㄿ’은 어말 또는 자음 앞에서 각각 [ㄱ, ㅁ, ㅂ]으로 발음한다.",
+      "official_text_sha256": "d3760dae3b31d900565b2b93e8b224b1895b172395609daa372aeac589ec1242",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art11",
+        "rule_ids": [
+          "SPR-11"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 11
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-12",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제12항",
+      "clause_path": "제2부>제4장>제12항",
+      "page_clause_no": "405",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=405#a405",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "‘ㅎ(ㄶ, ㅀ)’ 뒤에 ‘ㄱ, ㄷ, ㅈ’이 결합되는 경우에는, 뒤 음절 첫소리와 합쳐서 [ㅋ, ㅌ, ㅊ]으로 발음한다.",
+      "official_text_sha256": "c8ddaf73f917447445e45352a61dd396f495fe464bf27daca9790bc773824363",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art12",
+        "rule_ids": [
+          "SPR-12"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 12
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-13",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제13항",
+      "clause_path": "제2부>제4장>제13항",
+      "page_clause_no": "406",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=406#a406",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "홑받침이나 쌍받침이 모음으로 시작된 조사나 어미, 접미사와 결합되는 경우에는, 제 음가대로 뒤 음절 첫소리로 옮겨 발음한다.",
+      "official_text_sha256": "8eadd1c5ccdd70f6f695415abb6df636ea8d08199bffad3ca99a2582d46bbb09",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art13",
+        "rule_ids": [
+          "SPR-13"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 13
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-14",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제14항",
+      "clause_path": "제2부>제4장>제14항",
+      "page_clause_no": "407",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=407#a407",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "겹받침이 모음으로 시작된 조사나 어미, 접미사와 결합되는 경우에는, 뒤엣것만을 뒤 음절 첫소리로 옮겨 발음한다.(이 경우, ‘ㅅ’은 된소리로 발음함.)",
+      "official_text_sha256": "336c65e09ed946e9a59a6cce659a0888ba223beeeb0093d2c359712723a772ed",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art14",
+        "rule_ids": [
+          "SPR-14"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 14
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-15",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제15항",
+      "clause_path": "제2부>제4장>제15항",
+      "page_clause_no": "408",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=408#a408",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 뒤에 모음 ‘ㅏ, ㅓ, ㅗ, ㅜ, ㅟ’ 들로 시작되는 실질 형태소가 연결되는 경우에는, 대표음으로 바꾸어서 뒤 음절 첫소리로 옮겨 발음한다.",
+      "official_text_sha256": "253257163f8b3717c273d94db2b36f880238a7eb82101712d1ccc24375c7ef10",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art15",
+        "rule_ids": [
+          "SPR-15"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 15
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-16",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제16항",
+      "clause_path": "제2부>제4장>제16항",
+      "page_clause_no": "409",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=409#a409",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "한글 자모의 이름은 그 받침소리를 연음하되, ‘ㄷ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ’의 경우에는 특별히 다음과 같이 발음한다.",
+      "official_text_sha256": "b24168e608d14d41b7bb2e04e9d1de55b4e21612fbcda66d544765aadcaaa557",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art16",
+        "rule_ids": [
+          "SPR-16"
+        ],
+        "locator": {
+          "chapter": 4,
+          "article": 16
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-17",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제17항",
+      "clause_path": "제2부>제5장>제17항",
+      "page_clause_no": "410",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=410#a410",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 ‘ㄷ, ㅌ(ㄾ)’이 조사나 접미사의 모음 ‘ㅣ’와 결합되는 경우에는, [ㅈ, ㅊ]으로 바꾸어서 뒤 음절 첫소리로 옮겨 발음한다.",
+      "official_text_sha256": "f760cb7fdfff1dd4bfd606eb1dbb8ee8fc6e9cb056b4668e8ab16e145ac8bd00",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art17",
+        "rule_ids": [
+          "SPR-17"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 17
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-18",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제18항",
+      "clause_path": "제2부>제5장>제18항",
+      "page_clause_no": "411",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=411#a411",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 ‘ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)’은 ‘ㄴ, ㅁ’ 앞에서 [ㅇ, ㄴ, ㅁ]으로 발음한다.",
+      "official_text_sha256": "c013b8c0950acb22033ce7837f0ced95be9181bbfefa841b45254d859c43bc39",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art18",
+        "rule_ids": [
+          "SPR-18"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 18
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-19",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제19항",
+      "clause_path": "제2부>제5장>제19항",
+      "page_clause_no": "412",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=412#a412",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 ‘ㅁ, ㅇ’ 뒤에 연결되는 ‘ㄹ’은 [ㄴ]으로 발음한다.",
+      "official_text_sha256": "341ff618d92e3a81b8cb002b9ed85b2d593f0662e1e4199e95446afe607d14e9",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art19",
+        "rule_ids": [
+          "SPR-19"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 19
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-20",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제20항",
+      "clause_path": "제2부>제5장>제20항",
+      "page_clause_no": "413",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=413#a413",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "‘ㄴ’은 ‘ㄹ’의 앞이나 뒤에서 [ㄹ]로 발음한다.",
+      "official_text_sha256": "a3af164e7b36fe875d0f7c02ecbf95ccffed4128b1c5fcfec1a4a44d9420edf3",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art20",
+        "rule_ids": [
+          "SPR-20"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 20
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-21",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제21항",
+      "clause_path": "제2부>제5장>제21항",
+      "page_clause_no": "414",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=414#a414",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "위에서 지적한 이외의 자음 동화는 인정하지 않는다.",
+      "official_text_sha256": "3607eab138d9bcf6201b49a7fb212e0f3a8619f6bdd47f93df14283b275bd03e",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art21",
+        "rule_ids": [
+          "SPR-21"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 21
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-22",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제22항",
+      "clause_path": "제2부>제5장>제22항",
+      "page_clause_no": "415",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=415#a415",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "다음과 같은 용언의 어미는 [어]로 발음함을 원칙으로 하되, [여]로 발음함도 허용한다.",
+      "official_text_sha256": "bc073dc2bea5d05969084078939764910a01b15fbe1574a4ba4a5faa57f1573a",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art22",
+        "rule_ids": [
+          "SPR-22"
+        ],
+        "locator": {
+          "chapter": 5,
+          "article": 22
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-23",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제23항",
+      "clause_path": "제2부>제6장>제23항",
+      "page_clause_no": "416",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=416#a416",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "받침 ‘ㄱ(ㄲ, ㅋ, ㄳ, ㄺ), ㄷ(ㅅ, ㅆ, ㅈ, ㅊ, ㅌ), ㅂ(ㅍ, ㄼ, ㄿ, ㅄ)’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’은 된소리로 발음한다.",
+      "official_text_sha256": "16d97039563f871a08d31e7808b5fc773db0a27a34a3c0b669ed05f794b07f53",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art23",
+        "rule_ids": [
+          "SPR-23"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 23
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-24",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제24항",
+      "clause_path": "제2부>제6장>제24항",
+      "page_clause_no": "417",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=417#a417",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "어간 받침 ‘ㄴ(ㄵ), ㅁ(ㄻ)’ 뒤에 결합되는 어미의 첫소리 ‘ㄱ, ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+      "official_text_sha256": "bbbaaf8a428b7e7b91366545ed4bd50b0ad3ec4bd86ae6f4dede7ff493cf3055",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art24",
+        "rule_ids": [
+          "SPR-24"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 24
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-25",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제25항",
+      "clause_path": "제2부>제6장>제25항",
+      "page_clause_no": "418",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=418#a418",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "어간 받침 ‘ㄼ, ㄾ’ 뒤에 결합되는 어미의 첫소리 ‘ㄱ, ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+      "official_text_sha256": "6e8e5351b09619d0fc00b171cf171c22f847e9aabe3b2c89cb417eb685d75992",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art25",
+        "rule_ids": [
+          "SPR-25"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 25
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-26",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제26항",
+      "clause_path": "제2부>제6장>제26항",
+      "page_clause_no": "419",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=419#a419",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "한자어에서, ‘ㄹ’ 받침 뒤에 연결되는 ‘ㄷ, ㅅ, ㅈ’은 된소리로 발음한다.",
+      "official_text_sha256": "0103959dae50b4d10bca70a180696839411fd388806dd6284befd1ae0276da54",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art26",
+        "rule_ids": [
+          "SPR-26"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 26
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-27",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제27항",
+      "clause_path": "제2부>제6장>제27항",
+      "page_clause_no": "420",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=420#a420",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "관형사형 ‘-(으)ㄹ’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’은 된소리로 발음한다.",
+      "official_text_sha256": "d823fbef4d80fda840db20d81fc171f3c59416ab0e04a12c3e0bafbd3e551133",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art27",
+        "rule_ids": [
+          "SPR-27"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 27
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-28",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제28항",
+      "clause_path": "제2부>제6장>제28항",
+      "page_clause_no": "421",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=421#a421",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "표기상으로는 사이시옷이 없더라도, 관형격 기능을 지니는 사이시옷이 있어야 할(휴지가 성립되는) 합성어의 경우에는, 뒤 단어의 첫소리 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’을 된소리로 발음한다.",
+      "official_text_sha256": "efc1a199b57f63048aeca2bdbb311ab138505d30b24bc52c28ec19b7553a0bdf",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art28",
+        "rule_ids": [
+          "SPR-28"
+        ],
+        "locator": {
+          "chapter": 6,
+          "article": 28
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-29",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제29항",
+      "clause_path": "제2부>제7장>제29항",
+      "page_clause_no": "422",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=422#a422",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "합성어 및 파생어에서, 앞 단어나 접두사의 끝이 자음이고 뒤 단어나 접미사의 첫음절이 ‘이, 야, 여, 요, 유’인 경우에는, ‘ㄴ’ 음을 첨가하여 [니, 냐, 녀, 뇨, 뉴]로 발음한다.",
+      "official_text_sha256": "803dca57c56cecbc3d4027479234a7ff8ebd1e88aca87fa5db139f4efdd5f8f9",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art29",
+        "rule_ids": [
+          "SPR-29"
+        ],
+        "locator": {
+          "chapter": 7,
+          "article": 29
+        }
+      }
+    },
+    {
+      "source_id": "KORNORMS-PRON-30",
+      "institution": "국립국어원 (한국어 어문 규범)",
+      "authority": "문화체육관광부 고시 제2017-13호(2017. 3. 28.), 표준어 규정",
+      "document": "표준어 규정 제2부 표준 발음법",
+      "clause_label": "제30항",
+      "clause_path": "제2부>제7장>제30항",
+      "page_clause_no": "423",
+      "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "url_clause_anchor": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=423#a423",
+      "retrieved_at": "2026-11-25T13:12:00+09:00",
+      "official_quote": "‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’으로 시작하는 단어 앞에 사이시옷이 올 때는 이들 자음만을 된소리로 발음하는 것을 원칙으로 하되, 사이시옷을 [ㄷ]으로 발음하는 것도 허용한다.",
+      "official_text_sha256": "0b43b32e1d96f256c9fcaa04b09d0500d2d6180a9804b3c81f008aa0f584e44f",
+      "rights": {
+        "citation_internal_pilot": true,
+        "search_index_internal_pilot": true,
+        "retraining": false
+      },
+      "rights_basis": "NIKL 일반 저작권 정책 및 조항 페이지에 별도 유형 표시 미확인; 출처 명시, 내부 평가만. 법률 판단 아님. https://www.korean.go.kr/front/nuri/pageView.do?page_id=P000189&mkn=3",
+      "commentary_ingested": false,
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "gate": {
+        "source_id": "nikl-spr",
+        "chunk_id": "nikl-spr:art30",
+        "rule_ids": [
+          "SPR-30"
+        ],
+        "locator": {
+          "chapter": 7,
+          "article": 30
+        }
+      }
+    }
+  ]
+}
