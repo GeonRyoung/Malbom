@@ -274,6 +274,49 @@ describe('아이패드 오늘의 학습', () => {
     expect(front).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('"설명 다시 보기"를 누르면 단어마다 있는 한 줄 설명을 말풍선으로 보여 주고 닫을 수 있다', async () => {
+    const { user } = openKid(`${PATHS.kidGuide}?key=gungmul`)
+
+    const button = await screen.findByRole('button', { name: '설명 다시 보기' })
+    // 처음에는 설명 말풍선이 없고, 단어 설명은 위쪽 분홍 띠에도 나오지 않는다.
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(button)
+    const bubble = screen.getByRole('note')
+    expect(bubble).toHaveTextContent('혀 뒤를 올린 채 콧소리로')
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(within(bubble).getByRole('button', { name: '설명 닫기' }))
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('Esc를 누르면 설명 말풍선이 닫힌다', async () => {
+    const { user } = openKid(`${PATHS.kidGuide}?key=ttal`)
+
+    await user.click(await screen.findByRole('button', { name: '설명 다시 보기' }))
+    expect(screen.getByRole('note')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('치료사 지시 문구는 위쪽 띠에 그대로 보이고, 단어 설명은 말풍선에만 나온다', async () => {
+    const { user } = openKid(
+      `${PATHS.kidGuide}?key=gungmul&assignment=assign-1`,
+      {},
+      {
+        instruction: '입술을 동그랗게 모아요.',
+      },
+    )
+
+    expect(await screen.findByText('선생님: “입술을 동그랗게 모아요.”')).toBeInTheDocument()
+    expect(screen.queryByText(/혀 뒤를 올린 채/)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '설명 다시 보기' }))
+    expect(screen.getByRole('note')).toHaveTextContent('혀 뒤를 올린 채 콧소리로')
+  })
+
   it('알 수 없는 단어면 오늘의 학습으로 돌려보낸다', async () => {
     const { router } = openKid(`${PATHS.kidGuide}?key=nothing`)
 
