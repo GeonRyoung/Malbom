@@ -1,0 +1,22 @@
+# 말봄 보호자 코치 근거 조회 패키지. MalBom-rag 저장소의 coach/ 하위 배포 단위.
+# 설치(저장소 루트에서):  pip install ./coach        개발:  pip install -e ./coach
+# 기존 scripts/ 의 출시 점검(release_tools.py, evidence.py)은 패키지에 넣지 않는다.
+# 그 점검은 scripts/coach_evidence.py 가 저장소 안에서 실행한다.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "malbom-coach-evidence"
+version = "0.1.0"
+description = "MalBom guardian-coach evidence retriever (release-gated, therapist-approved)"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain-core>=1.8.4,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+malbom_coach_evidence = ["data/pilot/*.json", "data/real_public/*.json", "data/full_public/*.json"]

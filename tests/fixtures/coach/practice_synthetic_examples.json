@@ -1,0 +1,1202 @@
+{
+  "_note": "합성 검토 예시(실제 아동 자료 없음). 기대값은 카탈로그/조항 인용문과 별도로 손으로 적었고 시험이 카탈로그·교차 확인 코드와 대조한다. 전문가 검수 아님.",
+  "review": {
+    "status": "team_reviewed_synthetic",
+    "reviewed_by": "grace-claude",
+    "reviewed_at": "2026-11-25",
+    "basis": "data/pilot/sources.json 의 제18·19항 첫 문장(official_quote)과 낱말별 손 대조. 붙임·인용 목록 밖은 withheld 로 둠.",
+    "expert_review": {
+      "status": "not_reviewed"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "ok-18-hakmun-apnal",
+      "note": "한 발화에 제18항 두 낱말",
+      "request": {
+        "utterance_id": "syn-001",
+        "target_text": "학문 앞날",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          },
+          {
+            "target_char_index": 3,
+            "target_syllable": "앞",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "학",
+            "word": "학문",
+            "syllable_pron": "항",
+            "word_pron": "항문",
+            "example_id": "P18-001"
+          },
+          {
+            "idx": 3,
+            "syllable": "앞",
+            "word": "앞날",
+            "syllable_pron": "암",
+            "word_pron": "암날",
+            "example_id": "P18-005"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-18-kkotnamu",
+      "note": "ㅊ→ㄴ",
+      "request": {
+        "utterance_id": "syn-002",
+        "target_text": "꽃나무",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "꽃",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "꽃",
+            "word": "꽃나무",
+            "syllable_pron": "꼰",
+            "word_pron": "꼰나무",
+            "example_id": "P18-003"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-18-imnida",
+      "note": "입니다",
+      "request": {
+        "utterance_id": "syn-003",
+        "target_text": "입니다",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "입",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "입",
+            "word": "입니다",
+            "syllable_pron": "임",
+            "word_pron": "임니다",
+            "example_id": "P18-007"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-18-ingneun-cluster",
+      "note": "ㄺ 겹받침(인용 목록 안, 단어 고정)",
+      "request": {
+        "utterance_id": "syn-004",
+        "target_text": "읽는",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "읽",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "읽",
+            "word": "읽는",
+            "syllable_pron": "잉",
+            "word_pron": "잉는",
+            "example_id": "P18-008"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-18-dangneun",
+      "note": "ㄲ",
+      "request": {
+        "utterance_id": "syn-005",
+        "target_text": "닦는",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "닦",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "닦",
+            "word": "닦는",
+            "syllable_pron": "당",
+            "word_pron": "당는",
+            "example_id": "P18-009"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-18-najmal",
+      "note": "ㅈ→ㄴ",
+      "request": {
+        "utterance_id": "syn-006",
+        "target_text": "낮말",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "낮",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "낮",
+            "word": "낮말",
+            "syllable_pron": "난",
+            "word_pron": "난말",
+            "example_id": "P18-004"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-19-simni",
+      "note": "제19항: 변하는 음절은 두 번째(리→니)",
+      "request": {
+        "utterance_id": "syn-007",
+        "target_text": "심리",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "리",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 1,
+            "syllable": "리",
+            "word": "심리",
+            "syllable_pron": "니",
+            "word_pron": "심니",
+            "example_id": "P19-001"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-19-jongno",
+      "note": "로→노",
+      "request": {
+        "utterance_id": "syn-008",
+        "target_text": "종로",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "로",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 1,
+            "syllable": "로",
+            "word": "종로",
+            "syllable_pron": "노",
+            "word_pron": "종노",
+            "example_id": "P19-002"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-19-gongnyong",
+      "note": "룡→뇽",
+      "request": {
+        "utterance_id": "syn-009",
+        "target_text": "공룡",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "룡",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 1,
+            "syllable": "룡",
+            "word": "공룡",
+            "syllable_pron": "뇽",
+            "word_pron": "공뇽",
+            "example_id": "P19-004"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-mixed-18-19",
+      "note": "두 조항, 승인 근거 둘 다",
+      "request": {
+        "utterance_id": "syn-010",
+        "target_text": "심리 학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "리",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          },
+          {
+            "target_char_index": 3,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          },
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 1,
+            "syllable": "리",
+            "word": "심리",
+            "syllable_pron": "니",
+            "word_pron": "심니",
+            "example_id": "P19-001"
+          },
+          {
+            "idx": 3,
+            "syllable": "학",
+            "word": "학문",
+            "syllable_pron": "항",
+            "word_pron": "항문",
+            "example_id": "P18-001"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-punctuation",
+      "note": "문장부호·띄어쓰기는 낱말 경계",
+      "request": {
+        "utterance_id": "syn-011",
+        "target_text": "학문, 앞날.",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          },
+          {
+            "target_char_index": 4,
+            "target_syllable": "앞",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "학",
+            "word": "학문",
+            "syllable_pron": "항",
+            "word_pron": "항문",
+            "example_id": "P18-001"
+          },
+          {
+            "idx": 4,
+            "syllable": "앞",
+            "word": "앞날",
+            "syllable_pron": "암",
+            "word_pron": "암날",
+            "example_id": "P18-005"
+          }
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "ok-partial",
+      "note": "한 참조는 카탈로그 밖(학교) → 그 참조만 withheld",
+      "request": {
+        "utterance_id": "syn-012",
+        "target_text": "학문 학교",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          },
+          {
+            "target_char_index": 3,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "cues": [
+          {
+            "idx": 0,
+            "syllable": "학",
+            "word": "학문",
+            "syllable_pron": "항",
+            "word_pron": "항문",
+            "example_id": "P18-001"
+          }
+        ],
+        "withheld": [
+          [
+            3,
+            "PILOT_NASALIZATION_18",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-ipryeok",
+      "note": "붙임(ㅂ+ㄹ)은 인용 첫 문장 밖",
+      "request": {
+        "utterance_id": "syn-020",
+        "target_text": "입력",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "력",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            1,
+            "PILOT_LIQUID_NASALIZATION_19",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-dongnip",
+      "note": "붙임(ㄱ+ㄹ)",
+      "request": {
+        "utterance_id": "syn-021",
+        "target_text": "독립",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "립",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            1,
+            "PILOT_LIQUID_NASALIZATION_19",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-anneun",
+      "note": "ㄵ 는 인용 목록 밖",
+      "request": {
+        "utterance_id": "syn-022",
+        "target_text": "앉는",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "앉",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-dalmneun",
+      "note": "ㄻ 는 인용 목록 밖",
+      "request": {
+        "utterance_id": "syn-023",
+        "target_text": "닮는",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "닮",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-yeodeolmari",
+      "note": "ㄼ: 낱말마다 달라 추정하지 않음",
+      "request": {
+        "utterance_id": "syn-024",
+        "target_text": "여덟마리",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "덟",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            1,
+            "PILOT_NASALIZATION_18",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unverified-dalnim",
+      "note": "ㄹ 받침+ㄴ 은 18·19항 환경 아님",
+      "request": {
+        "utterance_id": "syn-025",
+        "target_text": "달님",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "달",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "mapping_unverified"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-unlisted-hakgyo",
+      "note": "카탈로그에 없는 낱말(다른 규칙: 경음화)",
+      "request": {
+        "utterance_id": "syn-030",
+        "target_text": "학교",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-inflected-hakmuni",
+      "note": "조사가 붙은 형태는 다른 낱말(연음) → 일반화하지 않음",
+      "request": {
+        "utterance_id": "syn-031",
+        "target_text": "학문이",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-cross-word-apnal",
+      "note": "띄어 쓴 두 낱말 사이는 낱말 내부가 아님",
+      "request": {
+        "utterance_id": "syn-032",
+        "target_text": "앞 날",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "앞",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_NASALIZATION_18",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-trigger-syllable",
+      "note": "변하지 않는 음절(문)에는 목표 발음을 붙이지 않음",
+      "request": {
+        "utterance_id": "syn-033",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "문",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            1,
+            "PILOT_NASALIZATION_18",
+            "syllable_not_in_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-19-trigger-syllable",
+      "note": "제19항 앞 음절(심)도 동일",
+      "request": {
+        "utterance_id": "syn-034",
+        "target_text": "심리",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "심",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_LIQUID_NASALIZATION_19",
+            "syllable_not_in_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-wrong-article",
+      "note": "18항 낱말에 19항 코드·근거",
+      "request": {
+        "utterance_id": "syn-035",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_LIQUID_NASALIZATION_19"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            0,
+            "PILOT_LIQUID_NASALIZATION_19",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-max-narumu-arae",
+      "note": "Max 합성 '나무 아래' 1/무 에 18항 승인 → 카탈로그에 없음",
+      "request": {
+        "utterance_id": "demo-02",
+        "target_text": "나무 아래",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 1,
+            "target_syllable": "무",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_cue_available",
+        "withheld": [
+          [
+            1,
+            "PILOT_NASALIZATION_18",
+            "no_catalog_example"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "w-code-evidence-mismatch",
+      "note": "문제 코드는 18인데 승인 근거는 19뿐",
+      "request": {
+        "utterance_id": "syn-040",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-19",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_matching_evidence",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-no-approval",
+      "note": "치료사 승인 근거 없음",
+      "request": {
+        "utterance_id": "syn-041",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": []
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_approved_or_released_evidence",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-version-not-released",
+      "note": "미배포 버전(v2)",
+      "request": {
+        "utterance_id": "syn-042",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v2"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "no_matching_evidence",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-uncertain",
+      "note": "불확실 판정",
+      "request": {
+        "utterance_id": "syn-043",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "uncertain",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "assessment_not_difference",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-match",
+      "note": "일치 판정",
+      "request": {
+        "utterance_id": "syn-044",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "match",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "assessment_not_difference",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-asr-only",
+      "note": "ASR 단독",
+      "request": {
+        "utterance_id": "syn-045",
+        "target_text": "학문",
+        "assessment_source": "asr_only",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "assessment_source_not_validated",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-bad-index",
+      "note": "범위 밖 음절 위치",
+      "request": {
+        "utterance_id": "syn-046",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 5,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "malformed_request",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-syllable-mismatch",
+      "note": "음절이 target_text 와 다름",
+      "request": {
+        "utterance_id": "syn-047",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "문",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "malformed_request",
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "w-unknown-key",
+      "note": "알 수 없는 키(클라이언트 값 불신)",
+      "request": {
+        "utterance_id": "syn-048",
+        "target_text": "학문",
+        "assessment_source": "validated_comparison",
+        "assessment": "difference",
+        "approved_refs": [
+          {
+            "target_char_index": 0,
+            "target_syllable": "학",
+            "problem_code": "PILOT_NASALIZATION_18"
+          }
+        ],
+        "approved_evidence": [
+          {
+            "evidence_id": "KN-PRON-18",
+            "version": "v1"
+          }
+        ],
+        "role": "parent"
+      },
+      "expect": {
+        "status": "withheld",
+        "reason": "malformed_request",
+        "withheld": []
+      }
+    }
+  ]
+}
