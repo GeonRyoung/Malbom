@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth.ts'
 import { Button, ButtonLink } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
 import { useFragmentToken } from '../hooks/useFragmentToken.ts'
+import { useAuthPaths } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import './PasswordResetPage.css'
 
@@ -52,6 +53,7 @@ export function ResetPasswordPage() {
 
 /** Figma 20 · 비밀번호 재설정 완료. 자동 로그인은 하지 않고, 서버가 모든 기기의 세션을 끝냅니다. */
 function DoneScreen() {
+  const paths = useAuthPaths()
   return (
     <section className="reset-notice">
       <div className="reset-notice__badge reset-notice__badge--ok" aria-hidden="true">
@@ -63,7 +65,7 @@ function DoneScreen() {
         <br />
         보안을 위해 다른 기기에서는 로그아웃돼요.
       </p>
-      <ButtonLink to={PATHS.login} replace fullWidth>
+      <ButtonLink to={paths.login} replace fullWidth>
         로그인하기
       </ButtonLink>
     </section>
@@ -72,6 +74,7 @@ function DoneScreen() {
 
 /** Figma 28 · 재설정 링크 만료. 링크가 없거나 올바르지 않은 경우에도 새 링크를 받도록 안내합니다. */
 function ExpiredScreen() {
+  const paths = useAuthPaths()
   return (
     <section className="reset-notice">
       <div className="reset-notice__badge reset-notice__badge--weak" aria-hidden="true">
@@ -83,10 +86,10 @@ function ExpiredScreen() {
         <br />
         이미 사용한 링크도 다시 쓸 수 없어요. 새 링크를 받아 주세요.
       </p>
-      <ButtonLink to={PATHS.forgotPassword} fullWidth>
+      <ButtonLink to={paths.forgotPassword} fullWidth>
         재설정 메일 다시 받기
       </ButtonLink>
-      <ButtonLink to={PATHS.login} variant="secondary" fullWidth>
+      <ButtonLink to={paths.login} variant="secondary" fullWidth>
         로그인으로
       </ButtonLink>
     </section>

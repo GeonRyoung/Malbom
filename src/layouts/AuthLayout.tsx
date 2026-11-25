@@ -5,6 +5,7 @@ import shieldIcon from '../assets/icons/shield.svg'
 import logoMark from '../assets/logo-mark.svg'
 import logoMarkHero from '../assets/logo-mark-hero.svg'
 import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
+import { useFamilyEntry } from '../routes/familyEntry'
 import './AuthLayout.css'
 
 const POINTS = [
@@ -15,6 +16,15 @@ const POINTS = [
 
 /** 로그인·회원가입·메일 인증(Figma 01~03)이 함께 쓰는 화면: 왼쪽 브랜드 패널 + 오른쪽 폼. */
 export function AuthLayout() {
+  if (useFamilyEntry()) {
+    return (
+      <div className="family-auth">
+        <SkipLink />
+        <header className="family-auth__brand"><img src={logoMark} width={48} height={48} alt="" />말봄</header>
+        <main id={MAIN_ID} tabIndex={-1} className="family-auth__main"><Outlet /></main>
+      </div>
+    )
+  }
   return (
     <div className="auth">
       <SkipLink />

@@ -1,3 +1,4 @@
+import { useRole } from '../roles/useRole'
 import {mobilePreview as mobile} from '../pages/parent/MobilePage'
 import { Link, NavLink, Outlet } from 'react-router'
 import logoMark from '../assets/logo-mark.svg'
@@ -14,6 +15,7 @@ const TABS = [
 
 /** 부모 모바일 틀(시안 20~25, 29, 41~46): 위에 로고, 아래에 탭(홈·통계·피드백·설정). */
 export function ParentLayout() {
+  const alias = useRole().context?.familyLearners[0]?.alias
   return (
     <div className={mobile ? "parent mb" : "parent"}>
       <SkipLink />
@@ -24,7 +26,7 @@ export function ParentLayout() {
           </span>
           <span className="parent__name">말봄</span>
         </Link>
-      {mobile && <span className="family"><b>서</b> 서아 · 예시 가족</span>}
+      {mobile && alias && <span className="family"><b>{alias.slice(0,1)}</b> {alias} · 보호자</span>}
       </header>
 
       <main id={MAIN_ID} tabIndex={-1} className="parent__main">

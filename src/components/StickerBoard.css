@@ -1,0 +1,5 @@
+.sticker-board { display: grid; gap: 12px; }
+.sticker-board__grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; justify-items: center; background: white; padding: 16px; border-radius: 22px; }
+.sticker-board__grid img { max-width: 100%; height: auto; }
+.sticker-board nav { display: flex; align-items: center; justify-content: space-between; }
+.sticker-board button { font: inherit; min-height: 44px; padding: 4px 12px; color: inherit; background: white; border: 1px solid var(--border-default); border-radius: 12px; cursor: pointer; }

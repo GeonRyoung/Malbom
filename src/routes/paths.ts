@@ -7,6 +7,11 @@ export const PATHS = {
   home: '/',
   // 01 로그인
   login: '/login',
+  familyWait: '/family/wait',
+  familyInvitation: '/family-invitations/accept',
+  deviceConnect: '/device/connect',
+  parentConnect: '/parent/connect',
+  kidWelcome: '/kid/welcome',
   // 02 회원가입
   signup: '/signup',
   // 03 메일 인증
@@ -71,6 +76,7 @@ export const PATHS = {
   // ── 부모(모바일) 영역: 아래 탭 홈·통계·피드백·설정 ──
   // 21 부모 홈
   parentHome: '/parent',
+  parentStickerBoard: '/parent/gifts/board',
   // 22 학습 통계·단계
   parentStatistics: '/parent/statistics',
   // 23 치료사 피드백

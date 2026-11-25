@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { completePracticeSession, getPracticeSession } from '../../api/practice'
 import { Mascot } from '../../components/Mascot'
-import { Sticker, type StickerKind } from '../../components/Sticker'
+import { StickerBoard } from '../../components/StickerBoard'
+import { useRole } from '../../roles/useRole'
 import { ChildResult } from '../../features/coach/CoachPages'
 import { PATHS } from '../../routes/paths'
-import type { Direction } from '../../chimera/lesson'
+import { ArticulationGuide } from '../../chimera/ArticulationGuide'
 import { RecordingPage } from '../RecordingPage'
 import { GuideCard } from '../practice/GuideCard'
 import { readResultState, type ResultState } from '../practice/flow'
@@ -23,10 +24,10 @@ const capture = {
 }
 const selection = ['gungmul', 'uyu', 'ap']
   .flatMap((id) => words.filter((word) => word.id === id))
-const stickerKinds: StickerKind[] = ['star', 'heart', 'sun', 'leaf']
 const wordPath = (id: string) => root + '/word/' + id
 
 export function KidHome() {
+  const { deviceLearnerId } = useRole()
   return (
     <section className="kip kip--home">
       <div>
@@ -46,11 +47,8 @@ export function KidHome() {
         <Link className="kip__action" to={notice}>카메라와 마이크 안내</Link>
       </div>
       <aside className="kip__stickers">
-        <h2>스티커판 미리 보기</h2>
-        <p>스티커 그림 예시예요. 받은 스티커나 개수를 보여 주는 곳이 아니에요.</p>
-        <div className="kip__sticker-grid" aria-hidden="true">
-          {[...stickerKinds, ...Array<StickerKind>(8).fill('empty')].map((kind, i) => <Sticker key={i} kind={kind} label="" />)}
-        </div>
+        <h2>칭찬 스티커판</h2>
+        {deviceLearnerId ? <StickerBoard key={deviceLearnerId} learnerId={deviceLearnerId} /> : <p>아이 연습 기기를 연결하면 스티커를 모을 수 있어요.</p>}
       </aside>
     </section>
   )
@@ -73,9 +71,9 @@ export function KidNotice() {
 export function KidGuide() {
   const { word: id } = useParams()
   const word = selection.find((item) => item.id === id)
-  const [view, setView] = useState<Direction>('front')
   const navigate = useNavigate()
   if (!word) return <Navigate to={PATHS.kidHome} replace />
+  const content = presetMaterial(word)
   return (
     <section className="kip">
       <header className="kip__guide-head">
@@ -85,7 +83,7 @@ export function KidGuide() {
       <div className="kip__columns">
         <section className="kip__panel" aria-label="입 모양 따라 하기">
           <h2>① 입 모양 따라 하기</h2>
-          <GuideCard content={presetMaterial(word)} view={view} onViewChange={setView} showCutLink={false} />
+          <GuideCard content={content} cutGuidePath={wordPath(word.id) + '/guide'} />
         </section>
         <section className="kip__panel kip__say">
           <h2>② 소리 내기</h2>
@@ -99,6 +97,17 @@ export function KidGuide() {
       </div>
       <Link className="kip__action" to={notice}>영상·음성 설명 보기</Link>
     </section>
+  )
+}
+
+export function KidMouthGuide() {
+  const { word: id } = useParams()
+  const word = selection.find((item) => item.id === id)
+  if (!word) return <Navigate to={PATHS.kidHome} replace />
+  return (
+    <div className="oral-page">
+      <ArticulationGuide key={word.id} content={presetMaterial(word)} returnTo={wordPath(word.id)} />
+    </div>
   )
 }
 
@@ -158,15 +167,17 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
 }
 
 export function KidFinished() {
+  const { deviceLearnerId } = useRole()
   const { state } = useLocation()
   if (typeof state?.sessionId !== 'string' || !state.sessionId || typeof state?.attemptId !== 'string' || !state.attemptId)
     return <Navigate to={PATHS.kidHome} replace />
   return (
     <section className="kip kip--status">
-      <div className="kip__celebrate"><Mascot mood="cheer" size={156} label="" /><Sticker kind="star" size="M" label="" /></div>
+      <div className="kip__celebrate"><Mascot mood="cheer" size={156} label="" /></div>
       <p className="kip__tag">연습 완료</p>
       <h1>끝까지 연습했어요!</h1>
       <p>여기까지 해낸 것만으로도 잘했어요.</p>
+      {deviceLearnerId && <StickerBoard key={deviceLearnerId} learnerId={deviceLearnerId} sessionId={state.sessionId} />}
       <Link className="kip__action kip__action--primary" to={PATHS.kidHome} replace>오늘의 연습으로</Link>
     </section>
   )

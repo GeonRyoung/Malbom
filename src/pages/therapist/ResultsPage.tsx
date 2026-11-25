@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client.ts'
-import { getLearner, getLearnerStatistics } from '../../api/institution.ts'
+import { getLearner, getLearnerStatistics, updateLearningPlan } from '../../api/institution.ts'
 import {
   createFeedback,
   getLearnerResult,
@@ -46,6 +46,10 @@ function sendMessage(error: unknown): string {
   const generic = '보내지 못했어요. 잠시 후 다시 시도해 주세요.'
   if (!(error instanceof ApiError)) return generic
   if (error.code === 'NETWORK_ERROR' || error.code === 'SERVICE_UNAVAILABLE') return error.message
+  if (error.code === 'CONSENT_REQUIRED') {
+    return '전송하려면 이용자의 결과 공유가 켜져 있고 보호자가 필수 동의를 완료해야 해요. 설정을 확인한 뒤 다시 보내 주세요.'
+  }
+  if (error.code === 'REVIEW_REQUIRED') return error.message
   if (error.code === 'RATE_LIMITED') return error.message
   if (error.code === 'REVISION_MISMATCH') {
     return '다른 곳에서 먼저 바뀌었어요. 목록을 확인한 뒤 다시 보내 주세요.'
@@ -101,7 +105,10 @@ function WordTable({ words }: { words: WordResult[] }) {
  * 보호자 피드백 쓰기. 위쪽 "보호자에게 보내기"와 피드백 칸의 버튼이 같은 상태를 씁니다.
  * 같은 글을 다시 보낼 때는 같은 중복 방지 키를 쓰고, 초안을 만든 뒤 보내기에 실패하면 다시 눌렀을 때 그 초안을 보냅니다.
  */
-function useFeedbackForm(learnerId: string, onSent: () => void) {
+function useFeedbackForm(learner: OrgLearner, onSent: () => void) {
+  const { learnerId } = learner
+  const [sharing, setSharing] = useState(learner.shareResults)
+  const inFlight = useRef(false)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string }>()
@@ -109,14 +116,23 @@ function useFeedbackForm(learnerId: string, onSent: () => void) {
 
   const body = text.trim()
   const canSend = !sending && body.length > 0
+  const sendLabel = sending ? '보내는 중…' : sharing ? '보호자에게 보내기' : '결과 공유 켜고 보내기'
 
   async function send() {
-    if (!canSend) return
+    if (!canSend || inFlight.current) return
+    inFlight.current = true
     if (pending.current?.body !== body) pending.current = { body, key: crypto.randomUUID() }
     const current = pending.current
     setSending(true)
     setMessage(undefined)
     try {
+      if (!sharing) {
+        const latest = await getLearner(learnerId)
+        if (!latest.shareResults) {
+          await updateLearningPlan(learnerId, { revision: latest.revision, shareResults: true })
+        }
+        setSharing(true)
+      }
       current.draft ??= await createFeedback(learnerId, body, current.key)
       await publishFeedback(current.draft.feedbackId, current.draft.revision)
       pending.current = undefined
@@ -124,13 +140,27 @@ function useFeedbackForm(learnerId: string, onSent: () => void) {
       setMessage({ kind: 'ok', text: '보호자에게 보냈어요.' })
       onSent()
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'CONSENT_REQUIRED') {
+        try {
+          const latest = await getLearner(learnerId)
+          setSharing(latest.shareResults)
+        } catch {
+          // Keep the original publishing error and the draft available for retry.
+        }
+      }
       setMessage({ kind: 'error', text: sendMessage(error) })
     } finally {
+      inFlight.current = false
       setSending(false)
     }
   }
 
-  return { text, setText, sending, message, canSend, send }
+  function restore(draft: Feedback) {
+    pending.current = { body: draft.body, key: crypto.randomUUID(), draft }
+    setText(draft.body)
+    setMessage(undefined)
+  }
+  return { text, setText, sending, message, canSend, sharing, sendLabel, send, restore }
 }
 
 type FeedbackForm = ReturnType<typeof useFeedbackForm>
@@ -154,6 +184,25 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
       <h2 id="results-feedback" className="results__card-title">
         보호자 피드백
       </h2>
+      {feedback.status === 'ready' && feedback.data.some((item) => !item.publishedAt) && (
+        <details>
+          <summary>보내지 않은 초안</summary>
+          {feedback.data
+            .filter((item) => !item.publishedAt)
+            .map((item) => (
+              <p key={item.feedbackId}>
+                <button
+                  type="button"
+                  className="results__link"
+                  disabled={sending || (!!text && text !== item.body)}
+                  onClick={() => form.restore(item)}
+                >
+                  불러오기 · {item.body}
+                </button>
+              </p>
+            ))}
+        </details>
+      )}
       <form
         className="results__form"
         onSubmit={(event) => {
@@ -167,6 +216,7 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
         <textarea
           id={textId}
           className="results__textarea"
+          disabled={sending}
           rows={5}
           maxLength={MAX_FEEDBACK}
           aria-describedby={`${textId}-count`}
@@ -187,8 +237,18 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
             {message.text}
           </p>
         )}
-        <Button type="submit" fullWidth disabled={!canSend}>
-          {sending ? '보내는 중…' : '보호자에게 보내기'}
+        {!form.sharing && (
+          <p id={textId + '-sharing'} className="results__hint">
+            보내면 {learner.alias} 보호자 앱에 연습 결과 공유가 켜지고 이 글이 전달돼요.
+          </p>
+        )}
+        <Button
+          type="submit"
+          fullWidth
+          disabled={!canSend}
+          aria-describedby={form.sharing ? undefined : textId + '-sharing'}
+        >
+          {form.sendLabel}
         </Button>
       </form>
 
@@ -245,7 +305,7 @@ function Results({ learner }: { learner: OrgLearner }) {
     (signal) => listLearnerFeedback(learner.learnerId, signal),
     [learner.learnerId],
   )
-  const form = useFeedbackForm(learner.learnerId, reloadFeedback)
+  const form = useFeedbackForm(learner, reloadFeedback)
 
   const monthFeedback =
     feedback.status === 'ready'
@@ -270,7 +330,7 @@ function Results({ learner }: { learner: OrgLearner }) {
             이용자 바꾸기
           </ButtonLink>
           <Button disabled={!form.canSend} onClick={() => void form.send()}>
-            {form.sending ? '보내는 중…' : '보호자에게 보내기'}
+            {form.sendLabel}
           </Button>
         </div>
       </header>

@@ -1,0 +1,56 @@
+.connection {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  width: min(100%, 480px);
+  margin: clamp(16px, 5vh, 54px) auto;
+  padding: clamp(20px, 4vw, 34px);
+  background: var(--bg-surface, white);
+  border-radius: 24px;
+  color: var(--text-primary);
+}
+.connection h1,
+.connection p {
+  margin: 0;
+}
+.connection h1 {
+  font: var(--font-heading-1);
+  line-height: 1.25;
+}
+.connection p {
+  line-height: 1.6;
+}
+.connection form,
+.connection__links {
+  display: grid;
+  gap: 14px;
+}
+.connection a,
+.connection button {
+  font-family: inherit;
+}
+.connection button:not(.btn) {
+  border: 0;
+  background: transparent;
+  color: var(--brand-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 8px;
+}
+.connection [role='alert'] {
+  color: var(--text-danger, #94312a);
+}
+.connection--kid {
+  text-align: center;
+  justify-items: center;
+  background: #fff8e5;
+}
+.connection__code {
+  font-size: clamp(28px, 7vw, 46px);
+  font-weight: 750;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #ffefa8;
+}

@@ -3,6 +3,7 @@ import { Navigate } from 'react-router'
 import { Button } from '../components/Button.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/Spinner.tsx'
+import { useFamilyEntry } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import type { Role } from './roles.ts'
 import { useRole } from './useRole.ts'
@@ -12,6 +13,7 @@ import { useRole } from './useRole.ts'
  * 불러온 뒤 소속이 없는 계정은 기관 코드 가입 화면으로 보냅니다. 역할이 정해지면 children에 역할을 넘깁니다.
  */
 export function RoleGate({ children }: { children: (role: Role) => ReactNode }) {
+  const family = useFamilyEntry()
   const { role, status, reload } = useRole()
 
   if (status === 'idle' || status === 'loading') return <LoadingState />
@@ -27,6 +29,6 @@ export function RoleGate({ children }: { children: (role: Role) => ReactNode }) 
     )
   }
 
-  if (!role) return <Navigate to={PATHS.institutionJoin} replace />
+  if (!role) return <Navigate to={family ? PATHS.familyWait : PATHS.institutionJoin} replace />
   return children(role)
 }

@@ -5,6 +5,7 @@ import usersIcon from '../assets/icons/users.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
+import { FAMILY_AUTH, useAuthPaths } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import './LoginPage.css'
 
@@ -66,6 +67,8 @@ function redirectPath(state: unknown): string {
 
 export function LoginPage() {
   const { status, signIn } = useAuth()
+  const paths = useAuthPaths()
+  const family = paths === FAMILY_AUTH
   const location = useLocation()
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -79,7 +82,8 @@ export function LoginPage() {
 
   // 이미 로그인했거나 방금 로그인에 성공하면 원래 가려던 화면으로 보냅니다.
   if (status === 'authenticated') {
-    return <Navigate to={redirectPath(location.state)} replace />
+    const destination = redirectPath(location.state)
+    return <Navigate to={family && destination === PATHS.home ? PATHS.parentHome : destination} replace />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -110,9 +114,9 @@ export function LoginPage() {
 
   return (
     <section className="login">
-      <p className="auth-tag">기관 치료사용</p>
-      <h1 className="login__title">로그인</h1>
-      <p className="login__lead">이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.</p>
+      {!family && <p className="auth-tag">치료사 · 보호자</p>}
+      <h1 className="login__title">{family ? '보호자 로그인' : '로그인'}</h1>
+      <p className="login__lead">{family ? '가족 계정으로 로그인해 아이의 연습을 확인하세요.' : '계정으로 로그인해 연습과 가족 연결을 이어가세요.'}</p>
 
       {justVerified && (
         <p className="login__notice" role="status">
@@ -127,7 +131,7 @@ export function LoginPage() {
             {formError.needsVerification && (
               <>
                 {' '}
-                <Link to={PATHS.verifyEmail}>인증 메일 다시 받기</Link>
+                <Link to={paths.verifyEmail}>인증 메일 다시 받기</Link>
               </>
             )}
           </p>
@@ -162,10 +166,10 @@ export function LoginPage() {
         </Button>
 
         <div className="login__links">
-          <Link to={PATHS.forgotPassword}>비밀번호 찾기</Link>
-          <Link to={PATHS.signup}>치료사 회원가입</Link>
+          <Link to={paths.forgotPassword}>비밀번호 찾기</Link>
+          <Link to={paths.signup}>{family ? '가족 계정 만들기' : '회원가입'}</Link>
           {/* 기관 도입 문의를 받을 주소(화면·메일)가 아직 정해지지 않아 링크 없이 글자로만 둡니다(#57). */}
-          <span>기관 도입 문의</span>
+          {!family && <span>기관 도입 문의</span>}
         </div>
       </form>
 
@@ -174,9 +178,9 @@ export function LoginPage() {
       <div className="login__hint">
         <img src={usersIcon} alt="" width={18} height={18} />
         <div>
-          <p className="login__hint-title">이용자(아동·성인)이신가요?</p>
-          {/* 이용자가 시작하는 화면(기관 코드 입력)은 아직 정해지지 않아 안내 문구로만 둡니다(#57). */}
-          <p className="login__hint-text">기관에서 받은 기관 코드로 시작해요</p>
+          <p className="login__hint-title">아이와 함께 시작하시나요?</p>
+          <p className="login__hint-text">보호자는 이메일 초대를 열어 가족 계정을 연결하세요.</p>
+          {!family && <Link to={PATHS.deviceConnect}>아이 기기 연결</Link>}
         </div>
       </div>
     </section>

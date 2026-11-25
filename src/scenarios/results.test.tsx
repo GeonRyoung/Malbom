@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Feedback, OrgLearner, ResultDetail } from '../api/types.ts'
 import { therapistResultPath, therapistUserPath } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
-import { therapistContext, user as account } from '../test/fixtures.ts'
+import { guardianContext, therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
 import { todayInSeoul } from '../utils/week.ts'
 
@@ -17,7 +17,7 @@ const active: OrgLearner = {
   learnerType: 'child',
   status: 'active',
   learningPlan: { stage: 'stabilization', unit: 'word' },
-  shareResults: false,
+  shareResults: true,
   revision: 1,
 }
 
@@ -283,6 +283,53 @@ describe('결과·피드백', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('보호자에게 보냈어요')
     expect(api.requests('POST', '/learners/learner-1/feedback')).toHaveLength(1)
     expect(api.requests('POST', '/feedback/feedback-2/publish')).toHaveLength(2)
+  })
+
+  it('공유를 명시적으로 켠 뒤 기존 초안을 그대로 보낸다', async () => {
+    const { api, user } = open(therapistResultPath('learner-1'), {
+      'GET /learners/learner-1': { ...active, shareResults: false },
+      'PATCH /learners/learner-1/learning-plan': active,
+      'POST /feedback/feedback-2/publish': {
+        ...draft,
+        status: 'published',
+        publishedAt: sent.publishedAt,
+      },
+    })
+    await user.click(await screen.findByText('보내지 않은 초안'))
+    await user.click(screen.getByRole('button', { name: /불러오기 · 쓰다 만 초안/ }))
+    const sendWithSharing = screen.getAllByRole('button', { name: '결과 공유 켜고 보내기' }).at(-1)!
+    expect(sendWithSharing).toBeEnabled()
+    expect(api.requests('PATCH', '/learners/learner-1/learning-plan')).toHaveLength(0)
+    await user.click(sendWithSharing)
+    expect(await screen.findByRole('status')).toHaveTextContent('보호자에게 보냈어요')
+    expect(api.requests('PATCH', '/learners/learner-1/learning-plan')[0].body).toEqual({
+      revision: 1,
+      shareResults: true,
+    })
+    expect(api.requests('POST', '/feedback/feedback-2/publish')).toHaveLength(1)
+    expect(api.requests('POST', '/learners/learner-1/feedback')).toHaveLength(0)
+  })
+
+  it('공유 설정 저장이 실패해도 입력한 글을 유지하고 재전송할 수 있다', async () => {
+    const { api, user } = open(therapistResultPath('learner-1'), {
+      'GET /learners/learner-1': { ...active, shareResults: false },
+      'PATCH /learners/learner-1/learning-plan': () =>
+        problem(503, 'SERVICE_UNAVAILABLE', '다시 시도해 주세요.'),
+    })
+    const textbox = await screen.findByRole('textbox')
+    await user.type(textbox, 'ssssssss')
+    const button = screen.getAllByRole('button', { name: '결과 공유 켜고 보내기' }).at(-1)!
+    await user.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('다시 시도해 주세요.')
+    expect(textbox).toHaveValue('ssssssss')
+    expect(button).toBeEnabled()
+    expect(api.requests('POST', '/learners/learner-1/feedback')).toHaveLength(0)
+  })
+
+  it('보호자 탭은 연결된 아이에게 공개된 치료사 글을 보여 준다', async () => {
+    open('/parent/feedback', { 'GET /me/context': guardianContext })
+    expect(await screen.findByText(sent.body)).toBeInTheDocument()
+    expect(screen.queryByText(draft.body)).not.toBeInTheDocument()
   })
 
   it('위쪽 "보호자에게 보내기"도 피드백 칸과 같은 글을 보낸다', async () => {

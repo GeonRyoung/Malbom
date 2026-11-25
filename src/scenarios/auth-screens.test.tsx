@@ -7,29 +7,29 @@ import { policies, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
 
 describe('치료사 로그인 화면', () => {
-  it('기관 치료사용 안내와 링크, 이용자 안내를 보여 준다', async () => {
+  it('치료사 · 보호자 안내와 링크, 이용자 안내를 보여 준다', async () => {
     mockApi({ 'GET /users/me': () => problem(401, 'AUTHENTICATION_REQUIRED') })
     renderApp(PATHS.login)
 
     await screen.findByRole('heading', { name: '로그인' })
-    expect(screen.getByText('기관 치료사용')).toBeInTheDocument()
+    expect(screen.getByText('치료사 · 보호자')).toBeInTheDocument()
     expect(
-      screen.getByText('이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.'),
+      screen.getByText('계정으로 로그인해 연습과 가족 연결을 이어가세요.'),
     ).toBeInTheDocument()
 
     expect(screen.getByRole('link', { name: '비밀번호 찾기' })).toHaveAttribute(
       'href',
       PATHS.forgotPassword,
     )
-    expect(screen.getByRole('link', { name: '치료사 회원가입' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '회원가입' })).toHaveAttribute(
       'href',
       PATHS.signup,
     )
-    // 기관 도입 문의와 이용자 시작 화면은 이동할 곳이 정해지지 않아 링크가 아니라 글자로만 둔다.
+    // 기관 도입 문의는 연결 주소를 제공하지 않는다.
     expect(screen.getByText('기관 도입 문의')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '기관 도입 문의' })).not.toBeInTheDocument()
-    expect(screen.getByText('이용자(아동·성인)이신가요?')).toBeInTheDocument()
-    expect(screen.getByText('기관에서 받은 기관 코드로 시작해요')).toBeInTheDocument()
+    expect(screen.getByText('아이와 함께 시작하시나요?')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '아이 기기 연결' })).toHaveAttribute('href', PATHS.deviceConnect)
   })
 })
 

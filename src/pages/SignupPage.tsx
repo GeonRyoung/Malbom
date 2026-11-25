@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { TextField } from '../components/TextField.tsx'
+import { FAMILY_AUTH, useAuthPaths } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import './SignupPage.css'
 
@@ -80,6 +81,8 @@ const GENERIC_ERROR = '가입하지 못했어요. 잠시 후 다시 시도해 �
 
 export function SignupPage() {
   const { status, user } = useAuth()
+  const paths = useAuthPaths()
+  const family = paths === FAMILY_AUTH
   const navigate = useNavigate()
   const displayNameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
@@ -124,7 +127,7 @@ export function SignupPage() {
 
   // 이미 로그인한 사용자는 가입 화면이 필요 없습니다.
   if (status === 'authenticated' && user) {
-    return <Navigate to={PATHS.home} replace />
+    return <Navigate to={family ? PATHS.parentHome : PATHS.home} replace />
   }
 
   function setValue(name: FieldName, value: string) {
@@ -236,7 +239,7 @@ export function SignupPage() {
         },
       })
       const state: SignupSuccessState = { email: trimmed.email }
-      navigate(PATHS.verifyEmail, { state })
+      navigate(paths.verifyEmail, { state })
     } catch (error) {
       handleSubmitError(error)
     } finally {
@@ -248,9 +251,9 @@ export function SignupPage() {
 
   return (
     <section className="signup">
-      <p className="auth-tag">기관 치료사용</p>
-      <h1 className="signup__title">회원가입</h1>
-      <p className="signup__lead">가입 후 메일 인증이 필요해요.</p>
+      {!family && <p className="auth-tag">치료사 · 보호자</p>}
+      <h1 className="signup__title">{family ? '가족 계정을 만들어요' : '회원가입'}</h1>
+      <p className="signup__lead">{family ? '치료사의 초대를 받은 이메일로 가입해 주세요.' : '가입 후 이메일을 인증해 주세요. 보호자는 초대받은 이메일로 가입해 주세요.'}</p>
 
       <form className="signup__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {formError && (
@@ -362,7 +365,7 @@ export function SignupPage() {
       </form>
 
       <p className="signup__login">
-        이미 계정이 있나요? <Link to={PATHS.login}>로그인</Link>
+        이미 계정이 있나요? <Link to={paths.login}>로그인</Link>
       </p>
     </section>
   )

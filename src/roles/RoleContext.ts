@@ -13,6 +13,7 @@ export interface RoleState {
   role: Role | null
   status: RoleStatus
   /** 서버에서 받은 기관 소속과 연결 이용자. 불러오기 전이나 실패하면 null입니다. */
+  deviceLearnerId: string | null
   context: OrgContext | null
   /** 개발 서버에서 역할을 바꿔 미리 봅니다(개발용 역할 스위처). 운영 빌드에서는 서버가 정한 역할만 씁니다. */
   setRole: (role: Role) => void

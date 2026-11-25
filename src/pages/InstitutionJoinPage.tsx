@@ -102,6 +102,8 @@ export function InstitutionJoinPage() {
         {user ? `${user.email} 계정을 ` : '이 계정을 '}기관 관리자에게 받은 코드로 기관에 연결해요.
       </p>
 
+      <p className="join__lead">보호자로 가입하셨나요? 이메일로 받은 가족 초대 링크를 열어 수락해 주세요.</p>
+
       <form className="join__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {formError && (
           <p className="join__error" role="alert">

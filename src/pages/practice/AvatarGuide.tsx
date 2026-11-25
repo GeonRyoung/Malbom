@@ -3,13 +3,9 @@ import { Link } from 'react-router'
 import { freeId, type PracticeMaterial } from './material'
 import { PATHS } from '../../routes/paths'
 import { hangul, cutInstruction, syllableRows } from '../../chimera/syllables'
-import { phoneLabel, type Direction } from '../../chimera/lesson'
+import { phoneLabel } from '../../chimera/lesson'
 import { useLesson } from '../../chimera/useLesson'
-import { ViewSwitch } from '../../chimera/ViewSwitch'
 import './AvatarGuide.css'
-
-// 정면은 입 확대 화면, 측면은 혀 단면 화면으로 보여 준다.
-const viewerButton = { front: 'mouth', side: 'tongue' } as const
 
 const embedStyle = `
 body > :not(main), main > :not(.studio), .studio > :not(.viewer),
@@ -17,7 +13,7 @@ body > :not(main), main > :not(.studio), .studio > :not(.viewer),
 html, body, main, .studio, .viewer { display: block; margin: 0; padding: 0;
  width: 100%; height: 100%; min-height: 0; max-width: none; border: 0;
  border-radius: 0; overflow: hidden }
-.viewer {background:radial-gradient(ellipse at center,#f3f6ff,#dbe4f7)}
+.viewer {position:relative; inset:auto; background:radial-gradient(ellipse at center,#f3f6ff,#dbe4f7)}
 `
 
 function ControlIcon({ kind }: { kind: 'play' | 'pause' | 'slow' | 'repeat' }) {
@@ -47,17 +43,13 @@ function ControlIcon({ kind }: { kind: 'play' | 'pause' | 'slow' | 'repeat' }) {
 export function AvatarGuide({
   content,
   recordingMode = false,
-  showCutLink = true,
+  cutGuidePath,
   locked = false,
-  view = 'front',
-  onViewChange,
 }: {
   content: PracticeMaterial
   recordingMode?: boolean
-  showCutLink?: boolean
+  cutGuidePath?: string
   locked?: boolean
-  view?: Direction
-  onViewChange?: (view: Direction) => void
 }) {
   const { practiceText: text } = content
   const { lesson } = useLesson(text, false)
@@ -76,10 +68,6 @@ export function AvatarGuide({
   const [repeat, setRepeat] = useState(false)
   const [status, setStatus] = useState('아바타를 불러오고 있어요.')
   const [pausedByUser, setPausedByUser] = useState(false)
-  const viewRef = useRef(view)
-  useEffect(() => {
-    viewRef.current = view
-  })
   const current = index === null ? undefined : rows[index]
 
   function element<T extends HTMLElement>(selector: string) {
@@ -137,7 +125,7 @@ export function AvatarGuide({
     input.value = text
     input.dispatchEvent(new Event('input', { bubbles: true }))
     setOption('#speed', '1')
-    click('button[data-view="' + viewerButton[viewRef.current] + '"]')
+    click('button[data-view="front"]')
     const refresh = () => {
       if (!error.hidden) {
         setFailed(true)
@@ -201,9 +189,6 @@ export function AvatarGuide({
     click('button[data-pose="' + poses[vowel] + '"]')
   }, [ready, previewLetter, index])
   useEffect(() => {
-    if (ready) click('button[data-view="' + viewerButton[view] + '"]')
-  }, [ready, view])
-  useEffect(() => {
     if (locked) {
       pending.current = null
       click('#stop')
@@ -262,7 +247,6 @@ export function AvatarGuide({
     <section className="guide-card avatar-guide" aria-label="입모양 가이드">
       <header className="guide-card__head avatar-head">
         <h2>입모양 가이드</h2>
-        {!recordingMode && onViewChange && <ViewSwitch view={view} onChange={onViewChange} />}
       </header>
       <div className="avatar-syllables" role="group" aria-label="연습할 음절">
         {letters.map((letter, i) => {
@@ -318,7 +302,7 @@ export function AvatarGuide({
             key={retry}
             ref={frame}
             title={text + ' MakeHuman 입모양 아바타'}
-            src="/avatar/"
+            src="/avatar/index.html"
             allow="autoplay; camera 'none'; microphone 'none'"
             onLoad={connect}
           />
@@ -379,13 +363,13 @@ export function AvatarGuide({
             반복
           </button>
         </div>
-        {!recordingMode && showCutLink && (
+        {!recordingMode && (
           <Link
-            className="practice-link"
+            className="avatar-cut-link"
             state={content.id === freeId ? { sentence: content.practiceText } : undefined}
-            to={PATHS.guide + '?' + new URLSearchParams({ contentId: content.id, view })}
+            to={cutGuidePath ?? (PATHS.guide + '?' + new URLSearchParams({ contentId: content.id }))}
           >
-            3컷으로 보기 →
+            입술 모양 보기
           </Link>
         )}
       </div>

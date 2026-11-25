@@ -8,6 +8,7 @@ import tipDotIcon from '../assets/icons/tip-dot.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
+import { useAuthPaths } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import './PasswordResetPage.css'
 
@@ -41,6 +42,7 @@ function toMessage(error: unknown): string {
 
 /** Figma 17(메일 요청)과 18(발송 안내): 요청이 접수되면 같은 자리에서 안내 화면으로 바뀝니다. */
 export function ForgotPasswordPage() {
+  const paths = useAuthPaths()
   const { status } = useAuth()
   const emailRef = useRef<HTMLInputElement>(null)
   const [email, setEmail] = useState('')
@@ -150,7 +152,7 @@ export function ForgotPasswordPage() {
           {resendLabel}
         </Button>
 
-        <Link className="reset-notice__back" to={PATHS.login}>
+        <Link className="reset-notice__back" to={paths.login}>
           로그인으로 돌아가기
         </Link>
       </section>
@@ -192,7 +194,7 @@ export function ForgotPasswordPage() {
 
       <p className="reset__back">
         <img src={chevronLeftIcon} alt="" width={16} height={16} />
-        <Link to={PATHS.login}>로그인으로 돌아가기</Link>
+        <Link to={paths.login}>로그인으로 돌아가기</Link>
       </p>
     </section>
   )

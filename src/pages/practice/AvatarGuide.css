@@ -1,3 +1,8 @@
+.avatar-guide {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
 .avatar-head,
 .avatar-footer,
 .avatar-actions,
@@ -11,6 +16,23 @@
 .avatar-footer {
   justify-content: space-between;
   gap: 10px;
+}
+.avatar-cut-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-inline-start: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  color: var(--brand-primary);
+  background: white;
+  font: var(--font-caption-bold);
+  text-decoration: none;
+}
+.avatar-cut-link:hover,
+.avatar-cut-link:focus-visible {
+  background: var(--brand-primary-light);
 }
 .avatar-syllables button,
 .avatar-actions button,
@@ -48,14 +70,17 @@
 .avatar-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
+  align-items: center;
   gap: 12px;
 }
 .avatar-body iframe,
 .avatar-unavailable {
   min-width: 0;
-  width: 100%;
-  height: clamp(180px, 16vw, 245px);
+  display: block;
+  width: min(100%, 226px);
+  height: auto;
+  aspect-ratio: 272 / 230;
+  justify-self: center;
   background: #e7ebfa;
   border: 0;
   border-radius: 16px;
@@ -104,9 +129,6 @@
 @media (max-width: 520px) {
   .avatar-body {
     grid-template-columns: 1fr;
-  }
-  .avatar-body iframe {
-    height: 200px;
   }
   .avatar-actions button {
     padding: 6px 9px;

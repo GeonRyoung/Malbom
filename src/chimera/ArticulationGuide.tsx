@@ -6,15 +6,16 @@ import { MouthFigure } from './MouthFigure'
 import { frameAt, phoneLabel, type Direction } from './lesson'
 import { cutInstruction, syllableRows } from './syllables'
 import { useLesson } from './useLesson'
-import { ViewSwitch } from './ViewSwitch'
 import './guide.css'
 
 export function ArticulationGuide({
   content,
   initialView = 'front',
+  returnTo = PATHS.practice,
 }: {
   content: PracticeMaterial
   initialView?: Direction
+  returnTo?: string
 }) {
   const [view, setView] = useState(initialView)
   const [wordIndex, setWordIndex] = useState(0)
@@ -34,13 +35,11 @@ export function ArticulationGuide({
       <header className="oral-head">
         <div>
           <h1>입모양 가이드 · 3컷</h1>
-          {!word && <p>{practiceText} · 음절마다 세 장면을 순서대로 살펴보세요.</p>}
+          <p>작은 그림을 눌러 혀 단면이나 입술을 크게 보세요.</p>
         </div>
-        <div className="oral-tools">
-          <ViewSwitch view={view} onChange={setView} />
           <Link
             className="oral-back"
-            to={PATHS.practice}
+            to={returnTo}
             state={
               content.id === freeId
                 ? { sentence: content.practiceText, view }
@@ -49,7 +48,6 @@ export function ArticulationGuide({
           >
             연습으로 돌아가기
           </Link>
-        </div>
       </header>
       {word && (
         <div className="guide-word-title" aria-live="polite" aria-atomic="true">
@@ -118,13 +116,18 @@ export function ArticulationGuide({
                             annotated={view === 'side'}
                             label={view === 'front' ? '정면 입모양' : '측면 단면'}
                           />
-                          <div className="cut-inset">
+                          <button
+                            type="button"
+                            className="cut-inset"
+                            aria-label={`${original} ${j + 1}번째 장면 · ${inset === 'side' ? '혀 단면 크게 보기' : '입술 크게 보기'}`}
+                            onClick={() => setView(inset)}
+                          >
                             <MouthFigure
                               frame={frame}
                               view={inset}
                               label={inset === 'side' ? '측면 단면' : '정면 입모양'}
                             />
-                          </div>
+                          </button>
                         </div>
                         <figcaption>
                           <strong>

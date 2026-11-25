@@ -8,6 +8,7 @@ import { RoleHome } from '../roles/RoleHome.tsx'
 import { RoleRoute } from '../roles/RoleRoute.tsx'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
+import { FAMILY_AUTH } from './familyEntry'
 import { ProtectedRoute } from './ProtectedRoute.tsx'
 import { parentRoutes, therapistRoutes } from './roleRoutes.tsx'
 
@@ -116,9 +117,11 @@ export const routes: RouteObject[] = [
           {
             ...lazyPage(() => import('../layouts/KidLayout.tsx'), 'KidLayout'),
             children: [
+              { path: PATHS.kidWelcome, ...lazyPage(() => import('../pages/DeviceConnectPage'), 'KidWelcomePage') },
               { path: PATHS.kidHome, ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidHome') },
               { path: '/kid/practice/notice', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidNotice') },
               { path: '/kid/practice/word/:word', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidGuide') },
+              { path: '/kid/practice/word/:word/guide', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidMouthGuide') },
               { path: '/kid/practice/recording', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidRecording') },
               { path: '/kid/practice/result', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidResult') },
               { path: '/kid/practice/finished', ...lazyPage(() => import('../pages/kid/KidPractice'), 'KidFinished') },
@@ -173,25 +176,33 @@ export const routes: RouteObject[] = [
     // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
     HydrateFallback: LoadingState,
     children: [
-      { path: PATHS.login, element: <LoginPage /> },
-      { path: PATHS.signup, ...lazyPage(() => import('../pages/SignupPage.tsx'), 'SignupPage') },
-      {
-        path: PATHS.verifyEmail,
-        ...lazyPage(() => import('../pages/VerifyEmailPage.tsx'), 'VerifyEmailPage'),
-      },
-      {
-        path: PATHS.forgotPassword,
-        ...lazyPage(() => import('../pages/ForgotPasswordPage.tsx'), 'ForgotPasswordPage'),
-      },
-      {
-        path: PATHS.resetPassword,
-        ...lazyPage(() => import('../pages/ResetPasswordPage.tsx'), 'ResetPasswordPage'),
-      },
+      { path: PATHS.familyInvitation, ...lazyPage(() => import('../pages/FamilyInvitationPage'), 'FamilyInvitationPage') },
+      { path: PATHS.deviceConnect, ...lazyPage(() => import('../pages/DeviceConnectPage'), 'DeviceConnectPage') },
+      ...[PATHS, FAMILY_AUTH].flatMap((paths) => [
+        { path: paths.login, element: <LoginPage /> },
+        { path: paths.signup, ...lazyPage(() => import('../pages/SignupPage.tsx'), 'SignupPage') },
+        {
+          path: paths.verifyEmail,
+          ...lazyPage(() => import('../pages/VerifyEmailPage.tsx'), 'VerifyEmailPage'),
+        },
+        {
+          path: paths.forgotPassword,
+          ...lazyPage(() => import('../pages/ForgotPasswordPage.tsx'), 'ForgotPasswordPage'),
+        },
+        {
+          path: paths.resetPassword,
+          ...lazyPage(() => import('../pages/ResetPasswordPage.tsx'), 'ResetPasswordPage'),
+        },
+      ]),
 
       // 기관에도 가족에도 속하지 않은 로그인 계정이 기관 코드로 치료사 가입하는 화면(로그인 필요)
       {
         element: <ProtectedRoute />,
         children: [
+          {
+            path: PATHS.familyWait,
+            ...lazyPage(() => import('../pages/FamilyWaitPage'), 'FamilyWaitPage'),
+          },
           {
             path: PATHS.institutionJoin,
             ...lazyPage(() => import('../pages/InstitutionJoinPage.tsx'), 'InstitutionJoinPage'),

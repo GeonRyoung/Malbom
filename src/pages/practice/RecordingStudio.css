@@ -68,14 +68,11 @@
   background: var(--brand-primary);
 }
 .studio-rec .avatar-body {
-  display: block;
+  grid-template-columns: minmax(0, 1fr);
 }
 .studio-rec .avatar-guide {
   display: grid;
   gap: 10px;
-}
-.studio-rec .avatar-body iframe {
-  height: clamp(150px, 18vw, 240px);
 }
 .studio-rec__camera {
   container-type: size;
@@ -208,7 +205,7 @@
     grid-column: 1/-1;
   }
   .studio-rec__lesson .avatar-body iframe {
-    height: 140px;
+    max-width: 166px;
   }
   .studio-rec__camera {
     height: 34vh;

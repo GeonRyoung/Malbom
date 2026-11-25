@@ -80,7 +80,8 @@
   font: var(--font-heading-2);
   overflow-wrap: anywhere;
 }
-.oral-head h1 {
+.oral-head h1,
+.oral-head h2 {
   color: var(--brand-primary);
   font: var(--font-label-l);
   font-size: clamp(19px, 2vw, 24px);
@@ -172,6 +173,10 @@
 }
 .cut-inset {
   position: absolute;
+  display: block;
+  padding: 0;
+  background: #e8ecfc;
+  cursor: pointer;
   left: 4%;
   bottom: 5%;
   width: 28%;
@@ -179,6 +184,10 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 6px #282c4940;
+}
+.cut-inset:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 .oral-cuts strong {
   display: flex;

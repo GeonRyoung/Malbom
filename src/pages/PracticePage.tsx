@@ -7,7 +7,6 @@ import { getProfile } from '../api/account.ts'
 import { createPracticeSession } from '../api/practice.ts'
 import type { ContentCategory, ContentDetail, ContentSummary } from '../api/types.ts'
 import { useAuth } from '../auth/useAuth.ts'
-import type { Direction } from '../chimera/lesson.ts'
 import { PATHS } from '../routes/paths.ts'
 import { GuideCard } from './practice/GuideCard.tsx'
 import { StartPanel } from './practice/StartPanel.tsx'
@@ -81,8 +80,6 @@ export function PracticePage() {
   const [remoteDetail, setDetail] = useState<ContentDetail>()
   const [detailError, setDetailError] = useState<string>()
   const [detailAttempt, setDetailAttempt] = useState(0)
-  // 3컷 화면에서 돌아올 때 보던 방향(정면·측면)을 이어서 쓴다.
-  const [view, setView] = useState<Direction>(state?.view === 'side' ? 'side' : 'front')
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState<unknown>()
 
@@ -296,7 +293,7 @@ export function PracticePage() {
           />
         )}
         <WordCard free={mode === 'free'} content={detail} categoryName={categoryName} />
-        <GuideCard content={detail} view={view} onViewChange={setView} />
+        <GuideCard content={detail} />
       </div>
 
       <StartPanel

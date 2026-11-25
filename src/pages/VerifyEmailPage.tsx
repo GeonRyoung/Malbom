@@ -6,6 +6,7 @@ import mailIcon from '../assets/icons/mail-28.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
+import { useAuthPaths } from '../routes/familyEntry'
 import { PATHS } from '../routes/paths.ts'
 import type { SignupSuccessState } from './SignupPage.tsx'
 import './VerifyEmailPage.css'
@@ -78,6 +79,7 @@ export function VerifyEmailPage() {
 
 /** 메일 링크로 들어온 경우: 가입할 때 설정한 비밀번호를 다시 받아 인증을 마칩니다. */
 function ConfirmForm({ token, onTokenRejected }: { token: string; onTokenRejected: () => void }) {
+  const paths = useAuthPaths()
   const navigate = useNavigate()
   const passwordRef = useRef<HTMLInputElement>(null)
   const [password, setPassword] = useState('')
@@ -101,7 +103,7 @@ function ConfirmForm({ token, onTokenRejected }: { token: string; onTokenRejecte
     try {
       await confirmEmailVerification(token, password)
       // 인증은 자동 로그인이 아니므로 로그인 화면으로 보냅니다.
-      navigate(PATHS.login, { replace: true, state: { verified: true } })
+      navigate(paths.login, { replace: true, state: { verified: true } })
     } catch (error) {
       if (error instanceof ApiError) {
         switch (error.code) {
@@ -169,6 +171,7 @@ function WaitingView({
   linkRejected: boolean
 }) {
   const emailRef = useRef<HTMLInputElement>(null)
+  const paths = useAuthPaths()
   const [email, setEmail] = useState(initialEmail ?? '')
   const [emailError, setEmailError] = useState<string>()
   const [sendError, setSendError] = useState<string>()
@@ -294,12 +297,12 @@ function WaitingView({
 
       <p className="verify__row">
         <span>스팸함도 확인해 주세요 ·</span>
-        <Link to={PATHS.signup}>이메일 주소 바꾸기</Link>
+        <Link to={paths.signup}>이메일 주소 바꾸기</Link>
       </p>
 
       <p className="verify__row">
         <span>이미 인증했나요?</span>
-        <Link to={PATHS.login}>로그인</Link>
+        <Link to={paths.login}>로그인</Link>
       </p>
     </>
   )

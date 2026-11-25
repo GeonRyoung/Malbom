@@ -41,7 +41,7 @@ function availableRoles(context: OrgContext): Role[] {
 }
 
 type Load =
-  { userId: string; status: 'ready'; context: OrgContext } | { userId: string; status: 'device' } | { userId: string; status: 'error' }
+  { userId: string; status: 'ready'; context: OrgContext } | { userId: string; status: 'device'; learnerId: string } | { userId: string; status: 'error' }
 
 /**
  * 로그인한 사용자의 역할을 제공합니다. 역할은 서버의 `GET /me/context`로 정합니다(#56, #38).
@@ -68,7 +68,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         // Bound devices cannot read /me/context. The WAS resume response confirms the actor.
         if (controller.signal.aborted || !(error instanceof ApiError) || error.code !== 'DEVICE_ACCESS_DENIED') throw error
-        await apiRequest('/device-sessions/resume', {
+        const device = await apiRequest('/device-sessions/resume', {
           method: 'POST',
           signal: controller.signal,
           validate: (value): value is { learnerId: string; alias: string; csrfToken: string } =>
@@ -78,7 +78,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
             'csrfToken' in value && typeof value.csrfToken === 'string' && !!value.csrfToken,
         })
         clearCsrfToken() // Resume can rotate the access cookie.
-        if (!controller.signal.aborted) setLoad({ userId, status: 'device' })
+        if (!controller.signal.aborted) setLoad({ userId, status: 'device', learnerId: device.learnerId })
       }
     }
     loadRole(userId)
@@ -119,9 +119,10 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     setAttempt((count) => count + 1)
   }, [])
 
+  const deviceLearnerId = current?.status === 'device' ? current.learnerId : null
   const value = useMemo<RoleState>(
-    () => ({ role, status, context, setRole, reload }),
-    [role, status, context, setRole, reload],
+    () => ({ role, status, context, deviceLearnerId, setRole, reload }),
+    [role, status, context, deviceLearnerId, setRole, reload],
   )
 
   return <RoleContext value={value}>{children}</RoleContext>

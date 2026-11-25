@@ -1,26 +1,19 @@
 import type { PracticeMaterial } from './material'
-import type { Direction } from '../../chimera/lesson'
 import { AvatarGuide } from './AvatarGuide'
 
 export function GuideCard({
   content,
-  view,
-  onViewChange,
-  showCutLink,
+  cutGuidePath,
 }: {
   content: PracticeMaterial | undefined
-  view: Direction
-  onViewChange: (view: Direction) => void
-  showCutLink?: boolean
+  cutGuidePath?: string
 }) {
   if (content)
     return (
       <AvatarGuide
         key={content.id + ':' + content.revision + ':' + content.practiceText}
         content={content}
-        view={view}
-        onViewChange={onViewChange}
-        showCutLink={showCutLink}
+        cutGuidePath={cutGuidePath}
       />
     )
   return (

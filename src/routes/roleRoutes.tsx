@@ -1,3 +1,4 @@
+import { ParentFeedback } from '../pages/parent/ParentFeedback'
 import { MobilePage, mobilePreview } from '../pages/parent/MobilePage'
 import { CoachPage } from '../features/coach/CoachPages'
 import { Link, type RouteObject } from 'react-router'
@@ -57,22 +58,22 @@ export const therapistRoutes: RouteObject[] = [
 
 /** 부모(모바일): #63, #64, #69, #72 */
 const originalParentRoutes: RouteObject[] = [
-  { path: PATHS.parentHome, element: <PagePlaceholder screen="21" title="부모 홈" /> },
   {
     path: PATHS.parentStatistics,
     element: <PagePlaceholder screen="22" title="학습 통계·단계" />,
   },
   {
     path: PATHS.parentFeedback,
-    element: (
-      <section>
-        <h1>치료사 피드백</h1>
-        <Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link>
-      </section>
-    ),
+    element: <><ParentFeedback /><Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link></>,
   },
   { path: PATHS.parentResults, element: <CoachPage role="parent" /> },
   { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
 ]
 
-export const parentRoutes = mobilePreview ? [ ...[PATHS.parentHome, PATHS.parentStatistics, PATHS.parentSettings, PATHS.parentFeedback, PATHS.parentResults, '/parent/gifts/:step'].map(path=>({path,element:<MobilePage/>})) ] : originalParentRoutes
+export const parentRoutes: RouteObject[] = [
+  { path: PATHS.parentStickerBoard, ...lazyPage(() => import('../components/StickerBoard'), 'ParentStickerBoard') },
+  { path: PATHS.parentConnect, ...lazyPage(() => import('../pages/ParentConnectPage'), 'ParentConnectPage') },
+  { path: PATHS.parentHome, ...lazyPage(() => import('../pages/ParentConnectPage'), 'FamilyHome') },
+  ...(mobilePreview ? [PATHS.parentStatistics, PATHS.parentSettings, PATHS.parentFeedback, PATHS.parentResults,
+    '/parent/gifts/:step'].map(path => ({ path, element: <MobilePage /> })) : originalParentRoutes),
+]
