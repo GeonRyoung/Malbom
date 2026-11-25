@@ -11,6 +11,7 @@ x-api: &api
     ALLOWED_ORIGINS: http://localhost:5173
     COOKIE_SECURE: "false"
     REGISTRATION_ENABLED: "true"
+    COACH_ENABLED: "true"
     CURRENT_TERMS_VERSION: fixture-terms-1
     CURRENT_PRIVACY_VERSION: fixture-privacy-1
     TERMS_DOCUMENT_URL: https://policies.example.test/terms

@@ -173,7 +173,7 @@ def main():
                 raise SystemExit(check.returncode)
             verification = json.loads(check.stdout)
             if verification["cleanedUp"] and verification["profile"] == "ci":
-                covered.update(institution_ops.intersection(verification["operations"]))
+                covered.update(verification["operations"])
         expected = {
             row["operationId"]
             for row in json.loads(
