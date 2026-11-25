@@ -18,13 +18,21 @@
   - 입력이 서로 맞는지 점검한다. 맞지 않으면 질의를 만들지 않고 오류로 센다.
 
 하지 않는 일 (입력에 없어서 비워 둔다)
-  - target.spelling_phoneme, char_range, word, rule_ids (①의 발음 변환 추적이 필요함)
+  - target.spelling_phoneme, char_range, word (①의 발음 변환 추적이 필요함)
+  - target.rule_ids: ①이 차이 항목에 rule_ids(문자열 목록)를 담아 보내면 그대로 넘기고, 없으면 []이다.
+    규칙 ID를 음소 문맥에서 추측하지 않는다(경로 B는 평가 전이라 켜지 않는다. release-plan 4.3).
   - error_origin (표기형 음소가 있어야 판별할 수 있다. 6.3)
   - 낱말 경계 처리: left/right는 발화 전체 음소열의 이웃이다. 낱말 경계의 '#'는 쓰지 않는다.
   - 발음 오류 판정. 차이는 인식 차이일 뿐이다.
 
+evidence.py 연결 (bundle)
+  변환한 질의를 scripts/evidence.py 의 build_bundle 에 넣어 근거 묶음(8.3)을 만든다.
+  규칙 ID 가 없으면 근거 부족으로 나온다(닫힌 쪽). excluded_from_feedback 이 참인 차이는 근거를 찾지 않고 건너뛴다.
+  ①의 규칙 ID 가 아직 없으므로 시험할 때는 --rule 세그먼트=규칙ID 로 직접 넣을 수 있다.
+
 사용:
   python scripts/malbom_adapter.py convert --input rag-input-examples.json [--output queries.jsonl]
+  python scripts/malbom_adapter.py bundle --input rag-input-examples.json --stage internal-test [--rule 001-ev009=SPR-17]
   python scripts/malbom_adapter.py selftest
 """
 import argparse
@@ -176,6 +184,9 @@ def convert_item(item, table):
             target_phone = ref[r_idx]
             if op == "deletion":
                 deletions_before += 1
+        rule_ids = d.get("rule_ids", [])
+        if not isinstance(rule_ids, list) or not all(isinstance(r, str) for r in rule_ids):
+            raise AdapterError(f"{where}: rule_ids 는 문자열 목록이어야 합니다.")
         target_ph = to_phoneme(target_phone, table, where)
         observed_ph = to_phoneme(d.get("predicted"), table, where)
         subtypes, flags = diff_subtypes(op, target_ph, observed_ph)
@@ -185,6 +196,7 @@ def convert_item(item, table):
                 "phoneme": target_ph,
                 "left": neighbor(ref, left_i, table, where),
                 "right": neighbor(ref, right_i, table, where),
+                "rule_ids": list(rule_ids),
             },
             "observed": {
                 "phoneme": observed_ph,
@@ -214,6 +226,58 @@ def convert(items, table):
         except (AdapterError, KeyError, IndexError, TypeError) as err:
             errors.append(f"{item.get('sample_id', '?')}: {err!r}")
     return queries, errors
+
+
+def bundles_for(queries, ctx):
+    """질의마다 근거 묶음을 만든다. 근거 규칙(필드·출처 정책·켜기 목록)은 evidence.py 가 강제한다."""
+    import evidence  # 질의 변환만 쓸 때는 필요 없으므로 늦게 가져온다
+    out = []
+    for q in queries:
+        entry = {"segment_id": q["segment_id"], "diff_type": q["diff_type"]}
+        if q["malbom"].get("excluded_from_feedback"):
+            # 교정 근거에서 제외된 이벤트(README 5). 근거를 찾지 않는다.
+            entry.update(skipped="excluded_from_feedback", bundle=None)
+        else:
+            entry.update(skipped=None, bundle=evidence.build_bundle(q, ctx))
+        out.append(entry)
+    return out
+
+
+def cmd_bundle(args):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence
+    import release_tools
+    table = load_phone_map()
+    items = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    queries, errors = convert(items, table)
+    injected = dict(r.split("=", 1) for r in args.rule)
+    unknown = sorted(set(injected) - {q["segment_id"] for q in queries})
+    if unknown:
+        print("오류: --rule 의 세그먼트가 없습니다:", unknown, file=sys.stderr)
+        return 1
+    for q in queries:
+        if q["segment_id"] in injected:
+            q["target"]["rule_ids"] = [*q["target"]["rule_ids"], injected[q["segment_id"]]]
+    enabled, src, chunks, entries = release_tools.load_real()
+    try:
+        ctx = evidence.make_context(args.stage, enabled, src, chunks, entries)
+    except ValueError as err:
+        print(f"✘ {err}", file=sys.stderr)  # 켜기·끄기 목록이 점검을 통과하지 못하면 만들지 않는다
+        return 1
+    results = bundles_for(queries, ctx)
+    text = json.dumps(results, ensure_ascii=False, indent=1)
+    if args.output:
+        Path(args.output).write_text(text + "\n", encoding="utf-8")
+    else:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(text)
+    made =[r for r in results if r["bundle"]]
+    ok = sum(1 for r in made if not r["bundle"]["insufficient"])
+    print(f"질의 {len(queries)}건 → 묶음 {len(made)}건 (근거 있음 {ok}, 근거 부족 {len(made) - ok}), "
+          f"건너뜀 {len(results) - len(made)}, 변환 오류 {len(errors)}", file=sys.stderr)
+    for err in errors:
+        print("오류:", err, file=sys.stderr)
+    return 1 if errors else 0
 
 
 def cmd_convert(args):
@@ -253,7 +317,7 @@ def selftest():
     queries = convert_item(ok, table)
     assert [q["diff_type"] for q in queries] == ["substitution", "insertion", "insertion"]
     q0, q1, q2 = queries
-    assert q0["target"] == {"phoneme": "ㄱ@onset", "left": "ㅏ@nucleus", "right": "ㅣ@nucleus"}
+    assert q0["target"] == {"phoneme": "ㄱ@onset", "left": "ㅏ@nucleus", "right": "ㅣ@nucleus", "rule_ids": []}
     assert q0["observed"]["phoneme"] == "ㄲ@onset" and q0["segment_id"] == "007-ev001"
     assert q1["target"]["phoneme"] is None and (q1["target"]["left"], q1["target"]["right"]) == ("ㄱ@onset", "ㅣ@nucleus")
     assert (q2["target"]["left"], q2["target"]["right"]) == ("ㄴ@coda", EDGE)  # 발화 끝의 삽입
@@ -302,7 +366,29 @@ def selftest():
         except AdapterError:
             continue
         raise AssertionError(f"틀린 입력을 거부하지 못함: {case['differences'][0]}")
-    print("selftest 통과: 변환 3유형, 발화 가장자리, 거부 5건")
+    # evidence.py 연결: 시험용 청크·출처(evidence._fx)로 묶음을 만든다. 실제 목록은 쓰지 않는다.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import evidence
+    fsrc, fchunks, fenabled = evidence._fx()
+    ctx = evidence.make_context("stage-1", fenabled, fsrc, fchunks, [])
+    linked = json.loads(json.dumps(ok))
+    linked["differences"][0]["rule_ids"] = ["R-1"]            # ①이 규칙 ID 를 넘긴 경우
+    linked["differences"][2]["excluded_from_feedback"] = True  # 교정 근거에서 제외된 이벤트
+    res = bundles_for(convert_item(linked, table), ctx)
+    assert [r["skipped"] for r in res] == [None, None, "excluded_from_feedback"] and res[2]["bundle"] is None
+    assert [e["chunk_id"] for e in res[0]["bundle"]["evidence"]] == ["open:a"] and not res[0]["bundle"]["insufficient"]
+    assert res[1]["bundle"]["insufficient"] and res[1]["bundle"]["insufficient_reason"] == "no_rule_match"  # 규칙 ID 없음
+    card = json.loads(json.dumps(ok)); card["differences"][0]["rule_ids"] = ["R-3"]   # verbatim_only 출처
+    cb = bundles_for(convert_item(card, table), ctx)[0]["bundle"]
+    assert not cb["evidence"] and len(cb["quote_cards"]) == 1 and cb["insufficient"]
+    for bad_rules in ("R-1", [1]):
+        broken = json.loads(json.dumps(ok)); broken["differences"][0]["rule_ids"] = bad_rules
+        try:
+            convert_item(broken, table)
+        except AdapterError:
+            continue
+        raise AssertionError("rule_ids 가 목록이 아닌 입력을 거부하지 못함")
+    print("selftest 통과: 변환 3유형, 발화 가장자리, 거부 5건, 세부 유형, evidence 연결")
     return 0
 
 
@@ -312,9 +398,17 @@ def main():
     conv = sub.add_parser("convert")
     conv.add_argument("--input", required=True)
     conv.add_argument("--output")
+    bund = sub.add_parser("bundle")
+    bund.add_argument("--input", required=True)
+    bund.add_argument("--stage", required=True, choices=["internal-test", "stage-1", "stage-2"])
+    bund.add_argument("--rule", action="append", default=[], metavar="세그먼트=규칙ID",
+                      help="①의 규칙 ID 가 없을 때 시험용으로 직접 넣는다 (여러 번 지정 가능)")
+    bund.add_argument("--output")
     sub.add_parser("selftest")
     args = parser.parse_args()
-    return cmd_convert(args) if args.cmd == "convert" else selftest()
+    if args.cmd == "convert":
+        return cmd_convert(args)
+    return cmd_bundle(args) if args.cmd == "bundle" else selftest()
 
 
 if __name__ == "__main__":
