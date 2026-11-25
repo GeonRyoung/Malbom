@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getContent } from '../../api/content.ts'
 import { ApiError } from '../../api/client.ts'
@@ -8,8 +8,10 @@ import type { Direction } from '../../chimera/lesson.ts'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
-import { AvatarGuide } from '../practice/AvatarGuide.tsx'
+import { AvatarGuide, type GuideNotes } from '../practice/AvatarGuide.tsx'
 import { presetMaterial, type PracticeMaterial } from '../practice/material.ts'
+import { HintBubble } from './HintBubble.tsx'
+import { kidNoteText } from './kidNotes.ts'
 import { catalogWord, rememberPractice, unitName } from './kidWords.ts'
 import './Kid.css'
 
@@ -85,7 +87,28 @@ function Guide({
   const [view, setView] = useState<Direction>('front')
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
+  /** 단어마다 있는 한 줄 설명(소리 내는 방법). "설명 다시 보기"를 누르면 말풍선으로 보여 줍니다. */
   const guideStep = material.guideSteps[0]?.instruction ?? note
+  const [hintOpen, setHintOpen] = useState(false)
+  /** 아바타가 지금 보여 주는 소리의 단계별 설명. 아이가 읽기 쉬운 말로 바꿔 쓰고, 없으면 단어 설명 한 줄을 씁니다. */
+  const [guide, setGuide] = useState<GuideNotes>({ syllable: null, notes: [] })
+  const steps =
+    guide.notes.length > 0
+      ? guide.notes.map((note) => ({ text: kidNoteText(note) }))
+      : guideStep
+        ? [{ text: guideStep }]
+        : []
+  const hintId = useId()
+
+  // Esc로 말풍선을 닫습니다.
+  useEffect(() => {
+    if (!hintOpen) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHintOpen(false)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [hintOpen])
 
   async function start() {
     if (starting) return
@@ -141,12 +164,12 @@ function Guide({
         </Link>
       </header>
 
-      {(instruction ?? guideStep) && (
+      {instruction && (
         <p className="kguide__note">
           <span className="kguide__teacher" aria-hidden="true">
             선
           </span>
-          <span>{instruction ? `선생님: “${instruction}”` : guideStep}</span>
+          <span>선생님: “{instruction}”</span>
         </p>
       )}
 
@@ -175,10 +198,12 @@ function Guide({
           <div className="kstep__guide">
             {/* 아이패드에서는 어른용 3컷 화면으로 나가는 링크와 소리별 설명 목록 없이 아바타와 재생 버튼만 둡니다. */}
             <AvatarGuide
-              key={`${material.id}:${replay}`}
+              key={material.id}
               content={material}
+              replayToken={replay}
               recordingMode
               view={view}
+              onNotes={setGuide}
             />
           </div>
         </section>
@@ -218,13 +243,28 @@ function Guide({
       )}
 
       <div className="kguide__buttons">
-        <button
-          type="button"
-          className="kid-btn kid-btn--secondary"
-          onClick={() => setReplay((count) => count + 1)}
-        >
-          설명 다시 보기
-        </button>
+        <div className="kguide__help">
+          {hintOpen && steps.length > 0 && (
+            <HintBubble
+              id={hintId}
+              syllable={guide.syllable}
+              steps={steps}
+              onClose={() => setHintOpen(false)}
+            />
+          )}
+          <button
+            type="button"
+            className="kid-btn kid-btn--secondary"
+            aria-expanded={steps.length > 0 ? hintOpen : undefined}
+            aria-controls={hintOpen && steps.length > 0 ? hintId : undefined}
+            onClick={() => {
+              setReplay((count) => count + 1)
+              setHintOpen(true)
+            }}
+          >
+            설명 다시 보기
+          </button>
+        </div>
         <button
           type="button"
           className="kid-btn kid-btn--primary"
