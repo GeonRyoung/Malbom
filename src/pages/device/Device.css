@@ -1,99 +1,152 @@
-/* Figma 48·49 · 아이패드 연결: 아이 화면의 색(--kid-*)과 큰 글자 */
+/* Figma 48·49 · 아이패드 연결. 제목·숫자·버튼은 Jua(--font-kid-*), 설명은 Noto Sans KR Medium. 배경·장식은 KidLayout이 그립니다. */
 .device {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 14px;
   align-items: center;
-  padding: 24px 32px 40px;
+  justify-content: center;
+  padding: 24px 32px;
   text-align: center;
-  background: var(--kid-bg);
 }
 
 .device__title {
-  font: var(--font-display-word);
+  font: var(--font-kid-h1);
   color: var(--kid-ink);
 }
 
-.device__lead,
-.device__hint {
-  font: var(--font-body-m);
+.device__title--display {
+  font: var(--font-kid-display);
+}
+
+.device__body {
+  font: var(--font-kid-body);
   color: var(--kid-ink-sub);
 }
 
-.device__hint {
-  font: var(--font-caption);
+.device__caption {
+  font: var(--font-kid-caption);
+  color: var(--kid-ink-sub);
 }
 
-.device__panels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  width: 100%;
-  max-width: 880px;
+.device__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: center;
 }
 
-.device__panel {
+.device__card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
-  padding: 24px;
+  width: 520px;
+  max-width: 100%;
+  padding: 28px;
   background: var(--kid-surface);
   border: 2px solid var(--kid-border);
-  border-radius: 28px;
+  border-radius: 32px;
 }
 
-.device__panel-title {
-  font: var(--font-heading-1);
+.device__card--steps {
+  align-items: flex-start;
+}
+
+.device__card-title {
+  font: var(--font-kid-h2);
   color: var(--kid-ink);
 }
 
 .device__code {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .device__digit {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 64px;
-  font: var(--font-display-score);
+  width: 64px;
+  height: 84px;
+  font: var(--font-kid-h1);
   color: var(--kid-ink);
   background: var(--kid-yellow-light);
-  border: 2px solid var(--kid-yellow);
-  border-radius: 14px;
+  border: 3px solid var(--kid-yellow);
+  border-radius: 18px;
 }
 
 .device__chip {
-  padding: 6px 16px;
-  font: var(--font-label-l);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 16px 6px 14px;
+  font: var(--font-kid-label);
   color: var(--kid-ink);
   background: var(--kid-yellow-light);
   border-radius: 20px;
 }
 
 .device__chip--ok {
-  color: var(--kid-mint);
-  background: var(--kid-mint-light);
+  color: var(--kid-mint-dark);
+  background: var(--kid-mint-soft);
 }
 
 .device__chip--warn {
   color: var(--kid-orange);
-  background: var(--kid-yellow-light);
 }
 
 .device__alert {
   padding: 10px 14px;
-  font: var(--font-body-m);
+  font: var(--font-kid-caption);
   color: var(--kid-coral);
   background: var(--kid-coral-light);
   border-radius: 14px;
 }
 
+/* 아이용 버튼: 높이 56·64, 모서리 16, Jua 20 */
 .device__button {
-  min-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  font: var(--font-kid-label);
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+
+.device__button--secondary {
+  width: 280px;
+  max-width: 100%;
+  height: 56px;
+  color: var(--kid-ink);
+  background: var(--bg-surface);
+  border-color: var(--kid-pink-light);
+}
+
+.device__button--primary {
+  width: 370px;
+  max-width: 100%;
+  height: 64px;
+  color: var(--text-inverse);
+  background: var(--kid-pink);
+}
+
+.device__button--primary:hover {
+  background: var(--kid-pink-dark);
+}
+
+.device__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.device__button:focus-visible,
+.device__link:focus-visible {
+  outline: 3px solid var(--kid-pink);
+  outline-offset: 2px;
 }
 
 .device__steps {
@@ -110,7 +163,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  font: var(--font-label-l);
+  font: var(--font-kid-body);
   color: var(--kid-ink);
 }
 
@@ -121,19 +174,13 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  font: var(--font-label-m);
+  font: var(--font-kid-label);
   color: var(--text-inverse);
   background: var(--kid-pink);
-  border-radius: 50%;
+  border-radius: 16px;
 }
 
 .device__link {
-  font: var(--font-label-m);
+  font: var(--font-kid-caption);
   color: var(--kid-ink-sub);
-}
-
-@media (width <= 760px) {
-  .device__panels {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

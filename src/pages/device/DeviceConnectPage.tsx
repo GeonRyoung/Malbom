@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { exchangeDevicePairing, getDevicePairing, issueDevicePairing } from '../../api/devices.ts'
 import type { DevicePairing } from '../../api/types.ts'
+import checkIcon from '../../assets/kid/icon-check.svg'
+import clockIcon from '../../assets/kid/icon-clock.svg'
 import { useAuth } from '../../auth/useAuth.ts'
-import { Button } from '../../components/Button.tsx'
 import { Mascot } from '../../components/Mascot.tsx'
 import { PATHS } from '../../routes/paths.ts'
 import './Device.css'
@@ -50,7 +51,9 @@ function Code({ code }: { code: string }) {
 /**
  * Figma 48·49 · 아이패드 연결(아이패드): 6자리 코드를 보여 주고 부모님이 휴대폰에서 승인하길 기다렸다가, 승인되면 연결을 마칩니다.
  * 로그인하지 않은 기기에서 열고, 연결이 끝나면 이 기기는 이용자 전용 아이 기기가 됩니다.
- * 시안과 달라진 점(백엔드 계약 기준): "QR을 찍어요"와 QR 그림은 서버에 QR이 없어 뺐습니다(코드 입력만).
+ * 시안과 달라진 점(백엔드 계약 기준): QR 그림과 "QR을 찍어요"는 서버에 QR이 없어 뺐고, 연결 단계는 실제 화면(부모 홈의
+ * "아이패드 연결하기")에 맞춰 적었습니다. 연결 전에는 이용자 이름을 알 수 없어서 "한 아이 전용"으로 적었고,
+ * 시안의 "프로토타입 확인용" 버튼은 넣지 않았습니다.
  */
 export function DeviceConnectPage() {
   const { isAuthenticated, startDeviceSession } = useAuth()
@@ -82,17 +85,6 @@ export function DeviceConnectPage() {
   }, [])
 
   const waitingFor = phase.kind === 'waiting' ? phase.pairing : null
-  // 코드를 쓸 수 있는 남은 시간(초). 1초마다 다시 셉니다.
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!waitingFor) return
-    setNow(Date.now())
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [waitingFor])
-  const secondsLeft = waitingFor
-    ? Math.max(0, Math.ceil((Date.parse(waitingFor.expiresAt) - now) / 1000))
-    : 0
   useEffect(() => {
     if (!waitingFor) return
     const expiresAt = Date.parse(waitingFor.expiresAt)
@@ -114,7 +106,7 @@ export function DeviceConnectPage() {
             const session = await exchangeDevicePairing(waitingFor.pairingId)
             window.clearInterval(timer)
             setPhase({ kind: 'connected', alias: session.alias })
-            startDeviceSession(session.learnerId)
+            startDeviceSession(session.learnerId, session.alias)
           } catch (error) {
             if (error instanceof ApiError && error.code === 'PAIRING_NOT_APPROVED') {
               // 승인이 아직 반영되지 않았을 수 있어서 다음 확인 때 다시 시도합니다.
@@ -142,34 +134,44 @@ export function DeviceConnectPage() {
   if (phase.kind === 'connected') {
     return (
       <section className="device">
-        <Mascot mood="cheer" size={200} label="" />
-        <h1 className="device__title">{phase.alias}의 아이패드가 됐어요!</h1>
-        <p className="device__lead">이제 같이 연습해 봐요</p>
-        <p className="device__chip device__chip--ok">연결됐어요</p>
-        <Button
-          className="device__button"
+        <Mascot mood="cheer" size={160} label="" />
+        <h1 className="device__title device__title--display">{phase.alias}의 아이패드가 됐어요!</h1>
+        <p className="device__body">이제 같이 연습해 봐요</p>
+        <p className="device__chip device__chip--ok">
+          <img src={checkIcon} alt="" width={20} height={20} />
+          연결됐어요
+        </p>
+        <button
+          type="button"
+          className="device__button device__button--primary"
           onClick={() => navigate(PATHS.kidHome, { replace: true })}
         >
           시작하기
-        </Button>
-        <p className="device__hint">부모님 휴대폰에서 연결을 확인했어요</p>
+        </button>
+        <p className="device__caption">부모님 휴대폰에서 연결을 확인했어요</p>
       </section>
     )
   }
 
   return (
     <section className="device">
-      <Mascot mood="think" size={120} label="" />
+      <Mascot mood="think" size={80} label="" />
       <h1 className="device__title">아이패드 연결하기</h1>
-      <p className="device__lead">처음 한 번만 해요 · 부모님이 휴대폰으로 해요</p>
+      <p className="device__caption">처음 한 번만 해요 · 부모님이 휴대폰으로 해요</p>
 
-      <div className="device__panels">
-        <div className="device__panel">
-          <h2 className="device__panel-title">연결 코드</h2>
-          {waitingFor && <Code code={waitingFor.code} />}
-          {phase.kind === 'issuing' && <p className="device__hint">코드를 만드는 중이에요…</p>}
+      <div className="device__row">
+        <div className="device__card">
+          <h2 className="device__card-title">연결 코드</h2>
+          {waitingFor ? (
+            <Code code={waitingFor.code} />
+          ) : (
+            <p className="device__caption">
+              {phase.kind === 'issuing' ? '코드를 만드는 중이에요…' : '코드를 받지 못했어요'}
+            </p>
+          )}
           {waitingFor && (
             <p className="device__chip" role="status">
+              <img src={clockIcon} alt="" width={20} height={20} />
               부모님을 기다리는 중
             </p>
           )}
@@ -183,23 +185,19 @@ export function DeviceConnectPage() {
               {phase.message}
             </p>
           )}
-          <p className="device__hint">
-            코드는 10분 동안 써요
-            {waitingFor &&
-              ` · 남은 시간 ${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`}
-          </p>
-          <Button
-            variant="secondary"
-            className="device__button"
+          <p className="device__caption">코드는 10분 동안 써요</p>
+          <button
+            type="button"
+            className="device__button device__button--secondary"
             disabled={phase.kind === 'issuing'}
             onClick={() => void issue()}
           >
             새 코드 받기
-          </Button>
+          </button>
         </div>
 
-        <div className="device__panel">
-          <h2 className="device__panel-title">부모님 휴대폰에서</h2>
+        <div className="device__card device__card--steps">
+          <h2 className="device__card-title">부모님 휴대폰에서</h2>
           <ol className="device__steps">
             <li>
               <span className="device__num">1</span>말봄 앱을 열어요
@@ -214,7 +212,7 @@ export function DeviceConnectPage() {
         </div>
       </div>
 
-      <p className="device__hint">연결하면 이 아이패드는 한 아이 전용이 돼요</p>
+      <p className="device__caption">연결하면 이 아이패드는 한 아이 전용이 돼요</p>
       <Link to={PATHS.login} className="device__link">
         로그인 화면으로
       </Link>
