@@ -1,0 +1,188 @@
+/* Figma 22 · 부모 휴대폰의 학습 통계·단계. 위쪽 바·양옆 여백·아래 탭은 ParentLayout이 정합니다. */
+.pstat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pstat__head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pstat__title {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+/* 카드: 모서리 22, 안쪽 14·16 */
+.pstat__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+}
+
+.pstat__card-head {
+  display: flex;
+  align-items: center;
+}
+
+.pstat__card-title {
+  flex: 1;
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.pstat__sum {
+  font: 700 14px/20px var(--font-sans);
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+/* 요일별 막대: 영역 높이 110, 막대 폭 26·모서리 6 */
+.pstat__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 110px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pstat__col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.pstat__bar {
+  display: block;
+  width: 26px;
+  background: var(--brand-primary);
+  border-radius: 6px;
+}
+
+.pstat__bar--empty {
+  background: var(--bg-subtle);
+  border-radius: 2px;
+}
+
+.pstat__day {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.pstat__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pstat__row-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.pstat__row-label {
+  flex: 1;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.pstat__row-value {
+  font: 700 14px/20px var(--font-sans);
+  color: var(--status-ok);
+  white-space: nowrap;
+}
+
+.pstat__track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+}
+
+.pstat__fill {
+  height: 8px;
+  background: var(--status-ok);
+  border-radius: 4px;
+}
+
+.pstat__card--stages {
+  gap: 6px;
+}
+
+.pstat__stages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pstat__stage {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pstat__dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.pstat__stage--done .pstat__dot {
+  background: var(--status-ok);
+}
+
+.pstat__stage--now .pstat__dot {
+  background: var(--brand-primary);
+}
+
+.pstat__stage-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pstat__stage-name {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.pstat__stage-desc {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.pstat__stage--next .pstat__stage-name {
+  color: var(--text-secondary);
+}
+
+.pstat__goal {
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+.pstat__muted {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
