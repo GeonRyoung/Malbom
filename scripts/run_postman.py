@@ -175,11 +175,7 @@ def main():
             if verification["cleanedUp"] and verification["profile"] == "ci":
                 covered.update(verification["operations"])
         expected = {
-            row["operationId"]
-            for row in json.loads(
-                (ROOT / "contracts/api-catalog.json").read_text(encoding="utf-8")
-            )["operations"]
-            if row["status"] == "implemented"
+            row["operationId"] for row in catalog["operations"] if row["status"] == "implemented"
         }
         summary = {
             **evidence,
@@ -194,7 +190,7 @@ def main():
         }
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(
-            f"Successful operation coverage: {len(covered)}/{len(expected)}; "
+            f"Successful catalog operation coverage: {len(covered & expected)}/{len(expected)}; "
             f"failures={summary['failures']}"
         )
         if expected - covered or summary["failures"]:

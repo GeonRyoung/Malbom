@@ -12,6 +12,8 @@ x-api: &api
     COOKIE_SECURE: "false"
     REGISTRATION_ENABLED: "true"
     COACH_ENABLED: "true"
+    MALBOM_PUBLIC_REFERENCE_PILOT: "1"
+    ANALYSIS_RAG_ORIGIN: http://rag:8102
     CURRENT_TERMS_VERSION: fixture-terms-1
     CURRENT_PRIVACY_VERSION: fixture-privacy-1
     TERMS_DOCUMENT_URL: https://policies.example.test/terms

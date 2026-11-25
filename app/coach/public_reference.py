@@ -3,6 +3,9 @@
 import re
 import unicodedata
 
+from app.analysis.internal import post
+from app.core.errors import ProblemError
+
 # A clause mention inside an unrelated question does not establish support.
 _CLAUSE_REQUEST = re.compile(
     r"(?:표준\s*발음법\s*)?(?:제\s*)?([1-9][0-9]?)\s*항"
@@ -24,3 +27,16 @@ class PublicReferenceSearch:
         if match:
             return self._reference.search_clause(int(match[1])).public()
         return self._reference.search(question).public()
+
+
+class CloudReferenceSearch:
+    def __init__(self, origin: str):
+        self.url = origin.rstrip("/") + "/reference"
+
+    def lookup(self, question: str) -> dict:
+        try:
+            return post(self.url, {"question": question})
+        except (OSError, ValueError):
+            raise ProblemError(
+                503, "SERVICE_UNAVAILABLE", "발음 자료를 조회할 수 없습니다."
+            ) from None

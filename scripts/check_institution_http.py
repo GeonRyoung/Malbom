@@ -530,6 +530,9 @@ def main():
             raise RuntimeError("Regression stack requires the coach routes")
         if coach_enabled:
             scenario.coach()
+        if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
+            reference = scenario.p("searchPublicReference", {"question": "표준 발음법 제18항"})
+            assert reference["hits"][0]["citation"]["doc_id"] == "KORNORMS-PRON-18"
         scenario.reporting()
         expected = {
             op["operationId"]

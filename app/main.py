@@ -58,9 +58,12 @@ def create_app() -> FastAPI:
     app.include_router(reports_router, prefix="/api/v1")
     if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
         from app.api.v1.public_reference import router as public_reference_router
-        from app.coach.public_reference import PublicReferenceSearch
+        from app.coach.public_reference import CloudReferenceSearch, PublicReferenceSearch
 
-        app.state.public_reference_search = PublicReferenceSearch()
+        origin = os.environ.get("ANALYSIS_RAG_ORIGIN")
+        app.state.public_reference_search = (
+            CloudReferenceSearch(origin) if origin else PublicReferenceSearch()
+        )
         app.include_router(public_reference_router, prefix="/api/v1")
     return app
 
