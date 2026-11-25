@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말봄 · 청취 결과 대조</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;color:#182b43;background:#f5f7fb;margin:0}main{max-width:1020px;margin:4vh auto;padding:24px}section{padding:20px;background:white;border:1px solid #d8dfeb;border-radius:14px;margin:18px 0}h1,h2,p{margin:0 0 12px}h2{font-size:22px}button,select{font:inherit}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dae0e8;padding:8px}table{border-collapse:collapse;width:100%}.scroll{overflow-x:auto}#status{color:#254e80}small{color:#526179}
+</style>
+<main><h1>청취 결과 대조</h1>
+<p>팀원이 듣고 저장한 JSON 파일을 여세요. 기록한 음절에서 팀원이 느낀 차이와 모델이 표시한 차이가 겹치는지 확인합니다.</p>
+<label>검수 파일 <input id="file" type="file" accept=".json,application/json"></label><p id="status" role="status"></p>
+<div id="results" hidden><section><h2>음절별 청취 비교</h2><table>
+<thead><tr><th>팀원 청취</th><th>모델이 차이 표시</th><th>모델이 일치로 표시</th></tr></thead>
+<tbody><tr><th>다르게 들림</th><td id="tp"></td><td id="fn"></td></tr>
+<tr><th>예상한 소리로 들림</th><td id="fp"></td><td id="tn"></td></tr></tbody></table>
+<p id="metrics"></p><small>모델 표시는 g2pK2·사전의 목표와 AV 인식 음소열의 차이입니다.</small></section>
+<section><h2>음절 대조 내역</h2><label>보기 <select id="filter"><option value="conflict">다시 들어볼 음절</option><option value="all">기록한 음절 전체</option></select></label>
+<div class="scroll"><table><thead><tr><th>위치</th><th>목표 / 모델 인식 음소</th><th>청취 기록</th><th>대조 결과</th></tr></thead><tbody id="detail"></tbody></table></div></section></div></main>
+<script type="application/json" id="dataset"><!--DATA--></script>
+<script>
+const {batch,key}=JSON.parse(document.querySelector('#dataset').textContent);
+const el=id=>document.getElementById(id);
+const decisions={acceptable:'예상한 소리로 들림',difference:'다르게 들림',uncertain:'잘 모르겠음'};
+const names={tp:'둘 다 차이 표시',fn:'팀원만 차이 표시',fp:'모델만 차이 표시',tn:'둘 다 차이 없음',uncertain:'청취 불확실'};
+let records=[];
+function details(){
+  const body=el('detail');body.replaceChildren();
+  for(const {id,item,r,outcome} of records){
+    if(el('filter').value==='conflict' && !['fp','fn'].includes(outcome))continue;
+    const tr=body.insertRow();const [sid,pos]=id.split('-');
+    const position=sid+' · '+(Number(pos)+1)+'번째 글자 · '+item.word+' (‘'+item.syllable+'’)';
+    for(const v of [position,'['+item.target+'] '+item.expected.join(' ')+' / '+(item.predicted.join(' ')||'인식 없음'),
+      decisions[r.decision]+(r.note?' · '+r.note:''),names[outcome]])tr.insertCell().textContent=v;
+  }
+  if(!body.children.length){const cell=body.insertRow().insertCell();cell.colSpan=4;cell.textContent='해당하는 음절이 없습니다.';}
+}
+function compare(data){
+  const ids=Object.keys(key);
+  if(data?.batch!==batch || !data.answers || Array.isArray(data.answers) || typeof data.answers!=='object'
+    || Object.keys(data.answers).some(id=>!Object.hasOwn(key,id)))throw Error('이 평가 묶음의 검수 파일이 아닙니다.');
+  const counts={tp:0,fn:0,fp:0,tn:0,uncertain:0};const next=[];
+  for(const id of ids){
+    const item=key[id],r=data.answers[id];if(r===undefined || r?.decision===null)continue;
+    if(!r || !Object.hasOwn(decisions,r.decision) || typeof r.note!=='string' || r.note.length>500)throw Error('검수 기록 형식을 확인해 주세요.');
+    const outcome=r.decision==='uncertain'?'uncertain':r.decision==='difference'?(item.flagged?'tp':'fn'):(item.flagged?'fp':'tn');
+    counts[outcome]++;next.push({id,item,r,outcome});
+  }
+  if(!next.length)throw Error('청취 응답을 한 개 이상 기록해 주세요.');
+  records=next;
+  for(const name of ['tp','fn','fp','tn'])el(name).textContent=counts[name]+'건';
+  el('metrics').textContent='팀원과 모델의 표시가 달라 다시 들어볼 음절 '+(counts.fp+counts.fn)+'건';
+  el('status').textContent='전체 '+ids.length+'음절 중 '+next.length+'음절 기록 · 청취 불확실 '+counts.uncertain+'음절 · 미기록 '+(ids.length-next.length)+'음절';
+  el('results').hidden=false;details();
+}
+el('filter').onchange=details;
+el('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;el('results').hidden=true;records=[];
+  try{compare(JSON.parse(await file.text()));}catch(error){el('status').textContent=error instanceof SyntaxError?'JSON 파일을 확인해 주세요.':error.message;}finally{e.target.value='';}
+};
+</script></html>

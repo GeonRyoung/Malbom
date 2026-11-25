@@ -1,0 +1,86 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말봄 · 원음 검수</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.6 system-ui,sans-serif;color:#182b43;background:#f5f7fb;margin:0}main{max-width:820px;margin:4vh auto;padding:24px}section{background:white;border:1px solid #d8dfeb;border-radius:16px;padding:24px;margin:18px 0}h1,h2,p{margin:0 0 12px}h1{font-size:30px}h2{font-size:22px}audio,textarea{width:100%}button,select,textarea{font:inherit}button,select{border:1px solid #aebccd;border-radius:8px;background:white;padding:5px 10px;cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{color:white;background:#234ea3}#sentence{line-height:2.5}#sentence button{padding:2px 5px}#sentence button.done{border-bottom:3px solid #387351}#sentence span{white-space:nowrap}fieldset{border:0;margin:14px 0;padding:0}fieldset label{display:inline-block;padding:4px 8px 4px 0}textarea{padding:8px;border-radius:6px;border:1px solid #aebccd}#status{color:#254e80}footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}small{color:#526179}
+</style>
+<main><h1>팀원 원음 듣기</h1>
+<p>문장 전체를 먼저 듣고, 선택한 음절이 이 낱말에서 평소 듣는 소리와 비슷하게 들리는지 기록해 주세요. 구분하기 어려우면 ‘잘 모르겠어요’를 선택하세요. 녹음 한 문장만 듣고 파일을 저장해도 됩니다.</p>
+<section><label>녹음 <select id="picker"></select></label>　<small id="count"></small>
+<p id="sentence" aria-label="검수할 글자"></p><audio id="audio" controls preload="auto"></audio>
+<button id="full">문장 처음부터 듣기</button> <button id="clip">선택한 낱말 주변 듣기</button>
+<small>구간 경계는 추정값입니다.</small></section>
+<section><h2 id="current"></h2><fieldset><legend>어떻게 들렸나요?</legend>
+<label><input type="radio" name="decision" value="acceptable">예상한 소리로 들렸어요</label>
+<label><input type="radio" name="decision" value="difference">다르게 들렸어요</label>
+<label><input type="radio" name="decision" value="uncertain">잘 모르겠어요</label></fieldset>
+<label>실제로 들은 소리 또는 판단 이유 <small>(선택)</small><textarea id="note" rows="2" maxlength="500"></textarea></label>
+<button id="previous">이전 음절</button> <button id="next">다음 음절</button></section>
+<footer><button id="save">검수 파일 내려받기</button><label>이어서 검수 <input type="file" id="load" accept=".json,application/json"></label></footer>
+<p role="status" id="status"></p></main>
+<script type="application/json" id="dataset"><!--DATA--></script>
+<script>
+const {batch,sentences}=JSON.parse(document.querySelector('#dataset').textContent);
+const el=id=>document.getElementById(id);
+const rows=sentences.flatMap((s,si)=>s.slots.map(slot=>({...slot,si})));
+const byId=new Map(rows.map((s,i)=>[s.id,i]));
+const choices=['acceptable','difference','uncertain'];
+const storage='malbom-listen-v1-'+batch;
+let answers={},index=0,visible=-1,stopAt=null;
+function valid(data){
+  if(!data || data.batch!==batch || !data.answers || Array.isArray(data.answers) || typeof data.answers!=='object')return false;
+  return Object.entries(data.answers).every(([id,r])=>byId.has(id) && r && (r.decision===null || choices.includes(r.decision)) && typeof r.note==='string' && r.note.length<=500);
+}
+try{const stored=JSON.parse(localStorage.getItem(storage));if(valid(stored))answers=stored.answers;}catch{}
+function progress(){el('count').textContent=Object.values(answers).filter(r=>r.decision).length+' / '+rows.length+'음절 기록';}
+function record(){
+  const id=rows[index].id;
+  const decision=document.querySelector('input[name=decision]:checked')?.value ?? null;
+  answers[id]={decision,note:el('note').value};
+  try{localStorage.setItem(storage,JSON.stringify({batch,answers}));}catch{el('status').textContent='브라우저 저장을 사용할 수 없어요. 검수 파일을 내려받아 보관해 주세요.';}
+  el('sentence').querySelector('[aria-pressed=true]').classList.toggle('done',!!decision);
+  progress();
+}
+function show(i){
+  if(i<0||i>=rows.length)return;
+  index=i;const item=rows[i],s=sentences[item.si];el('audio').pause();stopAt=null;
+  if(visible!==item.si){
+    visible=item.si;el('audio').src=s.audio;el('picker').value=String(visible);
+    const line=el('sentence');line.replaceChildren();
+    const slots=new Map(s.slots.map(x=>[x.char,x]));let word=document.createElement('span');line.append(word);
+    Array.from(s.text).forEach((ch,j)=>{
+      const slot=slots.get(j);
+      if(!slot){line.append(ch);word=document.createElement('span');line.append(word);return;}
+      const b=document.createElement('button');b.textContent=ch;b.dataset.id=slot.id;
+      b.onclick=()=>show(byId.get(slot.id));word.append(b);
+    });
+  }
+  for(const b of el('sentence').querySelectorAll('button')){
+    b.setAttribute('aria-pressed',String(b.dataset.id===item.id));b.classList.toggle('done',!!answers[b.dataset.id]?.decision);
+  }
+  el('current').textContent='선택한 음절 ‘'+item.syllable+'’';
+  const r=answers[item.id];for(const radio of document.querySelectorAll('[name=decision]'))radio.checked=radio.value===r?.decision;
+  el('note').value=r?.note??'';el('previous').disabled=i===0;el('next').disabled=i===rows.length-1;progress();
+}
+sentences.forEach((s,i)=>el('picker').add(new Option((i+1)+' / '+sentences.length+' · '+s.text.slice(0,16),i)));
+el('picker').onchange=()=>show(byId.get(sentences[Number(el('picker').value)].slots[0].id));
+el('note').oninput=record;document.querySelectorAll('[name=decision]').forEach(r=>r.onchange=record);
+el('previous').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1);
+async function play(start,end){const a=el('audio');stopAt=end;try{a.currentTime=start;await a.play();}catch{el('status').textContent='재생하지 못했어요. 오디오의 재생 버튼을 눌러 주세요.';}}
+el('full').onclick=()=>play(0,null);el('clip').onclick=()=>play(rows[index].start,rows[index].end);
+el('audio').ontimeupdate=()=>{if(stopAt!==null&&el('audio').currentTime>=stopAt){el('audio').pause();stopAt=null;}};
+el('save').onclick=()=>{
+  const blob=new Blob([JSON.stringify({batch,answers},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='말봄-청취검수.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);el('status').textContent='검수 파일을 내려받았습니다.';
+};
+el('load').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(!valid(data))throw Error();
+    if(Object.keys(answers).length&&!confirm('현재 기록을 선택한 검수 파일의 내용으로 바꿀까요?'))return;
+    answers=data.answers;const first=rows.findIndex(r=>!answers[r.id]?.decision);show(Math.max(0,first));
+    try{localStorage.setItem(storage,JSON.stringify(data));}catch{}
+    el('status').textContent='검수 기록을 불러왔습니다.';
+  }catch{el('status').textContent='이 평가 묶음의 검수 파일인지 확인해 주세요.';}finally{e.target.value='';}
+};
+show(0);
+</script></html>
