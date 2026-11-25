@@ -1,5 +1,6 @@
 {
 	auto_https off
+	default_sni 211.233.219.6
 	servers {
 		protocols h1 h2
 	}
