@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getLearnerDevice } from '../../api/devices.ts'
-import deviceIcon from '../../assets/icons/document.svg'
+import alertWeakIcon from '../../assets/icons/alert-weak.svg'
+import tabletIcon from '../../assets/icons/tablet.svg'
 import { ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
@@ -37,46 +38,39 @@ export function ParentHomePage() {
   const device = load.status === 'ready' ? load.data?.device : undefined
 
   return (
-    <div className="phome">
-      <header>
-        <h1 className="pdev__title">{learner.alias} 님의 오늘</h1>
+    <>
+      <header className="phome__greeting">
+        <h1 className="phome__hello">{learner.alias} 님의 오늘</h1>
         <p className="phome__date">{formatKoreanDate(todayInSeoul())}</p>
       </header>
 
       {load.status === 'loading' && <LoadingState />}
 
       {device === null && !later && (
-        <section className="phome__card" aria-labelledby="phome-connect">
+        <section className="phome__connect" aria-labelledby="phome-connect">
           <div className="phome__head">
             <span className="phome__icon" aria-hidden="true">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="5" y="2.5" width="14" height="19" rx="3" />
-                <path d="M11 18.5h2" />
-              </svg>
+              <img src={tabletIcon} alt="" width={24} height={24} />
             </span>
-            <span className="phome__tag">연결 전</span>
+            <div className="phome__text">
+              <p className="phome__tag">
+                <img src={alertWeakIcon} alt="" width={12} height={12} />
+                연결 전
+              </p>
+              <h2 id="phome-connect" className="phome__title">
+                아이패드를 연결해 주세요
+              </h2>
+              <p className="phome__desc">
+                {learner.alias}가 연습하려면 아이패드를 한 번 연결해야 해요. 3분이면 돼요.
+              </p>
+            </div>
           </div>
-          <h2 id="phome-connect" className="phome__title">
-            아이패드를 연결해 주세요
-          </h2>
-          <p className="pdev__lead">
-            {learner.alias}가 연습하려면 아이패드를 한 번 연결해야 해요. 3분이면 돼요.
-          </p>
-          <ol className="pdev__steps">
+          <ol className="phome__steps">
             <li>
-              <span className="pdev__num">1</span>아이패드에서 말봄 앱을 열어요
+              <span className="phome__num">1</span>아이패드에서 말봄 앱을 열어요
             </li>
             <li>
-              <span className="pdev__num">2</span>화면에 나온 6자리 코드를 여기에 넣어요
+              <span className="phome__num">2</span>화면에 나온 6자리 코드를 여기에 넣어요
             </li>
           </ol>
           <ButtonLink to={PATHS.parentDevice} fullWidth>
@@ -89,28 +83,19 @@ export function ParentHomePage() {
       )}
 
       {device === null && (
-        <section className="phome__card phome__card--plain" aria-label="연습 기록">
-          <h2 className="phome__sub-title">아직 연습 기록이 없어요</h2>
-          <p className="pdev__lead">
-            아이패드를 연결하고 {learner.alias}가 연습하면 오늘 기록과 통계가 여기에 나와요.
+        <section className="phome__card" aria-label="연습 기록">
+          <h2 className="phome__card-title">아직 연습 기록이 없어요</h2>
+          <p className="phome__desc">
+            아이패드를 연결하고 {learner.alias}가 연습하면, 오늘 기록과 통계가 여기에 나와요.
           </p>
-        </section>
-      )}
-
-      {device === null && later && (
-        <section className="phome__card phome__card--done">
-          <p className="pdev__lead">
-            아이패드를 연결하면 {learner.alias}의 연습 기록이 여기에 나와요.
-          </p>
-          <Link to={PATHS.parentDevice}>아이패드 연결하기</Link>
+          {later && <Link to={PATHS.parentDevice}>아이패드 연결하기</Link>}
         </section>
       )}
 
       {device && (
-        <section className="phome__card phome__card--done" aria-label="아이패드 연결 상태">
-          <p className="pdev__lead">
-            <img src={deviceIcon} alt="" width={16} height={16} /> {device.name}가 연결돼 있어요.
-          </p>
+        <section className="phome__card" aria-label="아이패드 연결 상태">
+          <h2 className="phome__card-title">아이패드가 연결돼 있어요</h2>
+          <p className="phome__desc">{device.name}</p>
           <Link to={PATHS.parentDevice}>연결 정보 보기</Link>
         </section>
       )}
@@ -120,6 +105,6 @@ export function ParentHomePage() {
           연결 상태를 불러오지 못했어요. 잠시 후 다시 열어 주세요.
         </p>
       )}
-    </div>
+    </>
   )
 }

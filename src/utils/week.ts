@@ -1,5 +1,5 @@
 import type { DailyAttempts } from '../api/types.ts'
-import { toSeoulDate } from './date.ts'
+import { formatClock, toSeoulDate } from './date.ts'
 
 /**
  * 기관 대시보드·통계의 한 주 계산. 서버가 한국 날짜(Asia/Seoul)로 월요일~일요일을 한 주로 세므로 같은 기준을 씁니다.
@@ -67,4 +67,11 @@ export function formatMonthDayWeekday(date: string): string {
 /** 11월 27일 (목)처럼 한글로 월·일과 요일을 보여 줍니다. */
 export function formatKoreanDate(date: string): string {
   return `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 (${WEEKDAYS[new Date(toTime(date)).getUTCDay()]})`
+}
+
+/** 11.27 (목) 14:02처럼 월.일·요일·시각을 함께 보여 줍니다(Asia/Seoul). 올바르지 않은 값이면 빈 문자열입니다. */
+export function formatMonthDayWeekdayTime(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  return `${formatMonthDayWeekday(toSeoulDate(date))} ${formatClock(iso)}`
 }

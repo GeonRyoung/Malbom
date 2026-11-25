@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { approveDevicePairing, getLearnerDevice, revokeLearnerDevice } from '../../api/devices.ts'
 import type { LinkedDevice } from '../../api/types.ts'
-import checkIcon from '../../assets/icons/check-ok.svg'
+import checkIcon from '../../assets/icons/check-white.svg'
+import chevronIcon from '../../assets/icons/chevron-left.svg'
 import infoIcon from '../../assets/icons/info-circle.svg'
 import { Button } from '../../components/Button.tsx'
 import { CodeInput } from '../../components/CodeInput.tsx'
@@ -15,6 +16,7 @@ import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
 import { formatDateTime } from '../../utils/date.ts'
+import { formatMonthDayWeekdayTime } from '../../utils/week.ts'
 import './ParentDevice.css'
 
 const CODE_LENGTH = 6
@@ -144,7 +146,6 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
       <>
         <h1 className="pdev__title">아이패드 연결</h1>
         <p className="pdev__box pdev__box--ok" role="status">
-          <img src={checkIcon} alt="" width={20} height={20} />
           승인했어요. 아이패드에서 연결이 끝나길 기다리고 있어요.
         </p>
         {stalled && (
@@ -174,22 +175,22 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
         )}
         <section className="pdev__banner" aria-label="연결 상태">
           <span className="pdev__check" aria-hidden="true">
-            <img src={checkIcon} alt="" width={22} height={22} />
+            <img src={checkIcon} alt="" width={20} height={20} />
           </span>
-          <div>
+          <div className="pdev__banner-text">
             <p className="pdev__banner-title">{alias}의 아이패드가 연결됐어요</p>
-            <p className="pdev__hint">아이패드에서 {alias}가 연습할 수 있어요</p>
+            <p className="pdev__banner-sub">아이패드에서 {alias}가 연습할 수 있어요</p>
           </div>
         </section>
         <dl className="pdev__info">
           <div className="pdev__info-row">
             <dt>기기</dt>
-            <dd>{device.name}</dd>
+            <dd>{`${device.name} · ${alias}`}</dd>
           </div>
           {device.linkedAt && (
             <div className="pdev__info-row">
               <dt>연결한 날</dt>
-              <dd>{formatDateTime(device.linkedAt)}</dd>
+              <dd>{formatMonthDayWeekdayTime(device.linkedAt)}</dd>
             </div>
           )}
           {device.lastSeenAt && (
@@ -198,6 +199,11 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
               <dd>{formatDateTime(device.lastSeenAt)}</dd>
             </div>
           )}
+          {/* 연결은 연결 코드로만 할 수 있어서 방법은 늘 "연결 코드"입니다. */}
+          <div className="pdev__info-row">
+            <dt>연결 방법</dt>
+            <dd>연결 코드</dd>
+          </div>
         </dl>
         <p className="pdev__hint">
           연결을 끊어도 {alias}의 기록과 스티커는 그대로예요. 아이패드에서는 로그아웃돼요.
@@ -210,7 +216,13 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
         <Button variant="secondary" fullWidth onClick={() => setReplacing(true)}>
           다른 아이패드로 바꾸기
         </Button>
-        <Button variant="danger" fullWidth disabled={busy} onClick={() => setConfirmRevoke(true)}>
+        <Button
+          variant="danger"
+          className="pdev__revoke"
+          fullWidth
+          disabled={busy}
+          onClick={() => setConfirmRevoke(true)}
+        >
           연결 끊기
         </Button>
         <Link to={PATHS.parentHome} className="btn btn--primary btn--full">
@@ -288,8 +300,10 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
 
       <p className="pdev__box pdev__box--info">
         <img src={infoIcon} alt="" width={18} height={18} />
-        연결하면 이 아이패드는 {alias} 전용이 돼요. 이전에 연결한 아이패드가 있으면 연결이 풀려요.
-        아이패드에는 부모 화면이 없어요.
+        <span>
+          연결하면 이 아이패드는 {alias} 전용이 돼요. 이전에 연결한 아이패드가 있으면 연결이 풀려요.
+          아이패드에는 부모 화면이 없어요.
+        </span>
       </p>
     </>
   )
@@ -298,7 +312,7 @@ function DeviceManager({ learnerId, alias, device, onChanged, notice, onNotice }
 /**
  * Figma 50·51 · 아이패드 연결(부모 휴대폰): 아이패드에 나온 6자리 코드를 입력해 연결을 승인하고, 연결된 기기를 확인하거나 끊습니다.
  * 시안과 달라진 점(백엔드 계약 기준): QR로 연결하기와 "남은 시간 9:42"(코드는 아이패드가 만들어 휴대폰은 만료 시각을 모름),
- * "연결 방법" 행은 서버가 주지 않아 뺐습니다. 승인한 뒤에는 아이패드에서 연결이 끝나길 기다려 새 기기를 보여 줍니다.
+ * 승인한 뒤에는 아이패드에서 연결이 끝나길 기다려 새 기기를 보여 줍니다. "연결 방법"은 코드로만 연결할 수 있어서 늘 "연결 코드"입니다.
  */
 export function ParentDevicePage() {
   const { context } = useRole()
@@ -331,8 +345,9 @@ export function ParentDevicePage() {
   }
   return (
     <div className="pdev">
-      <Link to={PATHS.parentHome} className="pdev__back">
-        ‹ 홈
+      <Link to={PATHS.parentSettings} className="pdev__back">
+        <img src={chevronIcon} alt="" width={20} height={20} />
+        설정
       </Link>
       <DeviceManager
         key={load.data.device?.linkedAt ?? load.data.device?.name ?? 'none'}
