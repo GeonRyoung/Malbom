@@ -86,7 +86,7 @@ export function TherapistLayout() {
         </Link>
 
         {user && (
-          <Link to={PATHS.account} className="therapist__me" aria-label="내 정보">
+          <NavLink to={PATHS.therapistAccount} className="therapist__me" aria-label="내 정보">
             <span className="therapist__avatar" aria-hidden="true">
               {avatarInitial(user.displayName)}
             </span>
@@ -94,7 +94,7 @@ export function TherapistLayout() {
               <span className="therapist__me-name">{user.displayName}</span>
               <span className="therapist__me-role">담당 치료사</span>
             </span>
-          </Link>
+          </NavLink>
         )}
       </aside>
 

@@ -122,6 +122,11 @@
   border-radius: var(--radius-input);
 }
 
+.therapist__me.active {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
 .therapist__avatar {
   display: flex;
   flex: none;

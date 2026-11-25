@@ -36,7 +36,7 @@ function fieldFromPointer(pointer: string): FieldName | null {
 }
 
 /** Figma 23 · 비밀번호 변경: 현재 비밀번호를 확인하고 새 비밀번호를 정합니다. */
-export function AccountPasswordPage() {
+export function AccountPasswordPage({ accountPath = PATHS.account }: { accountPath?: string }) {
   const navigate = useNavigate()
   const currentRef = useRef<HTMLInputElement>(null)
   const newRef = useRef<HTMLInputElement>(null)
@@ -153,7 +153,7 @@ export function AccountPasswordPage() {
     try {
       await changePassword(values.currentPassword, values.newPassword)
       const state: PasswordChangedState = { passwordChanged: true }
-      navigate(PATHS.account, { replace: true, state })
+      navigate(accountPath, { replace: true, state })
     } catch (error) {
       handleSubmitError(error)
     } finally {
@@ -223,7 +223,7 @@ export function AccountPasswordPage() {
         </div>
 
         <div className="account-panel__buttons">
-          <ButtonLink to={PATHS.account} variant="secondary">
+          <ButtonLink to={accountPath} variant="secondary">
             취소
           </ButtonLink>
           <Button type="submit" disabled={submitting}>

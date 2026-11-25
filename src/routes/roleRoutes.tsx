@@ -47,6 +47,34 @@ export const therapistRoutes: RouteObject[] = [
     ...lazyPage(() => import('../pages/therapist/StatisticsPage.tsx'), 'StatisticsPage'),
   },
   {
+    path: PATHS.therapistAccount,
+    ...lazyPage(
+      () => import('../pages/therapist/TherapistAccountPage.tsx'),
+      'TherapistAccountPage',
+    ),
+  },
+  {
+    path: PATHS.therapistAccountProfile,
+    ...lazyPage(
+      () => import('../pages/therapist/TherapistAccountForms.tsx'),
+      'TherapistProfilePage',
+    ),
+  },
+  {
+    path: PATHS.therapistAccountPassword,
+    ...lazyPage(
+      () => import('../pages/therapist/TherapistAccountForms.tsx'),
+      'TherapistPasswordPage',
+    ),
+  },
+  {
+    path: PATHS.therapistAccountDelete,
+    ...lazyPage(
+      () => import('../pages/therapist/TherapistAccountForms.tsx'),
+      'TherapistDeletePage',
+    ),
+  },
+  {
     path: PATHS.therapistReports,
     ...lazyPage(() => import('../pages/therapist/ReportsPage.tsx'), 'ReportsPage'),
   },

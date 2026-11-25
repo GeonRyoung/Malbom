@@ -32,7 +32,14 @@ function countChars(value: string) {
 }
 
 /** Figma 22 · 프로필 수정: 표시 이름을 바꿉니다. 이메일은 바꿀 수 없어 보여 주기만 합니다. */
-export function AccountProfilePage() {
+export function AccountProfilePage({
+  accountPath = PATHS.account,
+  lead = '연습 화면 오른쪽 위에 보이는 이름과 아이콘이에요.',
+}: {
+  /** 저장·취소 뒤에 가는 "내 정보" 화면. 치료사 화면은 자기 틀 안의 내 정보로 보냅니다. */
+  accountPath?: string
+  lead?: string
+}) {
   const { updateUser } = useAuth()
   const navigate = useNavigate()
   const nameRef = useRef<HTMLInputElement>(null)
@@ -161,7 +168,7 @@ export function AccountProfilePage() {
       const saved = await updateDisplayName(trimmed, etag)
       updateUser(saved.user)
       const state: ProfileSavedState = { profileSaved: true }
-      navigate(PATHS.account, { replace: true, state })
+      navigate(accountPath, { replace: true, state })
     } catch (error) {
       handleSubmitError(error)
     } finally {
@@ -172,7 +179,7 @@ export function AccountProfilePage() {
   return (
     <section className="account-panel">
       <h1 className="account-panel__title">프로필 수정</h1>
-      <p className="account-panel__lead">연습 화면 오른쪽 위에 보이는 이름과 아이콘이에요.</p>
+      <p className="account-panel__lead">{lead}</p>
 
       <div className="account-profile__avatar" aria-hidden="true">
         {avatarInitial(trimmed || user.displayName)}
@@ -207,7 +214,7 @@ export function AccountProfilePage() {
         </div>
 
         <div className="account-panel__buttons">
-          <ButtonLink to={PATHS.account} variant="secondary">
+          <ButtonLink to={accountPath} variant="secondary">
             취소
           </ButtonLink>
           <Button type="submit" disabled={submitting || unchanged}>
