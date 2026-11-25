@@ -1,6 +1,6 @@
 import { apiRequest } from './client.ts'
 import { isContentCategoryList, isContentDetail, isContentList } from './guards.ts'
-import type { ContentCategory, ContentDetail, ContentList } from './types.ts'
+import type { ContentCategory, ContentDetail, ContentList, ContentSummary } from './types.ts'
 
 /** 연습 콘텐츠의 카테고리 목록(정렬 순서대로). 로그인 없이 조회할 수 있습니다. */
 export async function getContentCategories(signal?: AbortSignal): Promise<ContentCategory[]> {
@@ -24,6 +24,17 @@ export function getContents(query: ContentQuery = {}, signal?: AbortSignal): Pro
   if (query.page) params.set('page', String(query.page))
   if (query.categoryId) params.set('categoryId', query.categoryId)
   return apiRequest(`/contents?${params}`, { signal, validate: isContentList })
+}
+
+/** 모든 페이지의 연습 콘텐츠를 이어서 가져옵니다(과제 배정에서 전체 목록에서 고를 때). 페이지가 너무 많으면 앞의 20쪽까지만 받습니다. */
+export async function getAllContents(signal?: AbortSignal): Promise<ContentSummary[]> {
+  const items: ContentSummary[] = []
+  for (let page = 1; page <= 20; page += 1) {
+    const result = await getContents({ page }, signal)
+    items.push(...result.items)
+    if (page >= result.page.totalPages) break
+  }
+  return items
 }
 
 /** 콘텐츠 하나의 상세(입모양 가이드 단계 `guideSteps` 포함). 없으면 404(`NOT_FOUND`)입니다. */

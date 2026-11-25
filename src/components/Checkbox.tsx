@@ -1,9 +1,9 @@
-import type { ComponentPropsWithRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import checkIcon from '../assets/icons/check.svg'
 import './Checkbox.css'
 
 interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'> {
-  label: string
+  label: ReactNode
   /** 약관 같은 내용을 따로 열어 볼 수 있는 주소. 있으면 오른쪽에 "보기" 링크가 붙습니다(새 창). */
   detailHref?: string
   /** 라벨 앞에 놓는 작은 아이콘(SVG 경로). 장식이라 스크린리더는 건너뜁니다. */

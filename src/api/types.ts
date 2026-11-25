@@ -355,3 +355,36 @@ export interface LearningPlanChange {
   unit?: 'syllable' | 'word' | 'phrase' | 'sentence'
   shareResults?: boolean
 }
+
+export type AssignmentUnit = 'syllable' | 'word' | 'phrase' | 'sentence'
+
+/** POST /learners/{id}/assignments 요청 */
+export interface AssignmentRequest {
+  /** 게시된 콘텐츠 1~100개(중복 없이) */
+  contentIds: string[]
+  /**
+   * 이용자가 확립한 소리 번호(최대 46개). 비워 둬도 됩니다.
+   * 확립한 소리의 번호와 자모의 대응이 계약에 없어서 화면에서는 보내지 않습니다.
+   */
+  targetPhones: number[]
+  unit: AssignmentUnit
+  /** 마감일 YYYY-MM-DD (Asia/Seoul) */
+  dueDate: string
+  /** 하루 연습 횟수 1~30 */
+  repetitionsPerDay: number
+  /** 치료사 지시(이용자에게 보여 줍니다), 최대 500자 */
+  instruction: string
+  feedbackOrder: 'lip_then_sound'
+}
+
+/** POST /learners/{id}/assignments 의 응답(배정한 과제) */
+export interface AssignmentCreated {
+  assignmentId: string
+  learnerId: string
+  status: string
+  revision: number
+  contentIds: string[]
+  dueDate: string
+  repetitionsPerDay: number
+  rewardPolicy: { stickersPerCompletion: number }
+}
