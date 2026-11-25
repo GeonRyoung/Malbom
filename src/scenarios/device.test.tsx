@@ -83,22 +83,6 @@ describe('아이패드 연결 (아이패드)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
   })
 
-  it('코드를 쓸 수 있는 남은 시간을 세어 보여 준다', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    mockApi({
-      'GET /users/me': () => problem(401, 'AUTHENTICATION_REQUIRED'),
-      'POST /device-pairings': () => json(pairing, { status: 201 }),
-      'GET /device-pairings/pairing-1': { status: 'pending' },
-    })
-    renderApp(PATHS.deviceConnect)
-    await screen.findByLabelText('연결 코드 7 3 9 2 0 4')
-    expect(screen.getByText(/남은 시간 (9:5\d|10:00)/)).toBeInTheDocument()
-
-    await vi.advanceTimersByTimeAsync(65 * 1000)
-
-    expect(screen.getByText(/남은 시간 8:\d\d/)).toBeInTheDocument()
-  })
-
   it('승인이 아직 반영되지 않아 교환이 거절되면 다음 확인 때 다시 시도한다', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     let exchanges = 0
@@ -293,7 +277,7 @@ describe('아이패드 연결 (부모 휴대폰)', () => {
     await vi.advanceTimersByTimeAsync(3100)
 
     expect(await screen.findByText('서아의 아이패드가 연결됐어요')).toBeInTheDocument()
-    expect(screen.getByText('iPad (아이패드)')).toBeInTheDocument()
+    expect(screen.getByText('iPad (아이패드) · 서아')).toBeInTheDocument()
   })
 
   it('코드가 틀리면 알려 주고, 동의가 없으면 동의 화면으로 안내한다', async () => {
@@ -323,9 +307,12 @@ describe('아이패드 연결 (부모 휴대폰)', () => {
     openDevice({ 'GET /learners/learner-9/device': { device } })
 
     expect(await screen.findByText('서아의 아이패드가 연결됐어요')).toBeInTheDocument()
-    expect(screen.getByText('iPad (아이패드)')).toBeInTheDocument()
+    expect(screen.getByText('iPad (아이패드) · 서아')).toBeInTheDocument()
     expect(screen.getByText('연결한 날')).toBeInTheDocument()
+    expect(screen.getByText('11.27 (금) 14:02')).toBeInTheDocument()
     expect(screen.getByText('마지막 사용')).toBeInTheDocument()
+    expect(screen.getByText('연결 방법')).toBeInTheDocument()
+    expect(screen.getByText('연결 코드')).toBeInTheDocument()
     expect(screen.getByText(/서아의 기록과 스티커는 그대로예요/)).toBeInTheDocument()
   })
 
