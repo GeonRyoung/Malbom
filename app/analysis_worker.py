@@ -2,11 +2,13 @@ import logging
 import os
 import time
 from datetime import timedelta
-from urllib.error import URLError
 
 from sqlalchemy import and_, or_, select
 
 from app.analysis.internal import post
+from app.analysis.practice_notes import practice_notes
+from app.analysis.pronunciation import PHONES
+from app.analysis.syllables import syllable_context
 from app.core.auth import transaction, utc
 from app.core.errors import ProblemError
 from app.core.practice import database_now
@@ -95,18 +97,116 @@ def assess(content, payload):
     if flags:
         result["summary"] = "입력 품질 때문에 판단하기 어려워요. 다시 시도해 주세요."
     segments = result["segments"]
-    rules = {rule for s in segments for rule in s["ruleIds"]}
-    bundles = post(evidence_url, {"rule_ids": sorted(rules)})
-    evidence = {}
+    rules = set()
+    events = []
+    syllables = {}
     for segment in segments:
-        for rule in segment.pop("ruleIds"):
+        lookup = segment.pop("lookup", None)
+        context = None
+        if lookup and lookup.get("word_start") is not None:
+            context = syllable_context(
+                result["displayText"],
+                lookup["char_start"],
+                lookup["word_start"],
+                lookup["word_end"],
+                lookup["surface"],
+            )
+            if context:
+                segment["syllableContext"] = context
+        if flags or segment["operation"] == "match":
+            segment["ruleIds"] = []
+            continue
+        rules.update(segment["ruleIds"])
+        if lookup and not flags and (segment["confidence"] is None or segment["confidence"] >= 0.5):
+            event = {
+                "segment_id": segment["segmentId"],
+                "operation": segment["operation"],
+                **lookup,
+            }
+            if context:
+                group = syllables.setdefault(lookup["char_start"], {**context, "events": []})
+                group["events"].append(event)
+            else:
+                events.append(event)
+    query = {"rule_ids": sorted(rules)}
+    variants = result.get("acceptedAlternatives", []) if not flags else []
+    if variants:
+        query["variants"] = variants
+    if events or syllables:
+        query["context"] = {
+            "text": result["displayText"],
+            "target": [PHONES[i] for i in result["targetPhoneIds"]],
+            "prediction": [PHONES[i] for i in result["observedPhoneIds"]],
+            "events": events,
+            "syllables": list(syllables.values()),
+        }
+    keys = rules | {event["segment_id"] for event in events}
+    keys.update(f"v{v['word_index']}" for v in variants)
+    keys.update(e["segment_id"] for g in syllables.values() for e in g["events"])
+    bundles = {}
+    if keys:
+        try:
+            bundles = post(evidence_url, query)
+            if not isinstance(bundles, dict) or any(
+                rule in bundles
+                and (
+                    not isinstance(bundles[rule], list)
+                    or any(
+                        not isinstance(item, dict)
+                        or not isinstance(item.get("chunk_id"), str)
+                        or not item["chunk_id"]
+                        for item in bundles[rule]
+                    )
+                )
+                for rule in keys
+            ):
+                raise ValueError("Invalid evidence response")
+        except (OSError, ValueError):
+            # Evidence is optional. A successful comparison can still be saved.
+            logging.warning("Pronunciation evidence lookup failed")
+            bundles = {}
+    evidence = {}
+    for v in variants:
+        matches = bundles.get(f"v{v['word_index']}", [])
+        v["evidenceIds"] = [e["chunk_id"] for e in matches]
+        evidence.update((e["chunk_id"], e) for e in matches)
+    for segment in segments:
+        for rule in [segment.get("segmentId"), *segment.pop("ruleIds")]:
             for item in bundles.get(rule, []):
                 key = item["chunk_id"]
                 evidence[key] = item
                 if key not in segment["evidenceIds"]:
                     segment["evidenceIds"].append(key)
     result.update(evidence=list(evidence.values()), contentRevision=content["contentRevision"])
+    if result.get("displayText"):
+        result["practiceNotes"] = practice_notes(result)
     return result
+
+
+def comparison_cards(result):
+    cards = [{"title": "음소 비교", "message": result["summary"]}]
+    sources = {item["chunk_id"]: item for item in result.get("evidence", [])}
+    seen = set()
+    for segment in result.get("segments", []):
+        for key in segment["evidenceIds"]:
+            if not key.startswith("malbom:pronunciation:") or key in seen:
+                continue
+            item = sources[key]
+            if not all(isinstance(item.get(field), str) for field in ("title", "text")):
+                continue
+            start, end = segment["charStart"], segment["charEnd"]
+            syllable = result["displayText"][start:end]
+            location = f"‘{syllable}’" if syllable else "음절 경계"
+            cards.append(
+                {
+                    "title": f"{location} · {item['title']}",
+                    "message": f"{segment['message']} {item['text']}",
+                }
+            )
+            seen.add(key)
+            if len(cards) == 5:
+                return cards
+    return cards
 
 
 def finish(work, result):
@@ -126,7 +226,7 @@ def finish(work, result):
         job.status = "succeeded" if result else "failed"
         summary = (
             {
-                "feedbackCards": [{"title": "음소 비교", "message": result["summary"]}],
+                "feedbackCards": comparison_cards(result),
                 "soundGraph": None,
             }
             if result
@@ -170,7 +270,7 @@ def run_once():
         return False
     try:
         result = assess(work[3], work[4])
-    except (URLError, TimeoutError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError):
         result = None
     finish(work, result)
     return True

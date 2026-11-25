@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 
 [[package]]
@@ -606,13 +606,13 @@ wheels = [
 
 [[package]]
 name = "malbom-coach-evidence"
-version = "0.1.0"
-source = { path = "vendor/malbom_coach_evidence-0.1.0-py3-none-any.whl" }
+version = "0.1.2"
+source = { path = "vendor/malbom_coach_evidence-0.1.2-py3-none-any.whl" }
 dependencies = [
     { name = "langchain-core" },
 ]
 wheels = [
-    { filename = "malbom_coach_evidence-0.1.0-py3-none-any.whl", hash = "sha256:46e36d7c8ed3e1a330d59d3dc184fe3d386c93ec839be8ffbedc4e938b83dde3" },
+    { filename = "malbom_coach_evidence-0.1.2-py3-none-any.whl", hash = "sha256:47e4af0c7430c00192882a39b1b9407f0b8df583c690c3364773184058f569d4" },
 ]
 
 [package.metadata]
@@ -673,7 +673,7 @@ requires-dist = [
 analysis = [
     { name = "g2pk2", specifier = "==0.0.3" },
     { name = "jamo", specifier = "==0.4.1" },
-    { name = "malbom-coach-evidence", path = "vendor/malbom_coach_evidence-0.1.0-py3-none-any.whl" },
+    { name = "malbom-coach-evidence", path = "vendor/malbom_coach_evidence-0.1.2-py3-none-any.whl" },
     { name = "python-mecab-ko", specifier = "==1.3.7" },
     { name = "python-mecab-ko-dic", specifier = "==2.1.1.post2" },
     { name = "rapidfuzz", specifier = ">=3.14.6" },

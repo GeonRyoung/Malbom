@@ -1,0 +1,162 @@
+from urllib.parse import urlsplit
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import analysis_worker
+from app.analysis import ai, rag
+from app.analysis.pronunciation import PHONES
+from app.analysis.syllables import syllable_context
+from app.api.v1.feedback import grounded_draft
+from app.coach.phone_review import answer
+
+
+@pytest.mark.parametrize("gap,expected", [(" ", True), ("  ", True), (", ", False), ("\n", False)])
+def test_connected_speech_requires_adjacent_words(gap, expected):
+    text = "주식" + gap + "노하우"
+    event = {
+        "segment_id": "s4",
+        "operation": "substitution",
+        "reference_index": 4,
+        "predicted_index": 4,
+        "char_start": 1,
+        "word_start": 0,
+        "word_end": 2,
+        "surface": "주싱",
+    }
+    target = ["c0", "uu", "s0", "ii", "ng", "nn", "oo"]
+    prediction = [*target[:4], "kf", *target[5:]]
+    group = {**syllable_context(text, 1, 0, 2, "주싱"), "events": [event]}
+    query = rag.EvidenceQuery(
+        rule_ids=[],
+        context={
+            "text": text,
+            "target": target,
+            "prediction": prediction,
+            "events": [],
+            "syllables": [group],
+        },
+    )
+    hits = rag.evidence(query).get("s4", [])
+    assert bool(hits) is expected
+    if expected:
+        (hit,) = hits
+        assert hit["kind"] == "conditional_rule"
+        snapshot = {"chunk": hit["chunk_id"], "excerpt": hit["text"], "source": hit["title"]}
+        assert answer("어떤 근거로 판단했나요?", snapshot) == (hit["text"], hit["title"])
+    query.context.syllables[0].word = "다른말"
+    assert rag.evidence(query) == {}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "observed", "article"),
+    [
+        ("찬 국물이 남았다", "ng", "kf", 18),
+        ("오늘 앞마당을 걸어요", "mf", "pf", 18),
+        ("식당에 가요", "tt", "t0", 23),
+        ("설날에는 쉬어요", "rr", "nn", 20),
+        ("강물이 깊어요", "ng", "kf", None),
+        ("국물이 남아요", "ng", "ng", None),
+        ("오늘 바다 앞에 서요", "p0", "mm", "krdict:26497:바다"),
+    ],
+)
+def test_retrieve_for_sentence(monkeypatch, text, expected, observed, article):
+    monkeypatch.setenv("ANALYSIS_SERVICE_KEY", "test-context")
+    clients = {"ai": TestClient(ai.app), "rag": TestClient(rag.app)}
+
+    def post(url, body):
+        endpoint = urlsplit(url)
+        response = clients[endpoint.hostname].post(
+            endpoint.path, json=body, headers={"Authorization": "Bearer test-context"}
+        )
+        response.raise_for_status()
+        return response.json()
+
+    monkeypatch.setattr(analysis_worker, "post", post)
+    phones = ai.engine().label_text(text)["phone_ids"].copy()
+    phones[phones.index(PHONES.index(expected))] = PHONES.index(observed)
+    duration = max(1000, 50 * len(phones))
+    payload = {
+        "modelVersion": "olkavs-g2pk2-epoch7-v1",
+        "practiceDurationMs": duration,
+        "utteranceDurationMs": duration,
+        "observations": [
+            {"phoneId": phone, "startMs": i * 50, "endMs": (i + 1) * 50, "confidence": 0.95}
+            for i, phone in enumerate(phones)
+        ],
+    }
+    result = analysis_worker.assess({"practiceText": text, "contentRevision": 1}, payload)
+    ids = [key for segment in result["segments"] for key in segment["evidenceIds"]]
+    assert ids == ([f"malbom:pronunciation:{article}"] if article else [])
+    cards = analysis_worker.comparison_cards(result)
+    assert len(cards) == (2 if article else 1)
+    if article:
+        monkeypatch.delenv("EXPLANATION_MODEL", raising=False)
+        draft = grounded_draft(result)
+        assert result["evidence"][0]["text"] in draft["sentences"][0]["text"]
+        assert draft["sentences"][0]["evidenceIds"] == ids
+        if isinstance(article, int):
+            assert f"제{article}항" in cards[1]["title"]
+            assert result["evidence"][0]["url"].startswith("https://www.korean.go.kr/")
+        else:
+            assert "한국어기초사전" in cards[1]["title"]
+            assert "[바다]" in cards[1]["message"]
+
+        payload["qualitySignals"] = {
+            "captureVersion": "local-quality-v1",
+            "flags": ["noise_detected"],
+        }
+        noisy = analysis_worker.assess({"practiceText": text, "contentRevision": 1}, payload)
+        assert not noisy["evidence"]
+        assert noisy["decisionReason"] == "input_quality"
+
+
+@pytest.mark.parametrize(
+    "text,variant,source",
+    [
+        ("회사 바다", "훼사", "krdict:31668:훼사"),
+        ("맛있다 바다", "마딛따", "15"),
+    ],
+)
+def test_allowed_word_and_unrelated_difference(monkeypatch, text, variant, source):
+    def post(url, body):
+        if url.endswith("/compare"):
+            return ai.compare(ai.Compare.model_validate(body))
+        return rag.evidence(rag.EvidenceQuery.model_validate(body))
+
+    monkeypatch.setattr(analysis_worker, "post", post)
+    ref = ai.engine().label_text(text)
+    word = ref["variants"][0]
+    phones = word["ids"][word["forms"].index(variant)] + ref["phone_ids"][word["end"] :]
+    phones[len(phones) - 4] = PHONES.index("mm")  # 바다 -> 마다
+    payload = {
+        "modelVersion": "olkavs-g2pk2-epoch7-v1",
+        "practiceDurationMs": 1500,
+        "utteranceDurationMs": 1500,
+        "observations": [
+            {"phoneId": p, "startMs": i * 50, "endMs": (i + 1) * 50, "confidence": 0.95}
+            for i, p in enumerate(phones)
+        ],
+    }
+    content = {"practiceText": text, "contentRevision": 1}
+    result = analysis_worker.assess(content, payload)
+    allowed, different = result["practiceNotes"]
+    assert allowed["decision"] == "allowed" and variant in allowed["observation"]
+    assert "malbom:pronunciation:" + source in allowed["evidenceIds"]
+    assert (different["decision"], different["evidenceIds"]) == (
+        "different",
+        ["malbom:pronunciation:krdict:26497:바다"],
+    )
+    for note in result["practiceNotes"]:
+        for key in note["evidenceIds"]:
+            excerpt = next(e["text"] for e in result["evidence"] if e["chunk_id"] == key)
+            assert excerpt in note["explanation"]
+    monkeypatch.setattr(
+        analysis_worker,
+        "post",
+        lambda url, body: post(url, body) if url.endswith("/compare") else {},
+    )
+    assert [n["decision"] for n in analysis_worker.assess(content, payload)["practiceNotes"]] == [
+        "hold",
+        "hold",
+    ]

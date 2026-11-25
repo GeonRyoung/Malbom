@@ -23,7 +23,7 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-malbom-coach-evidence = { path = "vendor/malbom_coach_evidence-0.1.0-py3-none-any.whl" }
+malbom-coach-evidence = { path = "vendor/malbom_coach_evidence-0.1.2-py3-none-any.whl" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
