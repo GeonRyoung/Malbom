@@ -25,11 +25,21 @@ describe('치료사 로그인 화면', () => {
       'href',
       PATHS.signup,
     )
-    // 기관 도입 문의와 이용자 시작 화면은 이동할 곳이 정해지지 않아 링크가 아니라 글자로만 둔다.
+    // 기관 도입 문의는 이동할 곳이 정해지지 않아 링크가 아니라 글자로만 둔다.
     expect(screen.getByText('기관 도입 문의')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '기관 도입 문의' })).not.toBeInTheDocument()
     expect(screen.getByText('이용자(아동·성인)이신가요?')).toBeInTheDocument()
-    expect(screen.getByText('기관에서 받은 기관 코드로 시작해요')).toBeInTheDocument()
+    // 이용자 안내: 보호자는 초대 링크, 아이는 아이패드 연결 코드. 아이패드 연결은 이 칸 안의 링크로 간다.
+    expect(
+      screen.getByText(
+        '보호자는 이메일로 받은 초대 링크로, 아이는 아이패드의 연결 코드로 시작해요',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '아이패드 연결하기' })).toHaveAttribute(
+      'href',
+      PATHS.deviceConnect,
+    )
+    expect(screen.queryByText('기관에서 받은 기관 코드로 시작해요')).not.toBeInTheDocument()
   })
 })
 
