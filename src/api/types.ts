@@ -263,6 +263,20 @@ export interface FamilyLearner {
   alias: string
   learnerType: string
   status: string
+  /** 학습 단계·단위 등. 서버가 이용자 요약에 함께 줍니다. */
+  learningPlan?: LearningPlan
+  /** 치료사가 결과를 보호자에게 공유하는지. 아니면 보호자는 결과·통계·피드백을 볼 수 없습니다(404). */
+  shareResults?: boolean
+}
+
+/**
+ * 이용자의 학습 계획. stage는 establishment(확립) · stabilization(안정화) · transfer(전이) · maintenance(유지),
+ * unit은 syllable(음절) · word(단어) · phrase(구) · sentence(문장)입니다. nextGoal은 치료사가 적은 다음 목표입니다.
+ */
+export interface LearningPlan {
+  stage?: string
+  unit?: string
+  nextGoal?: string
 }
 
 /** GET /me/context: 기관 소속(치료사)과 연결된 이용자(보호자) */
@@ -282,7 +296,7 @@ export interface OrgJoin {
 /** GET /institutions/{org}/learners 의 이용자 한 건. 치료사가 담당하는 이용자만 내려옵니다. */
 export interface OrgLearner extends FamilyLearner {
   /** 학습 단계(stage: establishment · stabilization · transfer · maintenance)와 단위(unit: syllable · word · phrase · sentence) 등 */
-  learningPlan: { stage?: string; unit?: string }
+  learningPlan: LearningPlan
   shareResults: boolean
   revision: number
 }
@@ -324,6 +338,8 @@ export interface UsageView {
   combinedAccuracy?: number | null
   lipAccuracy?: number | null
   soundAccuracy?: number | null
+  /** 이용자 한 명의 통계(GET /learners/{id}/statistics)에만 들어 있는 학습 계획 */
+  learningPlan?: LearningPlan
 }
 
 /** GET /institutions/{org}/subscription (관리자 전용) */
@@ -539,6 +555,17 @@ export interface Feedback {
   revision: number
   status: string
   publishedAt: string | null
+  /** 보호자가 남긴 답장(오래된 순이 아닐 수 있어 화면에서 정렬). 목록 응답에만 들어 있습니다. */
+  replies?: FeedbackReply[]
+}
+
+/**
+ * 보호자의 답장 한 건. 계약서(LearnerRecord)에는 id·createdAt만 있지만 서버가 답장 내용(body)을 함께 돌려줍니다(서버 코드 기준).
+ */
+export interface FeedbackReply {
+  id: string
+  createdAt: string
+  body?: string
 }
 
 /** 설명 문장 하나. verification이 grounded_comparison이면 연결된 근거와 비교해 확인된 문장입니다. */
