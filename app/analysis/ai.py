@@ -7,9 +7,9 @@ from pydantic import BaseModel, Field
 from app.api.v1.analysis import AnalysisInput
 
 from .alignment import align_phones
-from .feedback import explain_sentence
+from .feedback import PHONE, explain_sentence
 from .internal import authenticate
-from .pronunciation import PHONES
+from .pronunciation import PHONES, encode
 from .reference import Reference
 from .rules import RULE
 from .variants import nearest
@@ -30,6 +30,38 @@ def health():
 class Compare(BaseModel):
     text: str = Field(min_length=1, max_length=200)
     input: AnalysisInput
+
+
+def matched_variants(ref, choices, words, events, positions, observations):
+    if not choices or not words:
+        return []
+    selected = {v["word_index"]: v for v in choices}
+    uncertain = set()
+    cursor = 0
+    for event, pos in zip(events, positions, strict=True):
+        if event["operation"] == "insertion":
+            uncertain.update((cursor - 1, cursor))
+            continue
+        if event["operation"] != "match" or observations[pos].confidence < 0.5:
+            uncertain.add(cursor)
+        cursor += 1
+    output = []
+    cursor = 0
+    for i, word in enumerate(words):
+        end = cursor + sum(len(encode(s)) for s in word["form"].split())
+        if i in selected and not word["review"] and uncertain.isdisjoint(range(cursor, end)):
+            variant = next(v for v in ref["variants"] if v["word_index"] == i)
+            output.append(
+                {
+                    **selected[i],
+                    "start": word["start"],
+                    "end": word["end"],
+                    "canonical": variant["forms"][0],
+                    "sources": variant["sources"],
+                }
+            )
+        cursor = end
+    return output
 
 
 @app.post("/compare", dependencies=[Depends(authenticate)])
@@ -67,7 +99,10 @@ def compare(body: Compare):
     fb = explain_sentence(ref, {"phones": [PHONES[i] for i in ids]}, {"alignment": events})
     findings = {f["event"]: f for f in fb["findings"]}
     segments = []
+    target_cursor = 0
     for index, event in enumerate(events):
+        target_index = target_cursor if event["reference"] else None
+        target_cursor += int(target_index is not None)
         if index in fb["ignored_insertion_events"]:
             continue
         pos = positions[index]
@@ -79,6 +114,23 @@ def compare(body: Compare):
         )
         finding = findings.get(index, {})
         wi = finding.get("word_index")
+        lookup = None
+        start, end = finding.get("start"), finding.get("end")
+        exact_word = (
+            wi is not None
+            and start is not None
+            and end == start + 1
+            and not fb["words"][wi]["review"]
+        )
+        if exact_word or (finding.get("boundary") and start is not None):
+            lookup = {
+                "reference_index": target_index,
+                "predicted_index": pos if obs else None,
+                "char_start": start,
+            }
+            if exact_word:
+                word = fb["words"][wi]
+                lookup.update(word_start=word["start"], word_end=word["end"], surface=word["form"])
         rules = []
         if wi is not None:
             for variant in ref["variants"]:
@@ -101,6 +153,7 @@ def compare(body: Compare):
                 "message": finding.get("message"),
                 "practice": finding.get("practice"),
                 "ruleIds": rules,
+                "lookup": lookup,
                 "evidenceIds": [],
             }
         )
@@ -117,6 +170,17 @@ def compare(body: Compare):
         "displayText": fb["text"],
         "targetPhoneIds": target,
         "observedPhoneIds": ids,
+        "acceptedAlternatives": matched_variants(
+            ref, choices, fb["words"], events, positions, observations
+        ),
+        "unlocatedInsertions": [
+            {
+                "segmentId": f"s{i}",
+                "operation": "insertion",
+                "message": f"‘{PHONE[events[i]['predicted']]}’ 소리의 삽입 위치를 확인해 주세요.",
+            }
+            for i in sorted(fb["ignored_insertion_events"])
+        ],
         "rawPer": sum(e["operation"] != "match" for e in events) / len(target),
         "segments": segments,
         "evidence": [],

@@ -1,3 +1,4 @@
+from urllib.error import URLError
 from uuid import uuid4
 
 import pytest
@@ -18,6 +19,30 @@ BODY = {
     "utteranceDurationMs": 700,
     "observations": [],
 }
+
+
+@pytest.mark.parametrize("evidence_response", [{"SPR-5": [{}]}, URLError("offline")])
+def test_rag_failure_preserves_phone_comparison(monkeypatch, evidence_response):
+    def post(url, body):
+        if url.endswith("/compare"):
+            return {
+                "summary": "음소 비교 완료",
+                "segments": [
+                    {"operation": "substitution", "ruleIds": ["SPR-5"], "evidenceIds": []}
+                ],
+            }
+        assert body == {"rule_ids": ["SPR-5"]}
+        if isinstance(evidence_response, URLError):
+            raise evidence_response
+        return evidence_response
+
+    monkeypatch.setattr(worker, "post", post)
+    result = worker.assess({"practiceText": "나의", "contentRevision": 2}, BODY)
+
+    assert result["summary"] == "음소 비교 완료"
+    assert result["segments"] == [{"operation": "substitution", "evidenceIds": []}]
+    assert result["evidence"] == []
+    assert result["contentRevision"] == 2
 
 
 @pytest.mark.parametrize("outcome", ["succeeded", "failed", "canceled"])
