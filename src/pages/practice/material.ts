@@ -53,7 +53,9 @@ export function freeMaterial(text: string): PracticeMaterial {
   }
 }
 
-export type PracticeDraft = { catalogKey: string } | { customText: string }
+/** 연습할 것. 치료사 숙제로 하는 연습이면 assignmentId가 함께 있고, 세션을 만들 때 서버에 그대로 보냅니다. */
+export type PracticeDraft =
+  { catalogKey: string; assignmentId?: string } | { customText: string; assignmentId?: string }
 
 export function materialForDraft(draft: unknown) {
   if (!draft || typeof draft !== 'object') return
