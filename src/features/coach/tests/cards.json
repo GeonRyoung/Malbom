@@ -1,0 +1,36 @@
+{
+  "match": {
+    "schema_version": "therapist-card.v1-draft",
+    "utterance_id": "demo-01",
+    "code": "TARGET_MATCH",
+    "message": "목표와의 차이가 보고되지 않았습니다.",
+    "syllables": []
+  },
+  "difference": {
+    "schema_version": "therapist-card.v1-draft",
+    "utterance_id": "demo-02",
+    "code": "SYLLABLE_DIFFERENCE",
+    "message": "표시된 목표 음절에서 분석상 차이가 보고되었습니다. 치료사가 확인해 주세요.",
+    "syllables": [
+      {
+        "target_char_index": 1,
+        "target_syllable": "무",
+        "code": "SYLLABLE_DIFFERENCE"
+      }
+    ]
+  },
+  "uncertain": {
+    "schema_version": "therapist-card.v1-draft",
+    "utterance_id": "demo-03",
+    "code": "REVIEW_REQUIRED",
+    "message": "음절별 판정을 보류합니다. 치료사가 확인해 주세요.",
+    "syllables": []
+  },
+  "asr_only": {
+    "schema_version": "therapist-card.v1-draft",
+    "utterance_id": "demo-04",
+    "code": "REVIEW_REQUIRED",
+    "message": "음절별 판정을 보류합니다. 치료사가 확인해 주세요.",
+    "syllables": []
+  }
+}

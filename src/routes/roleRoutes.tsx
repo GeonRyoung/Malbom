@@ -1,4 +1,5 @@
-import type { RouteObject } from 'react-router'
+import { CoachPage } from '../features/coach/CoachPages'
+import { Link, type RouteObject } from 'react-router'
 import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { PATHS } from './paths.ts'
 
@@ -12,7 +13,7 @@ export const therapistRoutes: RouteObject[] = [
   { path: PATHS.therapistHome, element: <PagePlaceholder screen="02" title="기관 대시보드" /> },
   { path: PATHS.therapistUsers, element: <PagePlaceholder screen="03·04" title="이용자" /> },
   { path: PATHS.therapistAssignments, element: <PagePlaceholder screen="05" title="과제 배정" /> },
-  { path: PATHS.therapistResults, element: <PagePlaceholder screen="55" title="결과·피드백" /> },
+  { path: PATHS.therapistResults, element: <CoachPage role="therapist" /> },
   { path: PATHS.therapistStatistics, element: <PagePlaceholder screen="56" title="학습 통계" /> },
   { path: PATHS.therapistReports, element: <PagePlaceholder screen="06" title="결과 보고서" /> },
   {
@@ -28,8 +29,16 @@ export const parentRoutes: RouteObject[] = [
     path: PATHS.parentStatistics,
     element: <PagePlaceholder screen="22" title="학습 통계·단계" />,
   },
-  { path: PATHS.parentFeedback, element: <PagePlaceholder screen="23" title="치료사 피드백" /> },
-  { path: PATHS.parentResults, element: <PagePlaceholder screen="24" title="연습 결과" /> },
+  {
+    path: PATHS.parentFeedback,
+    element: (
+      <section>
+        <h1>치료사 피드백</h1>
+        <Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link>
+      </section>
+    ),
+  },
+  { path: PATHS.parentResults, element: <CoachPage role="parent" /> },
   { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
 ]
 
