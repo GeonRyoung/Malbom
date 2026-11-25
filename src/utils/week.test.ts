@@ -3,6 +3,8 @@ import {
   addDays,
   attemptsPerWeek,
   formatMonthDay,
+  formatKoreanDate,
+  formatMonthDayWeekdayTime,
   formatMonthDayWeekday,
   mondayOf,
   recentMondays,
@@ -57,5 +59,20 @@ describe('월.일 (요일) 표기', () => {
   it('요일을 한글로 붙인다', () => {
     expect(formatMonthDayWeekday('2026-11-15')).toBe('11.15 (일)')
     expect(formatMonthDayWeekday('2026-11-23')).toBe('11.23 (월)')
+  })
+})
+
+describe('한글 날짜', () => {
+  it('월·일과 요일을 한글로 쓴다', () => {
+    expect(formatKoreanDate('2026-11-27')).toBe('11월 27일 (금)')
+    expect(formatKoreanDate('2026-01-05')).toBe('1월 5일 (월)')
+  })
+})
+
+describe('월.일·요일·시각', () => {
+  it('한국 시간 기준으로 보여 준다', () => {
+    // 11월 27일 05:02(UTC) = 14:02(한국)
+    expect(formatMonthDayWeekdayTime('2026-11-27T05:02:00.000Z')).toBe('11.27 (금) 14:02')
+    expect(formatMonthDayWeekdayTime('올바르지 않아요')).toBe('')
   })
 })

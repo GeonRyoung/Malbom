@@ -163,6 +163,7 @@ export function LoginPage() {
 
         <div className="login__links">
           <Link to={PATHS.forgotPassword}>비밀번호 찾기</Link>
+          <Link to={PATHS.deviceConnect}>아이패드 연결하기</Link>
           <Link to={PATHS.signup}>치료사 회원가입</Link>
           {/* 기관 도입 문의를 받을 주소(화면·메일)가 아직 정해지지 않아 링크 없이 글자로만 둡니다(#57). */}
           <span>기관 도입 문의</span>

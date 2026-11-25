@@ -79,6 +79,9 @@ export const PATHS = {
   familyConsent: '/family/consent',
   familyRole: '/family/role',
 
+  // ── 아이패드 연결: 아이패드의 코드 표시(48)·연결 완료(49). 로그인하지 않은 기기에서 엽니다.
+  deviceConnect: '/device/connect',
+
   // ── 부모(모바일) 영역: 아래 탭 홈·통계·피드백·설정 ──
   // 21 부모 홈
   parentHome: '/parent',
@@ -90,6 +93,8 @@ export const PATHS = {
   parentResults: '/parent/feedback/results',
   // 25 설정·동의
   parentSettings: '/parent/settings',
+  // 50 모바일 코드 입력·51 연결된 기기
+  parentDevice: '/parent/device',
 
   // ── 아이(아이패드) 영역: 어른 메뉴 없음 ──
   // 14 오늘의 학습·스티커판

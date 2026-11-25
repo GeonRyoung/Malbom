@@ -96,6 +96,8 @@
   --kid-sky-light: #ddf2ff;
   --kid-mint: #0f8a5f;
   --kid-mint-light: #d9f5e8;
+  --kid-mint-soft: #5ed6a0;
+  --kid-mint-dark: #0b7a52;
   --kid-coral: #e04a38;
   --kid-coral-light: #ffe4de;
   --kid-purple: #8b5cf6;
@@ -112,4 +114,5 @@
   --font-kid-h2: 400 26px/34px var(--font-kid);
   --font-kid-label: 400 20px/28px var(--font-kid);
   --font-kid-body: 500 19px/26px var(--font-sans);
+  --font-kid-caption: 500 16px/20px var(--font-sans);
 }
