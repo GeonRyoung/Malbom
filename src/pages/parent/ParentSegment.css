@@ -1,0 +1,27 @@
+/* Figma 23·24 · 위쪽 구분(치료사 피드백 / 연습 결과): 바탕 subtle, 안쪽 3, 모서리 14, 칸 높이 36 */
+.pseg {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border-radius: 14px;
+}
+
+.pseg__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 11px;
+}
+
+.pseg__link[aria-current='page'] {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+}
