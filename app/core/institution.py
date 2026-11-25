@@ -115,6 +115,7 @@ DEVICE_OPERATIONS = {
     "completePracticeSession",
     "abandonPracticeSession",
     "getPracticeAttempt",
+    "getCoachCard",
     "listPracticeAttempts",
     "createAnalysisJob",
     "getAnalysisJob",

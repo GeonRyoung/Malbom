@@ -11,6 +11,9 @@ x-api: &api
     ALLOWED_ORIGINS: http://localhost:5173
     COOKIE_SECURE: "false"
     REGISTRATION_ENABLED: "true"
+    COACH_ENABLED: "true"
+    MALBOM_PUBLIC_REFERENCE_PILOT: "1"
+    ANALYSIS_RAG_ORIGIN: http://rag:8102
     CURRENT_TERMS_VERSION: fixture-terms-1
     CURRENT_PRIVACY_VERSION: fixture-privacy-1
     TERMS_DOCUMENT_URL: https://policies.example.test/terms
@@ -67,18 +70,28 @@ services:
     profiles: [analysis]
     <<: *api
     command: [uvicorn, app.analysis.ai:app, --host, 0.0.0.0, --port, "8101", --no-access-log]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health',timeout=4)"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
   rag:
     profiles: [analysis]
     <<: *api
     command: [uvicorn, app.analysis.rag:app, --host, 0.0.0.0, --port, "8102", --no-access-log]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health',timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
   analysis-worker:
     profiles: [analysis]
     <<: *api
     command: [python, -m, app.analysis_worker]
     depends_on:
       migrate: {condition: service_completed_successfully}
-      ai: {condition: service_started}
-      rag: {condition: service_started}
+      ai: {condition: service_healthy}
+      rag: {condition: service_healthy}
   nginx:
     image: nginx:1.28
     ports: ["127.0.0.1:18081:80"]

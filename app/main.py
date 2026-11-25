@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 
 from app.api.v1.account_deletion import router as account_deletion_router
@@ -5,6 +7,7 @@ from app.api.v1.admin_contents import router as admin_contents_router
 from app.api.v1.analysis import router as analysis_router
 from app.api.v1.attempts import router as attempts_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.coach import router as coach_router
 from app.api.v1.contents import router as contents_router
 from app.api.v1.devices import router as devices_router
 from app.api.v1.feedback import router as feedback_router
@@ -49,9 +52,19 @@ def create_app() -> FastAPI:
     app.include_router(institutions_router, prefix="/api/v1")
     app.include_router(devices_router, prefix="/api/v1")
     app.include_router(learning_router, prefix="/api/v1")
+    app.include_router(coach_router, prefix="/api/v1")
     app.include_router(feedback_router, prefix="/api/v1")
     app.include_router(rewards_router, prefix="/api/v1")
     app.include_router(reports_router, prefix="/api/v1")
+    if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
+        from app.api.v1.public_reference import router as public_reference_router
+        from app.coach.public_reference import CloudReferenceSearch, PublicReferenceSearch
+
+        origin = os.environ.get("ANALYSIS_RAG_ORIGIN")
+        app.state.public_reference_search = (
+            CloudReferenceSearch(origin) if origin else PublicReferenceSearch()
+        )
+        app.include_router(public_reference_router, prefix="/api/v1")
     return app
 
 

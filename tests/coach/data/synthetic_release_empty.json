@@ -1,0 +1,14 @@
+{
+  "_note": "2026-11-25 조사된 enabled.json 상태(세 단계 모두 빈 items)를 모사한 합성 파일. 단계 이름은 가정.",
+  "stages": {
+    "stage_1": {
+      "items": []
+    },
+    "stage_2": {
+      "items": []
+    },
+    "stage_3": {
+      "items": []
+    }
+  }
+}

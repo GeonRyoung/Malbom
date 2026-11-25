@@ -18,8 +18,10 @@ from uuid import uuid4
 
 from sqlalchemy import delete, select
 
+from app.api.v1.coach import router as coach_router
 from app.api.v1.learning import KOREA
 from app.core import auth
+from app.core.config import get_settings
 from app.core.institution import invitation_token, secret_digest
 from app.core.passwords import hasher
 from app.db.analysis import AnalysisJob
@@ -459,6 +461,27 @@ class Scenario:
         ids["notification"] = self.p("listNotifications")["items"][0]["notificationId"]
         self.p("readNotification", {"read": True})
 
+    def coach(self):
+        item = next(row for row in self.t("listCoachReviews")["items"] if row["recipients"])
+        fields = ("resultId", "revision", "syllableRef")
+        scope = {key: item["slice"][key] for key in fields}
+        self.ids.update(sessionId=item["sessionId"], attemptId=scope["resultId"])
+        assert self.d("getCoachCard")["utteranceId"] == scope["resultId"]
+        self.t(
+            "publishCoachShare",
+            {**scope, "recipientRef": item["recipients"][0]["ref"], "evidenceRefs": []},
+        )
+        (grant,) = self.p("listCoachGrants")["items"]
+        self.ids["grantRef"] = grant["grantRef"]
+        shared = {key: grant["slice"][key] for key in fields}
+        assert self.p("getCoachDetail", shared)["status"] == "card_only"
+        assert (
+            self.p("chatCoachGrant", {**shared, "question": "어떤 차이인가요?"})["status"]
+            == "card_only"
+        )
+        self.t("revokeCoachGrant", shared)
+        assert self.p("listCoachGrants")["items"] == []
+
     def reporting(self):
         ids = self.ids
         month = self.today[:7]
@@ -502,6 +525,14 @@ def main():
         scenario.learning()
         scenario.rewards()
         scenario.feedback()
+        coach_enabled = get_settings().coach_enabled
+        if ci and not coach_enabled:
+            raise RuntimeError("Regression stack requires the coach routes")
+        if coach_enabled:
+            scenario.coach()
+        if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
+            reference = scenario.p("searchPublicReference", {"question": "표준 발음법 제18항"})
+            assert reference["hits"][0]["citation"]["doc_id"] == "KORNORMS-PRON-18"
         scenario.reporting()
         expected = {
             op["operationId"]
@@ -509,7 +540,9 @@ def main():
             for op in methods.values()
             if op.get("x-institution-api")
         }
-        if len(expected) != 66 or expected - scenario.covered:
+        if not coach_enabled:
+            expected -= {route.operation_id for route in coach_router.routes}
+        if len(expected) != (73 if coach_enabled else 66) or expected - scenario.covered:
             raise RuntimeError(
                 "Incomplete institution API coverage: " + str(sorted(expected - scenario.covered))
             )

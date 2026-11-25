@@ -1,5 +1,8 @@
 """Exercise both deployed internal services with synthetic phoneme observations."""
 
+import os
+
+from app.analysis.internal import post
 from app.analysis_worker import assess
 
 
@@ -16,7 +19,11 @@ def main():
     result = assess({"practiceText": "밤", "contentRevision": 1}, payload)
     if result["decision"] != "close_to_target" or result["targetPhoneIds"] != [8, 19, 44]:
         raise RuntimeError("Synthetic comparison failed")
-    print("AI comparison and RAG evidence lookup passed")
+    origin = os.environ.get("ANALYSIS_RAG_ORIGIN", "http://rag:8102").rstrip("/")
+    reference = post(origin + "/reference", {"question": "표준 발음법 제18항"})
+    if [hit["citation"]["doc_id"] for hit in reference["hits"]] != ["KORNORMS-PRON-18"]:
+        raise RuntimeError("RAG reference lookup failed")
+    print("Phone comparison and cited RAG reference lookup passed")
 
 
 if __name__ == "__main__":

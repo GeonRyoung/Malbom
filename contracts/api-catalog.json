@@ -986,6 +986,69 @@
       "priority": "P1",
       "status": "implemented",
       "issue": 56
+    },
+    {
+      "number": 103,
+      "operationId": "getCoachCard",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card",
+      "title": "Coach Card",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 104,
+      "operationId": "listCoachReviews",
+      "method": "GET",
+      "path": "/api/v1/coach/reviews",
+      "title": "Reviews",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 105,
+      "operationId": "publishCoachShare",
+      "method": "POST",
+      "path": "/api/v1/coach/shares",
+      "title": "Publish",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 106,
+      "operationId": "listCoachGrants",
+      "method": "GET",
+      "path": "/api/v1/coach/grants",
+      "title": "Grants",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 107,
+      "operationId": "getCoachDetail",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/detail",
+      "title": "Detail",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 108,
+      "operationId": "chatCoachGrant",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/chat",
+      "title": "Chat",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 109,
+      "operationId": "revokeCoachGrant",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/revoke",
+      "title": "Revoke",
+      "priority": "P1",
+      "status": "implemented"
     }
   ]
 }

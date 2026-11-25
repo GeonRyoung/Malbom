@@ -22324,6 +22324,665 @@
         "x-institution-api": true,
         "description": "GET /auth/csrf 후 Origin과 X-CSRF-Token을 포함해 호출합니다. 성공하면 HttpOnly 기기 쿠키와 연습 세션 쿠키를 설정합니다. 기존 단기 연결은 유효한 세션으로 한 번 전환할 수 있습니다."
       }
+    },
+    "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card": {
+      "get": {
+        "summary": "Coach Card",
+        "operationId": "getCoachCard",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Sessionid"
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Attemptid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachCardOutput"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/reviews": {
+      "get": {
+        "summary": "Reviews",
+        "operationId": "listCoachReviews",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachReviews"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/shares": {
+      "post": {
+        "summary": "Publish",
+        "operationId": "publishCoachShare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/grants": {
+      "get": {
+        "summary": "Grants",
+        "operationId": "listCoachGrants",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachGrants"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/grants/{grantRef}/detail": {
+      "post": {
+        "summary": "Detail",
+        "operationId": "getCoachDetail",
+        "parameters": [
+          {
+            "name": "grantRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Grantref"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SliceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CoachCardOnly"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachApproved"
+                    }
+                  ],
+                  "title": "Response Getcoachdetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/grants/{grantRef}/chat": {
+      "post": {
+        "summary": "Chat",
+        "operationId": "chatCoachGrant",
+        "parameters": [
+          {
+            "name": "grantRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Grantref"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CoachCardOnly"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachApproved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachPracticalModel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CoachPracticalClarify"
+                    }
+                  ],
+                  "title": "Response Chatcoachgrant"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/grants/{grantRef}/revoke": {
+      "post": {
+        "summary": "Revoke",
+        "operationId": "revokeCoachGrant",
+        "parameters": [
+          {
+            "name": "grantRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Grantref"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SliceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -27046,6 +27705,688 @@
           "deletionRequestId",
           "status"
         ]
+      },
+      "ChatInput": {
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "syllableRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllableref"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "priorPronunciationRef": {
+            "anyOf": [
+              {
+                "pattern": "^[0-4]\\.[0-9]{1,11}\\.[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Priorpronunciationref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resultId",
+          "revision",
+          "syllableRef",
+          "question"
+        ],
+        "title": "ChatInput"
+      },
+      "CoachApproved": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "approved",
+            "title": "Status"
+          },
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "syllableRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Syllableref"
+          },
+          "sentenceRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Sentenceref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "resultId",
+          "revision",
+          "syllableRef",
+          "sentenceRef"
+        ],
+        "title": "CoachApproved"
+      },
+      "CoachCard": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "therapist-card.v1-draft",
+            "title": "Schema Version"
+          },
+          "utterance_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Utterance Id"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "TARGET_MATCH",
+              "REVIEW_REQUIRED",
+              "SYLLABLE_DIFFERENCE"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "syllables": {
+            "items": {
+              "$ref": "#/components/schemas/CoachSyllable"
+            },
+            "type": "array",
+            "title": "Syllables"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "utterance_id",
+          "code",
+          "message",
+          "syllables"
+        ],
+        "title": "CoachCard"
+      },
+      "CoachCardOnly": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "card_only",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "CoachCardOnly"
+      },
+      "CoachCardOutput": {
+        "properties": {
+          "utteranceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Utteranceid"
+          },
+          "card": {
+            "$ref": "#/components/schemas/CoachCard"
+          },
+          "practiceCue": {
+            "$ref": "#/components/schemas/PracticeCue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "utteranceId",
+          "card"
+        ],
+        "title": "CoachCardOutput"
+      },
+      "CoachEvidenceOutput": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Ref"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sentence": {
+            "type": "string",
+            "title": "Sentence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "source",
+          "sentence"
+        ],
+        "title": "CoachEvidenceOutput"
+      },
+      "CoachGrant": {
+        "properties": {
+          "grantRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Grantref"
+          },
+          "slice": {
+            "$ref": "#/components/schemas/CoachSliceOutput"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CoachEvidenceOutput"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grantRef",
+          "slice",
+          "evidence"
+        ],
+        "title": "CoachGrant"
+      },
+      "CoachGrantRef": {
+        "properties": {
+          "grantRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Grantref"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grantRef",
+          "revision"
+        ],
+        "title": "CoachGrantRef"
+      },
+      "CoachGrants": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CoachGrant"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CoachGrants"
+      },
+      "CoachRecipient": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "label"
+        ],
+        "title": "CoachRecipient"
+      },
+      "CoachReview": {
+        "properties": {
+          "slice": {
+            "$ref": "#/components/schemas/CoachSliceOutput"
+          },
+          "recipients": {
+            "items": {
+              "$ref": "#/components/schemas/CoachRecipient"
+            },
+            "type": "array",
+            "title": "Recipients"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CoachEvidenceOutput"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "publishedGrant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoachGrantRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Sessionid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recordedat"
+          },
+          "practicalTarget": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practicaltarget"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slice",
+          "recipients",
+          "candidates",
+          "publishedGrant",
+          "sessionId",
+          "recordedAt",
+          "practicalTarget"
+        ],
+        "title": "CoachReview"
+      },
+      "CoachReviews": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CoachReview"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CoachReviews"
+      },
+      "CoachSliceOutput": {
+        "properties": {
+          "utteranceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Utteranceid"
+          },
+          "card": {
+            "$ref": "#/components/schemas/CoachCard"
+          },
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "syllableRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllableref"
+          },
+          "charIndex": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charindex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "utteranceId",
+          "card",
+          "resultId",
+          "revision",
+          "syllableRef",
+          "charIndex"
+        ],
+        "title": "CoachSliceOutput"
+      },
+      "CoachSyllable": {
+        "properties": {
+          "target_char_index": {
+            "type": "integer",
+            "title": "Target Char Index"
+          },
+          "target_syllable": {
+            "type": "string",
+            "title": "Target Syllable"
+          },
+          "code": {
+            "type": "string",
+            "const": "SYLLABLE_DIFFERENCE",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_char_index",
+          "target_syllable",
+          "code"
+        ],
+        "title": "CoachSyllable"
+      },
+      "PublishInput": {
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "syllableRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllableref"
+          },
+          "recipientRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Recipientref"
+          },
+          "evidenceRefs": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Evidencerefs"
+          },
+          "practicalTarget": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Practicaltarget"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resultId",
+          "revision",
+          "syllableRef",
+          "recipientRef",
+          "evidenceRefs"
+        ],
+        "title": "PublishInput"
+      },
+      "SliceInput": {
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "syllableRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllableref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resultId",
+          "revision",
+          "syllableRef"
+        ],
+        "title": "SliceInput"
+      },
+      "PracticeCue": {
+        "properties": {
+          "schemaVersion": {
+            "const": "practice-cue.v1",
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "utteranceId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Utteranceid",
+            "type": "string"
+          },
+          "catalogVersion": {
+            "const": "pilot-1.0.0",
+            "title": "Catalogversion",
+            "type": "string"
+          },
+          "exampleId": {
+            "const": "P18-003",
+            "title": "Exampleid",
+            "type": "string"
+          },
+          "targetCharIndex": {
+            "const": 0,
+            "title": "Targetcharindex",
+            "type": "integer"
+          },
+          "targetSyllable": {
+            "const": "꽃",
+            "title": "Targetsyllable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "utteranceId",
+          "catalogVersion",
+          "exampleId",
+          "targetCharIndex",
+          "targetSyllable"
+        ],
+        "title": "PracticeCue",
+        "type": "object"
+      },
+      "PracticalCitation": {
+        "properties": {
+          "sourceId": {
+            "title": "Sourceid",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "label",
+          "url",
+          "version"
+        ],
+        "title": "PracticalCitation",
+        "type": "object"
+      },
+      "CoachPracticalModel": {
+        "properties": {
+          "status": {
+            "const": "practical_model",
+            "title": "Status",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "pronunciations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pronunciations",
+            "type": "array"
+          },
+          "reportedVariantAccepted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportedvariantaccepted"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/PracticalCitation"
+          },
+          "priorPronunciationRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Priorpronunciationref"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "target",
+          "pronunciations",
+          "reportedVariantAccepted",
+          "citation"
+        ],
+        "title": "CoachPracticalModel",
+        "type": "object"
+      },
+      "CoachPracticalClarify": {
+        "properties": {
+          "status": {
+            "const": "practical_clarify",
+            "title": "Status",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "CoachPracticalClarify",
+        "type": "object"
       }
     },
     "securitySchemes": {

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import run_postman
+from tests.coach.test_http import COACH_HTTP_OPERATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +41,8 @@ def test_postman_covers_every_implemented_operation():
         and node.func.attr in ("p", "d", "t", "call")
     }
     assert institution_ops <= invoked
-    assert covered | institution_ops == expected
+    # Coach uses its own DB-backed, multi-session HTTP scenario.
+    assert covered | institution_ops | COACH_HTTP_OPERATIONS == expected
     defaults = {value["key"]: value["value"] for value in collection["variable"]}
     assert defaults["baseUrl"] == "http://127.0.0.1:18081/api/v1"
     assert defaults["mailpitUrl"] == "http://127.0.0.1:18026"

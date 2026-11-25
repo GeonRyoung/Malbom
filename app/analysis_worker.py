@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 from datetime import timedelta
 from urllib.error import URLError
@@ -43,7 +44,11 @@ def claim():
 
 
 def assess(content, payload):
-    result = post("http://ai:8101/compare", {"text": content["practiceText"], "input": payload})
+    compare_url = os.environ.get("ANALYSIS_AI_ORIGIN", "http://ai:8101").rstrip("/") + "/compare"
+    evidence_url = (
+        os.environ.get("ANALYSIS_RAG_ORIGIN", "http://rag:8102").rstrip("/") + "/evidence"
+    )
+    result = post(compare_url, {"text": content["practiceText"], "input": payload})
     quality = payload.get("qualitySignals")
     flags = quality["flags"] if quality else []
     if flags:
@@ -65,9 +70,7 @@ def assess(content, payload):
             continue
         channel_input = {k: v for k, v in payload.items() if k != "channelObservations"}
         channel_input["observations"] = signal["observations"]
-        compared = post(
-            "http://ai:8101/compare", {"text": content["practiceText"], "input": channel_input}
-        )
+        compared = post(compare_url, {"text": content["practiceText"], "input": channel_input})
         bad = (
             {"signal_missing", "mouth_occluded"}
             if channel == "lip"
@@ -93,7 +96,7 @@ def assess(content, payload):
         result["summary"] = "입력 품질 때문에 판단하기 어려워요. 다시 시도해 주세요."
     segments = result["segments"]
     rules = {rule for s in segments for rule in s["ruleIds"]}
-    bundles = post("http://rag:8102/evidence", {"rule_ids": sorted(rules)})
+    bundles = post(evidence_url, {"rule_ids": sorted(rules)})
     evidence = {}
     for segment in segments:
         for rule in segment.pop("ruleIds"):
@@ -150,6 +153,10 @@ def finish(work, result):
         session.revision += 1
         db.flush()
         job.attempt_id = row.id
+        # This worker only receives legacy phone alignment; it has no validated
+        # syllable producer. Never pass upstream coach fields into persisted results.
+        if result:
+            result = {key: value for key, value in result.items() if key != "coachComparison"}
         job.result = (
             {"assessment": result, "analysisSummary": summary}
             if result
