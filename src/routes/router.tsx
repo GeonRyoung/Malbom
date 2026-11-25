@@ -112,6 +112,19 @@ export const routes: RouteObject[] = [
     ],
   },
 
+  // 아이패드 연결(시안 48·49): 로그인하지 않은 아이패드에서 코드를 보여 주고 부모의 승인을 기다립니다.
+  {
+    ...lazyPage(() => import('../layouts/KidLayout.tsx'), 'KidLayout'),
+    // 첫 화면의 코드를 내려받는 동안 보여 줍니다(최상위 경로마다 필요).
+    HydrateFallback: LoadingState,
+    children: [
+      {
+        path: PATHS.deviceConnect,
+        ...lazyPage(() => import('../pages/device/DeviceConnectPage.tsx'), 'DeviceConnectPage'),
+      },
+    ],
+  },
+
   // 역할별 영역(시안 사용자 플로우): 치료사(데스크탑) · 부모(모바일) · 아이(아이패드).
   // 다른 역할이 주소로 들어오면 자기 역할의 홈으로 보냅니다.
   {
