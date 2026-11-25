@@ -219,11 +219,32 @@ describe('부모 홈 (연결 전·후)', () => {
     expect(screen.getByRole('link', { name: '아이패드 연결하기' })).toBeInTheDocument()
   })
 
-  it('연결된 뒤에는 연결 상태를 보여 준다', async () => {
-    openHome({ 'GET /learners/learner-9/device': { device } })
+  it('연결된 뒤에는 연결 안내 대신 오늘의 연습 홈을 보여 준다', async () => {
+    const day = '2026-11-27'
+    const usage = {
+      from: day,
+      to: day,
+      timezone: 'Asia/Seoul',
+      learners: 1,
+      participating: 0,
+      notPracticed: 1,
+      attempts: 0,
+      daily: [],
+      assignedOccurrences: 0,
+      completedOccurrences: 0,
+      completionRate: null,
+    }
+    openHome({
+      'GET /learners/learner-9/device': { device },
+      'GET /learners/learner-9/statistics': () => json(usage),
+      'GET /learners/learner-9/today': { date: day, assignments: [] },
+      'GET /learners/learner-9/feedback': { items: [] },
+      'GET /learners/learner-9/stickers': { earned: 0, items: [] },
+    })
 
-    const card = await screen.findByRole('region', { name: '아이패드 연결 상태' })
-    expect(within(card).getByText(/iPad \(아이패드\)/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: '오늘은 아직 연습하지 않았어요' }),
+    ).toBeInTheDocument()
     expect(screen.queryByText('아이패드를 연결해 주세요')).not.toBeInTheDocument()
   })
 })
