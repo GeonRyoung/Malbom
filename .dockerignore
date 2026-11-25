@@ -3,10 +3,15 @@
 
 !pyproject.toml
 !uv.lock
+!vendor/
+vendor/*
+!vendor/*.whl
 !.python-version
 !alembic.ini
 !app/
 !migrations/
+!scripts/provision_institution.py
+!scripts/provision_gift.py
 !avatar/server/data/words.json
 
 **/__pycache__/

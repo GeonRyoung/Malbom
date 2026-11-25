@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 from datetime import timedelta
 from urllib.error import URLError
@@ -43,10 +44,59 @@ def claim():
 
 
 def assess(content, payload):
-    result = post("http://ai:8101/compare", {"text": content["practiceText"], "input": payload})
+    compare_url = os.environ.get("ANALYSIS_AI_ORIGIN", "http://ai:8101").rstrip("/") + "/compare"
+    evidence_url = (
+        os.environ.get("ANALYSIS_RAG_ORIGIN", "http://rag:8102").rstrip("/") + "/evidence"
+    )
+    result = post(compare_url, {"text": content["practiceText"], "input": payload})
+    quality = payload.get("qualitySignals")
+    flags = quality["flags"] if quality else []
+    if flags:
+        reason = "input_quality"
+        result["decision"] = "difficult_to_assess"
+    elif result.get("decision") == "difficult_to_assess":
+        reason = "insufficient_evidence"
+    else:
+        reason = "comparison_available"
+    result.update(
+        inputQuality=("flagged" if flags else "unflagged") if quality else "unknown",
+        qualityFlags=flags,
+        decisionReason=reason,
+        lipDecision=None,
+        soundDecision=None,
+    )
+    for channel, signal in (payload.get("channelObservations") or {}).items():
+        if not signal:
+            continue
+        channel_input = {k: v for k, v in payload.items() if k != "channelObservations"}
+        channel_input["observations"] = signal["observations"]
+        compared = post(compare_url, {"text": content["practiceText"], "input": channel_input})
+        bad = (
+            {"signal_missing", "mouth_occluded"}
+            if channel == "lip"
+            else {"signal_missing", "audio_clipped", "noise_detected"}
+        )
+        uncertain = bool(set(flags) & bad) or not signal["observations"]
+        result[channel + "Decision"] = {
+            "modelVersion": signal["modelVersion"],
+            "decision": "difficult_to_assess" if uncertain else compared["decision"],
+            "phones": [
+                {
+                    "targetPhoneId": s["targetPhoneId"],
+                    "observedPhoneId": s["observedPhoneId"],
+                    "decision": "difficult_to_assess"
+                    if uncertain or s["confidence"] is None or s["confidence"] < 0.5
+                    else s["operation"],
+                    "interval": s["observedInterval"],
+                }
+                for s in compared["segments"]
+            ],
+        }
+    if flags:
+        result["summary"] = "입력 품질 때문에 판단하기 어려워요. 다시 시도해 주세요."
     segments = result["segments"]
     rules = {rule for s in segments for rule in s["ruleIds"]}
-    bundles = post("http://rag:8102/evidence", {"rule_ids": sorted(rules)})
+    bundles = post(evidence_url, {"rule_ids": sorted(rules)})
     evidence = {}
     for segment in segments:
         for rule in segment.pop("ruleIds"):
@@ -82,6 +132,13 @@ def finish(work, result):
             if result
             else None
         )
+        from app.db.learning import assessment_session
+
+        if summary and assessment_session(db, sid):
+            summary = {
+                "feedbackCards": [{"title": "평가", "message": "응답을 기록했어요."}],
+                "soundGraph": None,
+            }
         row = PracticeAttempt(
             session_id=sid,
             ordinal=session.attempt_count + 1,
@@ -96,6 +153,10 @@ def finish(work, result):
         session.revision += 1
         db.flush()
         job.attempt_id = row.id
+        # This worker only receives legacy phone alignment; it has no validated
+        # syllable producer. Never pass upstream coach fields into persisted results.
+        if result:
+            result = {key: value for key, value in result.items() if key != "coachComparison"}
         job.result = (
             {"assessment": result, "analysisSummary": summary}
             if result

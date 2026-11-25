@@ -125,12 +125,57 @@ def main():
                 and 200 <= entry.get("response", {}).get("code", 0) < 300
             ):
                 covered.add(description.split(": ", 1)[1])
+        catalog = json.loads((ROOT / "contracts/api-catalog.json").read_text(encoding="utf-8"))
+        institution_ops = {r["operationId"] for r in catalog["operations"] if r.get("issue") == 56}
+        if institution_ops and not result.returncode and not data["run"]["failures"]:
+            compose = ["docker", "compose", "-f", "tests/integration/compose.yml"]
+            subprocess.run(
+                [*compose, "--profile", "analysis", "up", "-d", "analysis-worker"],
+                cwd=ROOT,
+                check=True,
+            )
+            runner = ROOT / "scripts/check_institution_http.py"
+            check = subprocess.run(
+                [
+                    *compose,
+                    "exec",
+                    "-T",
+                    "-e",
+                    "INSTITUTION_SMOKE_PROFILE=ci",
+                    "api",
+                    "python",
+                    "-",
+                ],
+                input=runner.read_bytes(),
+                capture_output=True,
+                cwd=ROOT,
+                timeout=480,
+            )
+            if check.returncode:
+                # Exceptions identify the operation/status. Never expose cookies or fixture data.
+                message = check.stderr.decode("utf8", errors="replace").splitlines()
+                for line in message:
+                    frame = re.fullmatch(r'\s*File "<stdin>", line (\d+), in (\w+)', line)
+                    if frame:
+                        print(f"Institution scenario: {frame[2]} (line {frame[1]})")
+                print(
+                    next(
+                        (
+                            line
+                            for line in reversed(message)
+                            if re.fullmatch(
+                                r"RuntimeError: [A-Za-z]+: HTTP [0-9]{3}, [A-Z_]+", line
+                            )
+                        ),
+                        "Institution HTTP scenario failed",
+                    )
+                )
+                raise SystemExit(check.returncode)
+            verification = json.loads(check.stdout)
+            if verification["cleanedUp"] and verification["profile"] == "ci":
+                covered.update(verification["operations"])
         expected = {
-            row["operationId"]
-            for row in json.loads(
-                (ROOT / "contracts/api-catalog.json").read_text(encoding="utf-8")
-            )["operations"]
-            if row["status"] == "implemented"
+            row["operationId"] for row in catalog["operations"] if row["status"] == "implemented"
         }
         summary = {
             **evidence,
@@ -145,7 +190,7 @@ def main():
         }
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(
-            f"Successful operation coverage: {len(covered)}/{len(expected)}; "
+            f"Successful catalog operation coverage: {len(covered & expected)}/{len(expected)}; "
             f"failures={summary['failures']}"
         )
         if expected - covered or summary["failures"]:

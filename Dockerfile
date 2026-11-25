@@ -8,6 +8,7 @@ ENV UV_PYTHON_DOWNLOADS=never \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
+COPY vendor/*.whl ./vendor/
 RUN uv sync --frozen --no-dev --group analysis
 RUN .venv/bin/python -c "import nltk; nltk.download('cmudict',download_dir='/app/nltk_data',raise_on_error=True)"
 
@@ -23,6 +24,7 @@ COPY --from=builder /app/nltk_data /app/nltk_data
 COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
+COPY scripts/provision_institution.py scripts/provision_gift.py ./scripts/
 COPY avatar/server/data/words.json ./avatar/server/data/words.json
 
 ENV PATH="/app/.venv/bin:$PATH" \

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import run_postman
+from tests.coach.test_http import COACH_HTTP_OPERATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,7 +23,26 @@ def test_postman_covers_every_implemented_operation():
         for item in collection["item"]
         if item["request"]["description"].startswith("operationId: ")
     }
-    assert covered == expected
+    # #56 uses three separate cookie jars and two internal workers. The same probe
+    # asserts 2xx coverage per operation in CI and runs again on the deployed dev stack.
+    import ast
+
+    scenario = ast.parse((ROOT / "scripts/check_institution_http.py").read_text(encoding="utf-8"))
+    institution_ops = {
+        item["operationId"] for item in catalog["operations"] if item.get("issue") == 56
+    }
+    invoked = {
+        node.args[0].value
+        for node in ast.walk(scenario)
+        if isinstance(node, ast.Call)
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in ("p", "d", "t", "call")
+    }
+    assert institution_ops <= invoked
+    # Coach uses its own DB-backed, multi-session HTTP scenario.
+    assert covered | institution_ops | COACH_HTTP_OPERATIONS == expected
     defaults = {value["key"]: value["value"] for value in collection["variable"]}
     assert defaults["baseUrl"] == "http://127.0.0.1:18081/api/v1"
     assert defaults["mailpitUrl"] == "http://127.0.0.1:18026"

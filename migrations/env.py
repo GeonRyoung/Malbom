@@ -1,6 +1,18 @@
 from alembic import context
 
-from app.db import analysis, attempt, auth, content, practice, registration  # noqa: F401
+from app.db import (  # noqa: F401
+    analysis,
+    attempt,
+    auth,
+    content,
+    device,
+    family,
+    institution,
+    institution_receipt,
+    learning,
+    practice,
+    registration,
+)
 from app.db.base import Base
 from app.db.engine import get_engine
 

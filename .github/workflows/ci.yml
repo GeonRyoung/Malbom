@@ -32,7 +32,7 @@ jobs:
         run: uv run --frozen python scripts/run_postman.py --label ci
       - name: 전용 DB 백업과 격리 복원 검증
         run: |
-          docker compose -f tests/integration/compose.yml stop nginx api worker
+          docker compose -f tests/integration/compose.yml stop nginx api worker analysis-worker
           uv run --frozen python -m scripts.check_backup_restore
       # 원문 Newman 보고서/환경 파일에는 가상 계정 비밀번호와 쿠키가 포함될 수 있다.
       - name: 비밀값 없는 검증 요약 보관
@@ -84,7 +84,7 @@ jobs:
           enable-cache: true
 
       - name: 의존성 설치
-        run: uv sync --frozen
+        run: uv sync --frozen --group analysis
 
       - name: 린트
         run: uv run ruff check .
@@ -93,7 +93,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: 테스트
-        run: uv run pytest
+        run: uv run --group analysis pytest
 
   image:
     name: 이미지 빌드와 실행 확인
