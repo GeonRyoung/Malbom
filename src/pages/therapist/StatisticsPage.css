@@ -1,0 +1,124 @@
+/* Figma 56 · 학습 통계: 위쪽 줄 → 지표 네 개(간격 14) → 주간 막대그래프 카드(모서리 24). */
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stats__top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  min-height: 84px;
+}
+
+.stats__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.stats__sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.stats__tiles {
+  display: flex;
+  gap: 14px;
+}
+
+/* 그래프 카드: 안쪽 여백 20, 모서리 24, 항목 간격 12 */
+.stats__chart {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.stats__chart-head {
+  display: flex;
+  align-items: center;
+}
+
+.stats__chart-title {
+  flex: 1;
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.stats__chart-note {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+/* 막대 목록: 막대 사이 22. 막대 영역 높이는 화면에 맞춰 정합니다. */
+.stats__bars {
+  display: flex;
+  gap: 22px;
+  align-items: flex-end;
+  padding: 10px 16px 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stats__bar-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.stats__bar-value {
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+}
+
+.stats__bar-value--now {
+  color: var(--brand-primary);
+}
+
+.stats__bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: calc(var(--vh) * 40);
+  min-height: 160px;
+  max-height: 371px;
+}
+
+.stats__bar {
+  display: block;
+  width: 100%;
+  background: var(--brand-primary-light);
+  border-radius: 8px;
+}
+
+.stats__bar--now {
+  background: var(--brand-primary);
+}
+
+.stats__bar-label {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+@media (width <= 1100px) {
+  .stats__tiles {
+    flex-wrap: wrap;
+  }
+
+  .stats__tiles > * {
+    flex: 1 1 calc(50% - 14px);
+  }
+
+  .stats__bars {
+    gap: 10px;
+    padding-inline: 0;
+  }
+}

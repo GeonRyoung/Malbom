@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 export interface ApiCall {
   method: string
   path: string
+  query: URLSearchParams
   headers: Headers
   body: unknown
 }
@@ -26,6 +27,20 @@ export function problem(status: number, code: string, detail = '요청을 처리
   })
 }
 
+const emptyUsage = {
+  from: '2026-01-01',
+  to: '2026-01-07',
+  timezone: 'Asia/Seoul',
+  learners: 0,
+  participating: 0,
+  notPracticed: 0,
+  attempts: 0,
+  daily: [],
+  assignedOccurrences: 0,
+  completedOccurrences: 0,
+  completionRate: null,
+}
+
 const DEFAULTS: Record<string, Handler> = {
   'GET /auth/csrf': {
     csrfToken: 'csrf-anonymous',
@@ -36,6 +51,11 @@ const DEFAULTS: Record<string, Handler> = {
   'GET /health': {},
   // 로그인한 화면은 역할을 정하려고 이 API를 부른다. 기본은 아무 소속도 없는 계정이다.
   'GET /me/context': { memberships: [], familyLearners: [] },
+  // 치료사 홈(대시보드)이 부르는 API의 기본 응답: 아무도 없는 기관. 필요한 테스트가 덮어쓴다.
+  'GET /institutions/institution-1/dashboard': () => json(emptyUsage),
+  'GET /institutions/institution-1/statistics': () => json(emptyUsage),
+  'GET /institutions/institution-1/learners': { items: [] },
+  'GET /institutions/institution-1/subscription': () => problem(403, 'FORBIDDEN'),
 }
 
 /**
@@ -56,6 +76,7 @@ export function mockApi(handlers: Record<string, Handler>) {
       const call: ApiCall = {
         method,
         path,
+        query: url.searchParams,
         headers: new Headers(init.headers),
         body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
       }

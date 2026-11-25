@@ -278,3 +278,48 @@ export interface OrgJoin {
   status: string
   canManage: boolean
 }
+
+/** GET /institutions/{org}/learners 의 이용자 한 건. 치료사가 담당하는 이용자만 내려옵니다. */
+export interface OrgLearner extends FamilyLearner {
+  /** 학습 단계(stage: establishment · stabilization · transfer · maintenance)와 단위(unit: syllable · word · phrase · sentence) 등 */
+  learningPlan: { stage?: string; unit?: string }
+  shareResults: boolean
+  revision: number
+}
+
+/** 하루의 연습 횟수. 연습이 있었던 날만 내려옵니다. */
+export interface DailyAttempts {
+  /** YYYY-MM-DD (Asia/Seoul) */
+  date: string
+  attempts: number
+}
+
+/**
+ * GET /institutions/{org}/dashboard(월~일 한 주)와 /statistics(기간)의 집계.
+ * 계약에는 입술·소리 정확도도 있지만 시안이 "점수가 아니라 횟수와 완료만" 보여 주므로 쓰지 않습니다.
+ */
+export interface UsageView {
+  from: string
+  to: string
+  timezone: string
+  /** 집계에 든 이용자 수 */
+  learners: number
+  /** 기간에 연습한 이용자 수 */
+  participating: number
+  /** 기간에 연습하지 않은 이용자 수 */
+  notPracticed: number
+  attempts: number
+  daily: DailyAttempts[]
+  assignedOccurrences: number
+  completedOccurrences: number
+  /** 배정된 과제가 없으면 null */
+  completionRate: number | null
+}
+
+/** GET /institutions/{org}/subscription (관리자 전용) */
+export interface OrgSubscription {
+  plan: string
+  seatsUsed: number
+  /** 포함된 이용자 수. 한도가 없으면 null */
+  seatsIncluded: number | null
+}

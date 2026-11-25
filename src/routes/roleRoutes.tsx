@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
+import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
 
 /**
@@ -7,13 +8,19 @@ import { PATHS } from './paths.ts'
  * 번호는 시안(언어재활 기관) 화면 번호입니다.
  */
 
-/** 치료사(데스크탑): #58~#62, #70 */
+/** 치료사(데스크탑): #58~#62, #70. 대시보드·학습 통계(#58)는 구현했고 나머지는 자리표시입니다. */
 export const therapistRoutes: RouteObject[] = [
-  { path: PATHS.therapistHome, element: <PagePlaceholder screen="02" title="기관 대시보드" /> },
+  {
+    path: PATHS.therapistHome,
+    ...lazyPage(() => import('../pages/therapist/DashboardPage.tsx'), 'DashboardPage'),
+  },
   { path: PATHS.therapistUsers, element: <PagePlaceholder screen="03·04" title="이용자" /> },
   { path: PATHS.therapistAssignments, element: <PagePlaceholder screen="05" title="과제 배정" /> },
   { path: PATHS.therapistResults, element: <PagePlaceholder screen="55" title="결과·피드백" /> },
-  { path: PATHS.therapistStatistics, element: <PagePlaceholder screen="56" title="학습 통계" /> },
+  {
+    path: PATHS.therapistStatistics,
+    ...lazyPage(() => import('../pages/therapist/StatisticsPage.tsx'), 'StatisticsPage'),
+  },
   { path: PATHS.therapistReports, element: <PagePlaceholder screen="06" title="결과 보고서" /> },
   {
     path: PATHS.therapistSubscription,

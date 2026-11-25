@@ -22,7 +22,7 @@ describe('로그인 후 역할 정하기', () => {
   it('기관에 소속된 치료사는 치료사 홈으로 간다', async () => {
     const { router } = openHome({ 'GET /me/context': therapistContext })
 
-    expect(await screen.findByRole('heading', { name: '기관 대시보드' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.therapistHome)
   })
 
@@ -55,7 +55,7 @@ describe('로그인 후 역할 정하기', () => {
     expect(await screen.findByText('내 정보를 불러오지 못했어요')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '다시 불러오기' }))
 
-    expect(await screen.findByRole('heading', { name: '기관 대시보드' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.therapistHome)
   })
 
@@ -63,7 +63,7 @@ describe('로그인 후 역할 정하기', () => {
     mockApi({ 'GET /users/me': account, 'GET /me/context': therapistContext })
     const router = renderApp(PATHS.parentHome)
 
-    expect(await screen.findByRole('heading', { name: '기관 대시보드' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.therapistHome)
   })
 })
@@ -95,7 +95,7 @@ describe('기관 코드로 치료사 가입', () => {
     await user.type(screen.getByLabelText('기관 코드'), '  SUN-4821  ')
     await user.click(screen.getByRole('button', { name: '기관에 가입하기' }))
 
-    expect(await screen.findByRole('heading', { name: '기관 대시보드' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.therapistHome)
 
     // 앞뒤 공백은 지우고, 치료사로 가입한다. 쓰기 요청이라 CSRF 토큰이 붙는다.
@@ -137,7 +137,7 @@ describe('기관 코드로 치료사 가입', () => {
     mockApi({ 'GET /users/me': account, 'GET /me/context': therapistContext })
     const router = renderApp(PATHS.institutionJoin)
 
-    expect(await screen.findByRole('heading', { name: '기관 대시보드' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(PATHS.therapistHome)
   })
 

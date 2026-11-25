@@ -1,6 +1,12 @@
 import { apiRequest } from './client.ts'
-import { isOrgContext, isOrgJoin } from './guards.ts'
-import type { OrgContext, OrgJoin } from './types.ts'
+import {
+  isOrgContext,
+  isOrgJoin,
+  isOrgLearnerList,
+  isOrgSubscription,
+  isUsageView,
+} from './guards.ts'
+import type { OrgContext, OrgJoin, OrgLearner, OrgSubscription, UsageView } from './types.ts'
 
 /**
  * 로그인한 사용자의 기관 소속(치료사)과 연결된 이용자(보호자)를 조회합니다.
@@ -21,5 +27,64 @@ export function joinInstitution(institutionCode: string): Promise<OrgJoin> {
     method: 'POST',
     body: { institutionCode, requestedRole: 'therapist' },
     validate: isOrgJoin,
+  })
+}
+
+/**
+ * 기관의 한 주(월~일) 현황. `weekOf`(YYYY-MM-DD)가 속한 주이고, 없으면 이번 주입니다.
+ * 관리자는 기관 전체 이용자, 그 밖의 치료사는 자기 이용자만 집계됩니다.
+ */
+export function getInstitutionDashboard(
+  institutionId: string,
+  weekOf?: string,
+  signal?: AbortSignal,
+): Promise<UsageView> {
+  const query = weekOf ? `?${new URLSearchParams({ weekOf })}` : ''
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/dashboard${query}`, {
+    signal,
+    validate: isUsageView,
+  })
+}
+
+/** 기관 전체의 기간(from~to, 최대 366일) 통계. 기관 관리자만 볼 수 있습니다(아니면 403). */
+export function getInstitutionStatistics(
+  institutionId: string,
+  range: { from: string; to: string },
+  signal?: AbortSignal,
+): Promise<UsageView> {
+  const query = new URLSearchParams(range)
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/statistics?${query}`, {
+    signal,
+    validate: isUsageView,
+  })
+}
+
+/**
+ * 내가 담당하는 이용자 목록. `q`는 이름(별칭)에 들어 있는 글자입니다.
+ * 관리자여도 기관 전체가 아니라 자기가 담당하는 이용자만 내려옵니다.
+ */
+export async function listInstitutionLearners(
+  institutionId: string,
+  query: { q?: string } = {},
+  signal?: AbortSignal,
+): Promise<OrgLearner[]> {
+  const params = new URLSearchParams()
+  if (query.q) params.set('q', query.q)
+  const suffix = params.size ? `?${params}` : ''
+  const { items } = await apiRequest(
+    `/institutions/${encodeURIComponent(institutionId)}/learners${suffix}`,
+    { signal, validate: isOrgLearnerList },
+  )
+  return items
+}
+
+/** 기관의 요금제와 이용자 수. 기관 관리자만 볼 수 있습니다(아니면 403). */
+export function getInstitutionSubscription(
+  institutionId: string,
+  signal?: AbortSignal,
+): Promise<OrgSubscription> {
+  return apiRequest(`/institutions/${encodeURIComponent(institutionId)}/subscription`, {
+    signal,
+    validate: isOrgSubscription,
   })
 }
