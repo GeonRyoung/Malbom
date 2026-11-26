@@ -20,6 +20,7 @@ const board = {
 
 beforeEach(() => {
   window.sessionStorage.clear()
+  window.localStorage.clear()
 })
 
 function openKid(path: string, overrides: Parameters<typeof mockApi>[0] = {}, state?: unknown) {
@@ -225,6 +226,30 @@ describe('아이패드 스티커 받기·스티커북', () => {
     expect(screen.getByText('오늘은 1장을 받을 수 있어요')).toBeInTheDocument()
     // 20조각 중 절반(4/8)이 드러나 10조각이 덮여 있다
     expect(document.querySelectorAll('.reveal-cover')).toHaveLength(10)
+  })
+
+  it('마지막으로 본 뒤 새로 받은 스티커만큼 덮개가 걷히고, 본 수를 기억한다', async () => {
+    window.localStorage.setItem('malbom:kid-book-seen:learner-9', '4')
+    openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: { ...board, earned: 8, required: 20, remaining: 12 },
+    })
+
+    expect(await screen.findByText('스티커 8장 모았어!')).toBeInTheDocument()
+    // 4장일 때의 모습(덮개 16개)에서 시작해, 새로 받은 4장 만큼의 덮개가 열린다
+    expect(document.querySelectorAll('.reveal-cover')).toHaveLength(16)
+    await waitFor(() => expect(document.querySelectorAll('.kbook__cover--open')).toHaveLength(4))
+    expect(window.localStorage.getItem('malbom:kid-book-seen:learner-9')).toBe('8')
+  })
+
+  it('처음 열었을 때는 움직임 없이 지금 모습을 보여 주고 본 수를 기억한다', async () => {
+    openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: { ...board, earned: 8, required: 20, remaining: 12 },
+    })
+
+    expect(await screen.findByText('스티커 8장 모았어!')).toBeInTheDocument()
+    expect(document.querySelectorAll('.reveal-cover')).toHaveLength(12)
+    expect(document.querySelectorAll('.kbook__cover--open')).toHaveLength(0)
+    expect(window.localStorage.getItem('malbom:kid-book-seen:learner-9')).toBe('8')
   })
 
   it('정한 선물이 없으면 그렇게 알려 준다', async () => {
