@@ -6,6 +6,10 @@
 
 ## 기관 및 가족 연동
 
+보호자의 일반 발음 질문은 로그인 후 `POST /api/v1/coach/public-reference/search`에 `question`만 보낸다. 발음 색인은 출처가 있는 한국어기초사전 표제어·활용형과 뜻별 발음을 조회한다. 발음 규칙은 출처가 연결된 표준 발음법 설명을 조회한다. 응답의 `hits[].citation`에서 근거를 확인할 수 있다.
+
+일반 연습에서 음절 차이가 발견되면 연결된 기기는 완료된 분석 작업을 조회한다. 보호자가 선택 동의 `therapistAudioReview`를 허용했고 응답에 `reviewAudioAllowed: true`가 있을 때만 기기가 해당 시도의 `review-audio`로 원음을 보낸다. 본문은 `pcmBase64`이며 관측 음소와 같은 시간축의 14,400Hz 모노 16비트 little-endian PCM이다. 담당 치료사는 검토 목록의 `phoneCandidates[].audioUrl`에서 WAV 구간을 재생하고 `decision` 경로에 판단을 저장한다. 동의 철회 시 저장된 녹음을 삭제한다.
+
 1. 운영자는 API 컨테이너에서 기관과 치료사 이메일을 등록합니다. `python -m scripts.provision_institution`은 코드를 대화형으로 받습니다.
 2. 치료사는 기관에 가입해 이용자를 초대합니다. 초대·과제·설명·피드백·답장·보고서 생성에 같은 UUID v4 Idempotency-Key를 보내면 24시간 안에 같은 응답을 재사용합니다. 보호자는 메일을 받은 계정으로 로그인해 수락하고 필수 동의 3개를 저장합니다.
 3. 별도 브라우저에서 기기 코드를 발급합니다. 보호자가 10분 안에 승인하면 발급한 기기가 전용 쿠키로 교환합니다.

@@ -1,9 +1,11 @@
-"""Internal-only, source-rights-based reference lookup, not private coaching."""
+"""Search source-linked public pronunciations and optionally internal pilot clauses."""
 
+import os
 import re
 import unicodedata
 
 from app.analysis.internal import post
+from app.coach.pronunciation_dictionary import lookup
 from app.core.errors import ProblemError
 
 # A clause mention inside an unrelated question does not establish support.
@@ -16,13 +18,14 @@ _CLAUSE_REQUEST = re.compile(
 
 class PublicReferenceSearch:
     def __init__(self):
-        # Lazy import: the default WAS deployment need not ship the pilot bundle.
         from malbom_coach_evidence.caregiver_reference import CaregiverReference
 
-        self._reference = CaregiverReference(enabled=True)
+        self._reference = CaregiverReference(
+            enabled=os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1",
+            dictionary_lookup=lookup,
+        )
 
     def lookup(self, question: str) -> dict:
-        # Only a whole explicit clause request may bypass the frozen example grammar.
         match = _CLAUSE_REQUEST.fullmatch(unicodedata.normalize("NFC", question).strip())
         if match:
             return self._reference.search_clause(int(match[1])).public()

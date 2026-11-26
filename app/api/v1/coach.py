@@ -10,7 +10,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.api.v1.institutions import DB, MemberRoute
-from app.coach import caregiver_practical, evidence, ordinary_pronunciation, phone_review
+from app.coach import (
+    caregiver_practical,
+    evidence,
+    ordinary_pronunciation,
+    phone_review,
+    review_audio,
+)
 from app.coach.coach_graph import (
     CARDS,
     Assessment,
@@ -32,7 +38,7 @@ from app.core.institution import CONSENT_VERSION, REQUIRED_CONSENTS, conflict, l
 from app.core.practice import not_found
 from app.core.requests import RequestModel, ResourceId, no_query
 from app.db.analysis import AnalysisJob
-from app.db.attempt import PracticeAttempt
+from app.db.attempt import PracticeAttempt, ReviewAudio
 from app.db.auth import User
 from app.db.institution import Learner, Membership
 from app.db.learning import LearnerEvent
@@ -50,7 +56,7 @@ class SliceInput(RequestModel):
     syllable_ref: Opaque | None
 
 
-PhoneDecision = Literal["allowed", "suspected", "hold"]
+PhoneDecision = Literal["allowed", "suspected", "different", "hold"]
 
 
 class PhoneSelection(RequestModel):
@@ -64,10 +70,19 @@ class ReviewedPhone(BaseModel):
     decision: PhoneDecision
 
 
+class ReviewInterval(BaseModel):
+    startMs: int
+    endMs: int
+    kind: Literal["observed", "context", "utterance"]
+
+
 class PhoneCandidate(ReviewedPhone):
     reason: str
     source: str | None
     excerpt: str | None
+    interval: ReviewInterval | None = None
+    audioUrl: str | None = None
+    therapistDecision: PhoneDecision | None = None
 
 
 class PublishInput(SliceInput):
@@ -405,7 +420,9 @@ def coach_card(sessionId: ResourceId, attemptId: ResourceId, request: Request, d
     response_model_exclude_unset=True,
 )
 def reviews(request: Request, db: DB):
-    enabled()
+    settings = get_settings()
+    if not (settings.therapist_review_enabled or settings.coach_enabled):
+        raise not_found()
     query = (
         staff_query(request.state.auth_user_id)
         .order_by(
@@ -417,16 +434,36 @@ def reviews(request: Request, db: DB):
     items = []
     for row in db.execute(query):
         item = project(row)
-        consent = live_share(db, item.learner)
+        consent = live_share(db, item.learner) if settings.coach_enabled else None
         for scope in item.scopes(""):
             record = slot(db, item, scope.syllable_ref)
             revision = review_revision(item, scope.syllable_ref, record, consent)
             data = item.slice(scope)
             data["revision"] = revision
             grant = None
-            if record and record.data.get("active") and grant_state(db, record, item):
+            if consent and record and record.data.get("active") and grant_state(db, record, item):
                 grant = {"grantRef": record.id, "revision": record.data["revision"]}
             phones = phone_review.candidates(db, row, item, scope)
+            if phones and settings.therapist_review_enabled:
+                recording = db.get(ReviewAudio, item.result_id)
+                playable = recording and review_audio.permission(db, item.learner)
+                decisions = dict(
+                    db.execute(
+                        select(LearnerEvent.source, LearnerEvent.data).where(
+                            LearnerEvent.learner_id == item.learner.id,
+                            LearnerEvent.kind == "phone_decision",
+                            LearnerEvent.source.in_([p["ref"] for p in phones]),
+                        )
+                    ).all()
+                )
+                for phone in phones:
+                    ref = phone["ref"]
+                    if ref in decisions:
+                        phone["therapistDecision"] = decisions[ref]["decision"]
+                    if playable and phone.get("interval"):
+                        phone["audioUrl"] = (
+                            f"/api/v1/coach/reviews/{item.result_id}/phones/{ref}/audio"
+                        )
             items.append(
                 {
                     "slice": data,
@@ -448,6 +485,80 @@ def reviews(request: Request, db: DB):
                 }
             )
     return {"items": items}
+
+
+def staff_phone(db, uid, attempt_id, ref, *, lock=False):
+    query = staff_query(uid).where(PracticeAttempt.id == attempt_id)
+    if lock:
+        query = query.with_for_update(of=Learner)
+    row = db.execute(query).one_or_none()
+    if row:
+        item = project(row)
+        for scope in item.scopes(""):
+            for phone in phone_review.candidates(db, row, item, scope):
+                if phone["ref"] == ref:
+                    return item, phone
+    raise not_found()
+
+
+@router.get("/coach/reviews/{attemptId}/phones/{ref}/audio", operation_id="getTherapistPhoneAudio")
+def play_phone(attemptId: ResourceId, ref: Opaque, request: Request, db: DB):
+    if not get_settings().therapist_review_enabled:
+        raise not_found()
+    item, phone = staff_phone(db, request.state.auth_user_id, attemptId, ref)
+    if not phone.get("interval") or not review_audio.permission(db, item.learner):
+        raise not_found()
+    recording = db.get(ReviewAudio, attemptId)
+    if not recording or recording.learner_id != item.learner.id:
+        raise not_found()
+    clip = review_audio.wav_clip(recording.pcm, phone["interval"])
+    if not clip:
+        raise not_found()
+    return Response(clip, media_type="audio/wav", headers={"X-Content-Type-Options": "nosniff"})
+
+
+class TherapistDecision(RequestModel):
+    decision: PhoneDecision
+
+
+def require_review_audio(db, item, candidate, decision):
+    if decision == "different" and not (
+        get_settings().therapist_review_enabled
+        and candidate.get("interval")
+        and review_audio.permission(db, item.learner)
+        and db.get(ReviewAudio, item.result_id)
+    ):
+        raise conflict("REVIEW_AUDIO_UNAVAILABLE", "발음 차이를 확인할 원음이 없습니다.")
+
+
+@router.put(
+    "/coach/reviews/{attemptId}/phones/{ref}/decision",
+    operation_id="setTherapistPhoneDecision",
+    status_code=204,
+)
+def set_phone_decision(
+    attemptId: ResourceId, ref: Opaque, body: TherapistDecision, request: Request, db: DB
+):
+    if not get_settings().therapist_review_enabled:
+        raise not_found()
+    uid = request.state.auth_user_id
+    item, phone = staff_phone(db, uid, attemptId, ref, lock=True)
+    require_review_audio(db, item, phone, body.decision)
+    record = db.scalar(
+        select(LearnerEvent).where(
+            LearnerEvent.learner_id == item.learner.id,
+            LearnerEvent.kind == "phone_decision",
+            LearnerEvent.source == ref,
+        )
+    )
+    data = {"decision": body.decision, "reviewer": uid}
+    if record:
+        record.data = data
+    else:
+        db.add(
+            LearnerEvent(learner_id=item.learner.id, kind="phone_decision", source=ref, data=data)
+        )
+    return Response(status_code=204)
 
 
 @router.post("/coach/shares", status_code=204, operation_id="publishCoachShare")
@@ -482,6 +593,7 @@ def publish(body: PublishInput, request: Request, db: DB):
             p = available.pop(selection.ref, None)
             if p is None:
                 raise not_found()
+            require_review_audio(db, item, p, selection.decision)
             same = selection.decision == p["decision"]
             reviewed.append(
                 {

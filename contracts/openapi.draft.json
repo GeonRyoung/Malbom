@@ -22820,6 +22820,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/CoachPracticalClarify"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PhoneAnswer"
                     }
                   ],
                   "title": "Response Chatcoachgrant"
@@ -22976,6 +22979,382 @@
         },
         "x-audience": "member",
         "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/review-audio": {
+      "put": {
+        "summary": "Save Review Audio",
+        "operationId": "saveTherapistReviewAudio",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Sessionid"
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Attemptid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/reviews/{attemptId}/phones/{ref}/audio": {
+      "get": {
+        "summary": "Play Phone",
+        "operationId": "getTherapistPhoneAudio",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Attemptid"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Ref"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/reviews/{attemptId}/phones/{ref}/decision": {
+      "put": {
+        "summary": "Set Phone Decision",
+        "operationId": "setTherapistPhoneDecision",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Attemptid"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Ref"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TherapistDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
+        "x-institution-api": true,
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/coach/public-reference/search": {
+      "post": {
+        "summary": "Search Public Reference",
+        "operationId": "searchPublicReference",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicReferenceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReferenceResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "400": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "403": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "404": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "409": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "413": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "415": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "429": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "500": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          },
+          "503": {
+            "$ref": "#/components/responses/InstitutionProblem"
+          }
+        },
+        "x-audience": "member",
         "security": [
           {
             "SessionCookie": [],
@@ -25278,6 +25657,10 @@
               "code",
               "retryable"
             ]
+          },
+          "reviewAudioAllowed": {
+            "type": "boolean",
+            "description": "현재 연결된 기기가 담당 치료사 검토용 연습 녹음을 보낼 수 있으면 true"
           }
         },
         "required": [
@@ -25503,6 +25886,7 @@
               "practiceStorage",
               "phoneObservationTransfer",
               "localMediaProcessing",
+              "therapistAudioReview",
               "research"
             ],
             "title": "Kind"
@@ -25554,7 +25938,7 @@
               "$ref": "#/components/schemas/Choice"
             },
             "type": "array",
-            "maxItems": 4,
+            "maxItems": 5,
             "minItems": 3,
             "title": "Choices"
           }
@@ -27736,17 +28120,28 @@
             "minLength": 1,
             "title": "Question"
           },
-          "priorPronunciationRef": {
+          "phoneRef": {
             "anyOf": [
               {
-                "pattern": "^[0-4]\\.[0-9]{1,11}\\.[0-9a-f]{32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
               },
               {
                 "type": "null"
               }
             ],
-            "default": null,
+            "title": "Phoneref"
+          },
+          "priorPronunciationRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-4]\\.[0-9]{1,11}\\.[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Priorpronunciationref"
           }
         },
@@ -27916,6 +28311,13 @@
             },
             "type": "array",
             "title": "Evidence"
+          },
+          "reviewedPhones": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedPhone"
+            },
+            "type": "array",
+            "title": "Reviewedphones"
           }
         },
         "type": "object",
@@ -27999,6 +28401,13 @@
             },
             "type": "array",
             "title": "Candidates"
+          },
+          "phoneCandidates": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneCandidate"
+            },
+            "type": "array",
+            "title": "Phonecandidates"
           },
           "publishedGrant": {
             "anyOf": [
@@ -28177,18 +28586,25 @@
             "maxItems": 5,
             "title": "Evidencerefs"
           },
+          "phoneSelections": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneSelection"
+            },
+            "type": "array",
+            "maxItems": 3072,
+            "title": "Phoneselections"
+          },
           "practicalTarget": {
             "anyOf": [
               {
+                "type": "string",
                 "maxLength": 12,
-                "minLength": 1,
-                "type": "string"
+                "minLength": 1
               },
               {
                 "type": "null"
               }
             ],
-            "default": null,
             "title": "Practicaltarget"
           }
         },
@@ -28387,6 +28803,334 @@
         ],
         "title": "CoachPracticalClarify",
         "type": "object"
+      },
+      "AudioInput": {
+        "properties": {
+          "pcmBase64": {
+            "type": "string",
+            "maxLength": 768000,
+            "minLength": 4,
+            "title": "Pcmbase64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pcmBase64"
+        ],
+        "title": "AudioInput"
+      },
+      "ReviewInterval": {
+        "properties": {
+          "startMs": {
+            "type": "integer",
+            "title": "Startms"
+          },
+          "endMs": {
+            "type": "integer",
+            "title": "Endms"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "context",
+              "utterance"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "startMs",
+          "endMs",
+          "kind"
+        ],
+        "title": "ReviewInterval"
+      },
+      "TherapistDecision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "suspected",
+              "different",
+              "hold"
+            ],
+            "title": "Decision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "TherapistDecision"
+      },
+      "PhoneCandidate": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "suspected",
+              "different",
+              "hold"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audioUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "therapistDecision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "allowed",
+                  "suspected",
+                  "different",
+                  "hold"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Therapistdecision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "label",
+          "decision",
+          "reason",
+          "source",
+          "excerpt"
+        ],
+        "title": "PhoneCandidate"
+      },
+      "ReviewedPhone": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "suspected",
+              "different",
+              "hold"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "label",
+          "decision"
+        ],
+        "title": "ReviewedPhone"
+      },
+      "PhoneAnswer": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "reviewed_phone",
+            "title": "Status"
+          },
+          "resultId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Resultid"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Revision"
+          },
+          "phoneRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Phoneref"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "resultId",
+          "revision",
+          "phoneRef",
+          "message",
+          "source"
+        ],
+        "title": "PhoneAnswer"
+      },
+      "PhoneSelection": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Ref"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "suspected",
+              "different",
+              "hold"
+            ],
+            "title": "Decision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "decision"
+        ],
+        "title": "PhoneSelection"
+      },
+      "PublicReferenceInput": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "PublicReferenceInput"
+      },
+      "PublicReferenceResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "hits"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "abstain"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "citation"
+              ],
+              "properties": {
+                "citation": {
+                  "type": "object",
+                  "required": [
+                    "document",
+                    "url"
+                  ],
+                  "properties": {
+                    "document": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

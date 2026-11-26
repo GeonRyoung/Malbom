@@ -107,7 +107,9 @@ def test_queued_legacy_comparison_stays_review_required(
     assert not worker.run_once()
     polled = client.get(queued.headers["location"]).json()
     assert internal_routes["calls"] == ["http://ai:8101/compare"] + (
-        ["http://rag:8102/evidence"] if decision else []
+        # Only differing segments with lookup keys reach RAG. Exact matches,
+        # flagged input, and filtered upstream reports have no eligible keys here.
+        ["http://rag:8102/evidence"] if kind in {"mismatch", "empty"} else []
     )
     if decision:
         assert polled["status"] == "succeeded"

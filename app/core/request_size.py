@@ -1,9 +1,14 @@
+import re
+
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.core.errors import problem_response
 
 MAX_BODY_BYTES = 64 * 1024
+_AUDIO_UPLOAD = re.compile(
+    r"/api/v1/practice-sessions/[0-9a-f-]{36}/attempts/[0-9a-f-]{36}/review-audio"
+)
 
 
 class RequestSizeMiddleware:
@@ -17,11 +22,14 @@ class RequestSizeMiddleware:
             await self.app(scope, receive, send)
             return
 
+        audio_upload = scope.get("method") == "PUT" and _AUDIO_UPLOAD.fullmatch(scope["path"])
+        limit = 768 * 1024 if audio_upload else MAX_BODY_BYTES
+
         async def reject() -> None:
             response = problem_response(
                 status=413,
                 code="PAYLOAD_TOO_LARGE",
-                detail="요청 본문은 64KiB 이하여야 합니다.",
+                detail=f"요청 본문은 {limit // 1024}KiB 이하여야 합니다.",
                 instance=scope["path"],
                 request_id=scope["state"]["request_id"],
             )
@@ -31,7 +39,7 @@ class RequestSizeMiddleware:
         # 헤더를 신뢰하지 않고 실제 수신 바이트도 검사한다.
         if length.isascii() and length.isdecimal():
             normalized = length.lstrip("0") or "0"
-            if len(normalized) > 5 or int(normalized) > MAX_BODY_BYTES:
+            if len(normalized) > len(str(limit)) or int(normalized) > limit:
                 await reject()
                 return
         body = bytearray()
@@ -40,7 +48,7 @@ class RequestSizeMiddleware:
             if message["type"] == "http.disconnect":
                 return
             chunk = message.get("body", b"")
-            if len(body) + len(chunk) > MAX_BODY_BYTES:
+            if len(body) + len(chunk) > limit:
                 await reject()
                 return
             body.extend(chunk)

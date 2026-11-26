@@ -61,6 +61,7 @@ def assess(content, payload):
     else:
         reason = "comparison_available"
     result.update(
+        utteranceDurationMs=payload["utteranceDurationMs"],
         inputQuality=("flagged" if flags else "unflagged") if quality else "unknown",
         qualityFlags=flags,
         decisionReason=reason,

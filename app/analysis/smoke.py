@@ -28,9 +28,11 @@ def main():
     if not any("malbom:pronunciation:18" in s["evidenceIds"] for s in context_result["segments"]):
         raise RuntimeError("Contextual RAG lookup failed for 국물")
     origin = os.environ.get("ANALYSIS_RAG_ORIGIN", "http://rag:8102").rstrip("/")
-    reference = post(origin + "/reference", {"question": "표준 발음법 제18항"})
-    if [hit["citation"]["doc_id"] for hit in reference["hits"]] != ["KORNORMS-PRON-18"]:
-        raise RuntimeError("RAG reference lookup failed")
+    reference = post(origin + "/reference", {"question": "무지개는 어떻게 읽어요?"})
+    if reference["status"] != "answer" or not any(
+        "ParaWordNo=15401" in hit["citation"]["url"] for hit in reference["hits"]
+    ):
+        raise RuntimeError("Public dictionary lookup failed for 무지개")
     print("Phone comparison and cited RAG reference lookup passed")
 
 

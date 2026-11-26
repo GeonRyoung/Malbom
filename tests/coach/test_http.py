@@ -1,4 +1,7 @@
+import base64
+import io
 import json
+import wave
 from datetime import timedelta
 from pathlib import Path
 from unittest.mock import Mock
@@ -32,6 +35,10 @@ COACH_HTTP_OPERATIONS = {
     "getCoachDetail",
     "chatCoachGrant",
     "revokeCoachGrant",
+    "saveTherapistReviewAudio",
+    "getTherapistPhoneAudio",
+    "setTherapistPhoneDecision",
+    "searchPublicReference",
 }
 
 PREFIX = "/api/v1/coach"
@@ -280,6 +287,108 @@ def test_phone_analysis_to_review_and_parent_question(pilot, monkeypatch):
     assert turn(clients, revised, **question).json()["source"] is None
     assert turn(clients, revised, which="revoke", who="staff").status_code == 204
     assert turn(clients, revised, **question).status_code == 404
+
+
+def test_review_recording_without_a_rule(pilot, monkeypatch):
+    from app.db.attempt import ReviewAudio
+    from app.db.device import DeviceBinding
+
+    clients, ids, _, _ = pilot
+    # Personal coach sharing may be disabled while therapist review is available.
+    monkeypatch.delenv("COACH_ENABLED")
+    get_settings.cache_clear()
+    child = clients["child"]
+    attempt = ids["unassessable0"]
+    session = ids["session0"]
+    practice = f"/api/v1/practice-sessions/{session}"
+    store_url = f"{practice}/attempts/{attempt}/review-audio"
+    consent_url = f"/api/v1/learners/{ids['learner0']}/consents"
+
+    def authorize(accepted):
+        choices = [{"kind": k, "accepted": True} for k in REQUIRED_CONSENTS]
+        choices.append({"kind": "therapistAudioReview", "accepted": accepted})
+        return clients["parent"].put(
+            consent_url, json={"policyVersion": CONSENT_VERSION, "choices": choices}
+        )
+
+    with auth.transaction() as db:
+        db.get(PracticeAttempt, attempt).practice_duration_ms = 1800
+        db.add(
+            DeviceBinding(
+                learner_id=ids["learner0"],
+                session_hash=auth.token_hash(child.cookies[auth.COOKIE]),
+                name="test",
+                linked_at=auth.now(),
+            )
+        )
+        job = db.scalar(select(AnalysisJob).where(AnalysisJob.attempt_id == attempt))
+        job_id = job.id
+        job.result = {
+            "assessment": {
+                **job.result["assessment"],
+                "observedPhoneIds": [2],
+                "targetPhoneIds": [1],
+                "utteranceDurationMs": 1800,
+                "segments": [
+                    {
+                        "segmentId": "s0",
+                        "operation": "substitution",
+                        "charStart": 0,
+                        "charEnd": 1,
+                        "observedInterval": {"startMs": 600, "endMs": 800},
+                        "confidence": 0.99,
+                        "evidenceIds": [],
+                    }
+                ],
+            }
+        }
+    job_url = f"{practice}/analysis-jobs/{job_id}"
+    pcm = bytes(range(256)) * 202 + bytes(range(128))  # 1800 ms at 14400 Hz
+    assert len(pcm) == 51840
+    body = {"pcmBase64": base64.b64encode(pcm).decode("ascii")}
+    assert "reviewAudioAllowed" not in child.get(job_url).json()
+    assert child.put(store_url, json=body).status_code == 404
+    assert "audioUrl" not in review(clients, attempt)["phoneCandidates"][0]
+    assert authorize(True).status_code == 200
+    # The original job predated opt-in; a newly recorded attempt is eligible.
+    assert child.put(store_url, json=body).status_code == 404
+    with auth.transaction() as db:
+        db.get(AnalysisJob, job_id).created_at = auth.now()
+    assert child.get(job_url).json()["reviewAudioAllowed"]
+    assert child.put(store_url, json={"pcmBase64": "YQ=="}).status_code == 422
+    assert child.put(store_url, json=body).status_code == 204
+    assert child.put(store_url, json=body).status_code == 204
+    assert (
+        child.put(store_url, json={"pcmBase64": base64.b64encode(pcm[::-1]).decode()}).status_code
+        == 409
+    )
+    (phone,) = review(clients, attempt)["phoneCandidates"]
+    assert phone["source"] is None and phone["interval"] == {
+        "startMs": 600,
+        "endMs": 800,
+        "kind": "observed",
+    }
+    url = phone["audioUrl"]
+    assert clients["parent"].get(url).status_code == 404
+    assert clients["manager"].get(url).status_code == 404
+    response = clients["staff"].get(url)
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    with wave.open(io.BytesIO(response.content)) as wav:
+        assert wav.getframerate() == 14400
+        assert wav.readframes(wav.getnframes()) == pcm[5040 * 2 : 15120 * 2]
+    decision_url = url.removesuffix("/audio") + "/decision"
+    assert clients["manager"].put(decision_url, json={"decision": "allowed"}).status_code == 404
+    assert clients["staff"].put(decision_url, json={"decision": "different"}).status_code == 204
+    assert review(clients, attempt)["phoneCandidates"][0]["therapistDecision"] == "different"
+    assert not review(clients, attempt)["recipients"]
+    assert authorize(False).status_code == 200
+    assert clients["staff"].get(url).status_code == 404
+    assert clients["staff"].put(decision_url, json={"decision": "different"}).status_code == 409
+    with auth.transaction() as db:
+        assert db.get(ReviewAudio, attempt) is None
+    assert authorize(True).status_code == 200
+    assert child.put(store_url, json=body).status_code == 404
+    assert clients["staff"].get(url).status_code == 404
 
 
 def test_real_http_publish_grant_two_turns_and_deterrents(pilot):

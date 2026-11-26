@@ -5,7 +5,12 @@ from app.analysis.syllables import connected_speech_note, difference_groups, mat
 from app.coach.scopes import handle
 from app.db.learning import assessment_session
 
-DECISIONS = {"allowed": "허용 발음", "suspected": "발음 오류 의심", "hold": "판단 보류"}
+DECISIONS = {
+    "allowed": "허용 발음",
+    "suspected": "발음 오류 의심",
+    "different": "치료사가 확인한 발음 차이",
+    "hold": "판단 보류",
+}
 
 
 def answer(question, phone):
@@ -30,14 +35,28 @@ def answer(question, phone):
     return phone["excerpt"] or "치료사가 이 항목에 별도 발음 근거를 공유하지 않았어요.", None
 
 
+def playback_interval(parts, duration):
+    intervals = []
+    kind = "observed"
+    for segment in parts:
+        interval = segment.get("observedInterval")
+        if not interval:
+            kind = "context"
+            interval = segment.get("playbackInterval")
+        if interval and 0 <= interval["startMs"] < interval["endMs"] <= duration:
+            intervals.append(interval)
+    if not intervals:
+        return {"startMs": 0, "endMs": duration, "kind": "utterance"}
+    return {
+        "startMs": min(v["startMs"] for v in intervals),
+        "endMs": max(v["endMs"] for v in intervals),
+        "kind": kind,
+    }
+
+
 def candidates(db, row, item, scope):
     _, attempt, session, job = row
-    if (
-        scope.syllable_ref
-        or not job
-        or job.status != "succeeded"
-        or attempt.analysis_status != "succeeded"
-    ):
+    if not job or job.status != "succeeded" or attempt.analysis_status != "succeeded":
         return []
     data = (job.result or {}).get("assessment") or {}
     text = session.content.get("practiceText")
@@ -52,7 +71,7 @@ def candidates(db, row, item, scope):
     articles = {e["chunk_id"]: e for e in data.get("evidence", []) if e.get("chunk_id")}
     rows = []
 
-    def append(key, label, decision, reason, article=None):
+    def append(key, label, decision, reason, article=None, interval=None):
         rows.append(
             {
                 "ref": handle("phone-review-v1", item.result_id, item.digest, key),
@@ -62,11 +81,12 @@ def candidates(db, row, item, scope):
                 "source": article["title"] if article else None,
                 "excerpt": article["text"] if article else None,
                 "chunk": article["chunk_id"] if article else None,
+                **({"interval": interval} if interval else {}),
             }
         )
 
     clean = data.get("inputQuality") != "flagged" and not data.get("qualityFlags")
-    if data["observedPhoneIds"] == data.get("targetPhoneIds"):
+    if not scope.syllable_ref and data["observedPhoneIds"] == data.get("targetPhoneIds"):
         for variant in data.get("acceptedAlternatives", []):
             reliable = clean and data.get("decision") == "close_to_target"
             reason = f"인식된 음소열이 허용 발음 [{variant['accepted']}]과 일치해요."
@@ -77,6 +97,8 @@ def candidates(db, row, item, scope):
             )
 
     for key, parts in difference_groups(data).items():
+        if scope.syllable_ref and key != scope.target_char_index:
+            continue
         located = isinstance(key, int)
         context = parts[0].get("syllableContext") or {}
         label = f"{key + 1}번째 글자 ‘{text[key]}’" if located else "음절 위치 확인 필요"
@@ -125,12 +147,13 @@ def candidates(db, row, item, scope):
         elif data.get("inputQuality") == "unknown":
             reason += " 녹음 품질 정보가 없어 원음을 확인해 주세요."
         if not suspect and clean and not rule:
-            reason += " 이 차이를 판단할 근거가 충분하지 않아요."
+            reason += " 연결된 발음 조항이 없어요. 인식 차이를 듣고 판단해 주세요."
         append(
             ["syllable", key] if located else key,
             label,
             "suspected" if suspect else "hold",
             reason,
             rule if clean else None,
+            playback_interval(parts, data.get("utteranceDurationMs", attempt.practice_duration_ms)),
         )
     return rows

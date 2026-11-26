@@ -4,6 +4,7 @@ Run inside the API container via stdin. A shared database is accepted only in
 the explicit dev deployment. The review fixture never enters the RAG corpus.
 """
 
+import base64
 import json
 import os
 import re
@@ -152,6 +153,8 @@ class Actor:
             self.case.covered.add(operation)
         if self.headers.get_content_type() == "text/csv":
             return data.decode("utf-8-sig")
+        if self.headers.get_content_type() == "audio/wav":
+            return data
         result = json.loads(data) if data else {}
         self.csrf = result.get("csrfToken", self.csrf)
         return result
@@ -244,7 +247,7 @@ class Scenario:
         assert self.p("getLearnerDevice")["device"]
         self.d("getInstitutionContext", expected=403)
 
-    def practice(self, target, check_channels=False):
+    def practice(self, target, check_channels=False, review_audio=False):
         ids = self.ids
         session = self.d("createPracticeSession", target)
         ids["sessionId"] = session["id"]
@@ -254,6 +257,10 @@ class Scenario:
             "utteranceDurationMs": 700,
             "observations": [],
         }
+        if review_audio:
+            signals["observations"] = [
+                {"phoneId": 2, "startMs": 250, "endMs": 450, "confidence": 0.9}
+            ]
         if check_channels:
             signals.update(
                 qualitySignals={"captureVersion": "local-quality-v1", "flags": ["audio_clipped"]},
@@ -268,6 +275,11 @@ class Scenario:
                 break
             time.sleep(1)
         assert job["status"] == "succeeded", job["status"]
+        if review_audio:
+            assert job["reviewAudioAllowed"]
+            ids["attemptId"] = job["attemptId"]
+            pcm = bytes(2 * 14400 * signals["utteranceDurationMs"] // 1000)
+            self.d("saveTherapistReviewAudio", {"pcmBase64": base64.b64encode(pcm).decode()})
         if "assessmentId" in target:
             assert "assessment" not in job
             assert job["analysisSummary"]["feedbackCards"][0]["message"] == "응답을 기록했어요."
@@ -461,6 +473,35 @@ class Scenario:
         ids["notification"] = self.p("listNotifications")["items"][0]["notificationId"]
         self.p("readNotification", {"read": True})
 
+    def therapist_review(self):
+        choices = self.p("getLearnerConsent")["choices"]
+        self.p(
+            "setLearnerConsent",
+            {
+                "policyVersion": "family-v1",
+                "choices": [
+                    {"kind": k, "accepted": v}
+                    for k, v in {**choices, "therapistAudioReview": True}.items()
+                ],
+            },
+        )
+        _, reviewed = self.practice(
+            {
+                "contentId": CONTENT_ID,
+                "contentRevision": self.fixture["content_revision"],
+                "practiceMode": "self",
+            },
+            review_audio=True,
+        )
+        reviewed_item = next(
+            r for r in self.t("listCoachReviews")["items"] if r["slice"]["resultId"] == reviewed
+        )
+        self.ids["ref"] = next(
+            p["ref"] for p in reviewed_item["phoneCandidates"] if p.get("audioUrl")
+        )
+        assert self.t("getTherapistPhoneAudio").startswith(b"RIFF")
+        self.t("setTherapistPhoneDecision", {"decision": "hold"})
+
     def coach(self):
         item = next(row for row in self.t("listCoachReviews")["items"] if row["recipients"])
         fields = ("resultId", "revision", "syllableRef")
@@ -526,10 +567,15 @@ def main():
         scenario.rewards()
         scenario.feedback()
         coach_enabled = get_settings().coach_enabled
+        review_enabled = get_settings().therapist_review_enabled
         if ci and not coach_enabled:
             raise RuntimeError("Regression stack requires the coach routes")
+        if review_enabled:
+            scenario.therapist_review()
         if coach_enabled:
             scenario.coach()
+        pronunciation = scenario.p("searchPublicReference", {"question": "무지개는 어떻게 읽어요?"})
+        assert pronunciation["status"] == "answer" and "[무지개]" in pronunciation["message"]
         if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
             reference = scenario.p("searchPublicReference", {"question": "표준 발음법 제18항"})
             assert reference["hits"][0]["citation"]["doc_id"] == "KORNORMS-PRON-18"
@@ -540,9 +586,19 @@ def main():
             for op in methods.values()
             if op.get("x-institution-api")
         }
+        audio_ops = {"getTherapistPhoneAudio", "setTherapistPhoneDecision"}
         if not coach_enabled:
-            expected -= {route.operation_id for route in coach_router.routes}
-        if len(expected) != (73 if coach_enabled else 66) or expected - scenario.covered:
+            expected -= (
+                {route.operation_id for route in coach_router.routes}
+                - audio_ops
+                - {"listCoachReviews"}
+            )
+        if not review_enabled:
+            expected -= audio_ops
+        if not (review_enabled or coach_enabled):
+            expected.discard("listCoachReviews")
+        n = 66 + 6 * coach_enabled + (coach_enabled or review_enabled) + 2 * review_enabled
+        if len(expected) != n or expected - scenario.covered:
             raise RuntimeError(
                 "Incomplete institution API coverage: " + str(sorted(expected - scenario.covered))
             )

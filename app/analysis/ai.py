@@ -178,6 +178,10 @@ def compare(body: Compare):
                 "segmentId": f"s{i}",
                 "operation": "insertion",
                 "message": f"‘{PHONE[events[i]['predicted']]}’ 소리의 삽입 위치를 확인해 주세요.",
+                "observedInterval": {
+                    "startMs": observations[positions[i]].start_ms,
+                    "endMs": observations[positions[i]].end_ms,
+                },
             }
             for i in sorted(fb["ignored_insertion_events"])
         ],

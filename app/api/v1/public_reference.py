@@ -1,4 +1,4 @@
-"""Opt-in, signed-in public-source search. Never consumes a private coach scope."""
+"""Signed-in public-source search, independent of a private coach grant."""
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError

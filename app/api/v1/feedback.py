@@ -100,7 +100,9 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
         assessment = data["assessment"]
         if assessment:
             data["assessment"] = {
-                k: v for k, v in assessment.items() if k not in ("evidence", "segments", "practiceNotes")
+                k: v
+                for k, v in assessment.items()
+                if k not in ("evidence", "segments", "practiceNotes")
             }
             data["assessment"]["segments"] = [
                 {
