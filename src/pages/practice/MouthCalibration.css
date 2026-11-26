@@ -47,3 +47,20 @@
     transition: none;
   }
 }
+
+/* 아이 화면: 글자를 크게, 아이 글꼴로. 건너뛰기 같은 버튼 없이 막대와 짧은 글만 보여 줍니다. */
+.mouth-calibration--kid {
+  gap: 8px;
+  padding: 14px 18px;
+  background: rgb(47 42 85 / 88%);
+}
+.mouth-calibration--kid b {
+  font: var(--font-kid-label);
+}
+.mouth-calibration--kid span {
+  font: var(--font-kid-caption);
+}
+.mouth-calibration--kid .mouth-calibration__bar {
+  height: 12px;
+  border-radius: 6px;
+}
