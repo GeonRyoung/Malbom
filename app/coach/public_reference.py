@@ -2,7 +2,9 @@
 
 import os
 import re
+import threading
 import unicodedata
+from functools import cache
 
 from app.analysis.internal import post
 from app.coach.pronunciation_dictionary import lookup
@@ -16,6 +18,25 @@ _CLAUSE_REQUEST = re.compile(
 )
 
 
+_READ_LOCK = threading.Lock()
+
+
+@cache
+def _converter():
+    from app.analysis.reference import Converter
+
+    return Converter()
+
+
+def _read_sentence(text: str) -> str | None:
+    # MeCab and its converter are shared. Keep individual questions out of caches.
+    with _READ_LOCK:
+        try:
+            return _converter()(text, descriptive=False, group_vowels=False)
+        except (ImportError, LookupError):
+            return None
+
+
 class PublicReferenceSearch:
     def __init__(self):
         from malbom_coach_evidence.caregiver_reference import CaregiverReference
@@ -23,6 +44,7 @@ class PublicReferenceSearch:
         self._reference = CaregiverReference(
             enabled=os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1",
             dictionary_lookup=lookup,
+            sentence_reader=_read_sentence,
         )
 
     def lookup(self, question: str) -> dict:

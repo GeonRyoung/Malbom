@@ -88,6 +88,20 @@ class ReferenceHTTPTest(unittest.TestCase):
                 result = self.ask("감자튀김은 어떻게 읽어요?").json()
                 self.assertEqual(result["status"], "answer")
                 self.assertIn("[감자튀김]", result["message"])
+                for question, reading, provisions in (
+                    ("꽃을 바구니에 담아요", "꼬츨 바구니에 다마요", {"제13항"}),
+                    ("‘밭이 넓어요’는 어떻게 읽나요?", "바치 널버요", {"제17항", "제14항"}),
+                    ("밥 먹어요", "밤 머거요", {"제18항", "제13항"}),
+                ):
+                    with self.subTest(question=question):
+                        result = self.ask(question).json()
+                        self.assertEqual(result["status"], "answer")
+                        self.assertIn(f"[{reading}]", result["message"])
+                        self.assertEqual(
+                            {h["citation"]["section"] for h in result["hits"]}, provisions
+                        )
+                        for hit in result["hits"]:
+                            self.assertIn("#a", hit["citation"]["url"])
 
     def test_quoted_clauses_keep_source_and_terms(self):
         for section in (9, 11, 12, 13, 14, 17, 18, 19, 20, 23, 29, 30):
