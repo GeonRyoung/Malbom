@@ -192,6 +192,10 @@ class PracticeSessionList(OutputModel):
     page: PageMeta
 
 
+class PracticeSessionDetail(PracticeSessionOutput):
+    assignment_id: ResourceId | None = None
+
+
 class PracticeQuery(PaginationQuery):
     status: Status | None = None
     content_id: ResourceId | None = None
@@ -411,7 +415,8 @@ def list_sessions(request: Request, query: Annotated[PracticeQuery, Depends(prac
 @router.get(
     "/practice-sessions/{sessionId}",
     operation_id="getPracticeSession",
-    response_model=PracticeSessionOutput,
+    response_model=PracticeSessionDetail,
+    response_model_exclude_unset=True,
     openapi_extra={"x-audience": "member"},
     dependencies=[Depends(no_query)],
 )
@@ -420,6 +425,12 @@ def get_session(request: Request, response: Response, sessionId: ResourceId):
         row = owned_session(db, request.state.auth_user_id, sessionId)
         value = session_output(row, database_now(db))
         response.headers["ETag"] = etag(value)
+        if row.activity_mode == "assignment":
+            from app.db.learning import TaskSession
+
+            link = db.get(TaskSession, row.id)
+            if link:
+                return PracticeSessionDetail(**value.model_dump(), assignment_id=link.task_id)
         return value
 
 

@@ -111,6 +111,9 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
                     "assignmentId": multi["assignmentId"],
                 }
             )
+            session = scenario.d("getPracticeSession")
+            assert session["assignmentId"] == multi["assignmentId"]
+            assert session["content"]["practiceText"] == "새 모자를 써요"
             scenario.d(
                 "completeAssignment", {"sessionId": sid, "occurrenceId": "partial"}, expected=409
             )

@@ -6025,7 +6025,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PracticeSessionOutput"
+                  "$ref": "#/components/schemas/PracticeSessionDetail"
                 }
               }
             },
@@ -29266,6 +29266,92 @@
           "customText"
         ],
         "title": "TextTarget"
+      },
+      "PracticeSessionDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Id"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ContentSnapshot"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "completed",
+              "abandoned",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Attemptcount"
+          },
+          "totalPracticeDurationMs": {
+            "type": "integer",
+            "maximum": 30000000.0,
+            "minimum": 0.0,
+            "title": "Totalpracticedurationms"
+          },
+          "createdAt": {
+            "type": "string",
+            "pattern": "Z$",
+            "title": "Createdat"
+          },
+          "expiresAt": {
+            "type": "string",
+            "pattern": "Z$",
+            "title": "Expiresat"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "Z$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "assignmentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignmentid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "content",
+          "status",
+          "attemptCount",
+          "totalPracticeDurationMs",
+          "createdAt",
+          "expiresAt",
+          "finishedAt",
+          "revision"
+        ],
+        "title": "PracticeSessionDetail"
       }
     },
     "securitySchemes": {
