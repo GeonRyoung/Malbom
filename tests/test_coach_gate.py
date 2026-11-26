@@ -34,6 +34,15 @@ class PublicGate(unittest.TestCase):
         self.assertEqual((len(r.manifest), len(r.store)), (0, 0))
         self.assertEqual(digest(), before)
 
+    def test_real_public_stages_are_empty_and_real_public_release_is_closed(self):
+        # 내부 시험(internal-test)에 자료를 켜도 공개 단계는 열리지 않아야 한다 (실제 데이터로 점검)
+        with open(ENABLED_JSON, encoding="utf-8") as fh:
+            enabled = json.load(fh)
+        for stage in ("stage-1", "stage-2"):
+            self.assertEqual(enabled[stage]["items"], [], stage)
+            rel = ce.load_public_release(stage=stage)
+            self.assertEqual((len(rel.manifest), len(rel.store)), (0, 0), stage)
+
     def test_only_enabled_chunks_with_coach_policies_are_kept(self):
         recs = [rec("E-OPEN", "open:a"), rec("E-PARA", "para:a"), rec("E-CARD", "card:a"),
                 rec("E-INNER", "inner:a"), rec("E-OFF", "open:off"), rec("E-NONE", "nope:zz")]

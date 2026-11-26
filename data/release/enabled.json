@@ -2,10 +2,64 @@
   "schema": 1,
   "_note": "이 파일에 없는 청크·항목은 색인하지 않는다 (docs/release-plan.md 5.3). 점검: python scripts/release_tools.py check. 항목 id 는 청크는 chunk_id, 조음 항목은 항목 id.",
   "internal-test": {
-    "_note": "비공개 내부 시험(release-plan 3.5, 제안). 팀 결정 #10 이 확정되기 전에는 items 를 채우지 않는다. 채울 때 decision 과 이용조건 미확정 출처별 risk_acceptance(decided_at, basis)를 함께 적는다.",
-    "decision": null,
-    "risk_acceptance": {},
-    "items": []
+    "_note": "비공개 내부 시험(release-plan 3.5). 법적 허락이 아니라 팀의 위험 감수 결정이다. 조음 항목(draft)은 reviewed 가 아니라 켤 수 없고, excluded 출처는 켜지 않는다.",
+    "decision": {
+      "decided_at": "2026-11-26",
+      "ref": "프로젝트 담당자 지시(Claude Code 세션 2026-11-26): 전문가 검수 없이 진행, 청크 전부 내부 시험에 켬. 팀원 전용·아동/외부 노출 금지(release-plan 3.5)"
+    },
+    "risk_acceptance": {
+      "ncic-spec-ed-2022": {
+        "decided_at": "2026-11-26",
+        "basis": "특수교육 교육과정 고시. 공공누리 제2유형(출처 표시, 비영리, 변경 금지) 가능성. 기관 서면 확인(4.3) 전. 비공개 내부 시험에서 원문 인용만 사용, 바꿔 쓰기 금지, 외부 노출·공개 배포·재학습 금지."
+      },
+      "nikl-spr": {
+        "decided_at": "2026-11-26",
+        "basis": "표준 발음법(고시 제2017-13호). 기관 서면 확인(4.2) 전. 저작권법 제24조의2 공공저작물 표시 기준으로 비공개 내부 시험에서만 사용. 외부 노출·공개 배포·재학습 금지."
+      }
+    },
+    "items": [
+      "ncic-spec-ed-2022:std-2국04-01",
+      "ncic-spec-ed-2022:std-2국04-02",
+      "ncic-spec-ed-2022:std-2국05-01",
+      "ncic-spec-ed-2022:std-4국01-03",
+      "ncic-spec-ed-2022:std-4국04-02",
+      "ncic-spec-ed-2022:std-9국04-01",
+      "ncic-spec-ed-2022:std-10공국1-04-02",
+      "ncic-spec-ed-2022:gl-p22",
+      "ncic-spec-ed-2022:gl-p24",
+      "ncic-spec-ed-2022:gl-p32",
+      "ncic-spec-ed-2022:gl-p378",
+      "nikl-spr:art01",
+      "nikl-spr:art02",
+      "nikl-spr:art03",
+      "nikl-spr:art04",
+      "nikl-spr:art05",
+      "nikl-spr:art06",
+      "nikl-spr:art07",
+      "nikl-spr:art08",
+      "nikl-spr:art09",
+      "nikl-spr:art10",
+      "nikl-spr:art11",
+      "nikl-spr:art12",
+      "nikl-spr:art13",
+      "nikl-spr:art14",
+      "nikl-spr:art15",
+      "nikl-spr:art16",
+      "nikl-spr:art17",
+      "nikl-spr:art18",
+      "nikl-spr:art19",
+      "nikl-spr:art20",
+      "nikl-spr:art21",
+      "nikl-spr:art22",
+      "nikl-spr:art23",
+      "nikl-spr:art24",
+      "nikl-spr:art25",
+      "nikl-spr:art26",
+      "nikl-spr:art27",
+      "nikl-spr:art28",
+      "nikl-spr:art29",
+      "nikl-spr:art30"
+    ]
   },
   "stage-1": {
     "_note": "규범·교육과정 기반(공개). reviewed + 승인 1인 이상 + 이용조건 확정(display_policy, commercial_use)인 청크만.",
