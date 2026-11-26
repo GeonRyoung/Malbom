@@ -124,7 +124,7 @@ export function SignupPage() {
 
   // 이미 로그인한 사용자는 가입 화면이 필요 없습니다.
   if (status === 'authenticated' && user) {
-    return <Navigate to={PATHS.practice} replace />
+    return <Navigate to={PATHS.home} replace />
   }
 
   function setValue(name: FieldName, value: string) {
@@ -133,6 +133,11 @@ export function SignupPage() {
 
   function setConsent(name: keyof Consents, checked: boolean) {
     setConsents((current) => ({ ...current, [name]: checked }))
+    setConsentError(undefined)
+  }
+
+  function setAllConsents(checked: boolean) {
+    setConsents({ terms: checked, privacy: checked })
     setConsentError(undefined)
   }
 
@@ -243,10 +248,9 @@ export function SignupPage() {
 
   return (
     <section className="signup">
+      <p className="auth-tag">기관 치료사용</p>
       <h1 className="signup__title">회원가입</h1>
-      <p className="signup__lead">
-        가입하면 인증 메일을 보내드려요. 메일 인증 후 연습을 시작할 수 있어요.
-      </p>
+      <p className="signup__lead">가입 후 메일 인증이 필요해요.</p>
 
       <form className="signup__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {formError && (
@@ -257,10 +261,10 @@ export function SignupPage() {
 
         <TextField
           ref={displayNameRef}
-          label="이름 (표시 이름)"
+          label="이름"
           name="displayName"
-          autoComplete="nickname"
-          placeholder="예: 다래"
+          autoComplete="name"
+          placeholder="예: 이서연"
           value={values.displayName}
           onChange={(event) => setValue('displayName', event.target.value)}
           error={fieldErrors.displayName}
@@ -274,42 +278,49 @@ export function SignupPage() {
           autoComplete="email"
           inputMode="email"
           placeholder="example@email.com"
-          helper="인증 메일이 이 주소로 전송돼요."
           value={values.email}
           onChange={(event) => setValue('email', event.target.value)}
           error={fieldErrors.email}
         />
 
-        {/* Figma 문구는 "8자 이상, 영문과 숫자 포함"이지만 백엔드 규칙(15자 이상)에 맞춥니다. */}
-        <TextField
-          ref={passwordRef}
-          label="비밀번호"
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          placeholder={`${PASSWORD_MIN}자 이상`}
-          value={values.password}
-          onChange={(event) => setValue('password', event.target.value)}
-          error={fieldErrors.password}
-        />
+        {/* Figma 52의 "기관 코드"와 선택 동의("서비스 개선을 위한 이름 지운 기록 활용")는 백엔드 가입 API에 없어서
+            넣지 않습니다(#57). 비밀번호 규칙도 시안(8자 이상)이 아니라 백엔드 규칙(15자 이상)을 따릅니다. */}
+        <div className="signup__row">
+          <TextField
+            ref={passwordRef}
+            label="비밀번호"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            placeholder={`${PASSWORD_MIN}자 이상`}
+            value={values.password}
+            onChange={(event) => setValue('password', event.target.value)}
+            error={fieldErrors.password}
+          />
 
-        <TextField
-          ref={passwordConfirmRef}
-          label="비밀번호 확인"
-          type="password"
-          name="passwordConfirm"
-          autoComplete="new-password"
-          placeholder="비밀번호를 한 번 더 입력해 주세요"
-          value={values.passwordConfirm}
-          onChange={(event) => setValue('passwordConfirm', event.target.value)}
-          error={fieldErrors.passwordConfirm}
-        />
+          <TextField
+            ref={passwordConfirmRef}
+            label="비밀번호 확인"
+            type="password"
+            name="passwordConfirm"
+            autoComplete="new-password"
+            placeholder="입력해 주세요"
+            value={values.passwordConfirm}
+            onChange={(event) => setValue('passwordConfirm', event.target.value)}
+            error={fieldErrors.passwordConfirm}
+          />
+        </div>
 
         <fieldset
           className="signup__consents"
           aria-describedby={consentError ? 'consent-error' : undefined}
         >
           <legend className="signup__sr-only">약관 동의</legend>
+          <Checkbox
+            label="전체 동의"
+            checked={consents.terms && consents.privacy}
+            onChange={(event) => setAllConsents(event.target.checked)}
+          />
           <Checkbox
             label="이용약관 동의"
             required
@@ -346,7 +357,7 @@ export function SignupPage() {
         </fieldset>
 
         <Button type="submit" fullWidth disabled={submitting}>
-          {submitting ? '가입하는 중…' : '가입하고 인증 메일 받기'}
+          {submitting ? '가입하는 중…' : '가입하고 메일 인증하기'}
         </Button>
       </form>
 

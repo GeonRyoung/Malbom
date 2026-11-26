@@ -1,0 +1,13 @@
+.reveal-cover {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--kid-subtle);
+  border: 2px dashed var(--kid-border);
+}
+
+.reveal-cover img {
+  flex: none;
+}

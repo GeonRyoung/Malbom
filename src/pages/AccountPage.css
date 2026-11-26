@@ -14,7 +14,7 @@
 .account-notice {
   padding: 12px 16px;
   font: var(--font-body-m);
-  color: var(--status-ok);
+  color: var(--status-ok-text);
   background: var(--status-ok-bg);
   border-radius: var(--radius-input);
 }
@@ -127,7 +127,7 @@
 }
 
 .account-summary__status--error {
-  color: var(--status-sub);
+  color: var(--status-sub-text);
 }
 
 .account-summary__status button {

@@ -80,3 +80,7 @@
   font: var(--font-caption);
   color: var(--text-secondary);
 }
+
+.checkbox__icon {
+  flex: none;
+}

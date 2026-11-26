@@ -209,3 +209,15 @@ export async function apiRequestWithEtag<T>(
 export async function apiRequestVoid(path: string, options: RequestOptions = {}): Promise<void> {
   await request(path, options)
 }
+
+/**
+ * 파일(예: CSV)을 내려받는 요청용입니다. 성공(2xx)이면 본문을 Blob으로 돌려주고, 오류는 ApiError로 던집니다.
+ * 로그인 쿠키가 필요한 파일이라 주소로 바로 열지 않고 이 함수로 받아서 저장합니다.
+ */
+export async function apiRequestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const response = await request(path, {
+    ...options,
+    headers: { Accept: '*/*', ...options.headers },
+  })
+  return response.blob()
+}

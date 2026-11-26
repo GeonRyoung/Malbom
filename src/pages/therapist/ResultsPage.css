@@ -1,0 +1,279 @@
+/* Figma 55 · 결과·피드백: 위에 지표 네 칸, 아래 왼쪽 단어별 표 / 오른쪽 보호자 피드백. 카드는 모서리 24. */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.results__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.results__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.results__sub,
+.results__hint {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.results__actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+.results__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.results__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.results__card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.results__card-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.results__card-title {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.results__label {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.results__table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--font-body-m);
+}
+
+.results__table th,
+.results__table td {
+  padding: 16px 8px;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.results__table thead th {
+  padding-block: 10px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.results__table thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.results__table thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.results__table tbody th {
+  font: var(--font-label-l);
+}
+
+.results__table tbody tr + tr {
+  border-top: 1px solid var(--bg-subtle);
+}
+
+.results__both {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+}
+
+.results__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  font: var(--font-caption-bold);
+  white-space: nowrap;
+  border-radius: 14px;
+}
+
+.results__badge--ok {
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+}
+
+.results__badge--weak {
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.results__badge--neutral {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.results__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.results__count {
+  font: var(--font-caption);
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.results__link {
+  align-self: flex-start;
+  font: var(--font-label-m);
+}
+
+/* 보내지 않은 초안을 불러오는 버튼: 링크처럼 보이게 합니다. */
+button.results__link {
+  padding: 0;
+  color: var(--brand-primary);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button.results__link:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* 결과 공유가 꺼져 있다는 경고: 보내기 버튼 바로 위에 눈에 띄게 둡니다. */
+.results__warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  font: var(--font-caption);
+  color: var(--text-primary);
+  background: var(--status-weak-bg);
+  border-radius: var(--radius-input);
+}
+
+.results__warn img {
+  flex: none;
+  margin-top: 1px;
+}
+
+.results__drafts .results__sent {
+  margin-top: 6px;
+}
+
+.results__drafts summary {
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.results__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.results__textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  resize: vertical;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+}
+
+.results__textarea:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.results__note {
+  padding: 10px 14px;
+  font: var(--font-body-m);
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+  border-radius: var(--radius-input);
+}
+
+.results__note--error {
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+}
+
+.results__recent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-default);
+}
+
+.results__sent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.results__sent-item {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font: var(--font-body-m);
+}
+
+.results__sent-date {
+  flex: none;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.results__sent-body {
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 1280px) {
+  .results__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .results__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

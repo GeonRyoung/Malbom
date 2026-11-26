@@ -1,0 +1,68 @@
+/* Figma 03 · 이용자 초대 창: 요소 간격 14, 안쪽은 왼쪽 정렬. 창 폭은 Modal(480)을 시안(560)에 맞춰 넓힙니다. */
+.modal:has(.invite, .invite__done) {
+  width: 560px;
+}
+
+.modal:has(.invite) .modal__body,
+.modal:has(.invite__done) .modal__body {
+  align-items: stretch;
+  text-align: left;
+}
+
+.invite,
+.invite__done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.invite__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.invite__label {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.invite__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.invite__error {
+  padding: 12px 16px;
+  font: var(--font-body-m);
+  color: var(--status-sub-text);
+  background: var(--status-sub-bg);
+  border-radius: var(--radius-input);
+}
+
+/* 안내 줄: 안쪽 여백 12/14, 모서리 14, 연한 바탕 */
+.invite__note {
+  padding: 12px 14px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-input);
+}
+
+.invite__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.invite__done {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.invite__done strong {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}

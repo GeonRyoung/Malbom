@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client.ts'
+import usersIcon from '../assets/icons/users.svg'
 import { useAuth } from '../auth/useAuth.ts'
-import { Button, ButtonLink } from '../components/Button.tsx'
+import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
 import { PATHS } from '../routes/paths.ts'
 import './LoginPage.css'
@@ -60,7 +61,7 @@ function redirectPath(state: unknown): string {
   ) {
     return from
   }
-  return PATHS.practice
+  return PATHS.home
 }
 
 export function LoginPage() {
@@ -109,8 +110,9 @@ export function LoginPage() {
 
   return (
     <section className="login">
+      <p className="auth-tag">기관 치료사용</p>
       <h1 className="login__title">로그인</h1>
-      <p className="login__lead">계정으로 로그인하면 연습 기록을 이어서 볼 수 있어요.</p>
+      <p className="login__lead">이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.</p>
 
       {justVerified && (
         <p className="login__notice" role="status">
@@ -159,22 +161,29 @@ export function LoginPage() {
           {submitting ? '로그인하는 중…' : '로그인'}
         </Button>
 
-        <p className="login__forgot">
-          <Link to={PATHS.forgotPassword}>비밀번호를 잊으셨나요?</Link>
-        </p>
+        <div className="login__links">
+          <Link to={PATHS.forgotPassword}>비밀번호 찾기</Link>
+          <Link to={PATHS.signup}>치료사 회원가입</Link>
+          {/* 기관 도입 문의를 받을 주소(화면·메일)가 아직 정해지지 않아 링크 없이 글자로만 둡니다(#57). */}
+          <span>기관 도입 문의</span>
+        </div>
       </form>
 
-      <div className="login__divider" aria-hidden="true">
-        <span>또는</span>
+      <hr className="login__line" />
+
+      <div className="login__hint">
+        <img src={usersIcon} alt="" width={18} height={18} />
+        <div>
+          <p className="login__hint-title">이용자(아동·성인)이신가요?</p>
+          {/* 보호자는 초대 메일의 링크로(#63), 아이는 아이패드의 연결 코드로(#64) 시작합니다. */}
+          <p className="login__hint-text">
+            보호자는 이메일로 받은 초대 링크로, 아이는 아이패드의 연결 코드로 시작해요
+          </p>
+          <Link to={PATHS.deviceConnect} className="login__hint-link">
+            아이패드 연결하기
+          </Link>
+        </div>
       </div>
-
-      <ButtonLink to={PATHS.sample} variant="secondary" fullWidth>
-        로그인 없이 샘플 체험
-      </ButtonLink>
-
-      <p className="login__signup">
-        처음이신가요? <Link to={PATHS.signup}>회원가입</Link>
-      </p>
     </section>
   )
 }

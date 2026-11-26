@@ -1,0 +1,39 @@
+/* Figma 02 · 기관 대시보드: 위쪽 줄(84) → 지표 네 개(간격 12) → 이용자 카드(모서리 24). 안쪽 여백은 틀(TherapistLayout)이 줍니다. */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.dashboard__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.dashboard__sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.dashboard__tiles {
+  display: flex;
+  gap: 12px;
+}
+
+@media (width <= 1100px) {
+  .dashboard__tiles {
+    flex-wrap: wrap;
+  }
+
+  .dashboard__tiles > * {
+    flex: 1 1 calc(50% - 12px);
+  }
+}

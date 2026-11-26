@@ -1,4 +1,24 @@
 import type {
+  AssignmentCreated,
+  DevicePairing,
+  DeviceSession,
+  LinkedDevice,
+  PairingApproval,
+  PairingStatus,
+  ConsentView,
+  FamilyAccept,
+  FamilyPreview,
+  Explanation,
+  DeletionRequest,
+  MonthlyReport,
+  PlanChange,
+  ReportExport,
+  AssessmentSegment,
+  ChannelResult,
+  Feedback,
+  PhoneAssessment,
+  ResultDetail,
+  ResultEntry,
   ContentCategoryList,
   ContentDetail,
   ContentList,
@@ -7,13 +27,23 @@ import type {
   CurrentPolicies,
   DailyPracticeCounts,
   HealthResponse,
+  FamilyInvite,
+  FamilyLearner,
   LoginResponse,
+  OrgContext,
+  OrgJoin,
+  OrgLearner,
+  OrgMembership,
+  OrgSubscription,
+  UsageView,
   PolicyDocument,
   Preferences,
   PracticeAttempt,
   PracticeCounts,
   PracticeSession,
   PracticeStatistics,
+  TaskList,
+  TaskView,
   User,
 } from './types.ts'
 
@@ -22,7 +52,7 @@ import type {
  * 연결된 서버가 우리 백엔드가 아닌데 200+JSON으로 답해도 성공으로 취급하지 않도록, 필요한 필드를 모두 검사합니다.
  */
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -258,4 +288,346 @@ export function isPracticeAttempt(value: unknown): value is PracticeAttempt {
     (value.analysisSummary === null || isAnalysisSummary(value.analysisSummary)) &&
     typeof value.recordedAt === 'string'
   )
+}
+
+function isOrgMembership(value: unknown): value is OrgMembership {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.institutionId) &&
+    typeof value.name === 'string' &&
+    isNonEmptyString(value.role) &&
+    typeof value.canManage === 'boolean'
+  )
+}
+
+function isFamilyLearner(value: unknown): value is FamilyLearner {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.learnerId) &&
+    isNonEmptyString(value.institutionId) &&
+    typeof value.alias === 'string' &&
+    typeof value.learnerType === 'string' &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isOrgContext(value: unknown): value is OrgContext {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.memberships) &&
+    value.memberships.every(isOrgMembership) &&
+    Array.isArray(value.familyLearners) &&
+    value.familyLearners.every(isFamilyLearner)
+  )
+}
+
+export function isOrgJoin(value: unknown): value is OrgJoin {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.institutionId) &&
+    isNonEmptyString(value.role) &&
+    typeof value.status === 'string' &&
+    typeof value.canManage === 'boolean'
+  )
+}
+
+export function isOrgLearner(value: unknown): value is OrgLearner {
+  return (
+    isFamilyLearner(value) &&
+    isRecord((value as unknown as Record<string, unknown>).learningPlan) &&
+    typeof (value as unknown as Record<string, unknown>).shareResults === 'boolean' &&
+    isCount((value as unknown as Record<string, unknown>).revision)
+  )
+}
+
+export function isOrgLearnerList(value: unknown): value is { items: OrgLearner[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isOrgLearner)
+}
+
+export function isUsageView(value: unknown): value is UsageView {
+  return (
+    isRecord(value) &&
+    typeof value.from === 'string' &&
+    typeof value.to === 'string' &&
+    typeof value.timezone === 'string' &&
+    isCount(value.learners) &&
+    isCount(value.participating) &&
+    isCount(value.notPracticed) &&
+    isCount(value.attempts) &&
+    Array.isArray(value.daily) &&
+    value.daily.every(
+      (day) => isRecord(day) && typeof day.date === 'string' && isCount(day.attempts),
+    ) &&
+    isCount(value.assignedOccurrences) &&
+    isCount(value.completedOccurrences) &&
+    (value.completionRate === null || typeof value.completionRate === 'number')
+  )
+}
+
+export function isOrgSubscription(value: unknown): value is OrgSubscription {
+  return (
+    isRecord(value) &&
+    typeof value.plan === 'string' &&
+    isCount(value.seatsUsed) &&
+    (value.seatsIncluded === null || isCount(value.seatsIncluded))
+  )
+}
+
+export function isFamilyInvite(value: unknown): value is FamilyInvite {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.invitationId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.status === 'string' &&
+    typeof value.expiresAt === 'string' &&
+    typeof value.deliveryStatus === 'string'
+  )
+}
+
+export function isFamilyInviteList(value: unknown): value is { items: FamilyInvite[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isFamilyInvite)
+}
+
+export function isAssignmentCreated(value: unknown): value is AssignmentCreated {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.assignmentId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.status === 'string' &&
+    isCount(value.revision) &&
+    Array.isArray(value.contentIds) &&
+    value.contentIds.every(isNonEmptyString) &&
+    typeof value.dueDate === 'string' &&
+    isCount(value.repetitionsPerDay) &&
+    isRecord(value.rewardPolicy) &&
+    isCount(value.rewardPolicy.stickersPerCompletion)
+  )
+}
+
+function isResultEntryShape(value: unknown): value is ResultEntry {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.attemptId) &&
+    isNonEmptyString(value.sessionId) &&
+    typeof value.word === 'string' &&
+    isNonEmptyString(value.recordedAt) &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isResultList(value: unknown): value is { items: ResultEntry[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isResultEntryShape)
+}
+
+function isChannelResult(value: unknown): value is ChannelResult | null {
+  return (
+    value === null ||
+    value === undefined ||
+    (isRecord(value) &&
+      Array.isArray(value.phones) &&
+      value.phones.every((phone) => isRecord(phone) && typeof phone.decision === 'string'))
+  )
+}
+
+function isSegment(value: unknown): value is AssessmentSegment {
+  return isRecord(value)
+}
+
+function isPhoneAssessment(value: unknown): value is PhoneAssessment {
+  return (
+    isRecord(value) &&
+    typeof value.decision === 'string' &&
+    isChannelResult(value.lipDecision) &&
+    isChannelResult(value.soundDecision) &&
+    Array.isArray(value.segments) &&
+    value.segments.every(isSegment)
+  )
+}
+
+export function isResultDetail(value: unknown): value is ResultDetail {
+  return (
+    isResultEntryShape(value) &&
+    ((value as unknown as Record<string, unknown>).assessment === null ||
+      isPhoneAssessment((value as unknown as Record<string, unknown>).assessment))
+  )
+}
+
+export function isFeedback(value: unknown): value is Feedback {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.feedbackId) &&
+    typeof value.body === 'string' &&
+    isCount(value.revision) &&
+    typeof value.status === 'string' &&
+    (value.publishedAt === null || typeof value.publishedAt === 'string') &&
+    (value.replies === undefined ||
+      (Array.isArray(value.replies) && value.replies.every(isFeedbackReply)))
+  )
+}
+
+function isFeedbackReply(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.createdAt) &&
+    (value.body === undefined || typeof value.body === 'string')
+  )
+}
+
+export function isFeedbackList(value: unknown): value is { items: Feedback[] } {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isFeedback)
+}
+
+export function isMonthlyReport(value: unknown): value is MonthlyReport {
+  return (
+    isRecord(value) &&
+    isUsageView(value.summary) &&
+    Array.isArray(value.nextGoals) &&
+    value.nextGoals.every(
+      (goal) =>
+        isRecord(goal) &&
+        isNonEmptyString(goal.learnerId) &&
+        typeof goal.alias === 'string' &&
+        typeof goal.nextGoal === 'string',
+    ) &&
+    typeof value.notice === 'string'
+  )
+}
+
+export function isReportExport(value: unknown): value is ReportExport {
+  return isRecord(value) && isNonEmptyString(value.exportId) && typeof value.status === 'string'
+}
+
+export function isPlanChange(value: unknown): value is PlanChange {
+  return (
+    isRecord(value) &&
+    typeof value.requestedPlan === 'string' &&
+    isCount(value.revision) &&
+    typeof value.status === 'string'
+  )
+}
+
+export function isDeletionRequest(value: unknown): value is DeletionRequest {
+  return (
+    isRecord(value) && isNonEmptyString(value.deletionRequestId) && typeof value.status === 'string'
+  )
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isExplanationSentence(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    typeof value.text === 'string' &&
+    isStringArray(value.evidenceIds) &&
+    typeof value.verification === 'string'
+  )
+}
+
+export function isExplanation(value: unknown): value is Explanation {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.explanationId) &&
+    isNonEmptyString(value.attemptId) &&
+    typeof value.status === 'string' &&
+    isCount(value.revision) &&
+    isCount(value.generationCount) &&
+    Array.isArray(value.sentences) &&
+    value.sentences.every(isExplanationSentence) &&
+    Array.isArray(value.evidence) &&
+    value.evidence.every((item) => isRecord(item) && isNonEmptyString(item.chunk_id)) &&
+    typeof value.fixedText === 'string' &&
+    isStringArray(value.omittedSentenceIds)
+  )
+}
+
+export function isFamilyPreview(value: unknown): value is FamilyPreview {
+  return (
+    isRecord(value) &&
+    typeof value.institutionName === 'string' &&
+    typeof value.alias === 'string' &&
+    typeof value.expiresAt === 'string'
+  )
+}
+
+export function isFamilyAccept(value: unknown): value is FamilyAccept {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.familyId) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.consentRequired === 'boolean'
+  )
+}
+
+export function isConsentView(value: unknown): value is ConsentView {
+  return (
+    isRecord(value) &&
+    typeof value.policyVersion === 'string' &&
+    isCount(value.revision) &&
+    isRecord(value.choices) &&
+    Object.values(value.choices).every((choice) => typeof choice === 'boolean')
+  )
+}
+
+export function isDevicePairing(value: unknown): value is DevicePairing {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.pairingId) &&
+    typeof value.code === 'string' &&
+    /^\d{6}$/.test(value.code) &&
+    typeof value.expiresAt === 'string' &&
+    Number.isFinite(Date.parse(value.expiresAt))
+  )
+}
+
+export function isPairingStatus(value: unknown): value is PairingStatus {
+  return isRecord(value) && typeof value.status === 'string'
+}
+
+export function isPairingApproval(value: unknown): value is PairingApproval {
+  return isRecord(value) && isNonEmptyString(value.pairingId) && typeof value.status === 'string'
+}
+
+export function isDeviceSession(value: unknown): value is DeviceSession {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.alias === 'string' &&
+    isNonEmptyString(value.csrfToken)
+  )
+}
+
+export function isLinkedDevice(value: unknown): value is LinkedDevice {
+  if (!isRecord(value)) return false
+  const device = value.device
+  return (
+    device === null ||
+    (isRecord(device) &&
+      typeof device.name === 'string' &&
+      (device.linkedAt === undefined || typeof device.linkedAt === 'string') &&
+      (device.lastSeenAt === undefined || typeof device.lastSeenAt === 'string'))
+  )
+}
+
+export function isTaskView(value: unknown): value is TaskView {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.learnerId) &&
+    typeof value.kind === 'string' &&
+    typeof value.status === 'string' &&
+    typeof value.revision === 'number' &&
+    typeof value.createdAt === 'string' &&
+    (value.assessmentKind === undefined || typeof value.assessmentKind === 'string') &&
+    (value.catalogKeys === undefined || isStringArray(value.catalogKeys)) &&
+    (value.contentIds === undefined || isStringArray(value.contentIds)) &&
+    (value.completedContentIds === undefined || isStringArray(value.completedContentIds))
+  )
+}
+
+export function isTaskList(value: unknown): value is TaskList {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isTaskView)
 }

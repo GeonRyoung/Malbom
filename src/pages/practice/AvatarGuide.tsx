@@ -2,10 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { freeId, type PracticeMaterial } from './material'
 import { PATHS } from '../../routes/paths'
-import { hangul, cutInstruction, syllableRows } from '../../chimera/syllables'
-import { phoneLabel } from '../../chimera/lesson'
+import {
+  hangul,
+  cutInstruction,
+  cutStep,
+  syllableRows,
+  type CutStep,
+} from '../../chimera/syllables'
+import { phoneLabel, type Direction } from '../../chimera/lesson'
 import { useLesson } from '../../chimera/useLesson'
+import { ViewSwitch } from '../../chimera/ViewSwitch'
 import './AvatarGuide.css'
+
+// 정면은 입 확대 화면, 측면은 혀 단면 화면으로 보여 준다.
+const viewerButton = { front: 'mouth', side: 'tongue' } as const
 
 const embedStyle = `
 body > :not(main), main > :not(.studio), .studio > :not(.viewer),
@@ -40,14 +50,41 @@ function ControlIcon({ kind }: { kind: 'play' | 'pause' | 'slow' | 'repeat' }) {
   )
 }
 
+/** 지금 보고 있는 소리의 단계별 설명 한 줄. label은 "ㅂ · 불"처럼 어떤 소리의 설명인지입니다. */
+export interface GuideNote {
+  text: string
+  label?: string
+  /** 어떤 단계인지(없으면 서버가 준 안내 문장). 화면이 자기 말투로 다시 쓸 때 씁니다. */
+  step?: CutStep
+}
+
+/** 지금 보고 있는 음절(전체를 보면 null)과 그 소리의 단계별 설명 */
+export interface GuideNotes {
+  syllable: string | null
+  notes: GuideNote[]
+}
+
 export function AvatarGuide({
   content,
   recordingMode = false,
   locked = false,
+  view = 'front',
+  onViewChange,
+  onNotes,
+  replayToken = 0,
+  initialIndex = 0,
 }: {
   content: PracticeMaterial
   recordingMode?: boolean
   locked?: boolean
+  view?: Direction
+  onViewChange?: (view: Direction) => void
+  /** 화면 밖에서 단계별 설명(예: 말풍선)을 보여 줄 수 있도록, 지금 소리의 설명이 바뀔 때마다 알려 줍니다. */
+  onNotes?: (guide: GuideNotes) => void
+  /** 값이 바뀔 때마다 지금 고른 음절(전체면 단어 전체)을 처음부터 다시 재생합니다. 고른 음절은 그대로 둡니다. */
+  replayToken?: number
+  /** 처음에 고를 음절의 자리(0부터). 글자 수를 넘으면 처음 글자를 고릅니다. */
+  initialIndex?: number
 }) {
   const { practiceText: text } = content
   const { lesson } = useLesson(text, false)
@@ -57,7 +94,9 @@ export function AvatarGuide({
   const frame = useRef<HTMLIFrameElement>(null)
   const observer = useRef<MutationObserver | null>(null)
   const pending = useRef<{ index: number; repeat: boolean } | null>(null)
-  const [index, setIndex] = useState<number | null>(letters.length ? 0 : null)
+  const [index, setIndex] = useState<number | null>(
+    letters.length ? (initialIndex < letters.length ? initialIndex : 0) : null,
+  )
   const [retry, setRetry] = useState(0)
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)
@@ -66,7 +105,28 @@ export function AvatarGuide({
   const [repeat, setRepeat] = useState(false)
   const [status, setStatus] = useState('아바타를 불러오고 있어요.')
   const [pausedByUser, setPausedByUser] = useState(false)
+  const viewRef = useRef(view)
+  useEffect(() => {
+    viewRef.current = view
+  })
   const current = index === null ? undefined : rows[index]
+  const notes: GuideNote[] = current
+    ? current.cuts.map(({ phone }, j) => ({
+        text: cutInstruction(current.cuts, j, index !== null && index < rows.length - 1),
+        label: phoneLabel(phone) + ' · ' + current.sound,
+        step: cutStep(current.cuts, j, index !== null && index < rows.length - 1),
+      }))
+    : [...content.guideSteps]
+        .sort((a, b) => a.order - b.order)
+        .map((step) => ({ text: step.instruction }))
+  const notesKey = JSON.stringify({ syllable: current?.original ?? null, notes })
+  const notesCallback = useRef(onNotes)
+  useEffect(() => {
+    notesCallback.current = onNotes
+  })
+  useEffect(() => {
+    notesCallback.current?.(JSON.parse(notesKey) as GuideNotes)
+  }, [notesKey])
 
   function element<T extends HTMLElement>(selector: string) {
     return frame.current?.contentDocument?.querySelector<T>(selector)
@@ -123,7 +183,7 @@ export function AvatarGuide({
     input.value = text
     input.dispatchEvent(new Event('input', { bubbles: true }))
     setOption('#speed', '1')
-    click('button[data-view="mouth"]')
+    click('button[data-view="' + viewerButton[viewRef.current] + '"]')
     const refresh = () => {
       if (!error.hidden) {
         setFailed(true)
@@ -187,8 +247,8 @@ export function AvatarGuide({
     click('button[data-pose="' + poses[vowel] + '"]')
   }, [ready, previewLetter, index])
   useEffect(() => {
-    if (ready) click('button[data-view="mouth"]')
-  }, [ready])
+    if (ready) click('button[data-view="' + viewerButton[view] + '"]')
+  }, [ready, view])
   useEffect(() => {
     if (locked) {
       pending.current = null
@@ -196,6 +256,26 @@ export function AvatarGuide({
       sound(false)
     }
   }, [locked])
+  const replayNow = useRef<() => void>(() => {})
+  const lastReplay = useRef(replayToken)
+  useEffect(() => {
+    replayNow.current = () => {
+      if (!ready || failed || locked) return
+      setPausedByUser(false)
+      if (index === null) {
+        sound(true)
+        setOption('#repeat', repeat ? 'sentence' : 'none', false)
+        click('#play')
+      } else {
+        playSyllable(index, repeat)
+      }
+    }
+  })
+  useEffect(() => {
+    if (replayToken === lastReplay.current) return
+    lastReplay.current = replayToken
+    replayNow.current()
+  }, [replayToken])
   function choose(i: number | null) {
     if (index === i) return
     setPausedByUser(false)
@@ -248,6 +328,7 @@ export function AvatarGuide({
     <section className="guide-card avatar-guide" aria-label="입모양 가이드">
       <header className="guide-card__head avatar-head">
         <h2>입모양 가이드</h2>
+        {!recordingMode && onViewChange && <ViewSwitch view={view} onChange={onViewChange} />}
       </header>
       <div className="avatar-syllables" role="group" aria-label="연습할 음절">
         {letters.map((letter, i) => {
@@ -368,7 +449,7 @@ export function AvatarGuide({
           <Link
             className="practice-link"
             state={content.id === freeId ? { sentence: content.practiceText } : undefined}
-            to={PATHS.guide + '?' + new URLSearchParams({ contentId: content.id })}
+            to={PATHS.guide + '?' + new URLSearchParams({ contentId: content.id, view })}
           >
             3컷으로 보기 →
           </Link>

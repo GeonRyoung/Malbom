@@ -1,12 +1,23 @@
 import type { PracticeMaterial } from './material'
+import type { Direction } from '../../chimera/lesson'
 import { AvatarGuide } from './AvatarGuide'
 
-export function GuideCard({ content }: { content: PracticeMaterial | undefined }) {
+export function GuideCard({
+  content,
+  view,
+  onViewChange,
+}: {
+  content: PracticeMaterial | undefined
+  view: Direction
+  onViewChange: (view: Direction) => void
+}) {
   if (content)
     return (
       <AvatarGuide
         key={content.id + ':' + content.revision + ':' + content.practiceText}
         content={content}
+        view={view}
+        onViewChange={onViewChange}
       />
     )
   return (

@@ -1,8 +1,8 @@
-/* Figma 01 · 로그인 폼: 요소 간격 18. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
+/* Figma 01 · 로그인 폼: 요소 간격 16. 폼 너비는 화면 크기에 맞춰 AuthLayout이 정합니다. */
 .login {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
   max-width: var(--auth-form-width, 420px);
 }
@@ -20,13 +20,13 @@
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .login__notice {
   padding: 12px 16px;
   font: var(--font-body-m);
-  color: var(--status-ok);
+  color: var(--status-ok-text);
   background: var(--status-ok-bg);
   border-radius: var(--radius-input);
 }
@@ -34,43 +34,59 @@
 .login__error {
   padding: 12px 16px;
   font: var(--font-body-m);
-  color: var(--status-sub);
+  color: var(--status-sub-text);
   background: var(--status-sub-bg);
   border-radius: var(--radius-input);
 }
 
-.login__forgot {
-  text-align: center;
-  font: var(--font-caption);
-  color: var(--text-secondary);
-}
-
-.login__forgot a {
-  font: var(--font-caption-bold);
-}
-
-.login__divider {
+/* 링크 한 줄: 비밀번호 찾기 · 치료사 회원가입 · 기관 도입 문의 (양 끝과 가운데로 벌림) */
+.login__links {
   display: flex;
+  justify-content: space-between;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+.login__links span {
+  /* 링크가 아닌 글자는 눌러도 아무 일이 없으니 링크처럼 보이게 하지 않되, 대비는 유지합니다. */
+  color: var(--text-secondary);
+}
+
+.login__line {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  background: var(--border-default);
+  border: 0;
+}
+
+/* 이용자 안내 박스: 안쪽 여백 12/14, 모서리 14, 연한 바탕 */
+.login__hint {
+  display: flex;
+  gap: 10px;
   align-items: center;
-  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.login__hint img {
+  flex: none;
+}
+
+.login__hint-title {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.login__hint-text {
   font: var(--font-caption);
   color: var(--text-secondary);
 }
 
-.login__divider::before,
-.login__divider::after {
-  flex: 1;
-  height: 1px;
-  content: '';
-  background: var(--border-default);
-}
-
-.login__signup {
-  text-align: center;
-  font: var(--font-body-m);
-  color: var(--text-secondary);
-}
-
-.login__signup a {
-  font: var(--font-label-m);
+.login__hint-link {
+  display: inline-block;
+  margin-top: 4px;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
 }

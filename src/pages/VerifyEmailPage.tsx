@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../api/client.ts'
 import { confirmEmailVerification, requestEmailVerification } from '../api/registration.ts'
-import infoIcon from '../assets/icons/info-circle.svg'
-import mailIcon from '../assets/icons/mail.svg'
+import mailIcon from '../assets/icons/mail-28.svg'
 import { useAuth } from '../auth/useAuth.ts'
 import { Button } from '../components/Button.tsx'
 import { TextField } from '../components/TextField.tsx'
@@ -59,13 +58,13 @@ export function VerifyEmailPage() {
 
   // 이미 로그인한 사용자는 인증 화면이 필요 없습니다.
   if (status === 'authenticated') {
-    return <Navigate to={PATHS.practice} replace />
+    return <Navigate to={PATHS.home} replace />
   }
 
   return (
     <section className="verify">
       <div className="verify__badge" aria-hidden="true">
-        <img src={mailIcon} alt="" width={34} height={34} />
+        <img src={mailIcon} alt="" width={28} height={28} />
       </div>
 
       {link.status === 'valid' ? (
@@ -227,9 +226,6 @@ function WaitingView({
     }
   }
 
-  const resendLabel =
-    cooldown > 0 ? `인증 메일 다시 보내기 (${cooldown}초 후 가능)` : '인증 메일 다시 보내기'
-
   return (
     <>
       <h1 className="verify__title">메일을 확인해 주세요</h1>
@@ -277,25 +273,33 @@ function WaitingView({
         </p>
       )}
 
-      <Button
-        variant="secondary"
-        fullWidth
-        disabled={sending || cooldown > 0}
-        onClick={handleResend}
-      >
-        {sending ? '보내는 중…' : resendLabel}
-      </Button>
-
-      <div className="verify__tip">
-        <img src={infoIcon} alt="" width={18} height={18} />
-        <p>메일이 보이지 않으면 스팸함을 확인해 주세요.</p>
+      <div className="verify__note">
+        <p className="verify__note-title">메일의 “이메일 인증하기” 링크를 눌러 주세요</p>
+        {/* Figma 53의 6자리 인증 코드 입력과 "링크는 24시간" 안내는 백엔드(링크 토큰 방식)에 없어서 넣지 않습니다(#57). */}
+        <p className="verify__note-text">인증이 끝나면 로그인 화면으로 가요.</p>
       </div>
 
-      <p className="verify__links">
-        <span>이메일을 잘못 입력했나요?</span> <Link to={PATHS.signup}>주소 변경</Link>
+      <p className="verify__row">
+        <span>메일이 안 왔나요?</span>
+        <button
+          type="button"
+          className="verify__link-button"
+          disabled={sending || cooldown > 0}
+          onClick={handleResend}
+        >
+          {sending ? '보내는 중…' : '인증 메일 다시 보내기'}
+        </button>
+        {cooldown > 0 && <span>· {cooldown}초 뒤에 다시 보낼 수 있어요</span>}
       </p>
-      <p className="verify__links">
-        <span>이미 인증했나요?</span> <Link to={PATHS.login}>로그인</Link>
+
+      <p className="verify__row">
+        <span>스팸함도 확인해 주세요 ·</span>
+        <Link to={PATHS.signup}>이메일 주소 바꾸기</Link>
+      </p>
+
+      <p className="verify__row">
+        <span>이미 인증했나요?</span>
+        <Link to={PATHS.login}>로그인</Link>
       </p>
     </>
   )

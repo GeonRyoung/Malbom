@@ -32,6 +32,7 @@ export default defineConfig(({ command, mode }) => {
         '/avatar-licenses/': { target: proxyTarget, changeOrigin: true },
         '/vendor/three/': { target: proxyTarget, changeOrigin: true },
         '/vendor/utils/': { target: proxyTarget, changeOrigin: true },
+        '/vendor/mediapipe/': { target: proxyTarget, changeOrigin: true },
         '/api': {
           target: proxyTarget,
           changeOrigin: true,

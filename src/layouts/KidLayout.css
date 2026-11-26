@@ -1,0 +1,149 @@
+/* 시안 11~19·48~49 · 아이 아이패드 틀(1194×834). 아이 화면은 Jua 글꼴과 아이용 색(--kid-*)을 씁니다. */
+.kid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--vh) * 100);
+  overflow: hidden;
+  background: var(--kid-bg);
+}
+
+/* 배경 동그라미: 기준 화면(1194×834)에서의 위치와 크기를 비율로 옮겼습니다. */
+.kid__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kid__decor-item {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.kid__decor-item--sky-small {
+  top: 14.27%;
+  left: 3.27%;
+  width: 7.54%;
+}
+
+.kid__decor-item--sky {
+  top: 85.49%;
+  left: 61.92%;
+  width: 13.4%;
+}
+
+.kid__decor-item--yellow {
+  top: 73.5%;
+  left: -10.13%;
+  width: 28.48%;
+}
+
+.kid__decor-item--pink {
+  top: -16.9%;
+  left: 78.14%;
+  width: 35.18%;
+}
+
+.kid__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: 14px;
+  align-items: center;
+  height: 72px;
+  padding: 0 32px;
+  background: var(--kid-surface);
+  border-bottom: 2px solid var(--kid-border);
+}
+
+.kid__brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--kid-pink);
+  text-decoration: none;
+}
+
+.kid__logo-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.kid__logo-mark img {
+  flex: none;
+}
+
+.kid__name {
+  font: var(--font-kid-h1);
+  color: var(--kid-pink);
+}
+
+.kid__tagline {
+  flex: 1;
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+/* 아이 기기로 연결된 뒤 위쪽 오른쪽의 "OO 가족" */
+.kid__account {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--kid-ink);
+  background: var(--kid-subtle);
+  border-radius: 20px;
+}
+
+.kid__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--kid-pink);
+  border-radius: 50%;
+}
+
+.kid__main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.kid__main:focus {
+  outline: none;
+}
+
+.kid__notice {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 32px;
+  font: var(--font-caption);
+  color: var(--kid-ink-sub);
+  background: var(--kid-surface);
+  border-top: 2px solid var(--kid-border);
+}
+
+.kid__notice img {
+  flex: none;
+}

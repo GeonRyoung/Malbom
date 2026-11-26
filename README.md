@@ -50,7 +50,7 @@ python experiments/g2pk2/export_browser.py ../MalBom-web/public/models/olkavs-g2
 - WAS 운영 Nginx는 `/opt/malbom-web`을 읽기 전용으로 마운트합니다. 웹 저장소 전용 러너(`malbom-web-deploy`)는 이 경로에 정적 파일을 게시합니다. 첫 웹 배포 전에 WAS의 마운트와 SPA 경로 설정을 반영합니다.
 - 웹 코드를 병합할 때 `public/models/olkavs-g2pk2-epoch7-v1/model.json`과 Git LFS로 추적하는 `mouth.onnx`, `phones.onnx`를 함께 포함합니다.
 - 입모양 가이드는 같은 출처의 `/avatar/`에서 MakeHuman 모델을 불러오고 `/api/tts`에 선택한 연습 텍스트를 보내 시범 음성과 입모양을 재생합니다. 연습 녹음은 기기에서 처리합니다. 카메라·마이크와 운영 로그인에는 HTTPS 도메인 및 해당 출처에 맞는 WAS 설정이 필요합니다.
-- 배포는 새 커밋의 파일과 WAS 상태를 확인한 뒤 `index.html`을 교체합니다. 교체 직후 `/` 또는 `/practice` 검사가 실패하면 직전 진입 파일로 복구합니다.
+- 배포는 새 커밋의 파일과 WAS 상태를 확인한 뒤 `index.html`을 교체합니다. 교체 직후 `/` 또는 `/sample` 검사가 실패하면 직전 진입 파일로 복구합니다.
 
 ### 요구 사항
 
@@ -87,6 +87,8 @@ npm run build
 | `npm run preview`      | 빌드 결과물을 로컬에서 미리보기      |
 | `npm run lint`         | oxlint로 코드 검사                   |
 | `npm run typecheck`    | TypeScript 타입 검사                 |
+| `npm test`             | 테스트 한 번 실행 (Vitest)           |
+| `npm run test:watch`   | 파일을 고칠 때마다 테스트 다시 실행  |
 | `npm run format`       | Prettier로 전체 파일 포맷팅          |
 | `npm run format:check` | Prettier 포맷 검사 (수정하지 않음)   |
 

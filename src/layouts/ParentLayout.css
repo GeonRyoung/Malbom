@@ -1,0 +1,129 @@
+/* 시안 20~25 · 부모 모바일 틀(390). 큰 화면에서는 가운데 좁은 칸으로 보여 줍니다. */
+.parent {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  min-height: calc(var(--vh) * 100);
+  margin: 0 auto;
+  background: var(--bg-app);
+}
+
+/* 위쪽 바: 높이 52, 양옆 20. 로고·"말봄"(18 굵게, 브랜드색)과 오른쪽에 연결된 아이 이름 */
+.parent__top {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 20px;
+}
+
+.parent__brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* 로고 SVG는 그림자까지 포함한 영역이라 30×30 자리에서 살짝 넘치게 놓습니다. */
+.parent__logo-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+}
+
+.parent__logo-mark img {
+  flex: none;
+}
+
+.parent__name {
+  font: var(--font-heading-2);
+  color: var(--brand-primary);
+}
+
+.parent__child {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 10px 5px 6px;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+}
+
+.parent__child-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 12px;
+}
+
+/* 내용: 위 4, 양옆 20, 카드 사이 12. 아래 탭(68)에 가리지 않도록 아래 여백을 둡니다. */
+.parent__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 20px 88px;
+}
+
+.parent__main:focus {
+  outline: none;
+}
+
+.parent__tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  height: 68px;
+  padding: 0 8px 10px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-default);
+  transform: translateX(-50%);
+}
+
+.parent__tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.parent__tab--active {
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+}
+
+/* 아이콘은 시안의 선 그림을 마스크로 쓰고 색은 글자색을 따릅니다. */
+.parent__tab-icon {
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* 설정 안쪽 화면은 위쪽 바와 탭이 없어서, 위 8·아래 20만 띄웁니다. */
+.parent--detail .parent__main {
+  padding: 8px 20px 20px;
+}

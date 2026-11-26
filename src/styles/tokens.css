@@ -38,6 +38,15 @@
   --status-ins: #0b7285;
   --status-ins-bg: #ddf2f6;
 
+  /*
+   * 연한 배경(-bg) 위에 올리는 상태 글자색. 원래 색(--status-ok 등)은 같은 계열 배경 위에서 대비가 4.5:1에 못 미쳐
+   * (정확 4.42 · 약함 4.07 · 오류 4.21), 같은 색상에서 밝기만 낮춰 4.5:1 이상(4.6~4.7)으로 맞췄습니다.
+   * 글자(color)에는 이 값을, 배경·테두리·아이콘 채움에는 원래 값을 씁니다.
+   */
+  --status-ok-text: #0b7c41;
+  --status-weak-text: #a75806;
+  --status-sub-text: #c42d37;
+
   /* radius (Figma에서 쓰인 값) */
   --radius-sm: 6px;
   --radius-input: 14px;
@@ -65,4 +74,45 @@
   --font-label-m: 500 14px/20px var(--font-sans);
   --font-caption: 400 12px/18px var(--font-sans);
   --font-caption-bold: 700 12px/18px var(--font-sans);
+
+  /*
+   * 아이용 UI 키트(아이패드) — Figma "아이패드 UI 키트 · 말봄이 + 컬러·글꼴"의 Kid colors·Kid type입니다.
+   * 어른용 토큰(brand/*, text/* 등)과 섞어 쓰지 않고, 아이 화면(KidLayout 아래)에서만 씁니다.
+   * 이름은 Figma 변수명(kid/pinkDark 등)을 kebab-case로 옮겼습니다.
+   *
+   * 글자 대비(WCAG AA 4.5:1) 기준으로 쓸 수 있는 조합:
+   * - 짙은 글자: ink · ink-sub 를 bg·surface·subtle·yellow·sky·sky-light 위에
+   * - 흰 글자: pink-dark(6.1) 위. pink·orange·mint·coral·purple 위의 흰 글자는 4.0~4.4라서 큰 글자(24px 이상)나 아이콘에만 씁니다
+   * - pink·mint·coral 글자를 연한 배경(-light·bg) 위에 올리지 않습니다(3.3~3.8). 글자는 pink-dark 또는 ink를 씁니다
+   * - border는 장식용 테두리(1.3:1)라서 의미를 전달하는 경계로 쓰지 않습니다
+   */
+  --kid-pink: #e8328a;
+  --kid-pink-dark: #b8206b;
+  --kid-pink-light: #ffe0ee;
+  --kid-yellow: #ffd23f;
+  --kid-yellow-light: #fff3c4;
+  --kid-orange: #c45f00;
+  --kid-sky: #3fb8f5;
+  --kid-sky-light: #ddf2ff;
+  --kid-mint: #0f8a5f;
+  --kid-mint-light: #d9f5e8;
+  --kid-mint-soft: #5ed6a0;
+  --kid-mint-dark: #0b7a52;
+  --kid-coral: #e04a38;
+  --kid-coral-light: #ffe4de;
+  --kid-purple: #8b5cf6;
+  --kid-bg: #fff8e6;
+  --kid-surface: #ffffff;
+  --kid-subtle: #fff0f5;
+  --kid-ink: #2f2a55;
+  --kid-ink-sub: #6a6490;
+  --kid-border: #ffcfe3;
+
+  --font-kid: 'Jua', var(--font-sans);
+  --font-kid-display: 400 60px/72px var(--font-kid);
+  --font-kid-h1: 400 34px/44px var(--font-kid);
+  --font-kid-h2: 400 26px/34px var(--font-kid);
+  --font-kid-label: 400 20px/28px var(--font-kid);
+  --font-kid-body: 500 19px/26px var(--font-sans);
+  --font-kid-caption: 500 16px/20px var(--font-sans);
 }

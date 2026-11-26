@@ -1,0 +1,42 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96.1628" height="99.6682" viewBox="0 0 96.1628 99.6682" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mascot &#235;&#167;&#144;&#235;&#180;&#132;&#236;&#157;&#180;">
+<ellipse id="Ellipse" opacity="0.7" cx="48.1628" cy="94.8682" rx="24.96" ry="2.88" fill="#FFCFE3"/>
+<ellipse id="Ellipse_2" cx="38.5628" cy="89.1082" rx="9.6" ry="5.76" fill="#FFB938"/>
+<ellipse id="Ellipse_3" cx="57.7628" cy="89.1082" rx="9.6" ry="5.76" fill="#FFB938"/>
+<ellipse id="Ellipse_4" cx="7.58717" cy="69.6963" rx="7.2" ry="10.56" transform="rotate(18 7.58717 69.6963)" fill="#FFB938"/>
+<ellipse id="Ellipse_5" cx="88.0336" cy="65.2464" rx="7.2" ry="10.56" transform="rotate(-18 88.0336 65.2464)" fill="#FFB938"/>
+<g id="Ellipse_6" filter="url(#filter0_i_0_126)">
+<ellipse cx="48.1628" cy="55.0282" rx="39.36" ry="35.04" fill="#FFD23F"/>
+</g>
+<ellipse id="Ellipse_7" opacity="0.6" cx="28.9161" cy="37.9246" rx="10.56" ry="5.76" transform="rotate(22 28.9161 37.9246)" fill="white"/>
+<circle id="Ellipse_8" opacity="0" cx="27.5228" cy="45.4282" r="2.4" fill="white"/>
+<ellipse id="Ellipse_9" opacity="0.8" cx="48.1628" cy="74.2282" rx="16.32" ry="9.12" fill="#FFE680"/>
+<path id="Vector" d="M46.7228 7.50817C49.6028 7.50817 49.6028 7.50817 49.6028 7.50817V21.9082H46.7228V7.50817Z" fill="#0B7A52" stroke-width="0.48" stroke="black"/>
+<ellipse id="Ellipse_10" cx="37.1247" cy="15.4493" rx="9.6" ry="6.24" transform="rotate(18 37.1247 15.4493)" fill="#0F8A5F"/>
+<ellipse id="Ellipse_11" cx="58.2612" cy="6.6362" rx="9.6" ry="6.24" transform="rotate(-18 58.2612 6.6362)" fill="#0F8A5F"/>
+<ellipse id="Ellipse_12" opacity="0.8" cx="36.8215" cy="12.4408" rx="3.84" ry="1.92" transform="rotate(18 36.8215 12.4408)" fill="#5ED6A0"/>
+<ellipse id="Ellipse_13" opacity="0.8" cx="56.2482" cy="7.18758" rx="3.84" ry="1.92" transform="rotate(-18 56.2482 7.18758)" fill="#5ED6A0"/>
+<ellipse id="Ellipse_14" cx="34.7228" cy="50.7082" rx="6.72" ry="8.64" fill="#2F2A55"/>
+<circle id="Ellipse_15" cx="33.7628" cy="46.8682" r="2.88" fill="white"/>
+<circle id="Ellipse_16" cx="37.1228" cy="53.1082" r="1.44" fill="white"/>
+<ellipse id="Ellipse_17" cx="62.5628" cy="50.7082" rx="6.72" ry="8.64" fill="#2F2A55"/>
+<circle id="Ellipse_18" cx="61.6028" cy="46.8682" r="2.88" fill="white"/>
+<circle id="Ellipse_19" cx="64.9628" cy="53.1082" r="1.44" fill="white"/>
+<ellipse id="Ellipse_20" opacity="0.4" cx="22.2428" cy="66.5482" rx="7.68" ry="4.32" fill="#E8328A"/>
+<ellipse id="Ellipse_21" opacity="0.4" cx="74.0828" cy="66.5482" rx="7.68" ry="4.32" fill="#E8328A"/>
+<path id="Vector_2" d="M40.4828 65.1082C42.4028 74.7082 53.9228 74.7082 55.8428 65.1082H40.4828Z" fill="#2F2A55" stroke-width="0.48" stroke="black"/>
+<ellipse id="Ellipse_22" cx="48.1628" cy="73.0282" rx="3.84" ry="2.16" fill="#E8328A"/>
+</g>
+<defs>
+<filter id="filter0_i_0_126" x="8.80278" y="14.2282" width="78.72" height="75.84" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-5.76"/>
+<feGaussianBlur stdDeviation="3.84"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.68 0 0 0 0 0.2 0 0 0 0.75 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_126"/>
+</filter>
+</defs>
+</svg>

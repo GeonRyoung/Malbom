@@ -1,0 +1,163 @@
+/* 시안 02~07, 55~56 · 치료사 데스크탑 틀. 왼쪽 메뉴 240, 내용 안쪽 여백 32 */
+.therapist {
+  display: flex;
+  min-height: calc(var(--vh) * 100);
+  background: var(--bg-app);
+}
+
+.therapist__side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 240px;
+  height: calc(var(--vh) * 100);
+  padding: 20px 14px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-default);
+}
+
+.therapist__brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 6px 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.therapist__logo-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.therapist__logo-mark img {
+  flex: none;
+}
+
+.therapist__name {
+  font: var(--font-heading-1);
+}
+
+.therapist__org {
+  padding: 0 10px;
+  font: var(--font-caption-bold);
+  color: var(--text-secondary);
+}
+
+/* 기관 이름과 이용자 수 박스: 안쪽 여백 10/12, 모서리 14, 연한 바탕 */
+.therapist__org-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--bg-app);
+  border-radius: var(--radius-input);
+}
+
+.therapist__org-name {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.therapist__org-seats {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.therapist__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.therapist__item {
+  padding: 12px 14px;
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-input);
+}
+
+.therapist__item:hover {
+  background: var(--bg-subtle);
+}
+
+.therapist__item--active {
+  font-weight: 700;
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+.therapist__spacer {
+  flex: 1;
+}
+
+.therapist__sample {
+  padding: 12px 14px;
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  text-align: center;
+  text-decoration: none;
+  background: var(--brand-primary-light);
+  border-radius: var(--radius-input);
+}
+
+.therapist__me {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-input);
+}
+
+.therapist__me.active {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+}
+
+.therapist__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font: var(--font-label-l);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 18px;
+}
+
+.therapist__me-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.therapist__me-name {
+  font: var(--font-label-m);
+  overflow-wrap: anywhere;
+}
+
+.therapist__me-role {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.therapist__main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}

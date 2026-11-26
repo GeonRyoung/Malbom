@@ -1,0 +1,16 @@
+.mascot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+/* 그림은 200×200 칸보다 가로 201, 세로 208이라 위쪽·왼쪽으로 조금 나옵니다(Figma 위치 그대로). */
+.mascot img {
+  position: absolute;
+  top: -3.82%;
+  left: -0.17%;
+  display: block;
+  width: 100.5%;
+  height: 104%;
+  max-width: none;
+}
