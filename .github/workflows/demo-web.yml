@@ -25,6 +25,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - run: python3 -m unittest discover -s deploy/demo -p 'test_*.py'
+      - name: Check demo routing configuration
+        run: docker run --rm -v "$PWD/deploy/demo/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy adapt --config /etc/caddy/Caddyfile > /dev/null
       - run: npm ci
       - run: npm run build
         env:
@@ -37,6 +40,7 @@ jobs:
             dist/
             deploy/demo/Caddyfile
             deploy/demo/compose.yml
+            deploy/demo/retain_assets.py
           retention-days: 3
 
   publish:
@@ -53,5 +57,6 @@ jobs:
         run: |
           set -eu
           test -s "releases/$GITHUB_SHA/dist/index.html"
+          python3 "releases/$GITHUB_SHA/deploy/demo/retain_assets.py" "releases/$GITHUB_SHA/dist/assets"
           ln -s "releases/$GITHUB_SHA" "current-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           mv -Tf "current-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" current

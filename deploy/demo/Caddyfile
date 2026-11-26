@@ -25,7 +25,11 @@
 			# The dev WAS accepts its configured frontend origin after the check above.
 			header_up Origin http://localhost:5173
 		}
-		@bundle path /assets/* /models/* /chimera/*
+		# Open tabs still request the hashed chunks from the build they loaded.
+		file_server /assets/* {
+			root /demo/shared
+		}
+		@bundle path /models/* /chimera/*
 		file_server @bundle
 		try_files {path} /index.html
 		header Cache-Control no-cache
