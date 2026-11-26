@@ -18,6 +18,8 @@ export type KidIconName =
   | 'gift'
   | 'clock'
   | 'chevron-left'
+  | 'heart'
+  | 'sun'
 
 const shapes: Record<KidIconName, ReactNode> = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -89,6 +91,13 @@ const shapes: Record<KidIconName, ReactNode> = {
     </>
   ),
   'chevron-left': <path d="M15 5l-7 7 7 7" />,
+  heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+    </>
+  ),
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
 }
 
