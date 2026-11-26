@@ -207,7 +207,8 @@ def deliver_family_invitation():
         message["From"] = settings.smtp_from
         message["To"] = row.email
         message["Subject"] = "말봄 가족 계정 연결 초대"
-        link = f"{settings.mail_web_origin}/family-invitations/accept#token={invitation_token(row)}"
+        # 웹의 가족 초대 화면(MalBom-web PATHS.familyJoin)이 #token=을 읽습니다.
+        link = f"{settings.mail_web_origin}/family/join#token={invitation_token(row)}"
         message.set_content(f"보호자 계정에 로그인한 뒤 초대를 수락해 주세요.\n{link}")
         row.deliveries += 1
         try:
