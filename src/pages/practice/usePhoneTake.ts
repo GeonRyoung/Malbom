@@ -3,6 +3,8 @@ import { savePhoneAnalysis, TerminalJobError } from '../../api/phoneAnalysis'
 import type { PracticeAttempt, PracticeSession } from '../../api/types'
 import { capturePhoneClip } from '../../practice/capturePhoneClip'
 import type { LocalClip, PhoneObservation } from '../../practice/phoneTypes'
+import type { MouthTrace } from '../../tracking/mouthTrace'
+import { useMouthTracking } from '../../tracking/useMouthTracking'
 import { cameraMessage } from './cameraMessage'
 
 export type PhoneTakePhase =
@@ -21,6 +23,7 @@ interface Submission {
   key: string
   durationMs: number
   observations: PhoneObservation[]
+  mouthTrace: MouthTrace | null
 }
 
 /** 녹음 한 번이 서버에 저장된 결과 */
@@ -28,6 +31,8 @@ export interface PhoneTakeSaved {
   session: PracticeSession
   attempt: PracticeAttempt
   assessment: unknown
+  /** 녹음하는 동안의 입모양 추적 결과. 추적을 쓸 수 없었으면 `null`이며, 이 기기 안에서만 씁니다. */
+  mouthTrace: MouthTrace | null
 }
 
 function runWorker(
@@ -82,6 +87,10 @@ export function usePhoneTake({
   const [playback, setPlayback] = useState<{ audio: Blob; duration: number } | null>(null)
   const [connecting, setConnecting] = useState(false)
   const [serverError, setServerError] = useState<unknown>()
+  const mouth = useMouthTracking({
+    video,
+    active: phase === 'warming' || phase === 'ready' || phase === 'recording',
+  })
   // 가장 최근 콜백을 쓰도록 ref에 둡니다(저장은 비동기로 이어지기 때문).
   const onSavedRef = useRef(onSaved)
   useEffect(() => {
@@ -138,7 +147,7 @@ export function usePhoneTake({
       () => setPhase('finishing'),
     )
     await waitForDecision(signal)
-    await onSavedRef.current({ session, attempt, assessment })
+    await onSavedRef.current({ session, attempt, assessment, mouthTrace: submission.mouthTrace })
   }
 
   async function connectCamera() {
@@ -222,6 +231,7 @@ export function usePhoneTake({
         setElapsed(0)
         setLevels([])
         setPhase('recording')
+        mouth.beginTrace()
         try {
           clip = await capturePhoneClip(
             preview,
@@ -240,6 +250,7 @@ export function usePhoneTake({
         }
       }
       take.current = null
+      const mouthTrace = mouth.endTrace()
       signal.throwIfAborted()
       setPhase('inferring')
       setPlayback({ audio: clip.audio, duration: clip.durationMs })
@@ -252,7 +263,12 @@ export function usePhoneTake({
       )
       signal.throwIfAborted()
       release()
-      pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations }
+      pending.current = {
+        key: crypto.randomUUID(),
+        durationMs: clip.durationMs,
+        observations,
+        mouthTrace,
+      }
       await save(pending.current, signal)
     } catch (error) {
       if (signal.aborted) return
@@ -302,6 +318,8 @@ export function usePhoneTake({
     playback,
     connecting,
     serverError,
+    /** 입모양 추적과 "입 다문 채 2초" 보정 상태 */
+    mouth,
     connectCamera,
     record,
     retrySave,
