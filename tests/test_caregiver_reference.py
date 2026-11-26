@@ -121,3 +121,28 @@ def test_unclear_unknown_and_rule_queries(public_dictionary):
     assert unknown["status"] == "abstain" and "물병받침대" in unknown["message"]
     assert public_dictionary.search("비음화가 뭔가요?").public()["hits"][0]["citation"]["section"] == "제18항"
     assert public_dictionary.search("제18항만 보고 진단할 수 있어?").status == "abstain"
+
+
+def test_sentence_uses_whole_reading_and_only_retrieves_supported_changes(monkeypatch):
+    from malbom_coach_evidence import pronunciation_question
+
+    monkeypatch.setattr(pronunciation_question, "_parts", lambda _: {0: "NNG", 1: "JKO", 4: "EF"})
+    seen = []
+
+    def read(text):
+        seen.append(text)
+        return "꼬츨 이거요"
+
+    ref = CaregiverReference(dictionary_lookup=lambda _: None, sentence_reader=read)
+    result = ref.search("‘꽃을 읽어요’는 어떻게 읽나요?").public()
+    assert seen == ["꽃을 읽어요"]
+    assert "[꼬츨 이거요]" in result["message"]
+    assert "‘읽어요’의 추가 소리 변화는 자동 변환한 예시" in result["message"]
+    assert [hit["citation"]["section"] for hit in result["hits"]] == ["제13항"]
+
+
+def test_sentence_does_not_invent_evidence_for_unaligned_output():
+    ref = CaregiverReference(dictionary_lookup=lambda _: None, sentence_reader=lambda _: "바뀐 길이")
+    result = ref.search("‘봄이 찾아와요’").public()
+    assert "[바뀐 길이]" in result["message"]
+    assert result["hits"] == []

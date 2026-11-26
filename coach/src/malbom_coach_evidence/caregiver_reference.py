@@ -73,9 +73,10 @@ def load_real_docs():
 
 
 class CaregiverReference:
-    def __init__(self, *, enabled=False, dictionary_lookup=None):
+    def __init__(self, *, enabled=False, dictionary_lookup=None, sentence_reader=None):
         self._index = None
         self._dictionary_lookup = dictionary_lookup
+        self._sentence_reader = sentence_reader
         if enabled is True:
             docs = load_real_docs()
             expected = {(f'KORNORMS-PRON-{n:02d}', f'제{n}항') for n in _SECTIONS}
@@ -101,7 +102,7 @@ class CaregiverReference:
             text = unicodedata.normalize('NFC', question).strip()
             lexical = None
             if self._dictionary_lookup is not None:
-                lexical = dictionary_question(text, self._dictionary_lookup)
+                lexical = dictionary_question(text, self._dictionary_lookup, self._sentence_reader)
                 if lexical.status == 'answer' or lexical.reason == 'outside_pronunciation':
                     return lexical
             target = _target(text) if self._index is not None else None

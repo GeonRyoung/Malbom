@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 from .general_search import LexicalIndex, SCHEMA_VERSION, tokens
 from .phone_context import catalog, note
+from .sentence_pronunciation import sentence_answer, sentence_target
 
 
 @dataclass(frozen=True)
@@ -245,14 +246,16 @@ def rule_answer(text, article=None):
     if str(article) not in index["articles"]:
         return None
     evidence = note(index, str(article))
+    anchor = index["anchors"].get(str(article))
+    url = evidence["url"] + (f"&regltn_no={anchor}#a{anchor}" if anchor else "")
     return Answer("answer", "public_rule", evidence["text"], ({
         "doc_id": evidence["chunk_id"], "institution": "국립국어원", "document": "표준 발음법",
-        "section": f"제{article}항", "url": evidence["url"], "url_anchor": evidence["url"],
+        "section": f"제{article}항", "url": url, "url_anchor": url,
         "quote": "", "explanation": evidence["text"], "display_policy": evidence["display_policy"],
     },))
 
 
-def dictionary_question(text, lookup):
+def dictionary_question(text, lookup, sentence_reader=None):
     if not text or _CLINICAL.search(_QUOTED.sub("", text)):
         return Answer("abstain", "outside_pronunciation", "사전 발음이나 발음 규칙에 관해 질문해 주세요.")
     clause = re.fullmatch(r"(?:표준\s*발음법\s*)?(?:제\s*)?(\d{1,2})\s*항(?:은|이|에\s*대해)?\s*"
@@ -280,6 +283,9 @@ def dictionary_question(text, lookup):
         words = [quoted[0]]
         pairs = [(quoted[0], list(dict.fromkeys(quoted[1:])))]
     else:
+        if sentence_reader and (sentence := sentence_target(text, _parts)):
+            return Answer(*sentence_answer(sentence, sentence_reader, _parts(sentence),
+                                           lambda n: rule_answer("", n), lambda word: _forms(word, lookup)))
         if not quoted:
             if found := rule_answer(text):
                 return found
