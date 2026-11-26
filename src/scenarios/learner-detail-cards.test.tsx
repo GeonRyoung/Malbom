@@ -170,6 +170,40 @@ describe('이용자 상세: 시작 평가', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('이미 지정된 평가가 있거나')
   })
 
+  it('마침 평가가 지정돼 있으면 그렇게 알려 주고 해제할 수 있다', async () => {
+    open({
+      'GET /learners/learner-1/assessments': {
+        items: [task('e2', 'assigned', { kind: 'assessment', assessmentKind: 'final' })],
+      },
+    })
+
+    expect(await screen.findByText(/마침 평가가 지정됨/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '지정 해제' })).toBeInTheDocument()
+  })
+
+  it('다른 종류의 평가가 진행 중이면(ASSESSMENT_ACTIVE) 그 이유를 알려 준다', async () => {
+    const { user } = open({
+      'POST /learners/learner-1/assessments': () => problem(409, 'ASSESSMENT_ACTIVE'),
+    })
+
+    await user.click(await screen.findByRole('button', { name: '평가 지정' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '다른 종류의 평가가 이미 지정돼 있어요',
+    )
+  })
+
+  it('이미 마친 평가를 해제하려 하면(ASSESSMENT_COMPLETE) 그 이유를 알려 준다', async () => {
+    const { user } = open({
+      'GET /learners/learner-1/assessments': {
+        items: [task('e1', 'assigned', { kind: 'assessment', assessmentKind: 'initial' })],
+      },
+      'POST /assessments/e1/cancel': () => problem(409, 'ASSESSMENT_COMPLETE'),
+    })
+
+    await user.click(await screen.findByRole('button', { name: '지정 해제' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('이미 마친 평가라 해제할 수 없어요')
+  })
+
   it('평가 상태를 불러오지 못하면 알려 준다', async () => {
     open({ 'GET /learners/learner-1/assessments': () => problem(503, 'UNAVAILABLE') })
 

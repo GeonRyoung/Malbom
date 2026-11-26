@@ -96,6 +96,13 @@ export function TasksCard({ learnerId }: { learnerId: string }) {
 }
 
 function assessmentMessage(error: unknown): string {
+  // 서버는 진행 중인 평가가 있는데 다른 종류를 지정하면 ASSESSMENT_ACTIVE, 이미 마친 평가를 해제하면 ASSESSMENT_COMPLETE(둘 다 409)를 줍니다.
+  if (error instanceof ApiError && error.code === 'ASSESSMENT_ACTIVE') {
+    return '다른 종류의 평가가 이미 지정돼 있어요. 새로고침해서 확인해 주세요.'
+  }
+  if (error instanceof ApiError && error.code === 'ASSESSMENT_COMPLETE') {
+    return '이미 마친 평가라 해제할 수 없어요. 새로고침해서 확인해 주세요.'
+  }
   if (error instanceof ApiError && error.status === 409) {
     return '이미 지정된 평가가 있거나 지금은 지정할 수 없어요. 새로고침해서 다시 확인해 주세요.'
   }
@@ -117,12 +124,12 @@ export function AssessmentCard({ learnerId }: { learnerId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const initial =
-    load.status === 'ready'
-      ? load.data.items.filter((item) => (item.assessmentKind ?? 'initial') === 'initial')
-      : []
-  const assigned = initial.find((item) => item.status === 'assigned')
-  const completed = initial.some((item) => item.status === 'completed')
+  const items = load.status === 'ready' ? load.data.items : []
+  // 지정돼 있는 평가는 종류(시작·마침)와 상관없이 하나만 있을 수 있어서, 어느 쪽이든 해제할 수 있게 보여 줍니다.
+  const assigned = items.find((item) => item.status === 'assigned')
+  const completed = items.some(
+    (item) => (item.assessmentKind ?? 'initial') === 'initial' && item.status === 'completed',
+  )
 
   async function change(action: () => Promise<unknown>) {
     if (busy) return
@@ -154,7 +161,7 @@ export function AssessmentCard({ learnerId }: { learnerId: string }) {
             : load.status === 'error'
               ? '평가 상태를 불러오지 못했어요'
               : assigned
-                ? '지정됨 · 이용자가 마치면 자동으로 해제돼요'
+                ? `${assigned.assessmentKind === 'final' ? '마침 평가가 ' : ''}지정됨 · 이용자가 마치면 자동으로 해제돼요`
                 : completed
                   ? '시작 평가를 마쳤어요'
                   : '아직 지정한 평가가 없어요'}
