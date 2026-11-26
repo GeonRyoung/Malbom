@@ -1,7 +1,9 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from app import mail_worker
 from app.core import auth
+from app.core.config import get_settings
 from app.core.institution import invitation_token
 from app.db.auth import User
 from app.db.device import DeviceBinding
@@ -32,6 +34,39 @@ def add_member(db, email, hashed):
             privacy_version="test-privacy-1",
         )
     )
+
+
+def test_family_invitation_mail_links_to_web_join_page(auth_env, client, monkeypatch):  # noqa: F811
+    with auth.transaction() as db:
+        org = grant(db, "연습기관", "test-code", EMAIL, False)
+    headers = login(client, EMAIL)
+    join = {"institutionCode": "test-code", "requestedRole": "therapist"}
+    assert (
+        client.post("/api/v1/institution-memberships", json=join, headers=headers).status_code
+        == 201
+    )
+    res = client.post(
+        f"/api/v1/institutions/{org}/invitations",
+        headers=headers,
+        json={"alias": "가상 아이", "learnerType": "child", "guardianEmail": "family@example.com"},
+    )
+    assert res.status_code == 201, res.text
+    with auth.transaction() as db:
+        token = invitation_token(db.scalar(select(Invitation)))
+    for key, value in {
+        "MAIL_WEB_ORIGIN": ORIGIN,
+        "SMTP_HOST": "localhost",
+        "SMTP_SECURITY": "plain",
+        "SMTP_FROM": "no-reply@example.com",
+    }.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+    sent = []
+    monkeypatch.setattr(mail_worker, "deliver_message", lambda message, _: sent.append(message))
+    assert mail_worker.deliver_family_invitation()
+    assert len(sent) == 1
+    # 메일 링크는 API 경로가 아니라 웹의 초대 화면(/family/join)으로 가야 합니다.
+    assert f"{ORIGIN}/family/join#token={token}" in sent[0].get_content()
 
 
 def test_family_invitation_is_bound_to_email_and_consent_is_versioned(auth_env, client):  # noqa: F811
