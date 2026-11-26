@@ -1,0 +1,494 @@
+/* 시안 41~46 · 부모 휴대폰의 선물 예산·승인·스티커판·구매·이력. 양옆 여백·아래 탭은 ParentLayout이 정합니다. */
+.pgift {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.pgift__bar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 -12px;
+}
+
+.pgift__bar-link,
+.pgift__bar-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.pgift__bar-title {
+  flex: 1;
+  font: var(--font-label-l);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.pgift__title {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.pgift__sub {
+  font: var(--font-body-m);
+  color: var(--text-secondary);
+}
+
+.pgift__headline {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.pgift__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.pgift__label {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.pgift__caption {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.pgift__caption--bold {
+  font: var(--font-caption-bold);
+}
+
+.pgift__caption--center {
+  text-align: center;
+}
+
+.pgift__brand {
+  font: var(--font-label-m);
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.pgift__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pgift__spacer {
+  flex: 1;
+}
+
+.pgift__error {
+  font: var(--font-caption-bold);
+  color: var(--status-sub-text);
+}
+
+.pgift__saved {
+  font: var(--font-caption-bold);
+  color: var(--status-ok-text);
+}
+
+.pgift__note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  font: var(--font-caption);
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border-radius: 20px;
+}
+
+.pgift__note svg {
+  flex: none;
+  color: var(--brand-primary);
+}
+
+/* 43 예산 */
+.pgift__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pgift__chip {
+  min-height: 40px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.pgift__chip[aria-pressed='true'] {
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.pgift__amount {
+  gap: 12px;
+  padding: 16px;
+}
+
+.pgift__big {
+  font: var(--font-heading-1);
+  color: var(--brand-primary);
+}
+
+.pgift__slider {
+  width: 100%;
+  accent-color: var(--brand-primary);
+}
+
+.pgift__field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: var(--font-label-l);
+}
+
+.pgift__field input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  font: var(--font-body-l);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+
+/* 41 승인 요청 */
+.pgift__banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--brand-primary-light);
+  border-radius: 20px;
+}
+
+.pgift__banner--link > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.pgift__banner-title {
+  font: var(--font-label-l);
+  color: var(--brand-primary-dark);
+}
+
+.pgift__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font: var(--font-label-m);
+  font-weight: 700;
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 18px;
+}
+
+.pgift__product {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pgift__product-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  color: var(--kid-coral);
+  background: var(--kid-sky-light);
+}
+
+.pgift__product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.pgift__product-name {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+.pgift__price {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.pgift__price strong {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+}
+
+.pgift__pill {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  align-self: flex-start;
+  padding: 5px 10px 5px 8px;
+  font: var(--font-caption-bold);
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.pgift__pill--ok {
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+}
+
+.pgift__pill--weak {
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.pgift__pill--hard {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+
+.pgift__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.pgift__buttons > * {
+  flex: 1;
+}
+
+/* 42 거절 */
+.pgift__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.pgift__reason {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  font: var(--font-body-l);
+  color: var(--text-primary);
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.pgift__reason--on {
+  padding: 13px 15px;
+  background: var(--brand-primary-light);
+  border: 2px solid var(--brand-primary);
+}
+
+.pgift__reason input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand-primary);
+}
+
+.pgift__textarea textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: var(--font-body-l);
+  resize: vertical;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+}
+
+.pgift__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--kid-yellow-light);
+  border-radius: 20px;
+}
+
+.pgift__preview-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pgift__preview-text {
+  flex: 1;
+  font: 400 20px/28px var(--font-kid);
+  color: var(--kid-ink);
+}
+
+/* 44 스티커판 */
+.pgift__progress {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pgift__picture {
+  position: relative;
+  aspect-ratio: 640 / 420;
+  overflow: hidden;
+}
+
+.pgift__picture-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pgift__cover {
+  position: absolute;
+}
+
+.pgift__progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.pgift__track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--border-default);
+  border-radius: 5px;
+}
+
+.pgift__bar-fill {
+  height: 100%;
+  background: var(--brand-primary);
+  border-radius: 5px;
+}
+
+.pgift__recent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pgift__recent-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pgift__recent-text {
+  flex: 1;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+}
+
+.pgift__tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 14px;
+}
+
+.pgift__tile--small {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+}
+
+/* 45 구매 · 46 이력 */
+.pgift__later {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  text-align: center;
+  text-decoration: none;
+}
+
+.pgift__done {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  color: var(--status-ok-text);
+  background: var(--status-ok-bg);
+  border-radius: 20px;
+}
+
+.pgift__done-title {
+  font: var(--font-label-l);
+}
+
+.pgift__history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pgift__history-row {
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px 12px 12px;
+}
+
+.pgift__history-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pgift__history-text .pgift__product-name {
+  font: var(--font-label-l);
+}
+
+/* 말봄이 그림에는 바탕 사각형이 들어 있어서, 노란 칸 위에서 모서리를 둥글게 합니다. */
+.pgift__preview-row .mascot img {
+  border-radius: 16px;
+}

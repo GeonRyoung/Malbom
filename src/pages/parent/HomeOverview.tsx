@@ -202,6 +202,9 @@ function StickerCard({ learnerId }: { learnerId: string }) {
         <img src={sunIcon} alt="" width={15} height={15} />
       </span>
       <p className="hov__sticker-text">칭찬 스티커 {load.data}장</p>
+      <Link to={PATHS.parentGifts} className="hov__sticker-link">
+        선물 스티커판
+      </Link>
     </section>
   )
 }
