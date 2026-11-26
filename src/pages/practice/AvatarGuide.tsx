@@ -72,6 +72,7 @@ export function AvatarGuide({
   onViewChange,
   onNotes,
   replayToken = 0,
+  initialIndex = 0,
 }: {
   content: PracticeMaterial
   recordingMode?: boolean
@@ -82,6 +83,8 @@ export function AvatarGuide({
   onNotes?: (guide: GuideNotes) => void
   /** 값이 바뀔 때마다 지금 고른 음절(전체면 단어 전체)을 처음부터 다시 재생합니다. 고른 음절은 그대로 둡니다. */
   replayToken?: number
+  /** 처음에 고를 음절의 자리(0부터). 글자 수를 넘으면 처음 글자를 고릅니다. */
+  initialIndex?: number
 }) {
   const { practiceText: text } = content
   const { lesson } = useLesson(text, false)
@@ -91,7 +94,9 @@ export function AvatarGuide({
   const frame = useRef<HTMLIFrameElement>(null)
   const observer = useRef<MutationObserver | null>(null)
   const pending = useRef<{ index: number; repeat: boolean } | null>(null)
-  const [index, setIndex] = useState<number | null>(letters.length ? 0 : null)
+  const [index, setIndex] = useState<number | null>(
+    letters.length ? (initialIndex < letters.length ? initialIndex : 0) : null,
+  )
   const [retry, setRetry] = useState(0)
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)

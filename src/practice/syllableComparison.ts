@@ -31,6 +31,13 @@ function sound(id: number) {
   return '받침 ' + finals[id - 40]
 }
 
+/** 소리 하나를 자모와 자리(첫소리·모음·받침)로 나눕니다. */
+function part(id: number): { role: SoundEdit['role']; jamo: string } {
+  if (isInitial(id)) return { role: 'initial', jamo: initials[id - 1] }
+  if (isVowel(id)) return { role: 'vowel', jamo: vowels[id - 19] }
+  return { role: 'final', jamo: finals[id - 40] }
+}
+
 function display(ids: number[]) {
   return splitSounds(ids)
     .map((unit) => {
@@ -51,12 +58,22 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/** 목표와 다르게 들린 소리 하나. 대치는 target이 observed로, 생략은 target이 안 들렸고, 삽입은 observed가 더 들린 것입니다. */
+export interface SoundEdit {
+  kind: 'substitution' | 'deletion' | 'insertion'
+  role: 'initial' | 'vowel' | 'final'
+  target?: string
+  observed?: string
+}
+
 export interface ComparisonRow {
   target: string
   observed: string
   changes: string[]
   different: boolean
   review: boolean
+  /** 이 묶음에서 목표와 다르게 들린 소리들(비교에서 뺀 추가 인식은 넣지 않습니다) */
+  edits: SoundEdit[]
 }
 
 /** A gap in WAS segment IDs denotes an insertion suppressed by server feedback.
@@ -75,8 +92,20 @@ export function comparisonRows(assessment: unknown): ComparisonRow[] | null {
     return null
   const units = splitSounds(targets)
   const owners = units.flatMap((unit, i) => unit.map(() => i))
-  type Group = { ids: number[]; changes: string[]; different: boolean; review: boolean }
-  const group = (): Group => ({ ids: [], changes: [], different: false, review: false })
+  type Group = {
+    ids: number[]
+    changes: string[]
+    edits: SoundEdit[]
+    different: boolean
+    review: boolean
+  }
+  const group = (): Group => ({
+    ids: [],
+    changes: [],
+    edits: [],
+    different: false,
+    review: false,
+  })
   const groups = units.map(group)
   const boundaries = new Map<number, Group>()
   let t = 0,
@@ -89,6 +118,8 @@ export function comparisonRows(assessment: unknown): ComparisonRow[] | null {
     if (boundary) boundaries.set(index, dest)
     dest.ids.push(id)
     dest.changes.push(sound(id) + (ignored ? ' 추가 인식 · 비교 제외' : ' 삽입'))
+    if (!ignored)
+      dest.edits.push({ kind: 'insertion', role: part(id).role, observed: part(id).jamo })
     dest.different ||= !ignored
     dest.review ||= review
   }
@@ -116,8 +147,18 @@ export function comparisonRows(assessment: unknown): ComparisonRow[] | null {
     if (a !== null) {
       const dest = groups[owners[t++]]
       if (b !== null) dest.ids.push(b)
-      if (b === null) dest.changes.push(sound(a) + ' 생략')
-      else if (a !== b) dest.changes.push(sound(a) + ' → ' + sound(b) + ' 대치')
+      if (b === null) {
+        dest.changes.push(sound(a) + ' 생략')
+        dest.edits.push({ kind: 'deletion', role: part(a).role, target: part(a).jamo })
+      } else if (a !== b) {
+        dest.changes.push(sound(a) + ' → ' + sound(b) + ' 대치')
+        dest.edits.push({
+          kind: 'substitution',
+          role: part(a).role,
+          target: part(a).jamo,
+          observed: part(b).jamo,
+        })
+      }
       dest.different ||= a !== b
       dest.review ||= review
     }
@@ -132,6 +173,7 @@ export function comparisonRows(assessment: unknown): ComparisonRow[] | null {
       target,
       observed: display(g.ids),
       changes: g.changes,
+      edits: g.edits,
       different: g.different,
       review: g.review,
     })
