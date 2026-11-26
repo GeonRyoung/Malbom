@@ -1,15 +1,21 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
+from app.coach import review_audio
+from app.core.account_security import authenticated_user_for_update
 from app.core.auth import transaction, utc
+from app.core.config import get_settings
 from app.core.errors import ProblemError
 from app.core.practice import begin_write, database_now, not_found, owned_session, save_result
 from app.core.preconditions import require_idempotency_key
 from app.core.requests import ContractRoute, RequestModel, ResourceId, no_query
 from app.db.analysis import AnalysisJob, reserved_slots
+from app.db.attempt import PracticeAttempt, ReviewAudio
+from app.db.institution import Learner
+from app.db.learning import assessment_session
 
 router = APIRouter(route_class=ContractRoute, dependencies=[Depends(no_query)])
 BASE = "/practice-sessions/{sessionId}/analysis-jobs"
@@ -122,12 +128,65 @@ def output(row):
 @router.get(BASE + "/{jobId}", operation_id="getAnalysisJob", openapi_extra=MEMBER)
 def get_job(request: Request, sessionId: ResourceId, jobId: ResourceId):
     with transaction() as db:
-        from app.db.learning import assessment_session
-
-        value = output(get_owned_job(db, request, sessionId, jobId))
+        row = get_owned_job(db, request, sessionId, jobId)
+        value = output(row)
         if assessment_session(db, sessionId):
             value.pop("assessment", None)
+        elif (
+            get_settings().therapist_review_enabled
+            and row.status == "succeeded"
+            and (learner_id := getattr(request.state, "device_learner_id", None))
+            and review_audio.can_record(db, db.get(Learner, learner_id), row)
+        ):
+            value["reviewAudioAllowed"] = True
         return value
+
+
+class AudioInput(RequestModel):
+    pcm_base64: str = Field(min_length=4, max_length=review_audio.MAX_PCM_BASE64, repr=False)
+
+
+@router.put(
+    "/practice-sessions/{sessionId}/attempts/{attemptId}/review-audio",
+    operation_id="saveTherapistReviewAudio",
+    status_code=204,
+    openapi_extra=MEMBER,
+)
+def save_review_audio(
+    sessionId: ResourceId, attemptId: ResourceId, body: AudioInput, request: Request
+):
+    learner_id = getattr(request.state, "device_learner_id", None)
+    if not get_settings().therapist_review_enabled or not learner_id:
+        raise not_found()
+    with transaction() as db:
+        user = authenticated_user_for_update(db, request)
+        learner = db.scalar(select(Learner).where(Learner.id == learner_id).with_for_update())
+        owned_session(db, user.id, sessionId)
+        attempt = db.get(PracticeAttempt, attemptId)
+        job = db.scalar(
+            select(AnalysisJob).where(
+                AnalysisJob.attempt_id == attemptId, AnalysisJob.session_id == sessionId
+            )
+        )
+        if (
+            not attempt
+            or attempt.session_id != sessionId
+            or assessment_session(db, sessionId)
+            or not review_audio.can_record(db, learner, job)
+        ):
+            raise not_found()
+        duration = ((job.result or {}).get("assessment") or {}).get(
+            "utteranceDurationMs", attempt.practice_duration_ms
+        )
+        pcm = review_audio.decode(body.pcm_base64, duration)
+        recording = db.get(ReviewAudio, attemptId)
+        if recording is None:
+            db.add(ReviewAudio(attempt_id=attemptId, learner_id=learner_id, pcm=pcm))
+        elif recording.pcm != pcm:
+            raise ProblemError(
+                409, "AUDIO_ALREADY_STORED", "이 시도에 이미 다른 녹음이 저장되어 있어요."
+            )
+    return Response(status_code=204)
 
 
 @router.post(BASE + "/{jobId}/cancel", operation_id="cancelAnalysisJob", openapi_extra=MEMBER)

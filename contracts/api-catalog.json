@@ -1049,6 +1049,42 @@
       "title": "Revoke",
       "priority": "P1",
       "status": "implemented"
+    },
+    {
+      "number": 110,
+      "operationId": "saveTherapistReviewAudio",
+      "method": "PUT",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/review-audio",
+      "title": "동의한 연습 녹음 저장",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 111,
+      "operationId": "getTherapistPhoneAudio",
+      "method": "GET",
+      "path": "/api/v1/coach/reviews/{attemptId}/phones/{ref}/audio",
+      "title": "담당 치료사의 발음 구간 청취",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 112,
+      "operationId": "setTherapistPhoneDecision",
+      "method": "PUT",
+      "path": "/api/v1/coach/reviews/{attemptId}/phones/{ref}/decision",
+      "title": "치료사의 음절 판단 저장",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 113,
+      "operationId": "searchPublicReference",
+      "method": "POST",
+      "path": "/api/v1/coach/public-reference/search",
+      "title": "보호자 발음 사전 및 근거 조회",
+      "priority": "P1",
+      "status": "implemented"
     }
   ]
 }

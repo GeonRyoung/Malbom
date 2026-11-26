@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     coach_enabled: bool = False
+    therapist_review_enabled: bool = True
     coach_practical_enabled: bool = False
     coach_practice_cue_enabled: bool = False
     coach_ollama_enabled: bool = False

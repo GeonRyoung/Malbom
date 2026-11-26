@@ -13,6 +13,9 @@ def check(base):
         assert b"text-form" in response.read()
     with urlopen(base + "/avatar/assets/malbom-head.glb", timeout=15) as response:
         assert response.read(4) == b"glTF"
+    with urlopen(base + "/vendor/mediapipe/face_landmarker.task", timeout=15) as response:
+        model = response.read()
+    assert 3_000_000 < len(model) < 5_000_000 and model[2:4] == b"PK"
     hashes = set()
     for text in ["오늘은 날씨가 좋아요.", "우리 함께 천천히 읽어요."]:
         request = Request(

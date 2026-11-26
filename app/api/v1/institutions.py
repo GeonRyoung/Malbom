@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core import auth
@@ -239,13 +239,19 @@ def accept(body: InviteToken, request: Request, db: DB):
 
 
 class Choice(RequestModel):
-    kind: Literal["practiceStorage", "phoneObservationTransfer", "localMediaProcessing", "research"]
+    kind: Literal[
+        "practiceStorage",
+        "phoneObservationTransfer",
+        "localMediaProcessing",
+        "research",
+        "therapistAudioReview",
+    ]
     accepted: bool
 
 
 class Consent(RequestModel):
     policy_version: Literal["family-v1"]
-    choices: list[Choice] = Field(min_length=3, max_length=4)
+    choices: list[Choice] = Field(min_length=3, max_length=5)
 
 
 def consent_output(record):
@@ -283,9 +289,11 @@ def set_consent(id: ResourceId, body: Consent, request: Request, db: DB):
         created_at=auth.now(),
     )
     db.add(record)
-    if not all(choices[k] for k in REQUIRED_CONSENTS):
-        from sqlalchemy import delete
+    if not choices.get("therapistAudioReview") or not all(choices[k] for k in REQUIRED_CONSENTS):
+        from app.db.attempt import ReviewAudio
 
+        db.execute(delete(ReviewAudio).where(ReviewAudio.learner_id == id))
+    if not all(choices[k] for k in REQUIRED_CONSENTS):
         from app.api.v1.devices import revoke_device
         from app.db.device import DevicePairing
 

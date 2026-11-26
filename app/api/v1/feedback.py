@@ -100,7 +100,9 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
         assessment = data["assessment"]
         if assessment:
             data["assessment"] = {
-                k: v for k, v in assessment.items() if k not in ("evidence", "segments")
+                k: v
+                for k, v in assessment.items()
+                if k not in ("evidence", "segments", "practiceNotes")
             }
             data["assessment"]["segments"] = [
                 {
@@ -142,6 +144,15 @@ def grounded_draft(assessment, previous=None, failed=()):
         if not ids or not forms or assessment.get("decisionReason") == "input_quality":
             omitted.add(sid)
             continue
+        for key in ids:
+            source = sources[key]
+            if (
+                key.startswith("malbom:pronunciation:")
+                and source["display_policy"] == "paraphrase_only"
+                and isinstance(source.get("text"), str)
+            ):
+                forms = [f"{form} {source['text']}" for form in forms]
+                break
         candidates[sid] = [form for form in forms if form != old.get(sid, {}).get("text")]
         if not candidates[sid]:
             candidates.pop(sid)

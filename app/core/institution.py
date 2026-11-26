@@ -119,6 +119,7 @@ DEVICE_OPERATIONS = {
     "listPracticeAttempts",
     "createAnalysisJob",
     "getAnalysisJob",
+    "saveTherapistReviewAudio",
     "cancelAnalysisJob",
     "getLearnerToday",
     "listLearnerAssignments",

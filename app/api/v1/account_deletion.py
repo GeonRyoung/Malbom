@@ -8,8 +8,9 @@ from app.core import auth, signup
 from app.core.account_security import authenticated_user_for_update, check_current_password
 from app.core.errors import ProblemError
 from app.core.requests import ContractRoute, RequestModel, no_query
-from app.db.attempt import PracticeAttempt
+from app.db.attempt import PracticeAttempt, ReviewAudio
 from app.db.auth import AuthSession, PasswordFailure, User
+from app.db.institution import Learner
 from app.db.practice import IdempotencyResult, PracticeSession
 from app.db.registration import ActionToken, MailJob, PolicyConsent, SignupAddress
 
@@ -26,6 +27,10 @@ class AccountDeletionRequest(RequestModel):
 def delete_account_data(db, user):
     # Explicit child-first deletion also works in SQLite without FK enforcement.
     sessions = select(PracticeSession.id).where(PracticeSession.user_id == user.id)
+    children = select(Learner.id).where(
+        (Learner.guardian_id == user.id) | (Learner.practice_user_id == user.id)
+    )
+    db.execute(delete(ReviewAudio).where(ReviewAudio.learner_id.in_(children)))
     db.execute(delete(PracticeAttempt).where(PracticeAttempt.session_id.in_(sessions)))
     for model in (
         IdempotencyResult,

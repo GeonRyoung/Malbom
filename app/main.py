@@ -20,9 +20,11 @@ from app.api.v1.password_reset import router as password_reset_router
 from app.api.v1.policy_consents import router as policy_consents_router
 from app.api.v1.practice import router as practice_router
 from app.api.v1.profile import router as profile_router
+from app.api.v1.public_reference import router as public_reference_router
 from app.api.v1.registration import router as registration_router
 from app.api.v1.rewards import router as rewards_router
 from app.api.v1.statistics import router as statistics_router
+from app.coach.public_reference import CloudReferenceSearch, PublicReferenceSearch
 from app.core.errors import register_error_handlers
 from app.core.middleware import ResponseContractMiddleware
 from app.core.request_size import RequestSizeMiddleware
@@ -56,15 +58,11 @@ def create_app() -> FastAPI:
     app.include_router(feedback_router, prefix="/api/v1")
     app.include_router(rewards_router, prefix="/api/v1")
     app.include_router(reports_router, prefix="/api/v1")
-    if os.environ.get("MALBOM_PUBLIC_REFERENCE_PILOT") == "1":
-        from app.api.v1.public_reference import router as public_reference_router
-        from app.coach.public_reference import CloudReferenceSearch, PublicReferenceSearch
-
-        origin = os.environ.get("ANALYSIS_RAG_ORIGIN")
-        app.state.public_reference_search = (
-            CloudReferenceSearch(origin) if origin else PublicReferenceSearch()
-        )
-        app.include_router(public_reference_router, prefix="/api/v1")
+    origin = os.environ.get("ANALYSIS_RAG_ORIGIN")
+    app.state.public_reference_search = (
+        CloudReferenceSearch(origin) if origin else PublicReferenceSearch()
+    )
+    app.include_router(public_reference_router, prefix="/api/v1")
     return app
 
 

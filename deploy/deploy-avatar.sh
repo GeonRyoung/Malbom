@@ -30,5 +30,7 @@ install -m 644 "$GITHUB_WORKSPACE/deploy/avatar.nginx.conf" "$route"
 "${compose[@]}" exec -T nginx nginx -t
 "${compose[@]}" exec -T nginx nginx -s reload
 # The old nginx workers may serve a request just after the reload signal.
+# /avatar/ was already routed by the old config, so also wait for a path that only the new routes serve.
 curl --retry 8 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/avatar/ -o /dev/null
+curl --retry 8 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/vendor/mediapipe/face_landmarker.task -o /dev/null
 python3 "$GITHUB_WORKSPACE/avatar/check.py" http://127.0.0.1:8080

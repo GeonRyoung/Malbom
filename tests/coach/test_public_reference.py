@@ -43,13 +43,66 @@ class ReferenceHTTPTest(unittest.TestCase):
     def ask(self, question):
         return self.client.post(PATH, json={"question": question}, headers=self.headers)
 
-    def test_disabled_by_default(self):
+    def test_dictionary_is_available_without_the_internal_pilot(self):
         with patch.dict("os.environ", {ENV: "0"}):
-            app = create_app()
-            self.assertFalse(hasattr(app.state, "public_reference_search"))
-            self.assertEqual(
-                TestClient(app).post(PATH, json={"question": "제18항"}).status_code, 404
+            self.client = TestClient(create_app())
+            self.client.cookies.set(auth.COOKIE, self.token)
+            r = self.ask("무지개는 어떻게 읽어요?")
+            self.assertEqual(r.status_code, 200, r.text)
+            result = r.json()
+            self.assertEqual(result["status"], "answer")
+            self.assertIn("무지개", result["message"])
+            self.assertTrue(
+                any("ParaWordNo=15401" in hit["citation"]["url"] for hit in result["hits"])
             )
+            result = self.ask("표준 발음법 제11항").json()
+            self.assertEqual(result["status"], "abstain")
+
+    def test_spoken_phrase_comparison_through_the_public_api(self):
+        result = self.ask("변경 확인을 변뎡 확인이라고 읽으면 틀린 거야?").json()
+        self.assertEqual(result["status"], "answer")
+        self.assertIn("변뎡", result["message"])
+        self.assertTrue(any("ParaWordNo=14470" in hit["citation"]["url"] for hit in result["hits"]))
+
+    def test_default_cloud_route_uses_the_rag_dictionary(self):
+        from app.analysis import rag
+        from app.coach import public_reference
+
+        env = {ENV: "0", "ANALYSIS_RAG_ORIGIN": "http://rag:8102", "ANALYSIS_SERVICE_KEY": "test"}
+        with patch.dict("os.environ", env), TestClient(rag.app) as service:
+            self.client = TestClient(create_app())
+            self.client.cookies.set(auth.COOKIE, self.token)
+
+            def post(url, body):
+                self.assertEqual(url, "http://rag:8102/reference")
+                response = service.post(
+                    "/reference", json=body, headers={"authorization": "Bearer test"}
+                )
+                response.raise_for_status()
+                return response.json()
+
+            with (
+                patch.object(rag, "reference", public_reference.PublicReferenceSearch()),
+                patch.object(public_reference, "post", post),
+            ):
+                result = self.ask("감자튀김은 어떻게 읽어요?").json()
+                self.assertEqual(result["status"], "answer")
+                self.assertIn("[감자튀김]", result["message"])
+                for question, reading, provisions in (
+                    ("꽃을 바구니에 담아요", "꼬츨 바구니에 다마요", {"제13항"}),
+                    ("‘밭이 넓어요’는 어떻게 읽나요?", "바치 널버요", {"제17항", "제14항"}),
+                    ("밥 먹어요", "밤 머거요", {"제18항", "제13항"}),
+                    ("읽었어요", "일거써요", {"제14항", "제13항"}),
+                ):
+                    with self.subTest(question=question):
+                        result = self.ask(question).json()
+                        self.assertEqual(result["status"], "answer")
+                        self.assertIn(f"[{reading}]", result["message"])
+                        self.assertEqual(
+                            {h["citation"]["section"] for h in result["hits"]}, provisions
+                        )
+                        for hit in result["hits"]:
+                            self.assertIn("#a", hit["citation"]["url"])
 
     def test_quoted_clauses_keep_source_and_terms(self):
         for section in (9, 11, 12, 13, 14, 17, 18, 19, 20, 23, 29, 30):
@@ -71,8 +124,8 @@ class ReferenceHTTPTest(unittest.TestCase):
             self.assertIn("내부", c["usage_notice"])
         self.rate.assert_called_with("member-write", "synthetic-account", 60)
 
-    def test_unsupported_and_unvalidated_paraphrase_abstain(self):
-        for q in ("제16항", "국물이 왜 궁물로 들리나요?", "제18항이면 진단할 수 있나요?", "  "):
+    def test_unsupported_questions_abstain(self):
+        for q in ("제99항", "제18항이면 진단할 수 있나요?", "  "):
             r = self.ask(q)
             self.assertEqual(r.status_code, 200)
             self.assertEqual(r.json()["status"], "abstain")

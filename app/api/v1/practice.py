@@ -62,11 +62,11 @@ class PracticeSessionCreateRequest(TaskContext):
     content_revision: int = Field(ge=1)
 
 
-class CatalogPracticeRequest(TaskContext):
+class CatalogTarget(RequestModel):
     catalog_key: str = Field(min_length=1, max_length=80)
 
 
-class SentencePracticeRequest(TaskContext):
+class TextTarget(RequestModel):
     custom_text: str = Field(min_length=1, max_length=80)
 
     @field_validator("custom_text")
@@ -78,6 +78,14 @@ class SentencePracticeRequest(TaskContext):
         ):
             raise ValueError("한글과 기본 문장부호로 입력해 주세요.")
         return value
+
+
+class CatalogPracticeRequest(CatalogTarget, TaskContext):
+    pass
+
+
+class SentencePracticeRequest(TextTarget, TaskContext):
+    pass
 
 
 PracticeTarget = PracticeSessionCreateRequest | CatalogPracticeRequest | SentencePracticeRequest
@@ -96,9 +104,9 @@ def catalog_id(key: str) -> str:
     return str(UUID(bytes=digest.bytes, version=4))
 
 
-def practice_snapshot(db, user_id, target: PracticeTarget) -> ContentSnapshot:
-    if isinstance(target, (CatalogPracticeRequest, SentencePracticeRequest)):
-        if isinstance(target, CatalogPracticeRequest):
+def practice_snapshot(db, user_id, target, *, assigned_materials=()) -> ContentSnapshot:
+    if isinstance(target, (CatalogTarget, TextTarget)):
+        if isinstance(target, CatalogTarget):
             word = catalog().get(target.catalog_key)
             if word is None:
                 raise not_found()
@@ -122,6 +130,12 @@ def practice_snapshot(db, user_id, target: PracticeTarget) -> ContentSnapshot:
             pronunciation_text=pronunciation,
             guide_steps=[GuideStep(order=1, instruction=hint, image=None)],
         )
+    for material in assigned_materials:
+        if material["contentId"] == target.content_id:
+            snapshot = ContentSnapshot.model_validate(material)
+            if snapshot.content_revision != target.content_revision:
+                raise ProblemError(409, "CONTENT_REVISION_MISMATCH", "과제를 다시 조회해 주세요.")
+            return snapshot
     content = db.scalar(
         select(Content)
         .where(Content.id == target.content_id, Content.status == "published")
@@ -144,24 +158,21 @@ def practice_snapshot(db, user_id, target: PracticeTarget) -> ContentSnapshot:
             raise not_found()
         snapshot = ContentSnapshot.model_validate(previous)
     else:
-        detail = ContentDetail.model_validate(content)
-        snapshot = ContentSnapshot(
-            content_id=detail.id,
-            content_revision=detail.revision,
-            **detail.model_dump(
-                exclude={
-                    "id",
-                    "revision",
-                    "summary",
-                    "estimated_seconds",
-                    "sort_order",
-                    "updated_at",
-                }
-            ),
-        )
+        snapshot = published_snapshot(content)
     if snapshot.content_revision != target.content_revision:
         raise ProblemError(409, "CONTENT_REVISION_MISMATCH", "콘텐츠를 다시 조회해 주세요.")
     return snapshot
+
+
+def published_snapshot(content):
+    detail = ContentDetail.model_validate(content)
+    return ContentSnapshot(
+        content_id=detail.id,
+        content_revision=detail.revision,
+        **detail.model_dump(
+            include=set(ContentSnapshot.model_fields) & set(ContentDetail.model_fields)
+        ),
+    )
 
 
 class PracticeSessionOutput(OutputModel):
@@ -179,6 +190,10 @@ class PracticeSessionOutput(OutputModel):
 class PracticeSessionList(OutputModel):
     items: list[PracticeSessionOutput] = Field(max_length=100)
     page: PageMeta
+
+
+class PracticeSessionDetail(PracticeSessionOutput):
+    assignment_id: ResourceId | None = None
 
 
 class PracticeQuery(PaginationQuery):
@@ -262,7 +277,6 @@ def create_session(request: Request, body: PracticeTarget):
             raise ProblemError(
                 403, "POLICY_CONSENT_REQUIRED", "현재 정책에 대한 동의가 필요합니다."
             )
-        snapshot = practice_snapshot(db, user.id, body)
         mode = body.practice_mode
         if mode is not None and (
             child is None
@@ -272,6 +286,24 @@ def create_session(request: Request, body: PracticeTarget):
             raise ProblemError(422, "ACTIVITY_MODE_INVALID", "연습 종류와 과제 연결을 확인하세요.")
         if child and not body.assessment_id and mode is None:
             mode = "assignment" if body.assignment_id else "self"
+        task = None
+        if body.assignment_id or body.assessment_id:
+            if not child or (body.assignment_id and body.assessment_id):
+                raise not_found()
+            task, _ = get_task(
+                db,
+                body.assignment_id or body.assessment_id,
+                user.id,
+                {"device"},
+                kind="assignment" if body.assignment_id else "assessment",
+                lock=True,
+            )
+        snapshot = practice_snapshot(
+            db,
+            user.id,
+            body,
+            assigned_materials=task.config.get("materials", []) if task else (),
+        )
         if mode == "retry":
             prior = db.scalar(
                 select(PracticeSession.id)
@@ -286,18 +318,7 @@ def create_session(request: Request, body: PracticeTarget):
                 raise ProblemError(
                     409, "RETRY_TARGET_REQUIRED", "전에 완료한 연습 대상을 선택하세요."
                 )
-        task = None
-        if body.assignment_id or body.assessment_id:
-            if not child or (body.assignment_id and body.assessment_id):
-                raise not_found()
-            task, _ = get_task(
-                db,
-                body.assignment_id or body.assessment_id,
-                user.id,
-                {"device"},
-                kind="assignment" if body.assignment_id else "assessment",
-                lock=True,
-            )
+        if task:
             permitted = (
                 task.config["contentIds"]
                 if body.assignment_id
@@ -394,7 +415,8 @@ def list_sessions(request: Request, query: Annotated[PracticeQuery, Depends(prac
 @router.get(
     "/practice-sessions/{sessionId}",
     operation_id="getPracticeSession",
-    response_model=PracticeSessionOutput,
+    response_model=PracticeSessionDetail,
+    response_model_exclude_unset=True,
     openapi_extra={"x-audience": "member"},
     dependencies=[Depends(no_query)],
 )
@@ -403,6 +425,12 @@ def get_session(request: Request, response: Response, sessionId: ResourceId):
         row = owned_session(db, request.state.auth_user_id, sessionId)
         value = session_output(row, database_now(db))
         response.headers["ETag"] = etag(value)
+        if row.activity_mode == "assignment":
+            from app.db.learning import TaskSession
+
+            link = db.get(TaskSession, row.id)
+            if link:
+                return PracticeSessionDetail(**value.model_dump(), assignment_id=link.task_id)
         return value
 
 

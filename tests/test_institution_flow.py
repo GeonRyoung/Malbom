@@ -83,7 +83,12 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
             multi = scenario.t(
                 "createAssignment",
                 {
-                    "contentIds": [CONTENT_ID, SECOND_CONTENT_ID],
+                    "targets": [
+                        {"contentId": CONTENT_ID},
+                        {"customText": "새 모자를 써요"},
+                        {"catalogKey": "bul"},
+                        {"contentId": SECOND_CONTENT_ID},
+                    ],
                     "targetPhones": [8],
                     "unit": "word",
                     "dueDate": scenario.today,
@@ -92,13 +97,23 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
                 },
             )
             scenario.ids["assignment"] = multi["assignmentId"]
+            task = next(
+                t
+                for t in scenario.d("getLearnerToday")["assignments"]
+                if t["id"] == multi["assignmentId"]
+            )
+            assert [m["contentId"] for m in task["materials"]] == multi["contentIds"]
+            assert [m["practiceText"] for m in task["materials"][1:3]] == ["새 모자를 써요", "불"]
             sid, _ = scenario.practice(
                 {
-                    "contentId": CONTENT_ID,
+                    "contentId": multi["contentIds"][1],
                     "contentRevision": 1,
                     "assignmentId": multi["assignmentId"],
                 }
             )
+            session = scenario.d("getPracticeSession")
+            assert session["assignmentId"] == multi["assignmentId"]
+            assert session["content"]["practiceText"] == "새 모자를 써요"
             scenario.d(
                 "completeAssignment", {"sessionId": sid, "occurrenceId": "partial"}, expected=409
             )

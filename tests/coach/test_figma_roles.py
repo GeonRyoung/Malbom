@@ -161,7 +161,8 @@ def test_fresh_attempt_reaches_same_review_grant_and_question(pilot, internal_ro
         assert turn(clients, grant, which=action).status_code == 404
     assert turn(clients, grant, question=QUESTION).json()["code"] == baseline.json()["code"]
     selector.assert_not_called()
-    assert internal_routes["calls"] == ["http://ai:8101/compare", "http://rag:8102/evidence"] * 2
+    # Both recordings match the target. Neither has a differing sound or variant to look up.
+    assert internal_routes["calls"] == ["http://ai:8101/compare"] * 2
 
 
 def test_explicit_practical_reference_from_validated_fixture(pilot, monkeypatch):

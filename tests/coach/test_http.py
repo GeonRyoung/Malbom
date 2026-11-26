@@ -1,4 +1,7 @@
+import base64
+import io
 import json
+import wave
 from datetime import timedelta
 from pathlib import Path
 from unittest.mock import Mock
@@ -32,6 +35,10 @@ COACH_HTTP_OPERATIONS = {
     "getCoachDetail",
     "chatCoachGrant",
     "revokeCoachGrant",
+    "saveTherapistReviewAudio",
+    "getTherapistPhoneAudio",
+    "setTherapistPhoneDecision",
+    "searchPublicReference",
 }
 
 PREFIX = "/api/v1/coach"
@@ -209,6 +216,179 @@ def turn(clients, grant, *, who="parent", which="chat", **override):
     return clients[who].post(
         f"{PREFIX}/grants/{grant['grantRef']}/{which}", json={**body, **override}
     )
+
+
+def test_phone_analysis_to_review_and_parent_question(pilot, monkeypatch):
+    from app import analysis_worker
+    from app.analysis import ai, rag
+    from app.analysis.pronunciation import PHONES
+
+    clients, ids, _, _ = pilot
+
+    def service(url, payload):
+        if url.endswith("/compare"):
+            return ai.compare(ai.Compare.model_validate(payload))
+        return rag.evidence(rag.EvidenceQuery.model_validate(payload))
+
+    monkeypatch.setattr(analysis_worker, "post", service)
+    content = {"practiceText": "찬 국물이 남았다", "contentRevision": 1}
+    phones = ai.engine().label_text(content["practiceText"])["phone_ids"].copy()
+    phones[phones.index(PHONES.index("ng"))] = PHONES.index("kf")
+    # Drop the entire first syllable in addition to the substitution in 국.
+    assert [PHONES[p] for p in phones[:3]] == ["ch", "aa", "nf"]
+    del phones[:3]
+    analysis = analysis_worker.assess(
+        content,
+        {
+            "modelVersion": "olkavs-g2pk2-epoch7-v1",
+            "practiceDurationMs": 2000,
+            "utteranceDurationMs": 2000,
+            "observations": [
+                {"phoneId": p, "startMs": i * 50, "endMs": (i + 1) * 50, "confidence": 0.95}
+                for i, p in enumerate(phones)
+            ],
+        },
+    )
+    with auth.transaction() as db:
+        db.get(PracticeSession, ids["session0"]).content = content
+        job = db.scalar(select(AnalysisJob).where(AnalysisJob.attempt_id == ids["unassessable0"]))
+        job.result = {"assessment": analysis}
+
+    def choose(decision, ref=None):
+        data = review(clients, ids["unassessable0"])
+        return clients["staff"].post(
+            PREFIX + "/shares",
+            json={
+                **scopes(data["slice"]),
+                "recipientRef": data["recipients"][0]["ref"],
+                "evidenceRefs": [],
+                "phoneSelections": [{"ref": ref or candidate["ref"], "decision": decision}],
+            },
+        )
+
+    missing, candidate = review(clients, ids["unassessable0"])["phoneCandidates"]
+    assert missing["decision"] == "hold" and missing["source"] is None
+    assert "음절 [찬] 전체" in missing["reason"]
+    assert "[궁]" in candidate["reason"] and "찬 〈국〉 물" in candidate["reason"]
+    assert candidate["decision"] == "suspected"
+    assert "국" in candidate["label"] and "제18항" in candidate["source"]
+    assert not grants(clients["parent"])
+    assert choose("hold", "0" * 32).status_code == 404
+    assert choose("suspected").status_code == 204
+    (grant,) = grants(clients["parent"])
+    question = {"phoneRef": candidate["ref"], "question": "어떤 근거로 판단했나요?"}
+    assert grant["reviewedPhones"] == [{k: candidate[k] for k in ("ref", "label", "decision")}]
+    assert turn(clients, grant, **question).json()["message"] == candidate["excerpt"]
+    assert turn(clients, grant, who="other", **question).status_code == 404
+    assert choose("allowed").status_code == 204
+    assert turn(clients, grant, **question).status_code == 404
+    (revised,) = grants(clients["parent"])
+    assert revised["reviewedPhones"][0]["decision"] == "allowed"
+    assert turn(clients, revised, **question).json()["source"] is None
+    assert turn(clients, revised, which="revoke", who="staff").status_code == 204
+    assert turn(clients, revised, **question).status_code == 404
+
+
+def test_review_recording_without_a_rule(pilot, monkeypatch):
+    from app.db.attempt import ReviewAudio
+    from app.db.device import DeviceBinding
+
+    clients, ids, _, _ = pilot
+    # Personal coach sharing may be disabled while therapist review is available.
+    monkeypatch.delenv("COACH_ENABLED")
+    get_settings.cache_clear()
+    child = clients["child"]
+    attempt = ids["unassessable0"]
+    session = ids["session0"]
+    practice = f"/api/v1/practice-sessions/{session}"
+    store_url = f"{practice}/attempts/{attempt}/review-audio"
+    consent_url = f"/api/v1/learners/{ids['learner0']}/consents"
+
+    def authorize(accepted):
+        choices = [{"kind": k, "accepted": True} for k in REQUIRED_CONSENTS]
+        choices.append({"kind": "therapistAudioReview", "accepted": accepted})
+        return clients["parent"].put(
+            consent_url, json={"policyVersion": CONSENT_VERSION, "choices": choices}
+        )
+
+    with auth.transaction() as db:
+        db.get(PracticeAttempt, attempt).practice_duration_ms = 1800
+        db.add(
+            DeviceBinding(
+                learner_id=ids["learner0"],
+                session_hash=auth.token_hash(child.cookies[auth.COOKIE]),
+                name="test",
+                linked_at=auth.now(),
+            )
+        )
+        job = db.scalar(select(AnalysisJob).where(AnalysisJob.attempt_id == attempt))
+        job_id = job.id
+        job.result = {
+            "assessment": {
+                **job.result["assessment"],
+                "observedPhoneIds": [2],
+                "targetPhoneIds": [1],
+                "utteranceDurationMs": 1800,
+                "segments": [
+                    {
+                        "segmentId": "s0",
+                        "operation": "substitution",
+                        "charStart": 0,
+                        "charEnd": 1,
+                        "observedInterval": {"startMs": 600, "endMs": 800},
+                        "confidence": 0.99,
+                        "evidenceIds": [],
+                    }
+                ],
+            }
+        }
+    job_url = f"{practice}/analysis-jobs/{job_id}"
+    pcm = bytes(range(256)) * 202 + bytes(range(128))  # 1800 ms at 14400 Hz
+    assert len(pcm) == 51840
+    body = {"pcmBase64": base64.b64encode(pcm).decode("ascii")}
+    assert "reviewAudioAllowed" not in child.get(job_url).json()
+    assert child.put(store_url, json=body).status_code == 404
+    assert "audioUrl" not in review(clients, attempt)["phoneCandidates"][0]
+    assert authorize(True).status_code == 200
+    # The original job predated opt-in; a newly recorded attempt is eligible.
+    assert child.put(store_url, json=body).status_code == 404
+    with auth.transaction() as db:
+        db.get(AnalysisJob, job_id).created_at = auth.now()
+    assert child.get(job_url).json()["reviewAudioAllowed"]
+    assert child.put(store_url, json={"pcmBase64": "YQ=="}).status_code == 422
+    assert child.put(store_url, json=body).status_code == 204
+    assert child.put(store_url, json=body).status_code == 204
+    assert (
+        child.put(store_url, json={"pcmBase64": base64.b64encode(pcm[::-1]).decode()}).status_code
+        == 409
+    )
+    (phone,) = review(clients, attempt)["phoneCandidates"]
+    assert phone["source"] is None and phone["interval"] == {
+        "startMs": 600,
+        "endMs": 800,
+        "kind": "observed",
+    }
+    url = phone["audioUrl"]
+    assert clients["parent"].get(url).status_code == 404
+    assert clients["manager"].get(url).status_code == 404
+    response = clients["staff"].get(url)
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    with wave.open(io.BytesIO(response.content)) as wav:
+        assert wav.getframerate() == 14400
+        assert wav.readframes(wav.getnframes()) == pcm[5040 * 2 : 15120 * 2]
+    decision_url = url.removesuffix("/audio") + "/decision"
+    assert clients["manager"].put(decision_url, json={"decision": "allowed"}).status_code == 404
+    assert clients["staff"].put(decision_url, json={"decision": "different"}).status_code == 204
+    assert review(clients, attempt)["phoneCandidates"][0]["therapistDecision"] == "different"
+    assert not review(clients, attempt)["recipients"]
+    assert authorize(False).status_code == 200
+    assert clients["staff"].get(url).status_code == 404
+    assert clients["staff"].put(decision_url, json={"decision": "different"}).status_code == 409
+    with auth.transaction() as db:
+        assert db.get(ReviewAudio, attempt) is None
+    assert authorize(True).status_code == 200
+    assert child.put(store_url, json=body).status_code == 404
+    assert clients["staff"].get(url).status_code == 404
 
 
 def test_real_http_publish_grant_two_turns_and_deterrents(pilot):

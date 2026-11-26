@@ -12,6 +12,7 @@ dependencies = [
     "langchain-core>=1,<2",
     "langgraph>=1.0.10,<2",
     "langsmith>=0.3,<1",
+    "malbom-coach-evidence",
     "psycopg[binary]>=3.3.8",
     "pydantic-settings>=2.16.2",
     "sqlalchemy>=2.1.8",
@@ -23,7 +24,7 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-malbom-coach-evidence = { path = "vendor/malbom_coach_evidence-0.1.0-py3-none-any.whl" }
+malbom-coach-evidence = { path = "vendor/malbom_coach_evidence-0.1.5-py3-none-any.whl" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -41,7 +42,6 @@ select = ["E", "F", "I", "UP", "B"]
 analysis = [
     "g2pk2==0.0.3",
     "jamo==0.4.1",
-    "malbom-coach-evidence",
     "python-mecab-ko==1.3.7",
     "python-mecab-ko-dic==2.1.1.post2",
     "rapidfuzz>=3.14.6",

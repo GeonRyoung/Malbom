@@ -130,7 +130,8 @@ def test_scoped_get_only(pilot, monkeypatch):
     get_settings.cache_clear()
     response = clients["staff"].get(path)
     assert response.status_code == 200
-    spec = json.loads((Path(__file__).parents[2] / "contracts/openapi.draft.json").read_text())
+    spec_path = Path(__file__).parents[2] / "contracts/openapi.draft.json"
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
     endpoint = "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card"
     schema = spec["paths"][endpoint]["get"]["responses"]["200"]["content"]["application/json"][
         "schema"
