@@ -1,0 +1,66 @@
+.mouth-calibration {
+  position: absolute;
+  inset: auto 12px 12px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(23 33 54 / 86%);
+  color: white;
+  font: var(--font-caption);
+  text-align: center;
+}
+.mouth-calibration b {
+  font: var(--font-caption-bold);
+}
+.mouth-calibration--done {
+  inset: auto auto 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.mouth-calibration button {
+  border: 0;
+  background: none;
+  color: #ffd269;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mouth-calibration__bar {
+  width: min(100%, 220px);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 25%);
+}
+.mouth-calibration__bar i {
+  display: block;
+  height: 100%;
+  background: #ffd269;
+  transition: width 0.1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mouth-calibration__bar i {
+    transition: none;
+  }
+}
+
+/* 아이 화면: 글자를 크게, 아이 글꼴로. 건너뛰기 같은 버튼 없이 막대와 짧은 글만 보여 줍니다. */
+.mouth-calibration--kid {
+  gap: 8px;
+  padding: 14px 18px;
+  background: rgb(47 42 85 / 88%);
+}
+.mouth-calibration--kid b {
+  font: var(--font-kid-label);
+}
+.mouth-calibration--kid span {
+  font: var(--font-kid-caption);
+}
+.mouth-calibration--kid .mouth-calibration__bar {
+  height: 12px;
+  border-radius: 6px;
+}

@@ -8,6 +8,7 @@ import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/Spinner.tsx'
 import { PATHS } from '../routes/paths.ts'
 import { readRecordingState } from './practice/flow.ts'
+import type { CalibrationMode } from './practice/MouthCalibration.tsx'
 import { PhoneRecording } from './practice/PhoneRecording.tsx'
 import { materialForDraft, type PracticeDraft, type PracticeMaterial } from './practice/material'
 import './RecordingPage.css'
@@ -21,7 +22,10 @@ type SessionLoad =
 export type RecordingRoutes = Record<'practice' | 'recording' | 'result' | 'stopped', string>
 
 /** Figma 08 · 녹음 중. 시작하면 바로 마이크 녹음이 시작되고, 12초가 지나거나 끝내기를 누르면 분석 화면으로 갑니다. */
-export function RecordingPage({ paths = PATHS }: { paths?: RecordingRoutes } = {}) {
+export function RecordingPage({
+  paths = PATHS,
+  calibration = 'required',
+}: { paths?: RecordingRoutes; calibration?: CalibrationMode } = {}) {
   const location = useLocation()
   const state = readRecordingState(location.state)
   const draft = location.state?.draft
@@ -33,10 +37,18 @@ export function RecordingPage({ paths = PATHS }: { paths?: RecordingRoutes } = {
         draft={draft}
         startKey={location.state.startKey}
         paths={paths}
+        calibration={calibration}
       />
     )
   if (!state) return <Navigate to={paths.practice} replace />
-  return <Recording key={state.sessionId} sessionId={state.sessionId} paths={paths} />
+  return (
+    <Recording
+      key={state.sessionId}
+      sessionId={state.sessionId}
+      paths={paths}
+      calibration={calibration}
+    />
+  )
 }
 
 function PrepareRecording({
@@ -44,11 +56,13 @@ function PrepareRecording({
   draft,
   startKey,
   paths,
+  calibration,
 }: {
   content: PracticeMaterial
   draft: PracticeDraft
   startKey: string
   paths: RecordingRoutes
+  calibration: CalibrationMode
 }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -66,11 +80,20 @@ function PrepareRecording({
       sessionId={sessionId}
       resolveSession={resolveSession}
       destinations={paths}
+      calibration={calibration}
     />
   )
 }
 
-function Recording({ sessionId, paths }: { sessionId: string; paths: RecordingRoutes }) {
+function Recording({
+  sessionId,
+  paths,
+  calibration,
+}: {
+  sessionId: string
+  paths: RecordingRoutes
+  calibration: CalibrationMode
+}) {
   const navigate = useNavigate()
   const [load, setLoad] = useState<SessionLoad>({ status: 'loading' })
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -132,6 +155,7 @@ function Recording({ sessionId, paths }: { sessionId: string; paths: RecordingRo
       sessionId={sessionId}
       resolveSession={async () => load.session}
       destinations={paths}
+      calibration={calibration}
     />
   )
 }

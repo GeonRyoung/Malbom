@@ -6,6 +6,7 @@ import type { PracticeMaterial, PracticeDraft } from './material'
 import { ApiError } from '../../api/client'
 import { PracticeStartError } from './PracticeStartError'
 import { CameraConnect } from './CameraConnect'
+import { MouthCalibration, type CalibrationMode } from './MouthCalibration'
 import { RecordingStudio } from './RecordingStudio'
 import { PhoneAnalysisCard } from './PhoneAnalysisCard'
 import { StopPracticeModal } from './StopPracticeModal'
@@ -17,6 +18,7 @@ export function PhoneRecording({
   sessionId,
   resolveSession,
   destinations = PATHS,
+  calibration = 'required',
 }: {
   content: PracticeMaterial
   draft?: PracticeDraft
@@ -24,6 +26,8 @@ export function PhoneRecording({
   resolveSession: () => Promise<PracticeSession>
   /** 분석을 마친 뒤와 중단한 뒤에 갈 화면의 주소. 기본은 샘플 체험 화면입니다. */
   destinations?: Record<'result' | 'stopped', string>
+  /** 보정을 마쳐야 녹음할 수 있는지(기본) 아니면 기다리지 않고 녹음할 수 있는지(아이 화면) */
+  calibration?: CalibrationMode
 }) {
   const navigate = useNavigate()
   const {
@@ -36,6 +40,7 @@ export function PhoneRecording({
     playback,
     connecting,
     serverError,
+    mouth,
     connectCamera,
     record,
     retrySave,
@@ -45,13 +50,15 @@ export function PhoneRecording({
     resume,
   } = usePhoneTake({
     resolveSession,
-    onSaved: ({ session, attempt, assessment }) => {
+    onSaved: ({ session, attempt, assessment, mouthTrace }) => {
       navigate(destinations.result, {
         replace: true,
-        state: { sessionId: session.id, attempt, assessment, word: session.content },
+        state: { sessionId: session.id, attempt, assessment, word: session.content, mouthTrace },
       })
     },
   })
+  // 아이 화면은 보정을 기다리지 않습니다. 보정이 끝나기 전에 녹음하면 입모양 기록에 기준값이 없을 뿐입니다.
+  const canStart = calibration === 'optional' || mouth.canRecord
   const word = {
     contentId: content.id,
     contentRevision: content.revision,
@@ -62,7 +69,11 @@ export function PhoneRecording({
     idle: '카메라를 연결한 뒤 녹음을 시작해 주세요.',
     loading: '카메라와 마이크 연결을 기다리고 있어요.',
     warming: '녹음을 준비하고 있어요.',
-    ready: '노란 테두리 안에 입을 맞춘 뒤 따라 읽어 주세요.',
+    ready: canStart
+      ? '노란 테두리 안에 입을 맞춘 뒤 따라 읽어 주세요.'
+      : mouth.status === 'loading'
+        ? '입모양 추적을 준비하고 있어요.'
+        : '먼저 입을 다문 채 2초 가만히 있어 주세요.',
     recording: '녹음 중 · 12초 후 자동 종료',
     inferring: '이 기기에서 음소를 인식하고 있어요.',
     saving: '음소 결과를 보내고 피드백을 기다리고 있어요.',
@@ -121,6 +132,7 @@ export function PhoneRecording({
                 />
                 <span className="phone-camera__face" aria-hidden="true" />
                 <span className="phone-camera__mouth" aria-hidden="true" />
+                {phase !== 'recording' && <MouthCalibration tracking={mouth} mode={calibration} />}
               </div>
               {['idle', 'loading', 'error'].includes(phase) && (
                 <CameraConnect microphone busy={phase === 'loading'} onConnect={connectCamera} />
@@ -129,7 +141,7 @@ export function PhoneRecording({
           }
           actions={
             <div className="studio-rec__record-actions">
-              <Button disabled={phase !== 'ready'} onClick={record}>
+              <Button disabled={phase !== 'ready' || !canStart} onClick={record}>
                 녹음 시작
               </Button>
               <button
