@@ -370,7 +370,7 @@ describe('아이패드 연습 마치기', () => {
     expect(screen.getByText('입술을 앞으로 동그랗게 모아요.')).toBeInTheDocument()
   })
 
-  it('연습을 마치면 세션을 끝내고 숙제 회차로 올린 뒤 오늘의 학습으로 돌아간다', async () => {
+  it('연습을 마치면 세션을 끝내고 숙제 회차로 올린 뒤 스티커 받기 화면으로 간다', async () => {
     window.sessionStorage.setItem('malbom:kid-practice', 'assign-1')
     const { api, router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
@@ -380,7 +380,7 @@ describe('아이패드 연습 마치기', () => {
 
     await user.click(await screen.findByRole('button', { name: '연습 마치기' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidSticker))
     const [complete] = api.requests('POST', '/practice-sessions/session-1/complete')
     expect(complete.headers.get('If-Match')).toBe('"1"')
     expect(complete.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
@@ -389,7 +389,7 @@ describe('아이패드 연습 마치기', () => {
       occurrenceId: 'session-1',
     })
     expect(window.sessionStorage.getItem('malbom:kid-practice')).toBeNull()
-    expect(await screen.findByText(/스티커 1장을 받았어요/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '스티커를 받았어요!' })).toBeInTheDocument()
   })
 
   it('오늘 받을 스티커를 이미 다 받았으면 그렇게 알려 준다', async () => {
