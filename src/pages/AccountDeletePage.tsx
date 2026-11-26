@@ -33,8 +33,13 @@ export function AccountDeletePage({ accountPath = PATHS.account }: { accountPath
       return
     }
     switch (error.code) {
+      case 'CURRENT_PASSWORD_INVALID':
+        // 현재 비밀번호가 맞지 않음(403)
+        setPasswordError('현재 비밀번호가 맞지 않아요.')
+        setPassword('')
+        passwordRef.current?.focus()
+        return
       case 'VALIDATION_ERROR':
-        // 현재 비밀번호가 맞지 않은 경우를 포함합니다.
         setPasswordError(error.errors[0]?.reason ?? '비밀번호를 확인해 주세요.')
         setPassword('')
         passwordRef.current?.focus()
