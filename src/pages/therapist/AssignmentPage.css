@@ -66,12 +66,33 @@
 
 /* 단어 한 줄: 체크박스·단어·[발음] / 오른쪽에 분류. 고르면 연한 파랑 */
 .assign__words {
+  max-height: 21rem;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.assign__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.assign__chosen button {
+  padding: 5px 10px;
+  color: var(--brand-primary);
+  font: var(--font-caption);
+  background: var(--brand-primary-light);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  cursor: pointer;
 }
 
 .assign__word {

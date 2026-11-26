@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { listInstitutionLearners } from '../../api/institution.ts'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
@@ -63,6 +63,7 @@ function LearnerPicker({
   pathFor,
   emptyDescription,
 }: PickerProps & { institutionId: string }) {
+  const { pathname } = useLocation()
   const { load, reload } = useLoad(
     async (signal) =>
       (await listInstitutionLearners(institutionId, {}, signal)).filter(
@@ -94,7 +95,7 @@ function LearnerPicker({
           <ul className="learner-pick__list">
             {load.data.map((learner) => (
               <li key={learner.learnerId}>
-                <Link to={pathFor(learner.learnerId)} className="learner-pick__item">
+                <Link to={pathFor(learner.learnerId)} state={{ from: pathname }} className="learner-pick__item">
                   <span className="learner-pick__name">{learner.alias}</span>
                   <span className="learner-pick__meta">
                     {learnerTypeLabel(learner)} · {learnerStageLabel(learner)} 단계

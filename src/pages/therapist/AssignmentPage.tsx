@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { getAllContents, getContentCategories } from '../../api/content.ts'
 import { ApiError } from '../../api/client.ts'
 import { createAssignment, getLearner } from '../../api/institution.ts'
@@ -14,7 +14,7 @@ import infoIcon from '../../assets/icons/info-circle.svg'
 import starIcon from '../../assets/icons/star.svg'
 import { useAuth } from '../../auth/useAuth.ts'
 import { Button, ButtonLink } from '../../components/Button.tsx'
-import { Checkbox } from '../../components/Checkbox.tsx'
+import { AssignmentMaterials, type Selection } from './AssignmentMaterials'
 import { ChoiceChips } from '../../components/ChoiceChips.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
@@ -43,8 +43,6 @@ const UNIT_CHOICES = [
   { value: 'sentence', label: '문장' },
 ] as const
 
-const ALL = 'all'
-
 function isUnit(value: string | undefined): value is AssignmentUnit {
   return UNIT_CHOICES.some((choice) => choice.value === value)
 }
@@ -71,10 +69,14 @@ interface FormProps {
 
 function AssignmentForm({ learner, categories, contents }: FormProps) {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const cancelPath =
+    state?.from === PATHS.therapistAssignments
+      ? PATHS.therapistAssignments
+      : therapistUserPath(learner.learnerId)
   const { user } = useAuth()
-  const [category, setCategory] = useState(ALL)
   // 고른 순서대로 배정되도록 배열로 둡니다.
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<Selection[]>([])
   const [days, setDays] = useState<(typeof PERIOD_OPTIONS)[number]['value']>('7')
   const [repetitions, setRepetitions] = useState(1)
   const [instruction, setInstruction] = useState('')
@@ -88,22 +90,14 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
 
   const today = todayInSeoul()
   const dueDate = addDays(today, Number(days))
-  const byId = new Map(contents.map((content) => [content.id, content]))
-  const categoryName = new Map(categories.map((item) => [item.id, item.name]))
-  const visible = category === ALL ? contents : contents.filter((c) => c.categoryId === category)
-  const selectedTexts = selected.flatMap((id) => byId.get(id)?.practiceText ?? [])
-
-  function toggle(id: string, checked: boolean) {
-    setSelected((current) => {
-      if (!checked) return current.filter((item) => item !== id)
-      return current.includes(id) || current.length >= MAX_CONTENTS ? current : [...current, id]
-    })
-  }
+  const selectedTexts = selected.map((item) => item.text)
 
   async function submit() {
     if (saving || selected.length === 0) return
     const request: AssignmentRequest = {
-      contentIds: selected,
+      ...(selected.every((item) => 'contentId' in item.target)
+        ? { contentIds: selected.map((item) => item.key) }
+        : { targets: selected.map((item) => item.target) }),
       targetPhones: [],
       unit,
       dueDate,
@@ -139,7 +133,7 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
           </p>
         </div>
         <div className="assign__actions">
-          <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
+          <ButtonLink variant="secondary" to={cancelPath}>
             취소
           </ButtonLink>
           <Button disabled={saving || selected.length === 0} onClick={submit}>
@@ -155,58 +149,13 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
       )}
 
       <div className="assign__grid">
-        <section className="assign__card" aria-labelledby="assign-pick">
-          <h2 id="assign-pick" className="assign__card-title">
-            소리·단어 고르기
-          </h2>
-          {categories.length > 0 && (
-            <ChoiceChips
-              options={[
-                { value: ALL, label: '모음' },
-                ...categories.map((c) => ({ value: c.id, label: c.name })),
-              ]}
-              value={category}
-              onChange={setCategory}
-              label="단어 분류"
-            />
-          )}
-          {visible.length === 0 ? (
-            <p className="assign__hint">고를 수 있는 단어가 아직 없어요.</p>
-          ) : (
-            <ul className="assign__words">
-              {visible.map((content) => (
-                <li key={content.id} className="assign__word">
-                  <Checkbox
-                    label={
-                      <>
-                        <strong className="assign__word-text">{content.practiceText}</strong>
-                        {content.pronunciationText && (
-                          <>
-                            {' '}
-                            <span className="assign__word-sound">
-                              [{content.pronunciationText}]
-                            </span>
-                          </>
-                        )}
-                      </>
-                    }
-                    checked={selected.includes(content.id)}
-                    disabled={!selected.includes(content.id) && selected.length >= MAX_CONTENTS}
-                    onChange={(event) => toggle(content.id, event.target.checked)}
-                  />
-                  <span className="assign__word-tag">
-                    {categoryName.get(content.categoryId) ?? ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="assign__hint" aria-live="polite">
-            {selected.length === 0
-              ? `단어를 골라 주세요 (최대 ${MAX_CONTENTS}개)`
-              : `${selected.length}개 선택`}
-          </p>
-        </section>
+        <AssignmentMaterials
+          categories={categories}
+          contents={contents}
+          selected={selected}
+          onChange={setSelected}
+          limit={MAX_CONTENTS}
+        />
 
         <section className="assign__card" aria-labelledby="assign-settings">
           <h2 id="assign-settings" className="assign__card-title">
@@ -318,11 +267,6 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
   )
 }
 
-/**
- * Figma 05 · 과제 배정(#60): 단어를 고르고(서버의 연습 콘텐츠), 기간·하루 연습 횟수·치료사 지시·연습 단위를 정해 배정합니다.
- * 계약에 없는 것은 만들지 않았습니다. 시안의 소리별 분류(입술 소리·받침·기식…)와 단어마다의 소리 표시는
- * 콘텐츠에 해당 정보가 없어서 서버의 카테고리로 나누고, 시범 운영 영상 피드백 켜기/끄기는 과제 필드에 없어서 뺐습니다.
- */
 export function AssignmentPage() {
   const { learnerId = '' } = useParams()
   const { load, reload } = useLoad(

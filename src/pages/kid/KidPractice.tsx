@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
-import { completePracticeSession, getPracticeSession } from '../../api/practice'
+import { completePracticeSession, createPracticeSession, creditAssignment, getAssignedLessons, getPracticeSession } from '../../api/practice'
+import { ApiError } from '../../api/client'
+import { useLoad } from '../../hooks/useLoad'
 import { Mascot } from '../../components/Mascot'
 import { StickerBoard } from '../../components/StickerBoard'
 import { useRole } from '../../roles/useRole'
@@ -10,7 +12,7 @@ import { ArticulationGuide } from '../../chimera/ArticulationGuide'
 import { RecordingPage } from '../RecordingPage'
 import { GuideCard } from '../practice/GuideCard'
 import { readResultState, type ResultState } from '../practice/flow'
-import { presetMaterial, words } from '../practice/material'
+import { presetMaterial, words, type PracticeMaterial } from '../practice/material'
 import './KidPractice.css'
 
 const root = PATHS.kidHome + '/practice'
@@ -25,6 +27,51 @@ const capture = {
 const selection = ['gungmul', 'uyu', 'ap']
   .flatMap((id) => words.filter((word) => word.id === id))
 const wordPath = (id: string) => root + '/word/' + id
+const assignedPath = (id: string, word: string) =>
+  root + '/assignment/' + encodeURIComponent(id) + '/' + encodeURIComponent(word)
+
+function AssignedLessons({ learnerId }: { learnerId: string }) {
+  const { load, reload } = useLoad((signal) => getAssignedLessons(learnerId, signal), [learnerId])
+  if (load.status === 'loading') return <p role="status">오늘의 과제를 불러오는 중…</p>
+  if (load.status === 'error')
+    return (
+      <p role="alert">
+        오늘의 과제를 불러오지 못했어요. <button onClick={reload}>다시 불러오기</button>
+      </p>
+    )
+  return (
+    <>
+      {load.data.map((task) => (
+        <section key={task.id} aria-label="치료사가 배정한 과제">
+          <h2>치료사 과제 · 하루 {task.repetitionsPerDay}번</h2>
+          {task.instruction && <p>{task.instruction}</p>}
+          <ol className="kip__list">
+            {task.materials.map((material, i) => (
+              <li className="kip__lesson" key={material.contentId}>
+                <span className="kip__number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <span className="kip__tag">
+                    {material.kind === 'sentence' ? '문장' : '단어'} 연습
+                  </span>
+                  <h2>{material.practiceText}</h2>
+                </div>
+                <Link
+                  className="kip__action kip__action--primary"
+                  to={assignedPath(task.id, material.contentId)}
+                  aria-label={material.practiceText + ' 과제 시작'}
+                >
+                  시작
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </>
+  )
+}
 
 export function KidHome() {
   const { deviceLearnerId } = useRole()
@@ -35,6 +82,8 @@ export function KidHome() {
           <Mascot size={105} label="" />
           <div><h1>오늘의 연습</h1><p>한 단어씩 해 봐요. 틀려도 괜찮아요.</p></div>
         </div>
+        {deviceLearnerId && <AssignedLessons key={deviceLearnerId} learnerId={deviceLearnerId} />}
+        <h2>스스로 연습</h2>
         <ol className="kip__list">
           {selection.map((word, i) => (
             <li className="kip__lesson" key={word.id}>
@@ -73,30 +122,148 @@ export function KidGuide() {
   const word = selection.find((item) => item.id === id)
   const navigate = useNavigate()
   if (!word) return <Navigate to={PATHS.kidHome} replace />
-  const content = presetMaterial(word)
+  return (
+    <Lesson
+      content={presetMaterial(word)}
+      path={wordPath(word.id)}
+      onStart={() =>
+        navigate(capture.recording, {
+          state: { draft: { catalogKey: word.id }, startKey: crypto.randomUUID() },
+        })
+      }
+    />
+  )
+}
+
+function Lesson({
+  content,
+  path,
+  onStart,
+  busy = false,
+}: {
+  content: PracticeMaterial
+  path: string
+  onStart: () => void
+  busy?: boolean
+}) {
   return (
     <section className="kip">
       <header className="kip__guide-head">
-        <div><span className="kip__tag">단어 연습</span><h1>{word.text}</h1><p>먼저 입 모양을 보고, 따라 말해 봐요.</p></div>
-        <Link className="kip__action" to={PATHS.kidHome}>단어 바꾸기</Link>
+        <div>
+          <span className="kip__tag">{content.kind === 'sentence' ? '문장' : '단어'} 연습</span>
+          <h1>{content.practiceText}</h1>
+          <p>먼저 입 모양을 보고, 따라 말해 봐요.</p>
+        </div>
+        <Link className="kip__action" to={PATHS.kidHome}>
+          단어 바꾸기
+        </Link>
       </header>
       <div className="kip__columns">
         <section className="kip__panel" aria-label="입 모양 따라 하기">
           <h2>① 입 모양 따라 하기</h2>
-          <GuideCard content={content} cutGuidePath={wordPath(word.id) + '/guide'} />
+          <GuideCard content={content} cutGuidePath={path + '/guide'} />
         </section>
         <section className="kip__panel kip__say">
           <h2>② 소리 내기</h2>
-          <p>‘{word.text}’ 하고 말해 봐요.</p>
+          <p>‘{content.practiceText}’ 하고 말해 봐요.</p>
           <div className="kip__prompt">
             <Mascot size={104} label="" />
             <p>카메라와 마이크가 같이 켜져요.</p>
-            <button type="button" className="kip__action kip__action--primary" onClick={() => navigate(capture.recording, { state: { draft: { catalogKey: word.id }, startKey: crypto.randomUUID() } })}>말하기 시작</button>
+            <button
+              type="button"
+              className="kip__action kip__action--primary"
+              disabled={busy}
+              onClick={onStart}
+            >
+              {busy ? '준비 중…' : '말하기 시작'}
+            </button>
           </div>
         </section>
       </div>
-      <Link className="kip__action" to={notice}>영상·음성 설명 보기</Link>
+      <Link className="kip__action" to={notice}>
+        영상·음성 설명 보기
+      </Link>
     </section>
+  )
+}
+
+export function KidAssignedGuide() {
+  return <AssignedGuide mouth={false} />
+}
+export function KidAssignedMouthGuide() {
+  return <AssignedGuide mouth />
+}
+
+function AssignedGuide({ mouth }: { mouth: boolean }) {
+  const { assignment = '', word = '' } = useParams()
+  const { deviceLearnerId } = useRole()
+  const { load, reload } = useLoad(
+    (signal) =>
+      deviceLearnerId ? getAssignedLessons(deviceLearnerId, signal) : Promise.resolve([]),
+    [deviceLearnerId],
+  )
+  if (load.status === 'loading') return <p role="status">과제를 불러오는 중…</p>
+  if (load.status === 'error') return <button onClick={reload}>과제 다시 불러오기</button>
+  const entry = load.data
+    .find((task) => task.id === assignment)
+    ?.materials.find((m) => m.contentId === word)
+  if (!entry) return <Link to={PATHS.kidHome}>오늘의 과제 다시 보기</Link>
+  const content = { ...entry, id: entry.contentId, revision: entry.contentRevision }
+  const path = assignedPath(assignment, word)
+  if (mouth)
+    return (
+      <div className="oral-page">
+        <ArticulationGuide key={word} content={content} returnTo={path} />
+      </div>
+    )
+  return <StartAssigned key={path} content={content} assignment={assignment} path={path} />
+}
+
+function StartAssigned({
+  content,
+  assignment,
+  path,
+}: {
+  content: PracticeMaterial
+  assignment: string
+  path: string
+}) {
+  const navigate = useNavigate()
+  const key = useRef<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [active, setActive] = useState('')
+  async function start() {
+    setBusy(true)
+    setError('')
+    key.current ??= crypto.randomUUID()
+    try {
+      const { session } = await createPracticeSession(
+        { contentId: content.id, contentRevision: content.revision, assignmentId: assignment },
+        key.current,
+      )
+      navigate(capture.recording, { state: { sessionId: session.id } })
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'ACTIVE_SESSION_EXISTS' && err.resourceId)
+        setActive(err.resourceId)
+      setError(err instanceof ApiError ? err.message : '연습을 시작하지 못했어요.')
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          {active && (
+            <Link to={capture.recording} state={{ sessionId: active }}>
+              진행 중인 연습 열기
+            </Link>
+          )}
+        </p>
+      )}
+      <Lesson content={content} path={path} onStart={start} busy={busy} />
+    </>
   )
 }
 
@@ -142,6 +309,13 @@ function Result({ result: { sessionId, attempt, word, reviewAudioFailed } }: { r
         completeKey.current ??= crypto.randomUUID()
         const updated = await completePracticeSession(sessionId, etag, completeKey.current)
         if (updated.id !== sessionId || updated.status !== 'completed') throw new Error('Completion unconfirmed')
+      }
+      if (session.assignmentId) {
+        try {
+          await creditAssignment(session.assignmentId, sessionId)
+        } catch (err) {
+          if (!(err instanceof ApiError && err.code === 'ASSIGNMENT_NOT_DUE')) throw err
+        }
       }
       navigate(finished, { replace: true, state: { sessionId, attemptId: attempt.id } })
     } catch {

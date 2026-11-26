@@ -1,11 +1,46 @@
 import { apiRequest, apiRequestWithEtag } from './client.ts'
-import { isPracticeAttempt, isPracticeSession } from './guards.ts'
+import { isAssignedMaterial, isPracticeAttempt, isPracticeSession, isRecord } from './guards.ts'
 import type { PracticeAttempt, PracticeAttemptRequest, PracticeSession } from './types.ts'
 
 /** 세션과 그 시점의 ETag. 완료·중단 요청의 If-Match에 이 값을 그대로 보냅니다. */
 export interface SessionSnapshot {
   session: PracticeSession
   etag: string | null
+}
+
+export interface AssignedLesson {
+  id: string
+  instruction: string
+  repetitionsPerDay: number
+  materials: PracticeSession['content'][]
+}
+
+export async function getAssignedLessons(learnerId: string, signal?: AbortSignal) {
+  const { assignments } = await apiRequest(`/learners/${encodeURIComponent(learnerId)}/today`, {
+    signal,
+    validate: (v): v is { assignments: AssignedLesson[] } =>
+      isRecord(v) &&
+      Array.isArray(v.assignments) &&
+      v.assignments.every(
+        (task) =>
+          isRecord(task) &&
+          typeof task.id === 'string' &&
+          typeof task.instruction === 'string' &&
+          typeof task.repetitionsPerDay === 'number' &&
+          Array.isArray(task.materials) &&
+          task.materials.every(isAssignedMaterial),
+      ),
+  })
+  return assignments
+}
+
+export function creditAssignment(assignmentId: string, sessionId: string) {
+  return apiRequest(`/assignments/${encodeURIComponent(assignmentId)}/completions`, {
+    method: 'POST',
+    body: { sessionId, occurrenceId: sessionId },
+    validate: (v): v is { completionId: string } =>
+      isRecord(v) && typeof v.completionId === 'string',
+  })
 }
 
 /**
@@ -17,7 +52,7 @@ export interface SessionSnapshot {
  */
 export async function createPracticeSession(
   target:
-    | { contentId: string; contentRevision: number }
+    | { contentId: string; contentRevision: number; assignmentId?: string }
     | { catalogKey: string }
     | { customText: string },
   idempotencyKey: string,

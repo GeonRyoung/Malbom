@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { ContentSummary, OrgLearner } from '../api/types.ts'
 import { therapistAssignmentPath, therapistUserPath } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
-import { therapistContext, user as account } from '../test/fixtures.ts'
+import { session, therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
 import { addDays, formatMonthDayWeekday, todayInSeoul } from '../utils/week.ts'
 
@@ -110,10 +110,30 @@ describe('과제를 배정할 이용자 고르기', () => {
       expect(router.state.location.pathname).toBe(therapistAssignmentPath('learner-1')),
     )
     expect(await screen.findByRole('heading', { name: '소리·단어 고르기' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: '취소' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/assignments'))
   })
 })
 
 describe('과제 배정', () => {
+  it('직접 입력한 문장과 최소대립쌍 단어를 선택한 순서로 배정한다', async () => {
+    const { api, user } = open(therapistAssignmentPath('learner-1'), {
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+    const field = await screen.findByLabelText('단어·문장 직접 입력')
+    await user.type(field, '  새 모자를 써요  ')
+    await user.click(screen.getByRole('button', { name: '과제에 추가' }))
+    await user.click(screen.getByRole('radio', { name: '평음·격음·경음' }))
+    await user.click(screen.getByRole('radio', { name: '불 ↔ 풀 ↔ 뿔' }))
+    await user.click(screen.getByRole('checkbox', { name: '풀 [풀]' }))
+    expect(screen.getByText('새 모자를 써요 · 풀')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+    await waitFor(() =>
+      expect(api.requests('POST', '/learners/learner-1/assignments')[0]?.body).toMatchObject({
+        targets: [{ customText: '새 모자를 써요' }, { catalogKey: 'pul' }],
+      }),
+    )
+  })
   it('단어를 고르고 설정을 정해 배정한다', async () => {
     const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
       'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
@@ -244,4 +264,40 @@ describe('과제 배정', () => {
       expect(router.state.location.pathname).toBe(therapistAssignmentPath('learner-1')),
     )
   })
+})
+
+it('연결된 아이가 오늘의 자유 문장 과제를 열면 배정에 연결된 세션을 만든다', async () => {
+  const user = userEvent.setup()
+  const material = { ...session.content, practiceText: '새 모자를 써요', kind: 'sentence' }
+  const api = mockApi({
+    'GET /users/me': () => problem(403, 'DEVICE_ACCESS_DENIED'),
+    'POST /device-sessions/resume': {
+      learnerId: 'learner-1',
+      alias: '아이',
+      csrfToken: 'csrf-device',
+    },
+    'GET /learners/learner-1/today': {
+      assignments: [
+        {
+          id: 'task-1',
+          instruction: '또박또박 읽어요',
+          repetitionsPerDay: 2,
+          materials: [material],
+        },
+      ],
+    },
+    'POST /practice-sessions': () => json({ ...session, content: material }, { status: 201 }),
+    'GET /practice-sessions/session-1': { ...session, content: material, assignmentId: 'task-1' },
+  })
+  renderApp('/kid')
+  await user.click(await screen.findByRole('link', { name: '새 모자를 써요 과제 시작' }))
+  expect(await screen.findByRole('heading', { name: '새 모자를 써요' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: '말하기 시작' }))
+  await waitFor(() =>
+    expect(api.requests('POST', '/practice-sessions')[0]?.body).toEqual({
+      contentId: material.contentId,
+      contentRevision: material.contentRevision,
+      assignmentId: 'task-1',
+    }),
+  )
 })

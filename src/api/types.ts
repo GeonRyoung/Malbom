@@ -189,6 +189,7 @@ export interface PracticeSessionContent {
 /** POST /practice-sessions 의 응답(연습 세션) */
 export interface PracticeSession {
   id: string
+  assignmentId?: string | null
   content: PracticeSessionContent
   status: PracticeSessionStatus
   attemptCount: number
@@ -401,9 +402,10 @@ export interface LearningPlanChange {
 export type AssignmentUnit = 'syllable' | 'word' | 'phrase' | 'sentence'
 
 /** POST /learners/{id}/assignments 요청 */
-export interface AssignmentRequest {
-  /** 게시된 콘텐츠 1~100개(중복 없이) */
-  contentIds: string[]
+export type AssignmentTarget =
+  { contentId: string } | { catalogKey: string } | { customText: string }
+
+export type AssignmentRequest = ({ contentIds: string[] } | { targets: AssignmentTarget[] }) & {
   /**
    * 이용자가 확립한 소리 번호(최대 46개). 비워 둬도 됩니다.
    * 확립한 소리의 번호와 자모의 대응이 계약에 없어서 화면에서는 보내지 않습니다.
