@@ -92,6 +92,7 @@ class ReferenceHTTPTest(unittest.TestCase):
                     ("꽃을 바구니에 담아요", "꼬츨 바구니에 다마요", {"제13항"}),
                     ("‘밭이 넓어요’는 어떻게 읽나요?", "바치 널버요", {"제17항", "제14항"}),
                     ("밥 먹어요", "밤 머거요", {"제18항", "제13항"}),
+                    ("읽었어요", "일거써요", {"제14항", "제13항"}),
                 ):
                     with self.subTest(question=question):
                         result = self.ask(question).json()
