@@ -18516,7 +18516,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Assignment"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Assignment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MaterialAssignment"
+                  }
+                ],
+                "title": "Body"
               }
             }
           }
@@ -27036,6 +27044,12 @@
           },
           "rewardPolicy": {
             "type": "object"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentSnapshot"
+            }
           }
         },
         "required": [
@@ -29131,6 +29145,127 @@
             }
           }
         }
+      },
+      "MaterialAssignment": {
+        "properties": {
+          "targetPhones": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 46,
+            "title": "Targetphones"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "syllable",
+              "word",
+              "phrase",
+              "sentence"
+            ],
+            "title": "Unit"
+          },
+          "dueDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Duedate"
+          },
+          "repetitionsPerDay": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Repetitionsperday"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Instruction"
+          },
+          "feedbackOrder": {
+            "type": "string",
+            "const": "lip_then_sound",
+            "title": "Feedbackorder",
+            "default": "lip_then_sound"
+          },
+          "targets": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PublishedTarget"
+                },
+                {
+                  "$ref": "#/components/schemas/CatalogTarget"
+                },
+                {
+                  "$ref": "#/components/schemas/TextTarget"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Targets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "targetPhones",
+          "unit",
+          "dueDate",
+          "repetitionsPerDay",
+          "instruction",
+          "targets"
+        ],
+        "title": "MaterialAssignment"
+      },
+      "PublishedTarget": {
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Contentid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contentId"
+        ],
+        "title": "PublishedTarget"
+      },
+      "CatalogTarget": {
+        "properties": {
+          "catalogKey": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Catalogkey"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "catalogKey"
+        ],
+        "title": "CatalogTarget"
+      },
+      "TextTarget": {
+        "properties": {
+          "customText": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Customtext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "customText"
+        ],
+        "title": "TextTarget"
       }
     },
     "securitySchemes": {

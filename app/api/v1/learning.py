@@ -8,6 +8,13 @@ from pydantic import Field, model_validator
 from sqlalchemy import select
 
 from app.api.v1.institutions import DB, MemberRoute
+from app.api.v1.practice import (
+    CatalogTarget,
+    TextTarget,
+    catalog,
+    practice_snapshot,
+    published_snapshot,
+)
 from app.core import auth
 from app.core.errors import ProblemError
 from app.core.institution import (
@@ -248,8 +255,7 @@ def finish_assessment(assessment: ResourceId, body: AssessmentDone, request: Req
     return view(row)
 
 
-class Assignment(RequestModel):
-    content_ids: list[ResourceId] = Field(min_length=1, max_length=100)
+class AssignmentSettings(RequestModel):
     target_phones: list[int] = Field(max_length=46)
     unit: Unit
     due_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
@@ -263,8 +269,24 @@ class Assignment(RequestModel):
         return self
 
 
+class Assignment(AssignmentSettings):
+    content_ids: list[ResourceId] = Field(min_length=1, max_length=100)
+
+
+class PublishedTarget(RequestModel):
+    content_id: ResourceId
+
+
+class MaterialAssignment(AssignmentSettings):
+    targets: list[PublishedTarget | CatalogTarget | TextTarget] = Field(
+        min_length=1, max_length=100
+    )
+
+
 @router.post("/learners/{id}/assignments", operation_id="createAssignment", status_code=201)
-def create_assignment(id: ResourceId, body: Assignment, request: Request, db: DB):
+def create_assignment(
+    id: ResourceId, body: Assignment | MaterialAssignment, request: Request, db: DB
+):
     learner = learner_access(db, id, request.state.auth_user_id, STAFF, lock=True)
     creation = Creation(db, request, body)
     if creation.previous is not None:
@@ -273,16 +295,39 @@ def create_assignment(id: ResourceId, body: Assignment, request: Request, db: DB
         learner.plan.get("establishedPhones", [])
     ):
         raise conflict("ASSIGNMENT_TARGET_INVALID", "활성 이용자의 확립한 소리를 선택하세요.")
-    published = set(
-        db.scalars(
-            select(Content.id).where(
-                Content.id.in_(body.content_ids), Content.status == "published"
-            )
-        )
+    targets = (
+        body.targets
+        if isinstance(body, MaterialAssignment)
+        else [PublishedTarget(contentId=i) for i in body.content_ids]
     )
-    if set(body.content_ids) != published or len(set(body.content_ids)) != len(body.content_ids):
+    ids = [t.content_id for t in targets if isinstance(t, PublishedTarget)]
+    published = set(
+        db.scalars(select(Content.id).where(Content.id.in_(ids), Content.status == "published"))
+    )
+    if set(ids) != published or len({t.model_dump_json() for t in targets}) != len(targets):
         raise ProblemError(422, "CONTENT_INVALID", "게시된 콘텐츠를 중복 없이 선택하세요.")
-    row = LearningTask(learner_id=id, kind="assignment", config=body.model_dump(by_alias=True))
+    config = body.model_dump(by_alias=True, exclude={"targets", "content_ids"})
+    ordered, materials = [], []
+    for target in targets:
+        if isinstance(target, PublishedTarget):
+            ordered.append(target.content_id)
+            continue
+        if isinstance(target, CatalogTarget) and target.catalog_key not in catalog():
+            raise ProblemError(422, "CONTENT_INVALID", "연습 목록에서 다시 선택해 주세요.")
+        snapshot = practice_snapshot(db, None, target)
+        if (
+            isinstance(target, TextTarget)
+            and body.unit != "sentence"
+            and " " not in target.custom_text
+        ):
+            snapshot.kind = "word"
+            snapshot.guide_steps[0].instruction = "입모양을 보며 단어를 천천히 읽어 보세요."
+        ordered.append(snapshot.content_id)
+        materials.append(snapshot.model_dump(by_alias=True))
+    config["contentIds"] = ordered
+    if materials:
+        config["materials"] = materials
+    row = LearningTask(learner_id=id, kind="assignment", config=config)
     db.add(row)
     db.flush()
     return creation.save(
@@ -389,9 +434,24 @@ def today(id: ResourceId, request: Request, db: DB):
     )
     credits = daily_stickers(db, id, day)
     completed = {sticker_mode(e) for e in credits}
+    due = [r for r in items if r["dueDate"] >= day]
+    ids = {cid for task in due for cid in task["contentIds"]}
+    published = (
+        {
+            c.id: published_snapshot(c).model_dump(by_alias=True)
+            for c in db.scalars(
+                select(Content).where(Content.id.in_(ids), Content.status == "published")
+            )
+        }
+        if ids
+        else {}
+    )
+    for task in due:
+        available = {**published, **{m["contentId"]: m for m in task.get("materials", [])}}
+        task["materials"] = [available[cid] for cid in task["contentIds"] if cid in available]
     return {
         "date": day,
-        "assignments": [r for r in items if r["dueDate"] >= day],
+        "assignments": due,
         "stickersToday": len(credits),
         "practiceModes": list(DAILY_MODES),
         "activities": [{"mode": mode, "completed": mode in completed} for mode in DAILY_MODES],
