@@ -13,7 +13,11 @@ _REQUEST = re.compile(
     r"(?:어떻게\s*(?:읽|발음)|(?:표준\s*)?발음(?:을|이|은)?\s*(?:좀\s*)?(?:알려|뭐|궁금)|"
     r"소리\s*나는\s*대로\s*(?:읽|적)).*$"
 )
-_META = re.compile(r"발음|규칙|조항|읽는\s*법|읽어야|소리\s*나는\s*대로|말했|말한\s*게|제대로\s*말|비음화|유음화|구개음화|연음|된소리")
+_META = re.compile(
+    r"발음|규칙|조항|받침.{0,10}(?:몇|종류|소리)|읽는\s*(?:방)?법|읽어야|소리\s*나는\s*대로|"
+    r"어떻게.{0,12}(?:읽|말|소리)|(?:라는|이란)\s*(?:단어|낱말|표현)|말했|말한\s*게|제대로\s*말|"
+    r"비음화|유음화|구개음화|연음|된소리"
+)
 _INTRO = re.compile(r"^(?:이\s*문장|다음\s*문장|어떻게\s*(?:읽|발음)|발음.{0,10}(?:알려|궁금))[^:：\n]*[:：\n]\s*")
 
 
@@ -26,23 +30,29 @@ def sentence_target(text, parts):
     else:
         text = _INTRO.sub("", text)
         request = _REQUEST.search(text)
-        target = text[:request.start()].rstrip() if request else text
+        target = text[:request.start()].rstrip(" ,") if request else text
         if request:
             target = re.sub(r"(요|다|자)(?:는|를|라고)$", r"\1", target)
         if _META.search(target):
             return None
-        words = list(_WORD.finditer(target))
-        if len(words) < 2:
-            return None
-        last = words[-1]
-        analysis = parts(target)
-        tags = [tag for pos, tag in analysis.items() if pos >= last.start()]
-        nominal = analysis and all(tag.startswith(("NN", "MM", "MA", "XSN", "SP", "SF")) for tag in analysis.values())
-        if not (any("EF" in tag or "EC" in tag for tag in tags) or
-                last[0].endswith(("요", "다", "자", "죠", "네", "어", "아", "니"))
-                or (nominal and not request and not target.rstrip().endswith("?"))):
-            return None
-    if len(_WORD.findall(target)) >= 2:
+    words = list(_WORD.finditer(target))
+    if not words:
+        return None
+    tags = parts(target)
+    last = words[-1]
+    inflected = any("EF" in tag or "EC" in tag for pos, tag in tags.items()
+                    if last.start() <= pos < last.end())
+    if len(words) == 1:
+        # A conjugated predicate can be a complete utterance on its own.
+        # Leave nouns and dictionary headwords (including verbs ending in 다) to lookup.
+        headword = last[0].endswith("다") and not (last[0].endswith("니다") or any("EP" in t for t in tags.values()))
+        if inflected and not headword and not re.fullmatch(
+            r"(?:알려|읽어|말해|보여|설명해)(?:줘|주세요)?[?!.]*", target
+        ):
+            return target
+        return None
+    if (quoted or not request or inflected
+            or last[0].endswith(("요", "다", "자", "죠", "네", "어", "아", "니"))):
         return target
     return None
 
