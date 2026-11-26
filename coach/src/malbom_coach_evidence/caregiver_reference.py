@@ -1,10 +1,11 @@
-"""Opt-in experiment: select a single verified provision, never generate an answer."""
+"""Caregiver questions over public dictionary records and eligible pronunciation references."""
 import re
 import time
 import unicodedata
 from pathlib import Path
 
 from .general_search import MAX_QUESTION_CHARS, GeneralSearch, SearchConfig, SearchResult, load_pilot_reference_docs
+from .pronunciation_question import dictionary_question, rule_answer
 
 # Small vocabulary curated from the evidence explanations, not evaluated question text.
 # Unknown word forms, rule interactions and exceptions have no inferred aliases.
@@ -72,32 +73,47 @@ def load_real_docs():
 
 
 class CaregiverReference:
-    def __init__(self, *, enabled=False):
+    def __init__(self, *, enabled=False, dictionary_lookup=None):
         self._index = None
+        self._dictionary_lookup = dictionary_lookup
         if enabled is True:
             docs = load_real_docs()
             expected = {(f'KORNORMS-PRON-{n:02d}', f'제{n}항') for n in _SECTIONS}
             if len(docs) != len(expected) or {(d.doc_id, d.section) for d in docs} != expected:
                 raise ValueError('restricted public reference requires the 12 frozen provisions')
-            self._index = GeneralSearch(docs, config=SearchConfig(top_k=1))
+            self._index = GeneralSearch(docs, config=SearchConfig(top_k=2, keyword_threshold=.26,
+                                                                  keyword_margin=.05))
 
-    def search_clause(self, section: int) -> SearchResult:
+    def search_clause(self, section: int):
         """Lookup after the caller has matched an entire explicit clause request."""
-        if self._index is None:
-            return SearchResult('abstain', 'exact', reason='disabled')
-        if type(section) is not int or section not in _SECTIONS:
-            return SearchResult('abstain', 'exact', reason='unsupported_clause')
-        return self._index.search(f'제{section}항', mode='exact')
+        if self._index is not None and type(section) is int and section in _SECTIONS:
+            return self._index.search(f'제{section}항', mode='exact')
+        if self._dictionary_lookup is not None and type(section) is int:
+            if answer := rule_answer('', article=section):
+                return answer
+        reason = 'disabled' if self._index is None and self._dictionary_lookup is None else 'unsupported_clause'
+        return SearchResult('abstain', 'exact', reason=reason)
 
     def search(self, question):
         start = time.perf_counter()
         reason = 'disabled' if self._index is None else 'unsupported_question'
-        if self._index is not None and isinstance(question, str) and len(question) <= MAX_QUESTION_CHARS:
+        if isinstance(question, str) and len(question) <= MAX_QUESTION_CHARS:
             text = unicodedata.normalize('NFC', question).strip()
-            target = _target(text) if len(text) <= MAX_QUESTION_CHARS else None
+            lexical = None
+            if self._dictionary_lookup is not None:
+                lexical = dictionary_question(text, self._dictionary_lookup)
+                if lexical.status == 'answer' or lexical.reason == 'outside_pronunciation':
+                    return lexical
+            target = _target(text) if self._index is not None else None
             if target is not None:
                 src = self.search_clause(_ARTICLE[target])
                 return SearchResult(src.status, 'caregiver', src.hits, src.reason, src.degraded,
                                     (time.perf_counter() - start) * 1000, src.ranked)
+            if lexical:
+                if self._index is not None and lexical.reason == 'rule_not_found':
+                    result = self._index.search(text, mode='keyword')
+                    if result.status == 'answer':
+                        return result
+                return lexical
         return SearchResult('abstain', 'caregiver', reason=reason,
                             latency_ms=(time.perf_counter() - start) * 1000)
