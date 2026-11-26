@@ -169,3 +169,78 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 탭: 개요(이 화면) · 과제 · 기록 · 평가 */
+.detail__tabs {
+  display: inline-flex;
+  gap: 2px;
+  align-self: flex-start;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.detail__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 18px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 9px;
+}
+
+.detail__tab--current {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+}
+
+/* 배정한 과제 */
+.detail__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.detail__task {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-app);
+  border-radius: 16px;
+}
+
+.detail__task-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.detail__task-title {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.detail__task-count {
+  font: var(--font-label-m);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.detail__task-meta {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.detail__muted--error {
+  color: var(--status-sub-text);
+}
