@@ -49,3 +49,37 @@ export function rowFilled(earned: number, slots = 8): number {
   if (earned <= 0) return 0
   return earned % slots === 0 ? slots : earned % slots
 }
+
+/**
+ * 스티커북에서 마지막으로 본 스티커 수를 이 기기에 기억해 두었다가, 다음에 열 때 그 사이에 새로 받은 만큼의 조각이
+ * 사라지는 모습을 보여 줍니다. 저장소를 못 쓰거나 처음 열면(null) 움직임 없이 지금 모습을 그대로 보여 줍니다.
+ */
+const SEEN_KEY = 'malbom:kid-book-seen:'
+
+export function readSeenEarned(learnerId: string): number | null {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY + learnerId)
+    if (raw === null) return null
+    const value = Number(raw)
+    return Number.isInteger(value) && value >= 0 ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function writeSeenEarned(learnerId: string, earned: number): void {
+  try {
+    localStorage.setItem(SEEN_KEY + learnerId, String(earned))
+  } catch {
+    // 저장하지 못해도 스티커북은 그대로 보여 줍니다.
+  }
+}
+
+/** 마지막으로 본 뒤 새로 드러난 조각 번호들(드러나는 차례대로). 처음이거나 줄어들었으면 없습니다. */
+export function newlyRevealed(seen: number | null, earned: number, required: number): number[] {
+  if (seen === null || seen >= earned) return []
+  const before = new Set(coveredPieces(seen, required))
+  return REVEAL_ORDER.filter(
+    (piece) => before.has(piece) && !coveredPieces(earned, required).includes(piece),
+  )
+}
