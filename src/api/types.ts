@@ -688,6 +688,10 @@ export interface TaskView {
   contentIds?: string[]
   /** 이미 마친 문항의 콘텐츠 번호 */
   completedContentIds?: string[]
+  /** 과제의 마감일(YYYY-MM-DD)과 하루에 할 횟수, 치료사가 적은 지시 문구 */
+  dueDate?: string
+  repetitionsPerDay?: number
+  instruction?: string
 }
 
 /** GET /learners/{id}/assessments */

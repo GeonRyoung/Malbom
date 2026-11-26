@@ -29,6 +29,7 @@ import {
   UNIT_OPTIONS,
 } from '../../utils/learner.ts'
 import { addDays, formatMonthDay, todayInSeoul } from '../../utils/week.ts'
+import { AssessmentCard, DetailTabs, TasksCard } from './LearnerDetailCards.tsx'
 import './LearnerDetailPage.css'
 
 /** 최근 연습을 보여 주는 일수 */
@@ -186,6 +187,8 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
         )}
       </header>
 
+      {active && <DetailTabs learnerId={learner.learnerId} />}
+
       {message && (
         <p
           className={
@@ -226,6 +229,8 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
               </div>
             )}
           </section>
+
+          {active && <TasksCard learnerId={learner.learnerId} />}
 
           {active && (
             <section className="detail__card" aria-labelledby="detail-recent">
@@ -287,6 +292,8 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
               disabled={saving}
             />
           </section>
+
+          {active && <AssessmentCard learnerId={learner.learnerId} />}
 
           {invited && (
             <section className="detail__card" aria-labelledby="detail-invite">
@@ -350,9 +357,10 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
 }
 
 /**
- * Figma 04 · 이용자 상세(개요). 이번 구현은 학습 단계 변경, 보호자 앱 결과 공유, 최근 연습 횟수, 보호자 초대 관리입니다(#59).
- * 과제·기록·평가 탭, 이번 주 과제, 최근 시도 요약(틀린 원인별), 다음 수업 전 확인, 보호자 피드백, 시작 평가는
- * 해당 화면 이슈(#60 과제 배정, #61 결과·피드백)에서 이어서 만듭니다.
+ * Figma 04 · 이용자 상세(개요): 학습 단계 변경, 배정한 과제, 최근 연습 횟수, 시작 평가 지정, 보호자 앱 결과 공유, 보호자 초대 관리.
+ * 탭의 과제·기록은 과제 배정(#60)·결과·피드백(#61) 화면으로 이어집니다.
+ * 최근 시도 요약(틀린 원인별)·다음 수업 전 확인·잘하는/더 연습할 소리·이 화면 안의 보호자 피드백은 아직 없습니다:
+ * 서버가 입술·소리를 따로 판단한 값을 주지 않고(앱이 보내지 않음) 피드백은 결과·피드백 화면에서 씁니다.
  */
 export function LearnerDetailPage() {
   const { learnerId = '' } = useParams()
