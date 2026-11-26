@@ -1,0 +1,432 @@
+/* 시안 16·17·26·27 · 아이패드 결과 화면. 위쪽 바·배경 장식·아래 안내는 KidLayout이 그립니다. */
+.kres {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.kres__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kres__left {
+  flex: none;
+  width: 420px;
+}
+
+.kres__right {
+  flex: 1;
+}
+
+.kres__count {
+  align-self: flex-start;
+}
+
+.kres__word {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  font: var(--font-kid-display);
+  color: var(--kid-ink);
+}
+
+.kres__word--plain {
+  justify-content: center;
+}
+
+.kres__letter--lips {
+  color: var(--kid-coral);
+}
+
+.kres__letter--sound {
+  color: var(--kid-orange);
+}
+
+.kres__letter--great {
+  color: var(--kid-mint);
+}
+
+.kres__hint {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kres__sounds {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kres__step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--kid-bg);
+  border-radius: 25px;
+}
+
+.kres__step--coral {
+  background: var(--kid-coral-light);
+  border: 2px solid var(--kid-coral);
+}
+
+.kres__step--mint {
+  background: var(--kid-mint-light);
+}
+
+.kres__step--orange {
+  background: var(--kid-yellow-light);
+  border: 2px solid var(--kid-orange);
+}
+
+.kres__step-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kres__step-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+  border-radius: 13px;
+}
+
+.kres__step--coral .kres__step-icon {
+  color: var(--kid-surface);
+  background: var(--kid-coral);
+}
+
+.kres__step--mint .kres__step-icon {
+  color: var(--kid-surface);
+  background: var(--kid-mint);
+}
+
+.kres__step--orange .kres__step-icon {
+  color: var(--kid-surface);
+  background: var(--kid-coral);
+}
+
+.kres__step-title {
+  flex: 1;
+  font: var(--font-kid-label);
+  color: var(--kid-ink-sub);
+}
+
+.kres__step--coral .kres__step-title {
+  color: var(--kid-coral);
+}
+
+.kres__step--mint .kres__step-title {
+  color: var(--kid-mint);
+}
+
+.kres__step--orange .kres__step-title {
+  color: var(--kid-orange);
+}
+
+.kres__step-pill {
+  padding: 3px 10px;
+  font: 700 16px/18px var(--font-sans);
+  color: var(--kid-surface);
+  background: var(--kid-ink-sub);
+  border-radius: 12px;
+}
+
+.kres__step--coral .kres__step-pill {
+  background: var(--kid-coral);
+}
+
+.kres__step--mint .kres__step-pill {
+  background: var(--kid-mint);
+}
+
+.kres__step--orange .kres__step-pill {
+  background: var(--kid-orange);
+}
+
+.kres__step-text {
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+}
+
+.kres__step--plain .kres__step-text {
+  color: var(--kid-ink-sub);
+}
+
+.kres__replay {
+  display: flex;
+  gap: 8px;
+}
+
+.kres__replay .kbtn {
+  flex: 1;
+}
+
+.kres__spacer {
+  flex: 1;
+}
+
+.kres__note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+  border-radius: 20px;
+}
+
+.kres__right-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kres__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--kid-bg);
+  border-radius: 28px;
+}
+
+.kres__stage .avatar-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.kres__stage .avatar-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+}
+
+.kres__stage .avatar-body {
+  width: 100%;
+  max-width: 440px;
+}
+
+.kres__stage .avatar-body iframe {
+  width: 100%;
+  height: clamp(220px, 34vh, 320px);
+  background: var(--kid-bg);
+  border-radius: 28px;
+}
+
+.kres__callout {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 8px 12px;
+  font: 700 16px/18px var(--font-sans);
+  color: var(--kid-pink-dark);
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-pink);
+  border-radius: 19px;
+}
+
+.kres__caption {
+  font: var(--font-kid-caption);
+  color: var(--kid-mint);
+  text-align: center;
+}
+
+.kres__cheer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.kres__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.kres__buttons .kbtn {
+  flex: 1;
+}
+
+.kres__buttons--wide .kbtn {
+  flex: none;
+  min-width: 240px;
+  min-height: 64px;
+}
+
+/* 26·27: 가운데에 모아 보여 주는 화면 */
+.kres__center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 32px;
+  text-align: center;
+}
+
+.kres__title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kres__sub {
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+}
+
+.kres__small {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kres__checks,
+.kres__judges {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kres__check {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 210px;
+  padding: 16px 18px;
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+  border-radius: 28px;
+}
+
+.kres__check--ok {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kres__check-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: var(--font-kid-label);
+}
+
+.kres__check-text {
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+}
+
+.kres__tips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 650px;
+  max-width: 100%;
+  padding: 14px 18px;
+  margin: 0;
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+  text-align: left;
+  list-style: none;
+  background: var(--kid-subtle);
+  border-radius: 22px;
+}
+
+.kres__tips li,
+.kres__why li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kres__tips svg,
+.kres__why svg {
+  flex: none;
+  color: var(--kid-pink);
+}
+
+.kres__judge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 260px;
+  padding: 22px 26px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 34px;
+}
+
+.kres__judge-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font: var(--font-kid-h1);
+  color: var(--kid-ink-sub);
+  background: var(--kid-subtle);
+  border-radius: 28px;
+}
+
+.kres__judge-name {
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kres__judge-text {
+  font: 400 16px/18px var(--font-sans);
+  color: var(--kid-ink-sub);
+}
+
+.kres__no-judge {
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kres__why {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 560px;
+  max-width: 100%;
+  padding: 16px 20px;
+  margin: 0;
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+  text-align: left;
+  list-style: none;
+  background: var(--kid-pink-light);
+  border-radius: 28px;
+}
