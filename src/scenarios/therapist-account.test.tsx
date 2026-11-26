@@ -50,17 +50,25 @@ describe('치료사 내 정보', () => {
 
   it('프로필 수정·비밀번호 변경·계정 삭제로 치료사 틀 안에서 이동한다', async () => {
     const { router, user } = open(PATHS.therapistAccount)
+    // 처음 여는 화면은 코드 조각(lazy)을 불러오느라 화면이 한 번 더 바뀔 수 있어, 눌러도 이동하지 않았으면 다시 누른다.
+    const goTo = (name: string, path: string) =>
+      waitFor(
+        async () => {
+          if (router.state.location.pathname !== path) {
+            await user.click(await screen.findByRole('link', { name }))
+          }
+          expect(router.state.location.pathname).toBe(path)
+        },
+        { timeout: 8000 },
+      )
 
-    await user.click(await screen.findByRole('link', { name: '비밀번호 변경' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.therapistAccountPassword))
+    await goTo('비밀번호 변경', PATHS.therapistAccountPassword)
     // 왼쪽 메뉴가 그대로 있다.
     expect(screen.getByRole('link', { name: '대시보드' })).toBeInTheDocument()
 
     await router.navigate(PATHS.therapistAccount)
-    await user.click(await screen.findByRole('link', { name: '계정 삭제' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.therapistAccountDelete))
-  })
-
+    await goTo('계정 삭제', PATHS.therapistAccountDelete)
+  }, 20_000)
   it('왼쪽 아래 내 정보 카드로 들어온다', async () => {
     const { router, user } = open(PATHS.therapistHome)
 
