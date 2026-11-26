@@ -110,7 +110,6 @@ export function LoginPage() {
 
   return (
     <section className="login">
-      <p className="auth-tag">기관 치료사용</p>
       <h1 className="login__title">로그인</h1>
       <p className="login__lead">이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.</p>
 

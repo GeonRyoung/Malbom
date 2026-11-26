@@ -77,10 +77,10 @@ describe('처음 가입', () => {
     expect(screen.getByRole('checkbox', { name: /^개인정보 수집·이용 동의/ })).not.toBeChecked()
   })
 
-  it('기관 치료사용 가입 화면이고, 백엔드에 없는 기관 코드 입력은 두지 않는다', async () => {
+  it('가입 화면에 기관 치료사용 문구를 두지 않고, 백엔드에 없는 기관 코드 입력도 두지 않는다', async () => {
     await openSignup()
 
-    expect(screen.getByText('기관 치료사용')).toBeInTheDocument()
+    expect(screen.queryByText('기관 치료사용')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('기관 코드')).not.toBeInTheDocument()
   })
 
