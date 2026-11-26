@@ -264,9 +264,10 @@ function Notifications({ learnerId }: { learnerId: string }) {
         </>
       )}
       {amount && (
-        <p className="pset__row pset__row--plain">
-          <span className="pset__label">선물 예산 · {amount}</span>
-        </p>
+        <Link to={PATHS.parentGiftBudget} className="pset__link-row">
+          <span className="pset__link-text">선물 예산 · {amount}</span>
+          <img src={chevronIcon} alt="" width={18} height={18} />
+        </Link>
       )}
       {error && (
         <p className="pset__error" role="alert">

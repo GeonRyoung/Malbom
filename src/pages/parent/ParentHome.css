@@ -242,3 +242,10 @@
   font: var(--font-label-m);
   color: var(--text-primary);
 }
+
+.hov__sticker-link {
+  flex: none;
+  font: var(--font-caption-bold);
+  color: var(--brand-primary);
+  text-decoration: none;
+}

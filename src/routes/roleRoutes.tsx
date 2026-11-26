@@ -113,6 +113,26 @@ export const parentRoutes: RouteObject[] = [
     ),
   },
   {
+    path: PATHS.parentGifts,
+    ...lazyPage(() => import('../pages/parent/ParentGiftPages.tsx'), 'ParentGiftBoardPage'),
+  },
+  {
+    path: PATHS.parentGiftBudget,
+    ...lazyPage(() => import('../pages/parent/ParentGiftPages.tsx'), 'ParentGiftBudgetPage'),
+  },
+  {
+    path: PATHS.parentGiftHistory,
+    ...lazyPage(() => import('../pages/parent/ParentGiftPages.tsx'), 'ParentGiftHistoryPage'),
+  },
+  {
+    path: PATHS.parentGiftRequest,
+    ...lazyPage(() => import('../pages/parent/ParentGiftPages.tsx'), 'ParentGiftRequestPage'),
+  },
+  {
+    path: PATHS.parentGiftPurchase,
+    ...lazyPage(() => import('../pages/parent/ParentGiftPages.tsx'), 'ParentGiftPurchasePage'),
+  },
+  {
     path: PATHS.parentSettings,
     ...lazyPage(() => import('../pages/parent/ParentSettingsPage.tsx'), 'ParentSettingsPage'),
   },

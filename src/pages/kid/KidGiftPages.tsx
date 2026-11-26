@@ -273,6 +273,27 @@ export function KidGiftStatusPage() {
 
   const phase = giftPhase(request.status)
 
+  if (phase === 'approved' && /purchas|deliver|fulfil|bought/i.test(request.status)) {
+    return (
+      <section className="ksticker ksticker--reward" aria-labelledby="kgs-title">
+        <Mascot mood="cheer" size={150} label="" />
+        <h1 id="kgs-title" className="ksticker__title">
+          선물이 도착해요!
+        </h1>
+        <p className="ksticker__h2 kgift__approved">
+          {request.name}
+          {subjectParticle(request.name)} 곧 올 거예요
+        </p>
+        <GiftTile name={request.name} category={request.category} size="l" />
+        <div className="ksticker__buttons">
+          <Link to={PATHS.kidHome} className="kbtn kbtn--primary">
+            오늘의 학습으로
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
   if (phase === 'approved') {
     return (
       <section className="ksticker ksticker--reward" aria-labelledby="kgs-title">

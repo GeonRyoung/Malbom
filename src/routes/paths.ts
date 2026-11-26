@@ -95,6 +95,12 @@ export const PATHS = {
   parentResultDetail: '/parent/feedback/results/:attemptId',
   // 25 설정·동의
   parentSettings: '/parent/settings',
+  // 43 선물 예산 · 44 선물 스티커판 · 46 선물 이력 · 41~42 선물 승인 요청 · 45 선물 구매
+  parentGifts: '/parent/gifts',
+  parentGiftBudget: '/parent/gifts/budget',
+  parentGiftHistory: '/parent/gifts/history',
+  parentGiftRequest: '/parent/gifts/requests/:requestId',
+  parentGiftPurchase: '/parent/gifts/requests/:requestId/purchase',
   // 50 모바일 코드 입력·51 연결된 기기
   parentDevice: '/parent/device',
 
@@ -122,6 +128,16 @@ export const PATHS = {
   kidGiftAsk: '/kid/gifts/ask',
   kidGiftStatus: '/kid/gifts/status',
 } as const
+
+/** 선물 승인 요청(41·42) 주소 */
+export function parentGiftRequestPath(requestId: string): string {
+  return `/parent/gifts/requests/${encodeURIComponent(requestId)}`
+}
+
+/** 선물 구매(45) 주소 */
+export function parentGiftPurchasePath(requestId: string): string {
+  return `${parentGiftRequestPath(requestId)}/purchase`
+}
 
 /** 부모의 연습 결과 상세(29) 주소 */
 export function parentResultPath(attemptId: string): string {

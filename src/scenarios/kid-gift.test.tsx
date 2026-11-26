@@ -188,6 +188,20 @@ describe('아이패드 선물 승인 소식', () => {
     )
   })
 
+  it('부모가 구매를 기록하면 선물이 도착한다고 알려 준다', async () => {
+    openKid(
+      PATHS.kidGiftStatus,
+      { [`GET ${L}/gift-requests`]: history('purchased') },
+      { requestId: 'req-1' },
+    )
+
+    expect(await screen.findByRole('heading', { name: '선물이 도착해요!' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '오늘의 학습으로' })).toHaveAttribute(
+      'href',
+      PATHS.kidHome,
+    )
+  })
+
   it('거절되면 부모의 짧은 글과 함께 다른 선물 고르기로 안내한다', async () => {
     const { router, user } = openKid(
       PATHS.kidGiftStatus,

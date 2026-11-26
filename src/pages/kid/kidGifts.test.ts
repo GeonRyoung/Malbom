@@ -10,6 +10,8 @@ const request = (requestId: string, status = 'requested'): GiftRequest => ({
   status,
   childMessage: null,
   stickerTarget: null,
+  price: null,
+  merchant: null,
 })
 
 describe('선물 요청 상태', () => {

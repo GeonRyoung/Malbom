@@ -27,14 +27,18 @@ const DETAIL_PATHS: string[] = [PATHS.parentDevice]
 export function ParentLayout() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
-  const detail = DETAIL_PATHS.includes(useLocation().pathname)
+  const { pathname } = useLocation()
+  // 선물 화면(시안 41~46)은 위쪽 바 대신 "‹ 제목" 줄을 화면이 직접 그립니다. 승인·구매(41·42·45)는 아래 탭도 없는 전체 화면입니다.
+  const gift = pathname.startsWith(PATHS.parentGifts)
+  const giftDetail = pathname.startsWith(`${PATHS.parentGifts}/requests/`)
+  const detail = DETAIL_PATHS.includes(pathname) || giftDetail
   // 연습 결과 상세(시안 29)는 위쪽 바 대신 "‹ 연습 결과" 줄을 화면이 직접 그리고, 아래 탭은 그대로 둡니다.
   const resultDetail = useMatch(PATHS.parentResultDetail) !== null
 
   return (
     <div className={detail ? 'parent parent--detail' : 'parent'}>
       <SkipLink />
-      {!detail && !resultDetail && (
+      {!detail && !resultDetail && !gift && (
         <header className="parent__top">
           <Link to={PATHS.parentHome} className="parent__brand">
             <span className="parent__logo-mark">
