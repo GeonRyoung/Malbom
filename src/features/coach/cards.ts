@@ -1,4 +1,7 @@
 // Boundary adapter for Max's therapist-card.v1-draft (never consumes raw assessments).
+export const decisions = { allowed: '허용 발음', different: '원음에서 발음 차이 확인', suspected: '발음 오류 의심', hold: '판단 보류' } as const
+export type Decision = keyof typeof decisions
+export type ReviewedPhone = { ref: string; label: string; decision: Decision }
 export type Row = {
   target_char_index: number
   target_syllable: string

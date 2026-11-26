@@ -5,6 +5,7 @@ import { PATHS as P } from "../../routes/paths";
 import { grants, askGrant, detailGrant } from "./http";
 import { ApprovedParentChat, type Grant } from "./ApprovedParentChat";
 import { sliceCard } from "./cards";
+import { PronunciationQuestion } from "./PronunciationQuestion";
 export function SharedFeed({ results }: { results: boolean }) {
   const { user } = useAuth();
   const [params] = useSearchParams();
@@ -42,6 +43,7 @@ function Feed({ results, id }: { results: boolean; id: string | null }) {
             : "공유된 연습 결과"
           : "치료사 피드백"}
       </h1>
+      <PronunciationQuestion />
       {error ? (
         <p role="alert">공유 상태를 확인할 수 없습니다.</p>
       ) : !items ? (

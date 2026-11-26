@@ -30,6 +30,7 @@ interface Submission {
   key: string
   durationMs: number
   observations: PhoneObservation[]
+  reviewPcm: Blob
 }
 
 function runWorker(
@@ -133,18 +134,19 @@ export function PhoneRecording({
     setPhase('saving')
     const session = await openSession()
     signal.throwIfAborted()
-    const { attempt, assessment } = await savePhoneAnalysis(
+    const { attempt, assessment, reviewAudioFailed } = await savePhoneAnalysis(
       session.id,
       submission.key,
       submission.durationMs,
       submission.observations,
       signal,
       () => setPhase('finishing'),
+      submission.reviewPcm,
     )
     await waitForDecision(signal)
     navigate(destinations.result, {
       replace: true,
-      state: { sessionId: session.id, attempt, assessment, word: session.content },
+      state: { sessionId: session.id, attempt, assessment, reviewAudioFailed, word: session.content },
     })
   }
 
@@ -259,7 +261,7 @@ export function PhoneRecording({
       )
       signal.throwIfAborted()
       release()
-      pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations }
+      pending.current = { key: crypto.randomUUID(), durationMs: clip.durationMs, observations, reviewPcm: clip.reviewPcm }
       await save(pending.current, signal)
     } catch (error) {
       if (signal.aborted) return

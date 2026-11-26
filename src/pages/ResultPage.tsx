@@ -87,6 +87,7 @@ function Result({ state }: { state: ResultState }) {
       </header>
 
       {error && <ErrorState type="banner" title={error} />}
+      {state.reviewAudioFailed && <p role="status">연습 결과는 저장했어요. 치료사용 녹음은 전송을 확인하지 못했어요.</p>}
 
       <div className="result__body">
         <section className="result__panel" aria-labelledby="result-graph-title">

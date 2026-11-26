@@ -2,7 +2,8 @@ import { needsPronunciationRef, practicalPilot, type PracticalReply } from './pr
 import { useEffect, useRef, useState } from 'react'
 import { CardBody } from './FixedCards'
 import { scopeOf, sliceCard, type Slice, type Scope, type Evidence } from './cards'
-export type Grant = { grantRef: string; slice: Slice; evidence: Evidence[] }
+import { decisions, type ReviewedPhone } from './cards'
+export type Grant = { grantRef: string; slice: Slice; evidence: Evidence[]; reviewedPhones?: ReviewedPhone[] }
 export type Reply =
   PracticalReply | { status: 'denied' | 'card_only' } | (Scope & { status: 'approved'; sentenceRef: string })
 export type Ask = (request: Scope & { question: string; priorPronunciationRef?: string }, signal: AbortSignal) => Promise<Reply>
@@ -108,6 +109,7 @@ function ParentView({ g, ask, detail }: { g: Grant; ask: Ask; detail?: Detail })
     <section aria-label="보호자 공유 결과">
       <h2>치료사가 공유한 결과</h2>
       <CardBody card={c} />
+      {g.reviewedPhones?.map(p => <p key={p.ref}>{p.label} · 치료사 판단 <strong>{decisions[p.decision]}</strong></p>)}
       {enabled && (
         <>
           <button

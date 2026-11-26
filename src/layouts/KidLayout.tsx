@@ -40,7 +40,7 @@ export function KidLayout() {
         <img src={shieldSmallIcon} alt="" width={16} height={16} />
         <p>
           의료기기가 아니며 진단·치료에 사용할 수 없습니다 · 영상은 이 기기 안에서만 처리돼요 ·
-          녹음 원본 대신 음소 관측값만 보내요
+          보호자가 음성 검토에 동의하면 담당 치료사가 녹음을 들을 수 있어요
         </p>
       </footer>
     </div>

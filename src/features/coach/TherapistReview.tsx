@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { CardBody } from './FixedCards'
+import { PhoneReview, type Candidate } from './PhoneReview'
+import type { Decision } from './cards'
 import { sliceCard, scopeOf, type Scope, type Slice, type Evidence } from './cards'
 export type Review = {
   slice: Slice
   recipients: { ref: string; label: string }[]
   candidates: Evidence[]
+  phoneCandidates?: Candidate[]
   practicalTarget?: string | null
   publishedGrant: { grantRef: string; revision: string } | null
 }
-export type Share = Scope & { recipientRef: string; evidenceRefs: string[]; practicalTarget?: string }
+export type Share = Scope & { recipientRef: string; evidenceRefs: string[]; practicalTarget?: string; phoneSelections?: { ref: string; decision: Decision }[] }
 type Props = {
   review: Review
   onShare: (request: Share) => Promise<void>
@@ -21,6 +24,7 @@ function ReviewForm({ review: r, onShare, onRevoke }: Props) {
   const [recipient, pick] = useState(''),
     [refs, select] = useState<string[]>([])
   const [state, set] = useState<'idle' | 'pending' | 'done' | 'revoked' | 'unknown'>('idle')
+  const [phoneChoices, setPhoneChoices] = useState<Record<string, Decision>>({})
   const c = sliceCard(r.slice),
     locked = state !== 'idle'
   // An invalid difference-to-scope join must not become a shareable approval.
@@ -28,9 +32,19 @@ function ReviewForm({ review: r, onShare, onRevoke }: Props) {
     c.code === 'SYLLABLE_DIFFERENCE' || (r.slice.syllableRef === null && r.slice.charIndex === null)
   return (
     <section aria-label="치료사 검토">
-      <h2>공유 전 검토</h2>
+      <h2>연습 결과 검토</h2>
       <CardBody card={c} />
-      <form
+      {(r.phoneCandidates ?? []).map(item => <PhoneReview key={item.ref} item={item}
+        resultId={r.slice.resultId} shared={phoneChoices[item.ref]} canShare={r.recipients.length > 0 && !locked}
+        onShareChange={value => {
+          setPhoneChoices(previous => {
+            const next = { ...previous }
+            if (value) next[item.ref] = value
+            else delete next[item.ref]
+            return next
+          })
+        }} />)}
+      {r.recipients.length > 0 && <form
         onSubmit={async (e) => {
           e.preventDefault()
           if (locked || !shareable || !r.recipients.some((x) => x.ref === recipient)) return
@@ -40,6 +54,9 @@ function ReviewForm({ review: r, onShare, onRevoke }: Props) {
               ...scopeOf(r.slice),
               recipientRef: recipient,
               evidenceRefs: c.code === 'SYLLABLE_DIFFERENCE' ? refs : [],
+              ...(Object.keys(phoneChoices).length > 0 ? {
+                phoneSelections: Object.entries(phoneChoices).map(([ref, decision]) => ({ref, decision})),
+              } : {}),
             })
             set('done')
           } catch {
@@ -83,7 +100,7 @@ function ReviewForm({ review: r, onShare, onRevoke }: Props) {
             검토 완료 및 선택한 보호자에게 공유
           </button>
         </fieldset>
-      </form>
+      </form>}
       {r.publishedGrant && onRevoke && (
         <button
           type="button"

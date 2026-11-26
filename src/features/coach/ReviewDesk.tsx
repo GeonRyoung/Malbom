@@ -9,6 +9,8 @@ const key = (r: Review) =>
   JSON.stringify([r.slice.resultId, r.slice.syllableRef]);
 const label = (r: Review) => {
   const c = sliceCard(r.slice);
+  const differences = r.phoneCandidates?.filter(p => p.interval);
+  if (differences?.length) return differences.length === 1 ? differences[0].label : `발음 검토 ${differences.length}개 구간`;
   return c.code === "TARGET_MATCH"
     ? "차이 없음"
     : c.code === "REVIEW_REQUIRED"
@@ -48,8 +50,8 @@ function Desk() {
       <header>
         <div>
           <small>치료사 공간　/　연습 관리</small>
-          <h1>{r ? "AI 설명 · 근거 검토" : "결과 · 피드백"}</h1>
-          <p>분석에서 표시한 내용과 확인한 근거만 보호자에게 공유합니다.</p>
+          <h1>{r ? "음절별 발음 검토" : "결과 · 피드백"}</h1>
+          <p>모델이 표시한 소리 차이를 확인하고 치료사 판단을 기록합니다.</p>
         </div>
         <button
           onClick={() => {
@@ -72,8 +74,8 @@ function Desk() {
               ["검토 항목", items.length],
               ["공유 중", items.filter((x) => x.publishedGrant).length],
               [
-                "근거 후보 있음",
-                items.filter((x) => x.candidates.length).length,
+                "녹음 청취 가능",
+                items.filter((x) => x.phoneCandidates?.some(p => p.audioUrl)).length,
               ],
             ].map(([s, n]) => (
               <article key={s}>
@@ -117,10 +119,10 @@ function Desk() {
                 />
               ) : (
                 <>
-                  <h2>공유 전 검토</h2>
+                  <h2>음절 검토</h2>
                   <p>왼쪽에서 연습 결과를 선택해 주세요.</p>
                   <p>
-                    근거가 없으면 설명을 만들지 않고 결과 카드만 공유합니다.
+                    음절별 관찰과 녹음을 확인하고 판단을 저장할 수 있습니다.
                   </p>
                 </>
               )}
@@ -140,7 +142,7 @@ function Decision({ r, done }: { r: Review; done: (s: string) => void }) {
   return (
     <>
       <small>검토 기준　/　연습 {r.slice.resultId.slice(-8)}</small>
-      {!r.candidates.length && (
+      {!r.candidates.length && !r.phoneCandidates?.length && (
         <p className="caution">
           확인할 근거가 없습니다. 추가 설명 없이 결과 카드만 제공할 수 있습니다.
         </p>

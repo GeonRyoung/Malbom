@@ -61,7 +61,7 @@ export function KidNotice() {
       <p>말하기 연습을 할 때 카메라와 마이크를 함께 켜요.</p>
       <div className="kip__columns">
         <section className="kip__panel"><h2>카메라 영상</h2><p>입 모양을 화면에서 볼 수 있어요. 영상은 이 기기 안에서만 처리하고 서버에 보내지 않아요.</p></section>
-        <section className="kip__panel"><h2>마이크 소리</h2><p>이 기기에서 소리를 분석해요. 원본 소리 대신 분석에 필요한 음소 관측값만 서버에 보내요.</p></section>
+        <section className="kip__panel"><h2>마이크 소리</h2><p>이 기기에서 소리를 분석해요. 보호자가 음성 검토에 동의하면 연습 녹음도 보내서 담당 치료사가 들을 수 있어요.</p></section>
       </div>
       <Link className="kip__action kip__action--primary" to={PATHS.kidHome}>알겠어요, 단어 고르기</Link>
     </section>
@@ -122,7 +122,7 @@ export function KidResult() {
   return <Result key={JSON.stringify([result.sessionId, result.attempt.id])} result={result} />
 }
 
-function Result({ result: { sessionId, attempt, word } }: { result: ResultState }) {
+function Result({ result: { sessionId, attempt, word, reviewAudioFailed } }: { result: ResultState }) {
   const navigate = useNavigate()
   const completeKey = useRef<string | null>(null)
   const running = useRef(false)
@@ -160,6 +160,7 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
         <ChildResult sessionId={sessionId} attemptId={attempt.id} onRecordAgain={() => navigate(capture.recording, { replace: true, state: { sessionId } })} />
       </div>
       <p>한 번 더 말해도, 여기서 마쳐도 괜찮아요.</p>
+      {reviewAudioFailed && <p role="status">연습 결과는 저장했어요. 치료사용 녹음은 전송을 확인하지 못했어요.</p>}
       {error && <p role="alert">연습 완료를 확인하지 못했어요. 다시 눌러 주세요.</p>}
       <button type="button" disabled={busy} className="kip__action kip__action--primary" onClick={finishPractice}>{busy ? '마치는 중…' : '연습 마치기'}</button>
     </section>

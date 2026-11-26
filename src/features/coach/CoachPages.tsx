@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, type ReactNode } from 'react'
 import { useAuth } from '../../auth/useAuth'
 import { ApprovedParentChat } from './ApprovedParentChat'
 import { TherapistReview } from './TherapistReview'
+import { PronunciationQuestion } from './PronunciationQuestion'
 import { ChildCards } from './FixedCards'
 import { askGrant, detailGrant, grants, reviews, share, revoke, childCard } from './http'
 
@@ -42,6 +43,7 @@ export function CoachPage({ role }: { role: 'parent' | 'therapist' }) {
   return (
     <section key={JSON.stringify([user.id, version, role])}>
       <h1>{role === 'parent' ? '공유된 연습 결과' : '연습 결과 검토'}</h1>
+      {role === 'parent' && <PronunciationQuestion />}
       <button
         onClick={() => {
           reportWrite(null)

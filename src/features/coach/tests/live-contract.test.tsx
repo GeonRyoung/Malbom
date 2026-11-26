@@ -18,15 +18,28 @@ it.skipIf(!config)(
     }
     const realFetch = globalThis.fetch
     let role = 'staff'
+    const sessionCookies = new Map<string, Map<string, { pair: string; path: string }>>()
     const traffic: { path: string; status: number; body: unknown }[] = []
     // jsdom does not attach browser cookies or Origin to Node fetch. Only adapt transport;
     // preserve the production client method, CSRF header, body, signal, and actual WAS response.
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       expect(path.startsWith('/api/v1/')).toBe(true)
       const headers = new Headers(init?.headers)
-      if (cookies[role]) headers.set('Cookie', cookies[role])
+      const actor = role
+      const startCookie = cookies[actor] ?? ''
+      const jar = sessionCookies.get(actor) ?? new Map([
+        [startCookie.split('=')[0], { pair: startCookie, path: '/' }],
+      ])
+      sessionCookies.set(actor, jar)
+      headers.set('Cookie', [...jar.values()].filter(c => path.startsWith(c.path)).map(c => c.pair).join('; '))
       if (init?.method === 'POST') headers.set('Origin', origin)
       const response = await realFetch(url + path, { ...init, headers })
+      // Resuming a previously linked device rotates its session cookie.
+      for (const cookie of response.headers.getSetCookie()) {
+        const [pair, ...attributes] = cookie.split(';')
+        const scope = attributes.find(a => a.trim().toLowerCase().startsWith('path='))?.trim().slice(5) || '/'
+        jar.set(pair.split('=')[0], { pair, path: scope })
+      }
       if (path.includes('/coach')) {
         expect(response.headers.get('cache-control')).toBe('no-store')
         if (init?.method === 'POST' && response.ok) expect(headers.get('X-CSRF-Token')).toBeTruthy()
@@ -128,6 +141,12 @@ it.skipIf(!config)(
     mount(parent, PATHS.parentResults)
     await screen.findByText('공유된 결과가 없습니다.')
     expect(screen.queryByText('무')).toBeNull()
+    fireEvent.change(screen.getByLabelText('궁금한 낱말이나 발음'), {
+      target: { value: '책을 읽다가 궁금했는데 목요일은 어떻게 읽어요?' },
+    })
+    press('발음 찾아보기')
+    await screen.findByText(/\[모교일\]/)
+    expect(screen.getAllByRole('link', { name: /한국어기초사전/ })[0].getAttribute('href')).toMatch(/^https:\/\/krdict\.korean\.go\.kr\//)
   },
   25000,
 )

@@ -14,6 +14,38 @@ const slice = {
   charIndex: 1,
 }
 const evidence = [{ ref: 'ref1', sentence: '합성 문장', source: '합성 출처' }]
+it('looks up a free question independently of a shared practice result', async () => {
+  const question = '냉장고에 있는 수박은 어떻게 읽어요?'
+  const api = mockApi({
+    'GET /users/me': user, 'GET /me/context': guardianContext, 'GET /coach/grants': { items: [] },
+    'POST /coach/public-reference/search': { status: 'answer', message: '수박은 [수박]으로 읽어요.',
+      hits: [{ citation: { document: '한국어기초사전', section: '수박', url: 'https://krdict.korean.go.kr/' } }] },
+  })
+  renderApp(PATHS.parentResults)
+  fireEvent.change(await screen.findByLabelText('궁금한 낱말이나 발음'), { target: { value: question } })
+  fireEvent.click(screen.getByRole('button', { name: '발음 찾아보기' }))
+  await screen.findByText('수박은 [수박]으로 읽어요.')
+  expect(screen.getByRole('link', { name: /한국어기초사전/ }).getAttribute('href')).toMatch(/^https:/)
+  expect(api.requests('POST', '/coach/public-reference/search')[0].body).toEqual({ question })
+})
+it('saves a listening decision for an uncited difference without sharing a card', async () => {
+  const path = '/coach/reviews/demo-02/phones/phone1'
+  const api = mockApi({
+    'GET /users/me': user, 'GET /me/context': therapistContext,
+    'GET /coach/reviews': { items: [{ slice, publishedGrant: null, candidates: [], recipients: [],
+      phoneCandidates: [{ ref: 'phone1', label: '둘째 음절', decision: 'hold', reason: '소리가 다르게 인식됐어요.',
+        interval: { startMs: 100, endMs: 200, kind: 'observed' }, audioUrl: '/api/v1' + path + '/audio' }] }] },
+    ['PUT ' + path + '/decision']: new Response(null, { status: 204 }),
+  })
+  renderApp(PATHS.therapistReview)
+  fireEvent.click(await screen.findByRole('button', { name: /demo-02/ }))
+  expect(screen.getByLabelText('둘째 음절 녹음 듣기').getAttribute('src')).toBe('/api/v1' + path + '/audio')
+  fireEvent.change(screen.getByLabelText('치료사 판단'), {target: {value: 'allowed'}})
+  fireEvent.click(screen.getByRole('button', { name: '판단 저장' }))
+  await screen.findByText('저장된 판단 · 허용 발음')
+  expect(api.requests('PUT', path + '/decision')[0].body).toEqual({ decision: 'allowed' })
+  expect(api.requests('POST', '/coach/shares')).toHaveLength(0)
+})
 it('therapist results uses the session client and posts only explicit scope', async () => {
   const api = mockApi({
     'GET /users/me': user,

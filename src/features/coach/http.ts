@@ -3,6 +3,8 @@ import { ApiError, apiRequest, apiRequestVoid } from '../../api/client'
 import { sliceCard, type Slice, type Scope, type Evidence } from './cards'
 import type { Grant, Ask, Reply, Detail } from './ApprovedParentChat'
 import type { Review, Share } from './TherapistReview'
+import type { Candidate } from './PhoneReview'
+import { decisions, type Decision, type ReviewedPhone } from './cards'
 const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 const str = (x: unknown): x is string => typeof x === 'string' && x.trim().length > 0
 const evidence = (x: unknown): x is Evidence =>
@@ -11,6 +13,21 @@ const refs = <T extends { ref: string }>(a: unknown, check: (x: unknown) => x is
   Array.isArray(a) && a.every(check) && new Set(a.map((x) => x.ref)).size === a.length
 const recipient = (x: unknown): x is Review['recipients'][number] =>
   obj(x) && str(x.ref) && str(x.label)
+const decision = (x: unknown): x is Decision =>
+  typeof x === 'string' && Object.hasOwn(decisions, x)
+const reviewed = (x: unknown): x is ReviewedPhone =>
+  obj(x) && str(x.ref) && str(x.label) && decision(x.decision)
+function candidate(x: unknown): x is Candidate {
+  if (!obj(x) || !reviewed(x) || !('reason' in x) || !str(x.reason)) return false
+  const interval = 'interval' in x && x.interval
+  return (!('therapistDecision' in x) || x.therapistDecision == null || decision(x.therapistDecision)) &&
+    (!('audioUrl' in x) || x.audioUrl == null || str(x.audioUrl)) &&
+    (!('source' in x) || x.source == null || str(x.source)) &&
+    (!('excerpt' in x) || x.excerpt == null || str(x.excerpt)) &&
+    (!interval || (obj(interval) && typeof interval.startMs === 'number' &&
+      typeof interval.endMs === 'number' && interval.endMs >= interval.startMs &&
+      ['context', 'observed', 'utterance'].includes(String(interval.kind))))
+}
 function slice(x: unknown): x is Slice {
   if (
     !obj(x) ||
@@ -43,11 +60,13 @@ const review = (x: unknown): x is Review =>
   slice(x.slice) &&
   (x.practicalTarget == null || str(x.practicalTarget)) &&
   refs(x.candidates, evidence) &&
+  (x.phoneCandidates === undefined || refs(x.phoneCandidates, candidate)) &&
   refs(x.recipients, recipient) &&
   (x.publishedGrant === null ||
     (obj(x.publishedGrant) && str(x.publishedGrant.grantRef) && str(x.publishedGrant.revision)))
 const grant = (x: unknown): x is Grant =>
-  obj(x) && str(x.grantRef) && slice(x.slice) && refs(x.evidence, evidence)
+  obj(x) && str(x.grantRef) && slice(x.slice) && refs(x.evidence, evidence) &&
+  (x.reviewedPhones === undefined || refs(x.reviewedPhones, reviewed))
 const list =
   <T>(check: (x: unknown) => x is T) =>
   (x: unknown): x is { items: T[] } =>

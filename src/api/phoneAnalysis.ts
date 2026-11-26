@@ -1,4 +1,4 @@
-import { apiRequest } from './client'
+import { apiRequest, apiRequestVoid } from './client'
 import { isPracticeAttempt } from './guards'
 import { MODEL_VERSION, type PhoneObservation } from '../practice/phoneTypes'
 
@@ -7,6 +7,7 @@ interface Job {
   status: string
   attemptId?: string | null
   assessment?: unknown
+  reviewAudioAllowed?: boolean
 }
 function isJob(data: unknown): data is Job {
   return (
@@ -27,6 +28,7 @@ export async function savePhoneAnalysis(
   observations: PhoneObservation[],
   signal: AbortSignal,
   onAnalysisComplete: () => void,
+  reviewPcm?: Blob,
 ) {
   const session = '/practice-sessions/' + encodeURIComponent(sessionId)
   const path = session + '/analysis-jobs'
@@ -49,6 +51,12 @@ export async function savePhoneAnalysis(
     },
   })
   const jobId = job.jobId
+  // An idempotent replay can already be complete. The detail response checks current consent.
+  if (job.status === 'succeeded' && reviewPcm) {
+    job = await apiRequest(path + '/' + encodeURIComponent(jobId), {
+      signal, validate: (value): value is Job => isJob(value) && value.jobId === jobId,
+    })
+  }
   for (let poll = 0; poll < 120 && ['queued', 'processing'].includes(job.status); poll++) {
     await new Promise((resolve) => setTimeout(resolve, 750))
     signal.throwIfAborted()
@@ -67,6 +75,21 @@ export async function savePhoneAnalysis(
     validate: (value): value is import('./types').PracticeAttempt =>
       isPracticeAttempt(value) && value.id === job.attemptId,
   })
-  return { attempt, assessment: job.assessment }
+  let reviewAudioFailed = false
+  if (job.reviewAudioAllowed === true && reviewPcm) {
+    try {
+      const bytes = new Uint8Array(await reviewPcm.arrayBuffer())
+      const chunks: string[] = []
+      for (let i = 0; i < bytes.length; i += 8192)
+        chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
+      await apiRequestVoid(session + '/attempts/' + encodeURIComponent(attempt.id) + '/review-audio', {
+        method: 'PUT', signal, body: { pcmBase64: btoa(chunks.join('')) },
+      })
+    } catch {
+      signal.throwIfAborted()
+      reviewAudioFailed = true
+    }
+  }
+  return { attempt, assessment: job.assessment, reviewAudioFailed }
 }
 export class TerminalJobError extends Error {}

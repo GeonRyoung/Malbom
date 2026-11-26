@@ -18,6 +18,7 @@ export const consentLabels = {
   practiceStorage: '연습 기록 저장',
   phoneObservationTransfer: '음성·입술 관찰 정보 전송',
   localMediaProcessing: '기기에서 영상·음성 처리',
+  therapistAudioReview: '담당 치료사가 발음 차이를 들을 수 있도록 연습 음성을 서버에 저장 (선택)',
   research: '연구 참여 (선택)',
 }
 export type Choices = Partial<Record<keyof typeof consentLabels, boolean>>

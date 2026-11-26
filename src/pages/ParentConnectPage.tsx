@@ -9,6 +9,7 @@ import {
   type Choices,
 } from '../api/familyConnection'
 import { Button } from '../components/Button'
+import { PronunciationQuestion } from '../features/coach/PronunciationQuestion'
 import { Checkbox } from '../components/Checkbox'
 import { TextField } from '../components/TextField'
 import { useRole } from '../roles/useRole'
@@ -188,6 +189,7 @@ export function FamilyHome() {
       </Link>
       <Link to={PATHS.parentFeedback}>치료사 피드백 보기</Link>
       <Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link>
+      <PronunciationQuestion />
       {learner && <Link to={PATHS.parentStickerBoard}>칭찬 스티커판 보기</Link>}
       {mobilePreview && device && (
         <>

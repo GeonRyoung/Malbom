@@ -29,6 +29,7 @@ export interface ResultState {
   attempt: PracticeAttempt
   word: StoppedState
   assessment?: unknown
+  reviewAudioFailed?: boolean
 }
 
 /** 09 → 10: 중단한 연습의 단어. 같은 단어를 다시 시작할 때 씁니다. */
@@ -104,5 +105,5 @@ export function readResultState(value: unknown): ResultState | null {
   ) {
     return null
   }
-  return { sessionId: value.sessionId, attempt, word, assessment: value.assessment }
+  return { sessionId: value.sessionId, attempt, word, assessment: value.assessment, reviewAudioFailed: value.reviewAudioFailed === true }
 }

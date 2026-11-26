@@ -8,7 +8,7 @@ export async function capturePhoneClip(
   discard: AbortSignal,
   isPaused: () => boolean,
   onProgress: (elapsedMs: number, level: number) => void,
-): Promise<LocalClip & { audio: Blob }> {
+): Promise<LocalClip & { audio: Blob; reviewPcm: Blob }> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -117,6 +117,12 @@ export async function capturePhoneClip(
   const mean = waveform.reduce((s, x) => s + x, 0) / waveform.length
   const std = Math.sqrt(waveform.reduce((s, x) => s + (x - mean) ** 2, 0) / waveform.length)
   if (!(std > 1e-6)) throw new Error('음성이 들리지 않아요. 마이크를 확인해 주세요.')
+  // Use the unnormalized signal and the same sample clock as the model.
+  const pcm = new DataView(new ArrayBuffer(waveform.length * 2))
+  for (let i = 0; i < waveform.length; i++) {
+    const sample = Math.max(-1, Math.min(1, waveform[i]))
+    pcm.setInt16(i * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true)
+  }
   for (let i = 0; i < waveform.length; i++) waveform[i] = (waveform[i] - mean) / std
   const count = Math.max(2, Math.round(durationMs * 0.03))
   const frames = new Uint8Array(count * 9216)
@@ -126,5 +132,5 @@ export async function capturePhoneClip(
     while (index + 1 < pictures.length && pictures[index + 1].at <= at) index++
     frames.set(pictures[index].pixels, i * 9216)
   }
-  return { waveform, frames, durationMs, audio: blob }
+  return { waveform, frames, durationMs, audio: blob, reviewPcm: new Blob([pcm.buffer]) }
 }
