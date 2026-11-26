@@ -94,6 +94,12 @@ export function AccountPasswordPage({ accountPath = PATHS.account }: { accountPa
         setValues((current) => ({ ...current, newPassword: '', newPasswordConfirm: '' }))
         newRef.current?.focus()
         return
+      case 'CURRENT_PASSWORD_INVALID':
+        // 현재 비밀번호가 맞지 않음(403)
+        setFieldErrors({ currentPassword: '현재 비밀번호가 맞지 않아요.' })
+        setValue('currentPassword', '')
+        currentRef.current?.focus()
+        return
       case 'VALIDATION_ERROR': {
         const next: FieldErrors = {}
         for (const item of error.errors) {

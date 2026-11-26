@@ -19,7 +19,7 @@ export function getPracticeStatistics(
 }
 
 /**
- * 비밀번호를 바꿉니다(204). 현재 비밀번호가 틀리면 422(`VALIDATION_ERROR`),
+ * 비밀번호를 바꿉니다(204). 현재 비밀번호가 틀리면 403(`CURRENT_PASSWORD_INVALID`),
  * 새 비밀번호가 현재와 같거나 차단 목록에 있으면 422(`PASSWORD_NOT_ALLOWED`)입니다.
  */
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
@@ -30,7 +30,7 @@ export async function changePassword(currentPassword: string, newPassword: strin
 }
 
 /**
- * 계정과 개인 학습 데이터를 영구 삭제합니다(204). 서버가 확인 문구 `DELETE`를 요구하므로
+ * 계정과 개인 학습 데이터를 영구 삭제합니다(204). 현재 비밀번호가 틀리면 403(`CURRENT_PASSWORD_INVALID`)입니다. 서버가 확인 문구 `DELETE`를 요구하므로
  * 화면의 "위 내용을 확인했어요" 동의가 이 값에 해당합니다.
  */
 export async function deleteAccount(currentPassword: string): Promise<void> {
