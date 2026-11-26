@@ -1,0 +1,262 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { PATHS } from '../routes/paths.ts'
+import { json, mockApi, problem } from '../test/api.ts'
+import { renderApp } from '../test/render.tsx'
+
+const L = '/learners/learner-9'
+const deviceSession = { learnerId: 'learner-9', alias: '서아', csrfToken: 'csrf-device' }
+
+const gifts = {
+  items: [
+    { giftId: 'g-1', name: '블록 세트', category: '블록·퍼즐', price: 15000 },
+    { giftId: 'g-2', name: '색칠 놀이', category: '그림·만들기', price: 9000 },
+    { giftId: 'g-3', name: '동화책', category: '책', price: 8000 },
+  ],
+}
+
+function openKid(path: string, overrides: Parameters<typeof mockApi>[0] = {}, state?: unknown) {
+  const api = mockApi({
+    'GET /users/me': () => problem(403, 'DEVICE_ACCESS_DENIED'),
+    'POST /device-sessions/resume': () => json(deviceSession),
+    [`GET ${L}/gift-options`]: gifts,
+    ...overrides,
+  })
+  const router = renderApp(path, state)
+  return { api, router, user: userEvent.setup() }
+}
+
+const history = (status: string, extra: Record<string, unknown> = {}) => ({
+  items: [
+    {
+      giftId: 'g-1',
+      name: '블록 세트',
+      category: '블록·퍼즐',
+      requestId: 'req-1',
+      status,
+      childMessage: null,
+      stickerTarget: 20,
+      ...extra,
+    },
+  ],
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('아이패드 선물 고르기', () => {
+  it('선물을 종류별로 보여 주고 첫 선물을 고른 것으로 둔다', async () => {
+    openKid(PATHS.kidGifts)
+
+    expect(
+      await screen.findByRole('heading', { name: '갖고 싶은 선물을 골라 봐!' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '블록 세트' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '블록 세트로 할래요!' })).toBeInTheDocument()
+    for (const name of ['전체', '블록·퍼즐', '그림·만들기', '책']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('종류를 바꾸면 그 종류의 선물만 보이고 다른 선물을 골라 물어보기로 간다', async () => {
+    const { router, user } = openKid(PATHS.kidGifts)
+
+    await user.click(await screen.findByRole('button', { name: '책' }))
+    expect(screen.queryByRole('button', { name: '블록 세트' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '동화책로 할래요!' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGiftAsk))
+    expect(await screen.findByRole('heading', { name: '동화책' })).toBeInTheDocument()
+  })
+
+  it('고를 수 있는 선물이 없으면 그렇게 알려 준다', async () => {
+    openKid(PATHS.kidGifts, { [`GET ${L}/gift-options`]: { items: [] } })
+
+    expect(await screen.findByText(/지금 고를 수 있는 선물이 없어요/)).toBeInTheDocument()
+  })
+
+  it('선물을 불러오지 못하면 다시 불러오게 한다', async () => {
+    openKid(PATHS.kidGifts, { [`GET ${L}/gift-options`]: () => problem(503, 'UNAVAILABLE') })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('선물을 불러오지 못했어요')
+  })
+})
+
+describe('아이패드 부모에게 물어보기', () => {
+  const state = { gift: { giftId: 'g-1', name: '블록 세트', category: '블록·퍼즐', price: 15000 } }
+
+  it('선물 없이 열면 선물 고르기로 돌려보낸다', async () => {
+    const { router } = openKid(PATHS.kidGiftAsk)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+
+  it('물어보면 선물 요청을 보내고 승인 기다리는 화면으로 간다', async () => {
+    const { api, router, user } = openKid(
+      PATHS.kidGiftAsk,
+      {
+        [`POST ${L}/gift-requests`]: () =>
+          json({ requestId: 'req-1', status: 'requested', boardId: null }, { status: 201 }),
+        [`GET ${L}/gift-requests`]: history('requested'),
+      },
+      state,
+    )
+
+    await user.click(await screen.findByRole('button', { name: '엄마·아빠에게 물어볼래요' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGiftStatus))
+    const [post] = api.requests('POST', `${L}/gift-requests`)
+    expect(post.body).toEqual({ giftId: 'g-1' })
+    expect(post.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
+    expect(
+      await screen.findByRole('heading', { name: '엄마·아빠에게 물어봤어요' }),
+    ).toBeInTheDocument()
+  })
+
+  it('이미 물어본 선물이 있으면(409) 그 소식을 보여 준다', async () => {
+    const { router, user } = openKid(
+      PATHS.kidGiftAsk,
+      {
+        [`POST ${L}/gift-requests`]: () => problem(409, 'GIFT_REQUEST_EXISTS'),
+        [`GET ${L}/gift-requests`]: history('requested'),
+      },
+      state,
+    )
+
+    await user.click(await screen.findByRole('button', { name: '엄마·아빠에게 물어볼래요' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGiftStatus))
+  })
+
+  it('물어보지 못하면 알려 주고 다시 누를 수 있다', async () => {
+    const { router, user } = openKid(
+      PATHS.kidGiftAsk,
+      { [`POST ${L}/gift-requests`]: () => problem(503, 'UNAVAILABLE') },
+      state,
+    )
+
+    await user.click(await screen.findByRole('button', { name: '엄마·아빠에게 물어볼래요' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('물어보지 못했어요')
+    expect(router.state.location.pathname).toBe(PATHS.kidGiftAsk)
+  })
+
+  it('다시 고를래요를 누르면 선물 고르기로 돌아간다', async () => {
+    const { router, user } = openKid(PATHS.kidGiftAsk, {}, state)
+
+    await user.click(await screen.findByRole('link', { name: '다시 고를래요' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+})
+
+describe('아이패드 선물 승인 소식', () => {
+  it('부모가 아직 답하지 않았으면 기다리는 중이라고 알려 주고 오늘의 학습으로 갈 수 있다', async () => {
+    openKid(
+      PATHS.kidGiftStatus,
+      { [`GET ${L}/gift-requests`]: history('requested') },
+      { requestId: 'req-1' },
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: '엄마·아빠에게 물어봤어요' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('기다리는 중')
+    expect(screen.getByRole('link', { name: '오늘의 학습 하러 가기' })).toHaveAttribute(
+      'href',
+      PATHS.kidHome,
+    )
+  })
+
+  it('승인되면 스티커판에 올라갔다고 알려 주고 스티커판으로 안내한다', async () => {
+    openKid(
+      PATHS.kidGiftStatus,
+      { [`GET ${L}/gift-requests`]: history('approved') },
+      { requestId: 'req-1' },
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: '엄마·아빠가 좋아요 했어요!' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('블록 세트가 스티커판에 올라갔어요')).toBeInTheDocument()
+    expect(screen.getByText('스티커 20장을 모으면 완성돼요')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '스티커판 보러 가기' })).toHaveAttribute(
+      'href',
+      PATHS.kidStickerBook,
+    )
+  })
+
+  it('거절되면 부모의 짧은 글과 함께 다른 선물 고르기로 안내한다', async () => {
+    const { router, user } = openKid(
+      PATHS.kidGiftStatus,
+      {
+        [`GET ${L}/gift-requests`]: history('declined', { childMessage: '다음에 사 줄게' }),
+      },
+      { requestId: 'req-1' },
+    )
+
+    expect(await screen.findByText('“다음에 사 줄게”')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: '다른 선물 고르기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+
+  it('요청이 하나도 없으면 선물 고르기로 보낸다', async () => {
+    const { router } = openKid(PATHS.kidGiftStatus, { [`GET ${L}/gift-requests`]: { items: [] } })
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+
+  it('소식을 읽지 못하면 다시 불러오게 한다', async () => {
+    openKid(PATHS.kidGiftStatus, { [`GET ${L}/gift-requests`]: () => problem(503, 'UNAVAILABLE') })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('소식을 불러오지 못했어요')
+  })
+
+  it('기다리는 동안 몇 초마다 다시 확인해 승인되면 화면이 바뀐다', async () => {
+    let status = 'requested'
+    openKid(
+      PATHS.kidGiftStatus,
+      { [`GET ${L}/gift-requests`]: () => json(history(status)) },
+      { requestId: 'req-1' },
+    )
+    expect(
+      await screen.findByRole('heading', { name: '엄마·아빠에게 물어봤어요' }),
+    ).toBeInTheDocument()
+
+    status = 'approved'
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: '엄마·아빠가 좋아요 했어요!' },
+        { timeout: 12000 },
+      ),
+    ).toBeInTheDocument()
+  }, 20000)
+})
+
+describe('스티커북에서 선물 바꾸기', () => {
+  it('선물 바꾸기를 누르면 선물 고르기로 간다', async () => {
+    const { router, user } = openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: {
+        activeGoal: 'g1',
+        boardId: 'b1',
+        earned: 3,
+        required: 20,
+        remaining: 17,
+        status: 'active',
+      },
+      [`GET ${L}/today`]: {
+        date: '2026-11-26',
+        assignments: [],
+        stickersToday: 0,
+        practiceModes: [],
+      },
+    })
+
+    const panel = await screen.findByRole('complementary')
+    await user.click(within(panel).getByRole('link', { name: '선물 바꾸기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+})

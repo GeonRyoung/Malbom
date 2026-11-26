@@ -56,6 +56,7 @@
 }
 
 .ksticker__buttons .kbtn {
+  gap: 10px;
   min-height: 64px;
   min-width: 220px;
 }

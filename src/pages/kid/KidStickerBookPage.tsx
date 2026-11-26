@@ -52,7 +52,7 @@ function GiftPicture({ className }: { className?: string }) {
 /**
  * Figma 19 · iPad · 스티커북·선물 만들기와 40 · 보상 달성.
  * 스티커를 받을 때마다 선물 그림이 한 조각씩 나타나고, 목표를 다 모으면 보상 달성 화면을 먼저 보여 줍니다.
- * 선물 이름·그림과 "선물 바꾸기"(30)는 선물 API(#71)와 함께 이어서 만듭니다.
+ * 선물 이름·그림은 서버가 주지 않아 시안의 그림을 자리 표시로 쓰고, "선물 바꾸기"는 선물 고르기(30)로 이어집니다.
  */
 export function KidStickerBookPage() {
   const { deviceLearnerId } = useAuth()
@@ -215,6 +215,9 @@ export function KidStickerBookPage() {
         <div className="kbook__spacer" />
         <Link to={PATHS.kidHome} className="kbtn kbtn--primary kbook__go">
           오늘의 학습 하러 가기
+        </Link>
+        <Link to={PATHS.kidGifts} className="kbtn kbtn--secondary kbook__go">
+          {hasGoal ? '선물 바꾸기' : '선물 고르기'}
         </Link>
       </aside>
     </div>
