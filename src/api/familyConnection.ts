@@ -1,5 +1,6 @@
 import { apiRequest, apiRequestVoid, setCsrfToken } from './client'
-import { isRecord } from './guards'
+import { isConsentView, isLinkedDevice, isRecord } from './guards'
+import type { ConsentChoices } from './types'
 
 const tokenPath = '/family-invitations/'
 export function previewInvitation(token: string, signal: AbortSignal) {
@@ -22,34 +23,39 @@ export const consentLabels = {
   research: '연구 참여 (선택)',
 }
 export type Choices = Partial<Record<keyof typeof consentLabels, boolean>>
-export function getConsent(id: string, signal: AbortSignal) {
+export function getConsent(id: string, signal?: AbortSignal) {
   return apiRequest('/learners/' + encodeURIComponent(id) + '/consents', {
     signal,
-    validate: (v): v is { choices: Choices; revision: number } =>
-      isRecord(v) &&
-      isRecord(v.choices) &&
-      Object.values(v.choices).every((value) => typeof value === 'boolean') &&
-      typeof v.revision === 'number',
+    validate: isConsentView,
   })
 }
-export function saveConsent(id: string, values: Choices) {
-  const choices = Object.keys(consentLabels).map((kind) => ({
-    kind,
-    accepted: !!values[kind as keyof Choices],
-  }))
-  return apiRequestVoid('/learners/' + encodeURIComponent(id) + '/consents', {
+
+export function saveConsent(id: string, values: ConsentChoices) {
+  const kinds = Object.keys(consentLabels) as (keyof ConsentChoices)[]
+  const choices = kinds
+    .filter((kind) => values[kind] !== undefined)
+    .map((kind) => ({
+      kind,
+      accepted: values[kind] === true,
+    }))
+  return apiRequest('/learners/' + encodeURIComponent(id) + '/consents', {
     method: 'PUT',
     body: { policyVersion: 'family-v1', choices },
+    validate: isConsentView,
   })
 }
-export function getDevice(id: string, signal: AbortSignal) {
+
+export function getDevice(id: string, signal?: AbortSignal) {
   return apiRequest('/learners/' + encodeURIComponent(id) + '/device', {
     signal,
-    validate: (v): v is { device: { name: string } | null } =>
-      isRecord(v) &&
-      (v.device === null || (isRecord(v.device) && typeof v.device.name === 'string')),
+    validate: isLinkedDevice,
   })
 }
+
+export function revokeDevice(id: string) {
+  return apiRequestVoid('/learners/' + encodeURIComponent(id) + '/device', { method: 'DELETE' })
+}
+
 export interface Pair {
   pairingId: string
   code: string
@@ -81,9 +87,11 @@ export async function resumeDevice(signal?: AbortSignal) {
     signal,
     validate: (value): value is { learnerId: string; alias: string; csrfToken: string } =>
       isRecord(value) &&
-      typeof value.learnerId === 'string' && !!value.learnerId &&
+      typeof value.learnerId === 'string' &&
+      !!value.learnerId &&
       typeof value.alias === 'string' &&
-      typeof value.csrfToken === 'string' && !!value.csrfToken,
+      typeof value.csrfToken === 'string' &&
+      !!value.csrfToken,
   })
   if (!signal?.aborted) setCsrfToken(device.csrfToken)
   return device

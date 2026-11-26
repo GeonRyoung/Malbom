@@ -1,0 +1,60 @@
+/* Figma 24 · 부모 휴대폰의 연습 결과. 위쪽 바·양옆 여백·아래 탭은 ParentLayout이 정합니다. */
+.pres {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pres__day {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pres__date {
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+}
+
+/* 하루 카드: 모서리 20, 연습 사이 가는 선 */
+.pres__card {
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.pres__card li + li {
+  border-top: 1px solid var(--border-default);
+}
+
+.pres__attempt {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pres__word {
+  flex: none;
+  min-width: 46px;
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.pres__summary {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.pres__note {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}

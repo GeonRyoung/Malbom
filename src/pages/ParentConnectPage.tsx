@@ -9,11 +9,9 @@ import {
   type Choices,
 } from '../api/familyConnection'
 import { Button } from '../components/Button'
-import { PronunciationQuestion } from '../features/coach/PronunciationQuestion'
 import { Checkbox } from '../components/Checkbox'
 import { TextField } from '../components/TextField'
 import { useRole } from '../roles/useRole'
-import { mobilePreview } from './parent/MobilePage'
 import { PATHS } from '../routes/paths'
 import './Connection.css'
 
@@ -60,7 +58,10 @@ function Connection({ id, alias }: { id: string; alias: string }) {
     setError('')
     try {
       if (step === 'consent') {
-        await saveConsent(id, choices)
+        await saveConsent(id, {
+          practiceStorage: false, phoneObservationTransfer: false, localMediaProcessing: false,
+          therapistAudioReview: false, research: false, ...choices,
+        })
         if (
           choices.practiceStorage &&
           choices.phoneObservationTransfer &&
@@ -157,45 +158,6 @@ function Connection({ id, alias }: { id: string; alias: string }) {
       )}
       {error && <p role="alert">{error}</p>}
       <Link to={PATHS.parentHome}>부모 홈으로 가기</Link>
-    </section>
-  )
-}
-export function FamilyHome() {
-  const learner = useRole().context?.familyLearners[0]
-  const [device, setDevice] = useState<string | null>()
-  const [error, setError] = useState('')
-  useEffect(() => {
-    const ctrl = new AbortController()
-    if (learner)
-      getDevice(learner.learnerId, ctrl.signal)
-        .then((v) => setDevice(v.device?.name ?? null))
-        .catch((e) => {
-          if (!ctrl.signal.aborted) setError(e.message)
-        })
-    return () => ctrl.abort()
-  }, [learner?.learnerId])
-  return (
-    <section className="connection">
-      <h1>{learner?.alias ?? '우리 가족'}의 오늘</h1>
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : device === undefined ? (
-        <p>기기 상태 확인 중…</p>
-      ) : (
-        <p>{device ? device + '가 연결되어 있어요.' : '아이의 연습 기기를 연결해 주세요.'}</p>
-      )}
-      <Link className="btn btn--primary" to={PATHS.parentConnect}>
-        아이 기기 연결
-      </Link>
-      <Link to={PATHS.parentFeedback}>치료사 피드백 보기</Link>
-      <Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link>
-      <PronunciationQuestion />
-      {learner && <Link to={PATHS.parentStickerBoard}>칭찬 스티커판 보기</Link>}
-      {mobilePreview && device && (
-        <>
-          <Link to={PATHS.parentStatistics}>학습 통계 보기</Link>
-        </>
-      )}
     </section>
   )
 }

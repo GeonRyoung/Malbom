@@ -50,3 +50,9 @@ export function formatDateTime(iso: string, now: Date = new Date()): string {
   const [, month, dayOfMonth] = day.split('-')
   return `${Number(month)}월 ${Number(dayOfMonth)}일 ${time}`
 }
+
+/** ISO 시각의 시각만 `14:02`(Asia/Seoul)로 */
+export function formatClock(iso: string): string {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? '' : TIME_FORMAT.format(date)
+}

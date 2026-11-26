@@ -1,5 +1,5 @@
 import { apiRequest } from './client.ts'
-import { isFeedback, isFeedbackList, isResultDetail, isResultList } from './guards.ts'
+import { isFeedback, isFeedbackList, isRecord, isResultDetail, isResultList } from './guards.ts'
 import type { Feedback, ResultDetail, ResultEntry } from './types.ts'
 
 /** 이용자의 연습 결과 목록(기록 시각 순서는 서버가 정하지 않으므로 화면에서 정렬합니다). */
@@ -26,7 +26,7 @@ export function getLearnerResult(
   )
 }
 
-/** 이용자의 보호자 피드백 목록(초안과 보낸 것 모두) */
+/** 이용자의 보호자 피드백 목록(치료사는 초안과 보낸 것 모두, 보호자는 보낸 것만, 보낸 시각이 최신인 것부터) */
 export async function listLearnerFeedback(
   learnerId: string,
   signal?: AbortSignal,
@@ -61,5 +61,22 @@ export function publishFeedback(feedbackId: string, revision: number): Promise<F
     method: 'POST',
     body: { revision },
     validate: isFeedback,
+  })
+}
+
+/**
+ * 보낸 피드백에 보호자가 답장합니다(201, 1~1000자). 보호자만 쓸 수 있고 초안에는 쓸 수 없습니다(404).
+ * `idempotencyKey`(UUID v4)로 같은 요청을 다시 보내도 답장이 두 번 남지 않습니다. 응답에는 답장의 id와 시각만 쓰므로 목록을 다시 불러와 보여 줍니다.
+ */
+export async function replyToFeedback(
+  feedbackId: string,
+  body: string,
+  idempotencyKey: string,
+): Promise<void> {
+  await apiRequest(`/feedback/${encodeURIComponent(feedbackId)}/replies`, {
+    method: 'POST',
+    body: { body },
+    headers: { 'Idempotency-Key': idempotencyKey },
+    validate: isRecord,
   })
 }

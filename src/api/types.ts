@@ -263,6 +263,20 @@ export interface FamilyLearner {
   alias: string
   learnerType: string
   status: string
+  /** 학습 단계·단위 등. 서버가 이용자 요약에 함께 줍니다. */
+  learningPlan?: LearningPlan
+  /** 치료사가 결과를 보호자에게 공유하는지. 아니면 보호자는 결과·통계·피드백을 볼 수 없습니다(404). */
+  shareResults?: boolean
+}
+
+/**
+ * 이용자의 학습 계획. stage는 establishment(확립) · stabilization(안정화) · transfer(전이) · maintenance(유지),
+ * unit은 syllable(음절) · word(단어) · phrase(구) · sentence(문장)입니다. nextGoal은 치료사가 적은 다음 목표입니다.
+ */
+export interface LearningPlan {
+  stage?: string
+  unit?: string
+  nextGoal?: string
 }
 
 /** GET /me/context: 기관 소속(치료사)과 연결된 이용자(보호자) */
@@ -282,7 +296,7 @@ export interface OrgJoin {
 /** GET /institutions/{org}/learners 의 이용자 한 건. 치료사가 담당하는 이용자만 내려옵니다. */
 export interface OrgLearner extends FamilyLearner {
   /** 학습 단계(stage: establishment · stabilization · transfer · maintenance)와 단위(unit: syllable · word · phrase · sentence) 등 */
-  learningPlan: { stage?: string; unit?: string }
+  learningPlan: LearningPlan
   shareResults: boolean
   revision: number
 }
@@ -314,13 +328,18 @@ export interface UsageView {
   completedOccurrences: number
   /** 배정된 과제가 없으면 null */
   completionRate: number | null
+  /** 기간에 시작·마침 평가를 마친 이용자 수. 서버가 아직 주지 않으면 없습니다. */
+  initialAssessments?: number
+  finalAssessments?: number
   /**
    * 입술·소리·둘 다 맞은 비율(0~1). 채점된 소리가 없으면 null이고, 서버가 아직 주지 않으면 없습니다.
-   * 대시보드는 쓰지 않고, 이용자 한 명의 결과·피드백 화면이 둘 다 맞은 비율(combinedAccuracy)을 보여 줍니다.
+   * 대시보드는 쓰지 않고, 월별 보고서와 이용자 한 명의 결과·피드백 화면이 둘 다 맞은 비율(combinedAccuracy)을 보여 줍니다.
    */
   combinedAccuracy?: number | null
   lipAccuracy?: number | null
   soundAccuracy?: number | null
+  /** 이용자 한 명의 통계(GET /learners/{id}/statistics)에만 들어 있는 학습 계획 */
+  learningPlan?: LearningPlan
 }
 
 /** GET /institutions/{org}/subscription (관리자 전용) */
@@ -329,6 +348,22 @@ export interface OrgSubscription {
   seatsUsed: number
   /** 포함된 이용자 수. 한도가 없으면 null */
   seatsIncluded: number | null
+  /** 다음 결제 예정 금액. 정해진 요금이 없으면(시범 운영) null */
+  estimate?: number | null
+  currency?: string
+  /** 변경을 요청해 둔 요금제. 없으면 null */
+  requestedPlan?: string | null
+  /** 요금제 변경을 요청할 때 함께 보내는 번호 */
+  revision?: number
+}
+
+/** 삭제를 요청할 범위: 연습 기록만, 가족(보호자) 연결만, 전부 */
+export type DeletionScope = 'practice_records' | 'family_link' | 'all'
+
+/** DELETE /institutions/{org}/learners/{id} 의 응답(삭제 요청 접수) */
+export interface DeletionRequest {
+  deletionRequestId: string
+  status: string
 }
 
 /**
@@ -420,10 +455,30 @@ export interface ChannelResult {
 
 /** 목표 소리 하나를 입술·소리를 합쳐 본 판단(서버가 둘 다 맞은 비율을 셀 때 쓰는 값) */
 export interface AssessmentSegment {
+  /** 구간 번호(s0, s1…). 설명 문장의 id와 같습니다. */
+  segmentId?: string
   targetPhoneId?: number | null
   /** match · substitution · deletion · insertion 등 */
   operation?: string
   confidence?: number | null
+  /** 서버의 규칙이 이 구간에 붙인 안내와 연습 방법 */
+  message?: string | null
+  practice?: string | null
+  /** 이 구간에 이어진 근거 자료의 chunk_id */
+  evidenceIds?: string[]
+}
+
+/**
+ * 근거 자료 한 건(검색된 자료). 서버가 자료마다 다른 필드를 줄 수 있어서, 화면에 쓰는 것만 이름을 두고 나머지는 열어 둡니다.
+ * display_policy는 verbatim · paraphrase_only · internal_only 중 하나입니다.
+ */
+export interface EvidenceItem {
+  chunk_id: string
+  source_id?: string
+  display_policy?: string
+  review_status?: string
+  title?: string
+  [key: string]: unknown
 }
 
 export interface PhoneAssessment {
@@ -431,6 +486,12 @@ export interface PhoneAssessment {
   summary: string
   /** input_quality면 입력(녹음) 품질 때문에 판단하지 못한 것입니다. */
   decisionReason?: string
+  /** 입력(녹음) 품질. 판단에 쓸 만한지 알려 줍니다. */
+  inputQuality?: string
+  /** 분석 버전. 설명을 만들 때 그대로 보냅니다(assessmentRevision). */
+  contentRevision?: number
+  /** 이 시도에서 찾은 근거 자료 */
+  evidence?: EvidenceItem[]
   lipDecision: ChannelResult | null
   soundDecision: ChannelResult | null
   segments: AssessmentSegment[]
@@ -439,6 +500,8 @@ export interface PhoneAssessment {
 /** GET /learners/{id}/results/{attempt} */
 export interface ResultDetail extends ResultEntry {
   assessment: PhoneAssessment | null
+  /** 이 시도에서 보호자에게 이미 보낸 AI 설명. 없으면 null */
+  publishedExplanation?: Explanation | null
 }
 
 /**
@@ -453,4 +516,76 @@ export interface Feedback {
   revision: number
   status: string
   publishedAt: string | null
+  /** 보호자가 남긴 답장(오래된 순이 아닐 수 있어 화면에서 정렬). 목록 응답에만 들어 있습니다. */
+  replies?: FeedbackReply[]
+}
+
+/**
+ * 보호자의 답장 한 건. 계약서(LearnerRecord)에는 id·createdAt만 있지만 서버가 답장 내용(body)을 함께 돌려줍니다(서버 코드 기준).
+ */
+export interface FeedbackReply {
+  id: string
+  createdAt: string
+  body?: string
+}
+
+/** 설명 문장 하나. verification이 grounded_comparison이면 연결된 근거와 비교해 확인된 문장입니다. */
+export interface ExplanationSentence {
+  /** 구간 번호(segmentId)와 같습니다. */
+  id: string
+  text: string
+  practice: string | null
+  evidenceIds: string[]
+  verification: string
+}
+
+/**
+ * 연습 결과의 AI 설명(POST /learners/{id}/results/{attempt}/explanations 등).
+ * status는 draft(검토 전) · returned(돌려보냄) · approved(승인) · fixed_fallback(설명 없이 판정 문구만)입니다(서버 코드 기준).
+ */
+export interface Explanation {
+  explanationId: string
+  attemptId: string
+  status: string
+  revision: number
+  /** 다시 만든 횟수(최대 2번) */
+  generationCount: number
+  reviewedAt: string | null
+  sentences: ExplanationSentence[]
+  evidence: EvidenceItem[]
+  /** 설명을 쓰지 않을 때 대신 나가는 판정 문구 */
+  fixedText: string
+  decision: string | null
+  /** 근거가 이어지지 않아 문장에서 빠진 구간 번호 */
+  omittedSentenceIds: string[]
+  /** comparison(규칙으로 비교) · local_model(내부 모델이 표현을 고름) */
+  generator?: string
+}
+
+/**
+ * 보호자 동의 항목. 앞의 세 가지는 필수이고, research(연구 참여)는 선택입니다.
+ * - practiceStorage: 연습 기록 저장
+ * - phoneObservationTransfer: 음성·결과를 서버로 전송(분석·AI 설명)
+ * - localMediaProcessing: 영상은 이 기기 안에서만 처리
+ */
+export type ConsentKind =
+  | 'practiceStorage'
+  | 'phoneObservationTransfer'
+  | 'localMediaProcessing'
+  | 'research'
+  | 'therapistAudioReview'
+
+export type ConsentChoices = Partial<Record<ConsentKind, boolean>>
+
+/** GET·PUT /learners/{id}/consents. 아직 동의한 적이 없으면 revision 0, choices는 빈 객체입니다. */
+export interface ConsentView {
+  policyVersion: string
+  revision: number
+  choices: ConsentChoices
+  updatedAt: string | null
+}
+
+/** GET /learners/{id}/device 의 연결된 기기. 마지막 사용 시각은 서버가 주지 않을 수 있습니다. */
+export interface LinkedDevice {
+  device: { name: string; linkedAt?: string; lastSeenAt?: string } | null
 }

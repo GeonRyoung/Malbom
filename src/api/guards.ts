@@ -1,5 +1,9 @@
 import type {
   AssignmentCreated,
+  LinkedDevice,
+  ConsentView,
+  Explanation,
+  DeletionRequest,
   AssessmentSegment,
   ChannelResult,
   Feedback,
@@ -431,9 +435,11 @@ function isPhoneAssessment(value: unknown): value is PhoneAssessment {
 
 export function isResultDetail(value: unknown): value is ResultDetail {
   return (
+    isRecord(value) &&
     isResultEntryShape(value) &&
     ((value as unknown as Record<string, unknown>).assessment === null ||
-      isPhoneAssessment((value as unknown as Record<string, unknown>).assessment))
+      isPhoneAssessment((value as unknown as Record<string, unknown>).assessment)) &&
+    (value.publishedExplanation == null || isExplanation(value.publishedExplanation))
   )
 }
 
@@ -444,10 +450,80 @@ export function isFeedback(value: unknown): value is Feedback {
     typeof value.body === 'string' &&
     isCount(value.revision) &&
     typeof value.status === 'string' &&
-    (value.publishedAt === null || typeof value.publishedAt === 'string')
+    (value.publishedAt === null || typeof value.publishedAt === 'string') &&
+    (value.replies === undefined ||
+      (Array.isArray(value.replies) && value.replies.every(isFeedbackReply)))
+  )
+}
+
+function isFeedbackReply(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.createdAt) &&
+    (value.body === undefined || typeof value.body === 'string')
   )
 }
 
 export function isFeedbackList(value: unknown): value is { items: Feedback[] } {
   return isRecord(value) && Array.isArray(value.items) && value.items.every(isFeedback)
+}
+
+export function isDeletionRequest(value: unknown): value is DeletionRequest {
+  return (
+    isRecord(value) && isNonEmptyString(value.deletionRequestId) && typeof value.status === 'string'
+  )
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isExplanationSentence(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    typeof value.text === 'string' &&
+    isStringArray(value.evidenceIds) &&
+    typeof value.verification === 'string'
+  )
+}
+
+export function isExplanation(value: unknown): value is Explanation {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.explanationId) &&
+    isNonEmptyString(value.attemptId) &&
+    typeof value.status === 'string' &&
+    isCount(value.revision) &&
+    isCount(value.generationCount) &&
+    Array.isArray(value.sentences) &&
+    value.sentences.every(isExplanationSentence) &&
+    Array.isArray(value.evidence) &&
+    value.evidence.every((item) => isRecord(item) && isNonEmptyString(item.chunk_id)) &&
+    typeof value.fixedText === 'string' &&
+    isStringArray(value.omittedSentenceIds)
+  )
+}
+
+export function isConsentView(value: unknown): value is ConsentView {
+  return (
+    isRecord(value) &&
+    typeof value.policyVersion === 'string' &&
+    isCount(value.revision) &&
+    isRecord(value.choices) &&
+    Object.values(value.choices).every((choice) => typeof choice === 'boolean')
+  )
+}
+
+export function isLinkedDevice(value: unknown): value is LinkedDevice {
+  if (!isRecord(value)) return false
+  const device = value.device
+  return (
+    device === null ||
+    (isRecord(device) &&
+      typeof device.name === 'string' &&
+      (device.linkedAt === undefined || typeof device.linkedAt === 'string') &&
+      (device.lastSeenAt === undefined || typeof device.lastSeenAt === 'string'))
+  )
 }

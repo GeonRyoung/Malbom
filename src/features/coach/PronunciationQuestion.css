@@ -1,0 +1,55 @@
+.pronunciation-question,
+.parent-shared {
+  min-width: 0;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+
+.pronunciation-question > summary,
+.pronunciation-question > h2,
+.parent-shared > h2 {
+  font: var(--font-heading-2);
+  color: var(--text-primary);
+}
+
+details.pronunciation-question {
+  padding: 0 16px;
+}
+
+.pronunciation-question > summary {
+  padding: 14px 0;
+  cursor: pointer;
+}
+
+details.pronunciation-question[open] {
+  padding-bottom: 16px;
+}
+
+.pronunciation-question form,
+.pronunciation-question [aria-live],
+.parent-shared {
+  display: grid;
+  gap: 10px;
+}
+
+.pronunciation-question h2 + form,
+.pronunciation-question [aria-live] {
+  margin-top: 12px;
+}
+
+.pronunciation-question [aria-live] {
+  font: var(--font-body-m);
+}
+
+.pronunciation-question a,
+.pfb__shared {
+  color: var(--brand-primary);
+}
+
+.pfb__shared {
+  align-self: flex-start;
+  font: var(--font-label-m);
+}

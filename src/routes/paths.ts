@@ -76,6 +76,8 @@ export const PATHS = {
   // ── 부모(모바일) 영역: 아래 탭 홈·통계·피드백·설정 ──
   // 21 부모 홈
   parentHome: '/parent',
+  parentDevice: '/parent/device',
+  parentResultDetail: '/parent/feedback/results/:attemptId',
   parentStickerBoard: '/parent/gifts/board',
   // 22 학습 통계·단계
   parentStatistics: '/parent/statistics',
@@ -104,4 +106,8 @@ export function therapistAssignmentPath(learnerId: string): string {
 /** 이용자의 결과·피드백 화면(55) 주소 */
 export function therapistResultPath(learnerId: string): string {
   return `/therapist/results/${encodeURIComponent(learnerId)}`
+}
+
+export function parentResultPath(attemptId: string): string {
+  return `/parent/feedback/results/${encodeURIComponent(attemptId)}`
 }

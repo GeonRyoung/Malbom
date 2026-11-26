@@ -1,7 +1,5 @@
-import { ParentFeedback } from '../pages/parent/ParentFeedback'
 import { MobilePage, mobilePreview } from '../pages/parent/MobilePage'
-import { CoachPage } from '../features/coach/CoachPages'
-import { Link, type RouteObject } from 'react-router'
+import { type RouteObject } from 'react-router'
 import { PagePlaceholder } from '../components/PagePlaceholder.tsx'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
@@ -56,24 +54,43 @@ export const therapistRoutes: RouteObject[] = [
   },
 ]
 
-/** 부모(모바일): #63, #64, #69, #72 */
-const originalParentRoutes: RouteObject[] = [
+/** 보호자 모바일 화면과 기존 가족 초대·동의 링크. */
+export const parentRoutes: RouteObject[] = [
+  {
+    path: PATHS.parentHome,
+    ...lazyPage(() => import('../pages/parent/ParentHomePage'), 'ParentHomePage'),
+  },
   {
     path: PATHS.parentStatistics,
-    element: <PagePlaceholder screen="22" title="학습 통계·단계" />,
+    ...lazyPage(() => import('../pages/parent/ParentStatisticsPage'), 'ParentStatisticsPage'),
   },
   {
     path: PATHS.parentFeedback,
-    element: <><ParentFeedback /><Link to={PATHS.parentResults}>공유된 연습 결과 보기</Link></>,
+    ...lazyPage(() => import('../pages/parent/ParentFeedbackPage'), 'ParentFeedbackPage'),
   },
-  { path: PATHS.parentResults, element: <CoachPage role="parent" /> },
-  { path: PATHS.parentSettings, element: <PagePlaceholder screen="25" title="설정·동의" /> },
-]
-
-export const parentRoutes: RouteObject[] = [
-  { path: PATHS.parentStickerBoard, ...lazyPage(() => import('../components/StickerBoard'), 'ParentStickerBoard') },
-  { path: PATHS.parentConnect, ...lazyPage(() => import('../pages/ParentConnectPage'), 'ParentConnectPage') },
-  { path: PATHS.parentHome, ...lazyPage(() => import('../pages/ParentConnectPage'), 'FamilyHome') },
-  ...(mobilePreview ? [PATHS.parentStatistics, PATHS.parentSettings, PATHS.parentFeedback, PATHS.parentResults,
-    '/parent/gifts/:step'].map(path => ({ path, element: <MobilePage /> })) : originalParentRoutes),
+  {
+    path: PATHS.parentResults,
+    ...lazyPage(() => import('../pages/parent/ParentResultsPage'), 'ParentResultsPage'),
+  },
+  {
+    path: PATHS.parentResultDetail,
+    ...lazyPage(() => import('../pages/parent/ParentResultDetailPage'), 'ParentResultDetailPage'),
+  },
+  {
+    path: PATHS.parentSettings,
+    ...lazyPage(() => import('../pages/parent/ParentSettingsPage'), 'ParentSettingsPage'),
+  },
+  {
+    path: PATHS.parentDevice,
+    ...lazyPage(() => import('../pages/parent/ParentDevicePage'), 'ParentDevicePage'),
+  },
+  {
+    path: PATHS.parentConnect,
+    ...lazyPage(() => import('../pages/ParentConnectPage'), 'ParentConnectPage'),
+  },
+  {
+    path: PATHS.parentStickerBoard,
+    ...lazyPage(() => import('../components/StickerBoard'), 'ParentStickerBoard'),
+  },
+  ...(mobilePreview ? [{ path: '/parent/gifts/:step', element: <MobilePage /> }] : []),
 ]

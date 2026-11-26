@@ -4,6 +4,8 @@ import { isRecord } from '../../api/guards'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/TextField'
 
+import './PronunciationQuestion.css'
+
 type Source = {
   document: string
   url: string
@@ -38,7 +40,7 @@ function isAnswer(value: unknown): value is Answer {
   )
 }
 
-export function PronunciationQuestion() {
+export function PronunciationQuestion({ collapsible = false }: { collapsible?: boolean }) {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState('')
@@ -68,9 +70,8 @@ export function PronunciationQuestion() {
       if (!c.signal.aborted) setBusy(false)
     }
   }
-  return (
-    <section aria-label="발음 사전 질문" className="tile">
-      <h2>발음 물어보기</h2>
+  const content = (
+    <>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -83,14 +84,14 @@ export function PronunciationQuestion() {
           value={question}
           disabled={busy}
           autoComplete="off"
-          placeholder="어떻게 읽는지, 두 발음이 어떻게 다른지 물어보세요."
+          placeholder="궁금한 발음을 물어보세요"
           onChange={(e) => {
             setQuestion(e.target.value)
             setAnswer(null)
             setError('')
           }}
         />
-        <Button type="submit" disabled={busy || !question.trim()}>
+        <Button fullWidth type="submit" disabled={busy || !question.trim()}>
           {busy ? '찾는 중…' : '발음 찾아보기'}
         </Button>
       </form>
@@ -124,6 +125,17 @@ export function PronunciationQuestion() {
           )}
         </div>
       )}
+    </>
+  )
+  return collapsible ? (
+    <details className="pronunciation-question">
+      <summary>발음 물어보기</summary>
+      {content}
+    </details>
+  ) : (
+    <section aria-label="발음 사전 질문" className="pronunciation-question">
+      <h2>발음 물어보기</h2>
+      {content}
     </section>
   )
 }

@@ -41,8 +41,12 @@ export function CoachPage({ role }: { role: 'parent' | 'therapist' }) {
     [write, reportWrite] = useState<{ userId: string; message: string } | null>(null)
   if (!user || status !== 'authenticated') return null
   return (
-    <section key={JSON.stringify([user.id, version, role])}>
-      <h1>{role === 'parent' ? '공유된 연습 결과' : '연습 결과 검토'}</h1>
+    <section
+      id={role === 'parent' ? 'shared-practice' : undefined}
+      className={role === 'parent' ? 'parent-shared' : undefined}
+      key={JSON.stringify([user.id, version, role])}
+    >
+      {role === 'parent' ? <h2>공유된 연습 결과</h2> : <h1>연습 결과 검토</h1>}
       {role === 'parent' && <PronunciationQuestion />}
       <button
         onClick={() => {

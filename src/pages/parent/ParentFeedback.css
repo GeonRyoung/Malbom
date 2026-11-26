@@ -1,0 +1,169 @@
+/* Figma 23 · 부모 휴대폰의 치료사 피드백. 위쪽 바·양옆 여백·아래 탭은 ParentLayout이 정합니다. */
+.pfb {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pfb__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* 메시지 카드: 모서리 20, 안쪽 14·16, 안 간격 8. 새 피드백은 연한 브랜드색 바탕 */
+.pfb__msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+}
+
+.pfb__msg--new {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary-light);
+}
+
+.pfb__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pfb__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--brand-primary);
+  border-radius: 13px;
+}
+
+.pfb__from {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.pfb__msg--new .pfb__from {
+  color: var(--brand-primary-dark);
+}
+
+.pfb__pill {
+  flex: none;
+  padding: 3px 10px;
+  font: var(--font-caption-bold);
+  color: var(--text-inverse);
+  background: var(--status-sub);
+  border-radius: 12px;
+}
+
+.pfb__body {
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* 내가 보낸 답장(시안에는 없고 서버가 돌려주는 내용): 카드 안에 작은 말풍선 */
+.pfb__replies {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pfb__reply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.pfb__msg--new .pfb__reply {
+  background: var(--bg-surface);
+}
+
+.pfb__reply-time {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+/* 답장 줄: 목록이 짧아도 아래 탭 위에 붙도록 남은 자리를 위로 밉니다. */
+.pfb__reply-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.pfb__reply-error {
+  font: var(--font-caption);
+  color: var(--status-sub-text);
+}
+
+.pfb__compose {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+}
+
+.pfb__compose:focus-within {
+  border-color: var(--brand-primary);
+}
+
+.pfb__input {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-body-m);
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.pfb__input::placeholder {
+  color: var(--text-secondary);
+}
+
+.pfb__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  background: var(--brand-primary);
+  border: 0;
+  border-radius: 20px;
+}
+
+.pfb__send:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
