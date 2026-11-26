@@ -178,3 +178,114 @@
   min-height: 64px;
   border-radius: 32px;
 }
+
+/* 움직임: 움직임을 줄이는 설정이면 모두 끕니다. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 18: 새 스티커가 톡 튀어나오고, 말봄이가 한 번 뜁니다. */
+  .ksticker__hero .sticker {
+    animation: ksticker-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .ksticker__hero .mascot {
+    animation: ksticker-hop 0.8s ease-out 0.2s both;
+  }
+
+  .ksticker__row li {
+    animation: ksticker-fade 0.4s ease-out both;
+  }
+
+  .ksticker__row li:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .ksticker__row li:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .ksticker__row li:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  .ksticker__row li:nth-child(5) {
+    animation-delay: 0.2s;
+  }
+
+  .ksticker__row li:nth-child(6) {
+    animation-delay: 0.25s;
+  }
+
+  .ksticker__row li:nth-child(7) {
+    animation-delay: 0.3s;
+  }
+
+  .ksticker__row li:nth-child(8) {
+    animation-delay: 0.35s;
+  }
+
+  /* 40: 말봄이가 신나게 뜁니다. */
+  .ksticker--reward .mascot {
+    animation: ksticker-hop 0.9s ease-out both;
+  }
+
+  /* 19: 새로 받은 조각의 덮개가 작아지며 사라집니다. */
+  .kbook__cover {
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+
+  .kbook__cover--open {
+    transform: scale(0.5) rotate(-8deg);
+  }
+}
+
+.kbook__cover--open {
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes ksticker-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes ksticker-hop {
+  0% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-24px);
+  }
+
+  70% {
+    transform: translateY(0);
+  }
+
+  85% {
+    transform: translateY(-8px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksticker-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

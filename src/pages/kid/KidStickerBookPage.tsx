@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getKidToday, getStickerBoard } from '../../api/kid.ts'
 import { useAuth } from '../../auth/useAuth.ts'
@@ -16,7 +16,10 @@ import {
   PIECE_WIDTH,
   coveredPieces,
   isAchieved,
+  newlyRevealed,
+  readSeenEarned,
   stickerKind,
+  writeSeenEarned,
 } from './stickerBook.ts'
 import './KidSticker.css'
 
@@ -28,6 +31,10 @@ import './KidSticker.css'
 export function KidStickerBookPage() {
   const { deviceLearnerId } = useAuth()
   const [showBook, setShowBook] = useState(false)
+  /** 마지막으로 스티커북을 봤을 때의 스티커 수(이 화면을 열 때 한 번만 읽습니다). */
+  const [seen] = useState(() => (deviceLearnerId ? readSeenEarned(deviceLearnerId) : null))
+  /** 새로 드러난 조각의 덮개가 사라지기 시작했는지 */
+  const [opened, setOpened] = useState(false)
   const { load, reload } = useLoad(
     async (signal) => {
       if (!deviceLearnerId) return null
@@ -40,6 +47,20 @@ export function KidStickerBookPage() {
     },
     [deviceLearnerId],
   )
+
+  const boardEarned = load.status === 'ready' && load.data ? (load.data.board.earned ?? 0) : null
+  const boardRequired = load.status === 'ready' && load.data ? (load.data.board.required ?? 0) : 0
+  const reveal = boardEarned === null ? [] : newlyRevealed(seen, boardEarned, boardRequired)
+  // 잠깐 덮개가 덮인 모습을 보여 준 뒤 새로 받은 만큼의 덮개를 하나씩 걷습니다. 본 만큼은 바로 기억해 둡니다.
+  useEffect(() => {
+    if (boardEarned === null || !deviceLearnerId) return
+    writeSeenEarned(deviceLearnerId, boardEarned)
+    if (reveal.length === 0) return
+    const timer = window.setTimeout(() => setOpened(true), 700)
+    return () => window.clearTimeout(timer)
+    // reveal은 seen·boardEarned로 정해져서 따로 의존하지 않습니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardEarned, deviceLearnerId])
 
   if (load.status === 'loading') return <LoadingState />
   if (load.status === 'error' || !load.data) {
@@ -96,6 +117,8 @@ export function KidStickerBookPage() {
 
   const hasGoal = board.activeGoal !== null && required > 0
   const covered = hasGoal ? coveredPieces(earned, required) : []
+  // 새로 드러난 조각은 처음에는 덮개를 덮어 두었다가 opened가 되면 걷습니다.
+  const pieces = hasGoal ? [...covered, ...reveal] : []
   const recent = Array.from(
     { length: Math.min(4, earned) },
     (_, index) => earned - Math.min(4, earned) + index,
@@ -119,18 +142,24 @@ export function KidStickerBookPage() {
           <>
             <div className="kbook__picture">
               <GiftPicture className="kbook__svg" />
-              {covered.map((piece) => (
-                <RevealCover
-                  key={piece}
-                  className="kbook__cover"
-                  width={PIECE_WIDTH}
-                  height={PIECE_HEIGHT}
-                  style={{
-                    left: (piece % PIECE_COLUMNS) * PIECE_WIDTH,
-                    top: Math.floor(piece / PIECE_COLUMNS) * PIECE_HEIGHT,
-                  }}
-                />
-              ))}
+              {pieces.map((piece) => {
+                const opening = reveal.includes(piece)
+                return (
+                  <RevealCover
+                    key={piece}
+                    className={
+                      opening && opened ? 'kbook__cover kbook__cover--open' : 'kbook__cover'
+                    }
+                    width={PIECE_WIDTH}
+                    height={PIECE_HEIGHT}
+                    style={{
+                      left: (piece % PIECE_COLUMNS) * PIECE_WIDTH,
+                      top: Math.floor(piece / PIECE_COLUMNS) * PIECE_HEIGHT,
+                      transitionDelay: opening ? `${reveal.indexOf(piece) * 150}ms` : undefined,
+                    }}
+                  />
+                )
+              })}
             </div>
             <p className="ksticker__sub" data-pieces={PIECES}>
               스티커를 받을 때마다 그림이 한 조각씩 나와요
