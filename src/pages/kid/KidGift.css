@@ -1,0 +1,285 @@
+/* 시안 30~33 · 아이패드 선물 고르기·부모에게 물어보기·승인 기다리는 중·승인됨. 위쪽 바·배경 장식·아래 안내는 KidLayout이 그립니다. */
+.kgift {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.kgift__top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.kgift__top-text {
+  flex: 1;
+  text-align: left;
+}
+
+.kgift__back {
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 20px 0 14px;
+  color: var(--kid-pink-dark);
+  border-radius: 24px;
+}
+
+.kgift__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kgift__chip {
+  min-height: 48px;
+  padding: 0 22px;
+  font: var(--font-kid-label);
+  color: var(--kid-ink);
+  cursor: pointer;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 24px;
+}
+
+.kgift__chip[aria-pressed='true'] {
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-color: var(--kid-pink);
+}
+
+.kgift__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kgift__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 14px;
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+  cursor: pointer;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 28px;
+}
+
+.kgift__card[aria-pressed='true'] {
+  background: var(--kid-pink-light);
+  border: 5px solid var(--kid-pink);
+  padding: 11px;
+}
+
+.kgift__card:focus-visible,
+.kgift__chip:focus-visible {
+  outline: 3px solid var(--kid-ink);
+  outline-offset: 3px;
+}
+
+.kgift__name {
+  font: var(--font-kid-h2);
+}
+
+.kgift__picked {
+  position: absolute;
+  top: -15px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--kid-surface);
+  background: var(--kid-pink);
+  border-radius: 22px;
+}
+
+.kgift__go {
+  gap: 10px;
+  min-height: 64px;
+  border-radius: 32px;
+}
+
+.kgift__empty {
+  padding: 32px;
+  font: var(--font-kid-body);
+  color: var(--kid-ink-sub);
+  text-align: center;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 28px;
+}
+
+/* 선물 그림 자리 */
+.kgift__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 20px;
+}
+
+.kgift__tile--s {
+  width: 88px;
+  height: 88px;
+}
+
+.kgift__tile--m {
+  height: 120px;
+}
+
+.kgift__tile--l {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border-radius: 28px;
+}
+
+.kgift__tone--coral {
+  color: var(--kid-coral);
+  background: var(--kid-coral-light);
+}
+
+.kgift__tone--yellow {
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+}
+
+.kgift__tone--sky {
+  color: var(--kid-sky);
+  background: var(--kid-sky-light);
+}
+
+.kgift__tone--mint {
+  color: var(--kid-mint);
+  background: var(--kid-mint-light);
+}
+
+.kgift__tone--pink {
+  color: var(--kid-pink);
+  background: var(--kid-pink-light);
+}
+
+.kgift__tone--subtle {
+  color: var(--kid-purple);
+  background: var(--kid-subtle);
+}
+
+/* 31 부모에게 물어보기 */
+.kask {
+  display: flex;
+  flex: 1;
+  gap: 32px;
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.kask__card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 28px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 40px;
+}
+
+.kask__ask {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  width: 420px;
+}
+
+.kask__bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 20px 22px;
+  text-align: center;
+  background: var(--kid-yellow-light);
+  border-radius: 28px;
+}
+
+.kask__q {
+  font: var(--font-kid-h2);
+  color: var(--kid-ink);
+}
+
+.kask__q--pink {
+  color: var(--kid-pink-dark);
+}
+
+.kask__button {
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  border-radius: 32px;
+}
+
+/* 32 승인 기다리는 중 · 33 승인됨 */
+.kgift__waiting {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 26px 14px 14px;
+  background: var(--kid-surface);
+  border: 2px solid var(--kid-border);
+  border-radius: 32px;
+}
+
+.kgift__waiting-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.kgift__status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 14px 6px 10px;
+  font: var(--font-kid-label);
+  color: var(--kid-orange);
+  background: var(--kid-yellow-light);
+  border-radius: 999px;
+}
+
+.kgift__approved {
+  color: var(--kid-pink-dark);
+}
+
+.kgift__message {
+  max-width: 560px;
+  padding: 14px 22px;
+  font: var(--font-kid-body);
+  color: var(--kid-ink);
+  background: var(--kid-pink-light);
+  border-radius: 28px;
+}
+
+.ksticker--reward .kgift__tile--l {
+  width: 420px;
+  min-height: 0;
+  height: 200px;
+}

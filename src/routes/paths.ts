@@ -117,6 +117,10 @@ export const PATHS = {
   kidSticker: '/kid/sticker',
   // 19 스티커북·선물 만들기(스티커를 다 모으면 40 보상 달성)
   kidStickerBook: '/kid/stickers',
+  // 30 선물 고르기 → 31 부모에게 물어보기 → 32 승인 기다리는 중 / 33 승인됨
+  kidGifts: '/kid/gifts',
+  kidGiftAsk: '/kid/gifts/ask',
+  kidGiftStatus: '/kid/gifts/status',
 } as const
 
 /** 부모의 연습 결과 상세(29) 주소 */
