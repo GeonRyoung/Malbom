@@ -113,6 +113,10 @@ export const PATHS = {
   kidRecording: '/kid/practice/recording',
   kidResult: '/kid/practice/result',
   kidStopped: '/kid/practice/stopped',
+  // 18 칭찬 스티커 받기
+  kidSticker: '/kid/sticker',
+  // 19 스티커북·선물 만들기(스티커를 다 모으면 40 보상 달성)
+  kidStickerBook: '/kid/stickers',
 } as const
 
 /** 부모의 연습 결과 상세(29) 주소 */

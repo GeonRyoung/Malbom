@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { completeAssignment } from '../../api/kid.ts'
@@ -6,6 +6,8 @@ import { completePracticeSession, getPracticeSession } from '../../api/practice.
 import { Mascot } from '../../components/Mascot.tsx'
 import { PATHS } from '../../routes/paths.ts'
 import { readResultState, type ResultState } from '../practice/flow.ts'
+import { kidResultView } from './kidResult.ts'
+import { ResultView, RetakeView, UnclearView, type ResultActions } from './KidResultViews.tsx'
 import { recalledAssignment, rememberPractice } from './kidWords.ts'
 import './Kid.css'
 
@@ -36,9 +38,9 @@ async function creditAssignment(sessionId: string): Promise<StickerOutcome> {
 }
 
 /**
- * 녹음·분석을 마친 뒤의 아이 화면. 입술·소리 결과 안내(시안 16·17·26·27)는 #67에서 이어서 만들고,
- * 지금은 서버가 준 안내 카드를 쉬운 말로 보여 주고 연습을 마치거나 한 번 더 말하게 합니다.
- * 연습을 마치면 연습 세션을 끝내고, 치료사 숙제였다면 그 숙제의 한 회차로 올려 스티커를 받습니다.
+ * 녹음·분석을 마친 뒤의 아이 화면. 분석 결과에 따라 입술부터(16)·혀와 숨(17)·다시 녹음해요(26)·판단이 어려워요(27)로
+ * 나뉘고, 분석 자료가 없으면 서버가 준 안내 카드를 쉬운 말로 보여 줍니다.
+ * 연습을 마치면 연습 세션을 끝내고, 치료사 숙제였다면 그 숙제의 한 회차로 올려 스티커를 받습니다(받았으면 18).
  */
 export function KidResultPage() {
   const { state } = useLocation()
@@ -47,13 +49,14 @@ export function KidResultPage() {
   return <Result key={`${result.sessionId}:${result.attempt.id}`} result={result} />
 }
 
-function Result({ result: { sessionId, attempt, word } }: { result: ResultState }) {
+function Result({ result: { sessionId, attempt, word, assessment } }: { result: ResultState }) {
   const navigate = useNavigate()
   const running = useRef(false)
   const completeKey = useRef<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const cards = attempt.analysisSummary?.feedbackCards ?? []
+  const view = useMemo(() => kidResultView(assessment, word.practiceText), [assessment, word])
 
   async function finish() {
     if (running.current) return
@@ -70,12 +73,32 @@ function Result({ result: { sessionId, attempt, word } }: { result: ResultState 
         throw new Error('session not available')
       }
       const outcome = await creditAssignment(sessionId)
-      navigate(PATHS.kidHome, { replace: true, state: { finished: true, sticker: outcome } })
+      if (outcome === 'given') {
+        navigate(PATHS.kidSticker, { replace: true, state: { sticker: outcome } })
+      } else {
+        navigate(PATHS.kidHome, { replace: true, state: { finished: true, sticker: outcome } })
+      }
     } catch {
       setError(true)
       setBusy(false)
       running.current = false
     }
+  }
+
+  const actions: ResultActions = {
+    busy,
+    error,
+    onRetry: () => navigate(PATHS.kidRecording, { replace: true, state: { sessionId } }),
+    onNext: () => void finish(),
+  }
+  if (view.kind === 'retake') return <RetakeView checks={view.checks} actions={actions} />
+  if (view.kind === 'unclear') {
+    return (
+      <UnclearView word={word.practiceText} noExplanation={view.noExplanation} actions={actions} />
+    )
+  }
+  if (view.kind === 'result' || view.kind === 'great') {
+    return <ResultView view={view} word={word} ordinal={attempt.ordinal} actions={actions} />
   }
 
   return (

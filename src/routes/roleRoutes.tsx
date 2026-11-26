@@ -150,6 +150,14 @@ export const kidRoutes: RouteObject[] = [
     ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidResultPage'),
   },
   {
+    path: PATHS.kidSticker,
+    ...lazyPage(() => import('../pages/kid/KidStickerPage.tsx'), 'KidStickerPage'),
+  },
+  {
+    path: PATHS.kidStickerBook,
+    ...lazyPage(() => import('../pages/kid/KidStickerBookPage.tsx'), 'KidStickerBookPage'),
+  },
+  {
     path: PATHS.kidStopped,
     ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidStoppedPage'),
   },
