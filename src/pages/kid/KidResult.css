@@ -224,19 +224,25 @@
   flex-direction: column;
   gap: 8px;
   align-items: center;
+  justify-content: center;
+  min-height: 100%;
   padding: 12px;
 }
 
 .kres__stage .avatar-body {
+  display: block;
   width: 100%;
-  max-width: 440px;
 }
 
 .kres__stage .avatar-body iframe {
   width: 100%;
-  height: clamp(220px, 34vh, 320px);
+  height: clamp(240px, 40vh, 340px);
   background: var(--kid-bg);
   border-radius: 28px;
+}
+
+.kres__stage .avatar-footer {
+  justify-content: center;
 }
 
 .kres__callout {
