@@ -11,8 +11,6 @@ import type { PracticeDraft } from './material'
 import type { StoppedState } from './flow.ts'
 
 interface StopPracticeModalProps {
-  /** 중단한 뒤에 갈 화면의 주소. 기본은 샘플 체험의 중단 화면입니다. */
-  destination?: string
   open: boolean
   /** "계속 연습하기"와 Esc */
   onContinue: () => void
@@ -37,7 +35,6 @@ export function StopPracticeModal({
   sessionId,
   word,
   draft,
-  destination = PATHS.stopped,
 }: StopPracticeModalProps) {
   const navigate = useNavigate()
   const [stopping, setStopping] = useState(false)
@@ -46,14 +43,16 @@ export function StopPracticeModal({
   async function handleStop() {
     if (stopping) return
     if (!sessionId) {
-      navigate(destination, { replace: true, state: { ...word, draft } })
+      navigate(PATHS.kidStopped, { replace: true, state: { ...word, draft } })
       return
     }
     setStopping(true)
     setError(undefined)
+    let assignmentId: string | null | undefined
     try {
       // 중단 요청의 If-Match는 가장 최근 세션 상태와 짝이어야 해서, 보내기 직전에 다시 조회합니다.
-      const { etag } = await getPracticeSession(sessionId)
+      const { etag, session } = await getPracticeSession(sessionId)
+      assignmentId = session.assignmentId
       if (!etag) throw new Error('missing ETag')
       await abandonPracticeSession(sessionId, etag, crypto.randomUUID())
     } catch (stopError) {
@@ -64,7 +63,7 @@ export function StopPracticeModal({
         return
       }
     }
-    navigate(destination, { replace: true, state: { ...word, draft } })
+    navigate(PATHS.kidStopped, { replace: true, state: { ...word, draft, assignmentId } })
   }
 
   return (

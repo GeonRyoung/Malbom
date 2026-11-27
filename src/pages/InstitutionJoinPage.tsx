@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { ApiError } from '../api/client.ts'
 import { joinInstitution } from '../api/institution.ts'
 import { useAuth } from '../auth/useAuth.ts'
@@ -133,7 +133,6 @@ export function InstitutionJoinPage() {
       </form>
 
       <div className="join__links">
-        <Link to={PATHS.sample}>샘플로 먼저 체험하기</Link>
         <button type="button" className="join__signout" onClick={handleSignOut}>
           로그아웃
         </button>

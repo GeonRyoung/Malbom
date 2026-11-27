@@ -11,18 +11,6 @@ export interface RecordingState {
   sessionId: string
 }
 
-/** 08 → 11: 녹음이 끝난 세션과 소리 크기 기록(0~100, `intervalMs`마다 한 번 잰 값) */
-export interface AnalyzingState {
-  sessionId: string
-  durationMs: number
-  intervalMs: number
-  levels: number[]
-  /** 시도 저장 요청의 Idempotency-Key. 새로고침·재시도에도 같은 시도가 두 번 저장되지 않게 녹음이 끝날 때 한 번 정합니다. */
-  idempotencyKey: string
-  /** 분석을 취소(중단)했을 때 중단 화면에 넘길 단어 */
-  word: StoppedState
-}
-
 /** 11 → 12: 저장된 시도 */
 export interface ResultState {
   sessionId: string
@@ -63,32 +51,6 @@ export function readStoppedState(value: unknown): StoppedState | null {
     contentRevision: value.contentRevision,
     practiceText: value.practiceText,
     pronunciationText: typeof value.pronunciationText === 'string' ? value.pronunciationText : null,
-  }
-}
-
-export function readAnalyzingState(value: unknown): AnalyzingState | null {
-  if (!isRecord(value)) return null
-  const word = readStoppedState(value.word)
-  if (
-    typeof value.sessionId !== 'string' ||
-    !value.sessionId ||
-    typeof value.durationMs !== 'number' ||
-    typeof value.intervalMs !== 'number' ||
-    !Array.isArray(value.levels) ||
-    !value.levels.every((level) => typeof level === 'number') ||
-    typeof value.idempotencyKey !== 'string' ||
-    !value.idempotencyKey ||
-    !word
-  ) {
-    return null
-  }
-  return {
-    sessionId: value.sessionId,
-    durationMs: value.durationMs,
-    intervalMs: value.intervalMs,
-    levels: value.levels,
-    idempotencyKey: value.idempotencyKey,
-    word,
   }
 }
 

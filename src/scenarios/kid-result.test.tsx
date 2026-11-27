@@ -170,12 +170,13 @@ describe('아이패드 분석 결과 화면', () => {
   })
 
   it('품질 문제가 있어도 넘어가면 연습을 마치고 스티커를 받는다', async () => {
-    window.sessionStorage.setItem('malbom:kid-practice', 'assign-1')
     const { router, user } = open(
       { ...baseAssessment, decisionReason: 'input_quality', qualityFlags: ['mouth_occluded'] },
       {
         'POST /practice-sessions/session-1/complete': () =>
           json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
+        'GET /practice-sessions/session-1': () =>
+          json({ ...practiceSession, assignmentId: 'assign-1' }, { headers: { ETag: '"1"' } }),
         'POST /assignments/assign-1/completions': () => json({ stickerDelta: 1 }, { status: 201 }),
       },
     )

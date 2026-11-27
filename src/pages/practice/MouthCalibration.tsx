@@ -3,7 +3,7 @@ import type { MouthTracking } from '../../tracking/useMouthTracking'
 import './MouthCalibration.css'
 
 /**
- * - `required`: 보정을 마치거나 건너뛰어야 녹음을 시작할 수 있습니다(샘플 체험·치료사 화면).
+ * - `required`: 보정을 마치거나 건너뛰어야 녹음을 시작할 수 있습니다.
  * - `optional`: 아이 화면. 보정을 기다리지 않고 언제든 녹음을 시작할 수 있고, 안내는 짧은 글과 진행 막대로만 보여 줍니다.
  */
 export type CalibrationMode = 'required' | 'optional'

@@ -259,6 +259,7 @@ export function isPracticeSession(value: unknown): value is PracticeSession {
   if (!isRecord(value) || !isRecord(value.content)) return false
   const content = value.content
   return (
+    (value.assignmentId == null || isNonEmptyString(value.assignmentId)) &&
     isNonEmptyString(value.id) &&
     isNonEmptyString(content.contentId) &&
     isCount(content.contentRevision) &&

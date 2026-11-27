@@ -5,20 +5,18 @@ CHIMERA(Rust로 작성된 조음 기반 음성 합성 엔진)를 WebAssembly로 
 
 ## 구성
 
-| 위치                                              | 역할                                                                       |
-| ------------------------------------------------- | -------------------------------------------------------------------------- |
-| `public/chimera/chimera.wasm`                     | 엔진 바이너리 (한국어 발화 계획 `planKoreanSpeech` 포함)                   |
-| `public/chimera/LICENSE`                          | 엔진 MIT 라이선스 (Copyright (c) 2026 Jameson Hodge)                       |
-| `public/chimera/korean-*.{md,json}`               | 한국어 길이 예측 모델 설명과 출처(provenance). **wasm과 함께 반드시 보관** |
-| `src/chimera/lesson.worker.ts`                    | wasm 로드 → 발화 계획 → 엔진 렌더 → 프레임 추출을 수행하는 웹 워커         |
-| `src/chimera/wire.ts`                             | 제스처를 엔진의 272바이트 이진 레코드로 쓰는 직렬화 (레이아웃 버전 1)      |
-| `src/chimera/types.ts`                            | 엔진 JSON 타입 (`Gesture`, `ControlKey`, `Vec`)                            |
-| `src/chimera/lesson.ts`                           | UI용 타입(`Lesson`, `Phone`, `MouthFrame`)과 시간 조회 도우미              |
-| `src/chimera/useLesson.ts`                        | 워커를 감싼 React 훅                                                       |
-| `src/chimera/syllables.ts`                        | 음소를 음절 단위로 묶고 컷별 동작 안내 문구를 만드는 로직                  |
-| `src/chimera/MouthFigure.tsx`                     | `MouthFrame`을 canvas로 그리는 컴포넌트 (정면/측면)                        |
-| `src/chimera/ViewSwitch.tsx`                      | 정면/측면 전환 버튼                                                        |
-| `src/chimera/ArticulationGuide.tsx` · `guide.css` | 음절당 3컷 가이드 화면                                                     |
+| 위치                                | 역할                                                                       |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `public/chimera/chimera.wasm`       | 엔진 바이너리 (한국어 발화 계획 `planKoreanSpeech` 포함)                   |
+| `public/chimera/LICENSE`            | 엔진 MIT 라이선스 (Copyright (c) 2026 Jameson Hodge)                       |
+| `public/chimera/korean-*.{md,json}` | 한국어 길이 예측 모델 설명과 출처(provenance). **wasm과 함께 반드시 보관** |
+| `src/chimera/lesson.worker.ts`      | wasm 로드 → 발화 계획 → 엔진 렌더 → 프레임 추출을 수행하는 웹 워커         |
+| `src/chimera/wire.ts`               | 제스처를 엔진의 272바이트 이진 레코드로 쓰는 직렬화 (레이아웃 버전 1)      |
+| `src/chimera/types.ts`              | 엔진 JSON 타입 (`Gesture`, `ControlKey`, `Vec`)                            |
+| `src/chimera/lesson.ts`             | UI용 타입(`Lesson`, `Phone`, `MouthFrame`)과 시간 조회 도우미              |
+| `src/chimera/useLesson.ts`          | 워커를 감싼 React 훅                                                       |
+| `src/chimera/syllables.ts`          | 음소를 음절 단위로 묶고 컷별 동작 안내 문구를 만드는 로직                  |
+| `src/chimera/MouthFigure.tsx`       | `MouthFrame`을 canvas로 그리는 컴포넌트 (정면/측면)                        |
 
 ## 데이터 흐름
 

@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { freeId, type PracticeMaterial } from './material'
-import { PATHS } from '../../routes/paths'
+import type { PracticeMaterial } from './material'
 import {
   hangul,
   cutInstruction,
@@ -12,7 +10,6 @@ import {
 import { phoneLabel, type Direction } from '../../chimera/lesson'
 import { useLesson } from '../../chimera/useLesson'
 import { ChimeraSideView } from '../../chimera/ChimeraSideView'
-import { ViewSwitch } from '../../chimera/ViewSwitch'
 import './AvatarGuide.css'
 
 // 정면은 입 확대 화면, 측면은 혀 단면 화면으로 보여 준다.
@@ -67,21 +64,17 @@ export interface GuideNotes {
 
 export function AvatarGuide({
   content,
-  recordingMode = false,
   chimeraSide = false,
   locked = false,
   view = 'front',
-  onViewChange,
   onNotes,
   replayToken = 0,
   initialIndex = 0,
 }: {
   content: PracticeMaterial
-  recordingMode?: boolean
   chimeraSide?: boolean
   locked?: boolean
   view?: Direction
-  onViewChange?: (view: Direction) => void
   /** 화면 밖에서 단계별 설명(예: 말풍선)을 보여 줄 수 있도록, 지금 소리의 설명이 바뀔 때마다 알려 줍니다. */
   onNotes?: (guide: GuideNotes) => void
   /** 값이 바뀔 때마다 지금 고른 음절(전체면 단어 전체)을 처음부터 다시 재생합니다. 고른 음절은 그대로 둡니다. */
@@ -334,7 +327,6 @@ export function AvatarGuide({
     <section className="guide-card avatar-guide" aria-label="입모양 가이드">
       <header className="guide-card__head avatar-head">
         <h2>입모양 가이드</h2>
-        {!recordingMode && onViewChange && <ViewSwitch view={view} onChange={onViewChange} />}
       </header>
       <div className="avatar-syllables" role="group" aria-label="연습할 음절">
         {letters.map((letter, i) => {
@@ -423,33 +415,6 @@ export function AvatarGuide({
             )}
           </div>
         )}
-        {!recordingMode && (
-          <ol className="avatar-notes">
-            {current
-              ? current.cuts.map(({ phone }, j) => (
-                  <li key={j}>
-                    <b>{j + 1}</b>
-                    <span>
-                      {cutInstruction(current.cuts, j, index !== null && index < rows.length - 1)}
-                      <small>
-                        {phoneLabel(phone)} · {current.sound}
-                      </small>
-                    </span>
-                  </li>
-                ))
-              : [...content.guideSteps]
-                  .sort((a, b) => a.order - b.order)
-                  .map((s) => (
-                    <li key={s.order}>
-                      <b>{s.order}</b>
-                      <span>
-                        {s.instruction}
-                        {s.image && <img src={s.image.url} alt={s.image.altText} />}
-                      </span>
-                    </li>
-                  ))}
-          </ol>
-        )}
       </div>
       <div className="avatar-footer">
         <div className="avatar-actions" role="group" aria-label="입모양 재생 설정">
@@ -479,15 +444,6 @@ export function AvatarGuide({
             반복
           </button>
         </div>
-        {!recordingMode && (
-          <Link
-            className="practice-link"
-            state={content.id === freeId ? { sentence: content.practiceText } : undefined}
-            to={PATHS.guide + '?' + new URLSearchParams({ contentId: content.id, view })}
-          >
-            3컷으로 보기 →
-          </Link>
-        )}
       </div>
       <small className="avatar-status" role="status">
         {status}

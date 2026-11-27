@@ -220,7 +220,6 @@ describe('아이패드 오늘의 학습', () => {
     await user.click(await screen.findByRole('button', { name: '말하기 시작' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidRecording))
-    expect(window.sessionStorage.getItem('malbom:kid-practice')).toBe('assign-1')
     // 서버가 연습을 숙제에 묶도록 연습 세션을 만들 때 숙제 번호가 함께 가야 한다.
     expect(router.state.location.state).toMatchObject({
       draft: { catalogKey: 'gungmul', assignmentId: 'assign-1' },
@@ -260,6 +259,45 @@ describe('아이패드 오늘의 학습', () => {
     })
     expect(created.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
     expect(router.state.location.state).toEqual({ sessionId: 'session-7' })
+  })
+
+  it('기존 세션을 열면 아이 녹음 화면에서 원래 단어로 이어간다', async () => {
+    const { api, router, user } = openKid(
+      PATHS.kidGuide + '?content=content-7&assignment=new-assignment',
+      {
+        'GET /contents/content-7': contentSeven,
+        'POST /practice-sessions': () =>
+          json({ code: 'ACTIVE_SESSION_EXISTS', resourceId: practiceSession.id }, { status: 409 }),
+        'GET /practice-sessions/session-1': () =>
+          json(
+            { ...practiceSession, assignmentId: 'original-assignment' },
+            { headers: { ETag: '"1"' } },
+          ),
+      },
+    )
+    await user.click(await screen.findByRole('button', { name: '말하기 시작' }))
+    const resume = await screen.findByRole('link', { name: '진행 중인 연습 열기' })
+    expect(resume).toHaveAttribute('href', PATHS.kidRecording)
+    await user.click(resume)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: practiceSession.content.practiceText }),
+    ).toBeInTheDocument()
+    expect(router.state.location.state).toEqual({ sessionId: practiceSession.id })
+    expect(api.requests('POST', '/practice-sessions')).toHaveLength(1)
+  })
+
+  it('이전 아이패드 녹음 탭도 원래 세션을 유지해 새 경로로 이동한다', async () => {
+    const { router } = openKid(
+      '/sample/practice/recording',
+      {
+        'GET /practice-sessions/session-1': () =>
+          json(practiceSession, { headers: { ETag: '"1"' } }),
+      },
+      { sessionId: practiceSession.id },
+    )
+    await screen.findByRole('heading', { level: 1, name: practiceSession.content.practiceText })
+    expect(router.state.location.pathname).toBe(PATHS.kidRecording)
+    expect(router.state.location.state).toEqual({ sessionId: practiceSession.id })
   })
 
   it('이미 진행 중인 연습이 있어 시작하지 못하면 알려 주고 다시 누를 수 있다', async () => {
@@ -426,10 +464,11 @@ describe('아이패드 연습 마치기', () => {
   })
 
   it('연습을 마치면 세션을 끝내고 숙제 회차로 올린 뒤 스티커 받기 화면으로 간다', async () => {
-    window.sessionStorage.setItem('malbom:kid-practice', 'assign-1')
     const { api, router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
+      'GET /practice-sessions/session-1': () =>
+        json({ ...practiceSession, assignmentId: 'assign-1' }, { headers: { ETag: '"1"' } }),
       'POST /assignments/assign-1/completions': () => json({ stickerDelta: 1 }, { status: 201 }),
     })
 
@@ -443,15 +482,15 @@ describe('아이패드 연습 마치기', () => {
       sessionId: 'session-1',
       occurrenceId: 'session-1',
     })
-    expect(window.sessionStorage.getItem('malbom:kid-practice')).toBeNull()
     expect(await screen.findByRole('heading', { name: '스티커를 받았어요!' })).toBeInTheDocument()
   })
 
   it('오늘 받을 스티커를 이미 다 받았으면 그렇게 알려 준다', async () => {
-    window.sessionStorage.setItem('malbom:kid-practice', 'assign-1')
     const { router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
+      'GET /practice-sessions/session-1': () =>
+        json({ ...practiceSession, assignmentId: 'assign-1' }, { headers: { ETag: '"1"' } }),
       'POST /assignments/assign-1/completions': () => problem(409, 'ASSIGNMENT_NOT_DUE'),
     })
 
@@ -462,10 +501,11 @@ describe('아이패드 연습 마치기', () => {
   })
 
   it('숙제 회차로 올리는 중 알 수 없는 오류가 나도 연습은 마친 것으로 돌아간다', async () => {
-    window.sessionStorage.setItem('malbom:kid-practice', 'assign-1')
     const { router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
+      'GET /practice-sessions/session-1': () =>
+        json({ ...practiceSession, assignmentId: 'assign-1' }, { headers: { ETag: '"1"' } }),
       'POST /assignments/assign-1/completions': () => problem(503, 'UNAVAILABLE'),
     })
 
@@ -473,10 +513,10 @@ describe('아이패드 연습 마치기', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
     expect(await screen.findByText(/오늘도 연습을 마쳤어요/)).toBeInTheDocument()
-    expect(window.sessionStorage.getItem('malbom:kid-practice')).toBeNull()
   })
 
-  it('숙제가 아닌 연습을 마치면 숙제 회차를 올리지 않는다', async () => {
+  it('이전 탭에 숙제가 남아 있어도 자율 연습을 마치면 숙제 회차를 올리지 않는다', async () => {
+    window.sessionStorage.setItem('malbom:kid-practice', 'old-assignment')
     const { api, router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
