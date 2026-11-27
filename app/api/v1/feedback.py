@@ -5,6 +5,9 @@ from pydantic import Field
 from sqlalchemy import select
 
 from app.analysis.explanation import phrases
+from app.analysis.pronunciation import PHONES
+from app.analysis.syllables import matches_whole_syllable
+from app.analysis.target_reference import located_syllables, target_reference
 from app.api.v1.institutions import DB, MemberRoute
 from app.api.v1.learning import READ, STAFF, event_view, events, revision_check, write_event
 from app.core import auth
@@ -142,6 +145,22 @@ class Generate(RequestModel):
     locale: Literal["ko", "ko-KR"] = "ko"
 
 
+def syllable_wordings(group, location):
+    forms = [" ".join(options[i] for _, options, _ in group) for i in range(2)]
+    if not location:
+        return forms
+    if all(s["operation"] == "deletion" for s, _, _ in group) and matches_whole_syllable(
+        location.target, (PHONES[s["targetPhoneId"]] for s, _, _ in group)
+    ):
+        forms = [
+            f"목표 음절 [{location.target}] 전체에 대응하는 소리가 인식되지 않았어요.",
+            f"모델이 목표 음절 [{location.target}]에 해당하는 소리를 찾지 못했어요.",
+        ]
+    letter = location.word[location.offset]
+    ordinal = f"{location.offset + 1}번째 " if location.word.count(letter) > 1 else ""
+    return [f"‘{location.word}’의 {ordinal}‘{letter}’에서 {form}" for form in forms]
+
+
 def grounded_draft(assessment, previous=None, failed=()):
     sources = {
         item["chunk_id"]: item
@@ -153,18 +172,62 @@ def grounded_draft(assessment, previous=None, failed=()):
     old = {s["id"]: s for s in (previous or {}).get("sentences", [])}
     sentences = []
     omitted = set()
-    for segment in assessment.get("segments", []):
+    segments = assessment.get("segments", [])
+    usable = not (
+        assessment.get("decisionReason") == "input_quality"
+        or assessment.get("qualityFlags")
+        or assessment.get("inputQuality") == "flagged"
+        or assessment.get("observedPhoneIds") == []
+    )
+    locations = located_syllables(assessment) if usable else {}
+    heard = any(s.get("observedPhoneId") and (s.get("confidence") or 0) >= 0.5 for s in segments)
+    groups = {}
+    for segment in segments:
         sid = segment["segmentId"]
+        if segment.get("operation") == "match":
+            continue
         forms = phrases(segment)
         ids = list(dict.fromkeys(key for key in segment.get("evidenceIds", []) if key in sources))
-        if not ids or not forms or assessment.get("decisionReason") == "input_quality":
+        location = locations.get(sid)
+        confidence = segment.get("confidence")
+        if (
+            not usable
+            or not forms
+            or (confidence is not None and confidence < 0.5)
+            or (
+                segment["operation"] == "deletion"
+                and "observedPhoneIds" in assessment
+                and not heard
+            )
+        ):
             omitted.add(sid)
             continue
+        if (
+            not ids
+            and heard
+            and location
+            and (segment["operation"] == "deletion" or confidence is not None)
+        ):
+            item = target_reference(location, segment)
+            if item:
+                ids = [item["chunk_id"]]
+                sources[ids[0]] = item
+        if not ids:
+            omitted.add(sid)
+            continue
+        group = groups.setdefault(location.position if location else sid, [])
+        group.append((segment, forms, ids))
+    for group in groups.values():
+        segment = group[0][0]
+        sid = segment["segmentId"]
+        location = locations.get(sid)
+        ids = list(dict.fromkeys(key for _, _, keys in group for key in keys))
+        forms = syllable_wordings(group, location)
         prior = old.get(sid, {}).get("text", "")
         last = next((form for form in forms if prior == form or prior.startswith(form + " ")), None)
         wording = (
             next((form for form in forms if form != last), forms[0])
-            if sid in failed
+            if any(s["segmentId"] in failed for s, _, _ in group)
             else (last or forms[0])
         )
         quotes = [
@@ -265,11 +328,32 @@ def regenerate(explanation: ResourceId, body: Regenerate, request: Request, db: 
         db, Explanation, explanation, request.state.auth_user_id, STAFF, True
     )
     revision_check(row, body.revision)
-    if row.status not in ("draft", "returned") or row.generation_count >= 2:
+    retry_lookup = (
+        row.status == "fixed_fallback"
+        and row.generation_count == 0
+        and not row.reviewed_at
+        and not row.data.get("sentences")
+    )
+    if (row.status not in ("draft", "returned") and not retry_lookup) or row.generation_count >= 2:
         raise conflict("EXPLANATION_FINAL", "현재 상태에서 재생성할 수 없습니다.")
-    if not set(body.failed_sentence_ids).issubset(s["id"] for s in row.data["sentences"]):
-        raise not_found()
+    if retry_lookup and db.scalar(
+        select(LearnerFeedback.id).where(LearnerFeedback.explanation_id == row.id).limit(1)
+    ):
+        raise conflict("EXPLANATION_FINAL", "이미 피드백에 사용한 설명입니다.")
     assessment = result_view(scoped_result(db, learner, row.attempt_id))["assessment"]
+    if not assessment:
+        raise conflict("ASSESSMENT_REVISION_MISMATCH", "분석 결과를 확인하세요.")
+    eligible = (
+        {
+            s["segmentId"]
+            for s in assessment.get("segments", [])
+            if s.get("operation") in {"deletion", "insertion", "substitution"}
+        }
+        if retry_lookup
+        else {s["id"] for s in row.data["sentences"]}
+    )
+    if not set(body.failed_sentence_ids).issubset(eligible):
+        raise not_found()
     row.data = grounded_draft(assessment, previous=row.data, failed=set(body.failed_sentence_ids))
     row.generation_count += 1
     row.revision += 1
