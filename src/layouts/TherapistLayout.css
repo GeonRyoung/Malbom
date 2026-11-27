@@ -80,6 +80,9 @@
 }
 
 .therapist__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
   padding: 12px 14px;
   font: var(--font-label-m);
   color: var(--text-secondary);
@@ -95,6 +98,11 @@
   font-weight: 700;
   color: var(--brand-primary);
   background: var(--brand-primary-light);
+}
+
+/* 아이콘은 글자색을 따라가고, 줄 높이와 상관없이 가운데에 놓입니다. */
+.therapist__icon {
+  flex: none;
 }
 
 .therapist__spacer {

@@ -7,6 +7,7 @@ import { useInstitution } from '../roles/useInstitution.ts'
 import { PATHS } from '../routes/paths.ts'
 import { avatarInitial } from '../utils/user.ts'
 import { MAIN_ID, SkipLink } from '../components/SkipLink.tsx'
+import { TherapistNavIcon, type TherapistNavIconName } from './TherapistNavIcon.tsx'
 import type { TherapistContext } from './useTherapistContext.ts'
 import './TherapistLayout.css'
 
@@ -14,16 +15,23 @@ import './TherapistLayout.css'
  * 과제 배정·결과·피드백은 이용자 한 명의 화면이라 따로 메뉴를 두지 않고 "이용자" 아래에 둡니다.
  * 그 화면들에서도 "이용자" 메뉴가 켜져 있도록 함께 보는 경로를 적어 둡니다.
  */
-const NAV_ITEMS: { to: string; label: string; end?: boolean; also?: string[] }[] = [
-  { to: PATHS.therapistHome, label: '대시보드', end: true },
+const NAV_ITEMS: {
+  to: string
+  label: string
+  icon: TherapistNavIconName
+  end?: boolean
+  also?: string[]
+}[] = [
+  { to: PATHS.therapistHome, label: '대시보드', icon: 'dashboard', end: true },
   {
     to: PATHS.therapistUsers,
     label: '이용자',
+    icon: 'users',
     also: [PATHS.therapistAssignments, PATHS.therapistResults],
   },
-  { to: PATHS.therapistStatistics, label: '학습 통계' },
-  { to: PATHS.therapistReports, label: '결과 보고서' },
-  { to: PATHS.therapistSubscription, label: '구독·이용자 관리' },
+  { to: PATHS.therapistStatistics, label: '학습 통계', icon: 'chart' },
+  { to: PATHS.therapistReports, label: '결과 보고서', icon: 'report' },
+  { to: PATHS.therapistSubscription, label: '구독·이용자 관리', icon: 'subscription' },
 ]
 
 /**
@@ -83,6 +91,7 @@ export function TherapistLayout() {
                   : 'therapist__item'
               }
             >
+              <TherapistNavIcon name={item.icon} />
               {item.label}
             </NavLink>
           ))}

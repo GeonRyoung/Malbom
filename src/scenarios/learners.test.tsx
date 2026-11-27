@@ -283,6 +283,12 @@ describe('이용자 목록', () => {
     expect(menu.queryByRole('link', { name: '과제' })).not.toBeInTheDocument()
     expect(menu.queryByRole('link', { name: '결과·피드백' })).not.toBeInTheDocument()
     expect(menu.getByRole('link', { name: '이용자' })).toHaveClass('therapist__item--active')
+    // 메뉴마다 글자색을 따라가는 아이콘이 있고, 글자만으로 뜻이 통하도록 스크린리더에는 숨긴다.
+    const links = menu.getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
   })
 })
 
