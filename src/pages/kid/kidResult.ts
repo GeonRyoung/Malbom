@@ -9,6 +9,7 @@ import { kidMovement } from './kidNotes.ts'
  * 아이패드 결과 화면(시안 16·17·26·27)이 어떤 모양으로 보여 줄지 정합니다.
  * 서버의 분석 결과(assessment)에서 입력 품질, 판단 가능 여부, 목표와 다르게 들린 소리를 읽어 오고,
  * 맞다·틀리다를 단정하지 않는 말로 바꿔 줍니다. 값이 없으면 단정하지 않고 "알 수 없음"으로 둡니다.
+ * 입술과 소리는 모델이 함께 분석하므로 따로 맞다·틀리다를 나누지 않습니다.
  */
 
 /** 서버가 알려 주는 입력(녹음) 품질 문제. 앱이 `qualitySignals`를 보낼 때만 채워집니다. */
@@ -20,9 +21,6 @@ const QUALITY_FLAGS: readonly string[] = [
   'audio_clipped',
   'signal_missing',
 ]
-
-/** 입술·소리 한쪽 판단: 맞음 · 다름 · 알 수 없음(판단이 없거나 판단하기 어려움) */
-export type ChannelState = 'ok' | 'differs' | 'unknown'
 
 export interface ResultLetter {
   text: string
@@ -57,18 +55,17 @@ export type KidResultView =
   | { kind: 'unclear'; noExplanation: boolean }
   /** 모두 목표에 가깝게 들렸어요 */
   | ({ kind: 'great' } & ResultBase)
-  /** 16(입술부터) · 17(혀·숨) */
+  /** 16·17을 합친 화면: 다르게 들린 소리와, 입술(정면)·혀(옆모습)로 따라 할 안내를 한꺼번에 보여 줍니다. */
   | ({
       kind: 'result'
-      stage: 'lips' | 'sound'
-      lips: ChannelState
-      sound: ChannelState
       /** 다르게 들린 첫 소리가 든 글자 */
       syllable: string
-      lipText: string
-      soundText: string
-      /** 17의 옆모습 그림 위에 붙이는 한 줄(혀 쓰는 법) */
-      callout: string
+      /** 다르게 들린 소리를 쉬운 말로 */
+      heardText: string
+      /** 정면 그림에 붙이는 입술 안내 */
+      lipGuide: string
+      /** 옆모습 그림에 붙이는 혀·숨 안내 */
+      tongueGuide: string
     } & ResultBase)
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,17 +79,6 @@ const isSyllable = (char: string) => char >= '가' && char <= '힣'
 function vowelOf(char: string): string {
   if (!isSyllable(char)) return char
   return VOWELS[Math.floor(((char.charCodeAt(0) - 0xac00) % 588) / 28)]
-}
-
-/** 서버의 입술 또는 소리 판단 한쪽을 읽습니다. 판단이 없거나 모두 "판단하기 어려워요"면 알 수 없음입니다. */
-function channelState(value: unknown): ChannelState {
-  if (!isRecord(value) || !Array.isArray(value.phones)) return 'unknown'
-  const scored = value.phones.filter(
-    (phone) =>
-      isRecord(phone) && Boolean(phone.targetPhoneId) && phone.decision !== 'difficult_to_assess',
-  )
-  if (scored.length === 0) return 'unknown'
-  return scored.every((phone) => isRecord(phone) && phone.decision === 'match') ? 'ok' : 'differs'
 }
 
 function readFlags(assessment: Record<string, unknown>): QualityFlag[] {
@@ -142,17 +128,17 @@ function editSentence(edit: SoundEdit): string {
 const LIP_CONSONANTS = 'ㅂㅃㅍㅁ'
 
 /** 다르게 들린 글자에서 입술로 할 일. 입술소리면 그 소리, 아니면 글자의 모음을 따릅니다. */
-function lipGuide(row: ComparisonRow): string {
+function lipGuideOf(row: ComparisonRow): string {
   const lip = row.edits.find((edit) => edit.target && LIP_CONSONANTS.includes(edit.target))?.target
   return kidMovement(lip ?? vowelOf(row.target))
 }
 
 /** 다르게 들린 글자에서 혀·숨으로 할 일. 혀를 쓰는 자음이 있으면 그 소리를, 없으면 입술 안내를 따릅니다. */
-function tongueGuide(row: ComparisonRow): string {
+function tongueGuideOf(row: ComparisonRow): string {
   const tongue = row.edits.find(
     (edit) => edit.role !== 'vowel' && edit.target && !LIP_CONSONANTS.includes(edit.target),
   )?.target
-  return tongue ? kidMovement(tongue) : lipGuide(row)
+  return tongue ? kidMovement(tongue) : lipGuideOf(row)
 }
 
 function toLetters(text: string, targets: ComparisonRow[], aligned: boolean): ResultLetter[] {
@@ -168,7 +154,8 @@ function toLetters(text: string, targets: ComparisonRow[], aligned: boolean): Re
  * 분석 결과로 결과 화면의 모양을 정합니다.
  * - 입력 품질 문제(decisionReason 또는 qualityFlags)가 있으면 다시 녹음하게 합니다(26).
  * - 서버가 판단하기 어렵다고 했거나 소리를 비교하지 못했으면 맞다·틀리다를 말하지 않습니다(27).
- * - 다르게 들린 소리가 있으면 입술부터 알려 줍니다(16). 입술이 맞다고 판단됐을 때만 혀·숨으로 넘어갑니다(17).
+ * - 다르게 들린 소리가 있으면 한 화면에서 그 소리와 입술·혀 안내를 함께 알려 줍니다(16·17 통합).
+ *   입술만 따로 맞았는지 가리지 않으므로 서버의 입술·소리 판단(lipDecision·soundDecision)은 쓰지 않습니다.
  */
 export function kidResultView(assessment: unknown, practiceText: string): KidResultView {
   if (!isRecord(assessment)) return { kind: 'plain' }
@@ -194,30 +181,18 @@ export function kidResultView(assessment: unknown, practiceText: string): KidRes
   }
   if (!rows.some((row) => row.different)) return { kind: 'great', ...base }
 
-  const lips = channelState(assessment.lipDecision)
-  const sound = channelState(assessment.soundDecision)
-  const stage = lips === 'ok' ? 'sound' : 'lips'
   // 다르게 들린 첫 묶음(글자에 닿지 않는 끼어든 소리뿐이면 그 묶음)
   const row = targets[firstDifferent] ?? rows.find((item) => item.different) ?? rows[0]
   const sentences = rows
     .flatMap((item) => item.edits)
     .slice(0, 2)
     .map(editSentence)
-  const soundText = sentences.length > 0 ? `${sentences.join('. ')}.` : '소리가 조금 달랐어요.'
-  const guide = lipGuide(row)
   return {
     kind: 'result',
-    stage,
-    lips,
-    sound,
     syllable: row.target || '',
-    lipText:
-      lips === 'ok' ? '입술이 좋아졌어요! 그대로 해 봐요.' : `“${row.target}” 소리는 ${guide}.`,
-    soundText:
-      stage === 'sound'
-        ? `${soundText} ${tongueGuide(row)}.`
-        : `${soundText} 입술부터 하고 다시 해 봐요.`,
-    callout: tongueGuide(row),
+    heardText: sentences.length > 0 ? `${sentences.join('. ')}.` : '소리가 조금 달랐어요.',
+    lipGuide: lipGuideOf(row),
+    tongueGuide: tongueGuideOf(row),
     ...base,
   }
 }

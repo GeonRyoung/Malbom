@@ -117,20 +117,23 @@ describe('아이패드 분석 결과 화면', () => {
     )
   }
 
-  it('다르게 들린 소리가 있으면 입술부터 알려 주고 입술이 어땠는지는 단정하지 않는다', async () => {
+  it('다르게 들린 소리가 있으면 한 화면에서 그 소리와 입술 안내를 보여 준다', async () => {
     open(baseAssessment)
 
     expect(await screen.findByText('2번째 해 봤어요')).toBeInTheDocument()
     expect(screen.getByText('목표 [궁물] · 내 소리 [구물]')).toBeInTheDocument()
     expect(screen.getByText('색이 다른 글자는 소리가 달라요')).toBeInTheDocument()
-    expect(screen.getByText('먼저 해 봐요')).toBeInTheDocument()
-    expect(screen.getByText(/“궁” 소리는 입술을 동그랗게/)).toBeInTheDocument()
+    expect(screen.getByText('다르게 들린 소리')).toBeInTheDocument()
     expect(screen.getByText(/받침 \[ㅇ\]이 안 들렸어요/)).toBeInTheDocument()
-    expect(screen.queryByText(/입술이 옆으로 갔어요/)).not.toBeInTheDocument()
+    expect(screen.getByText(/따라 할 입술 · 입술을 동그랗게/)).toBeInTheDocument()
+    // 입술·소리를 나눠 맞다·다르다고 하지 않는다
+    expect(screen.queryByText('1. 입술')).not.toBeInTheDocument()
+    expect(screen.queryByText('2. 소리')).not.toBeInTheDocument()
+    expect(screen.queryByText('먼저 해 봐요')).not.toBeInTheDocument()
   })
 
-  it('입술이 맞다고 판단됐을 때는 혀는 카메라로 볼 수 없다고 알려 준다', async () => {
-    open({
+  it('서버가 입술이 맞다고 해도 혀 안내를 미루지 않고, 혀 그림을 골라 볼 수 있다', async () => {
+    const { user } = open({
       ...baseAssessment,
       lipDecision: {
         decision: 'close_to_target',
@@ -139,7 +142,13 @@ describe('아이패드 분석 결과 화면', () => {
     })
 
     expect(await screen.findByText('혀는 카메라로 볼 수 없어요')).toBeInTheDocument()
-    expect(screen.getByText('혀랑 숨')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '입술' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('혀 안쪽을 위로 올려요')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '혀' }))
+
+    expect(screen.getByRole('button', { name: '혀' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('혀 안쪽을 위로 올려요')).toBeInTheDocument()
   })
 
   it('입력 품질 문제가 있으면 다시 녹음하게 하고, 다시 말하기는 같은 연습의 녹음으로 간다', async () => {
@@ -181,7 +190,8 @@ describe('아이패드 분석 결과 화면', () => {
     expect(await screen.findByText('맞다 틀리다는 말하지 않을게요.')).toBeInTheDocument()
     expect(screen.getByText('선생님이 나중에 볼 수 있게 표시해 둘게요')).toBeInTheDocument()
     expect(screen.getByText(/AI 설명도 없어요/)).toBeInTheDocument()
-    expect(screen.getAllByText('잘 모르겠어요')).toHaveLength(2)
+    expect(screen.getByText('소리와 입 모양')).toBeInTheDocument()
+    expect(screen.getAllByText('잘 모르겠어요')).toHaveLength(1)
   })
 
   it('다음 단어를 누르면 연습을 마치고 오늘의 학습으로 간다', async () => {

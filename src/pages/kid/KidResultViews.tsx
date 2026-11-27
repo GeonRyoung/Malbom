@@ -25,19 +25,13 @@ function ErrorLine({ error }: { error: boolean }) {
   ) : null
 }
 
-function Letters({
-  letters,
-  stage,
-}: {
-  letters: ResultLetter[]
-  stage: 'lips' | 'sound' | 'great'
-}) {
+function Letters({ letters }: { letters: ResultLetter[] }) {
   return (
     <>
       {letters.map((letter, index) => (
         <span
           key={index}
-          className={letter.different ? `kres__letter kres__letter--${stage}` : 'kres__letter'}
+          className={letter.different ? 'kres__letter kres__letter--different' : 'kres__letter'}
         >
           {letter.text}
         </span>
@@ -53,7 +47,7 @@ function StepCard({
   pill,
   children,
 }: {
-  tone: 'coral' | 'mint' | 'orange' | 'plain'
+  tone: 'coral' | 'mint'
   icon: KidIconName
   title: string
   pill?: string
@@ -73,7 +67,10 @@ function StepCard({
   )
 }
 
-/** 16 입술부터 · 17 혀와 숨 · 잘했어요: 왼쪽에 결과 안내, 오른쪽에 따라 할 입 모양 */
+/**
+ * 16·17을 합친 결과 · 잘했어요: 왼쪽에 다르게 들린 소리, 오른쪽에 따라 할 입 모양.
+ * 입술과 소리는 함께 분석하므로 입술부터·혀 순서로 나누지 않고, 입술(정면)과 혀(옆모습) 그림을 처음부터 고를 수 있게 합니다.
+ */
 export function ResultView({
   view,
   word,
@@ -86,6 +83,7 @@ export function ResultView({
   actions: ResultActions
 }) {
   const [replay, setReplay] = useState(0)
+  const [direction, setDirection] = useState<'front' | 'side'>('front')
   const material = useMemo<PracticeMaterial>(
     () => ({
       id: word.contentId,
@@ -98,7 +96,6 @@ export function ResultView({
     }),
     [word],
   )
-  const stage = view.kind === 'result' ? view.stage : 'great'
   const anyDifferent = view.letters.some((letter) => letter.different)
 
   return (
@@ -106,7 +103,7 @@ export function ResultView({
       <section className="kres__card kres__left" aria-labelledby="kres-word">
         <p className="kpill kpill--subtle kres__count">{ordinal}번째 해 봤어요</p>
         <h1 id="kres-word" className="kres__word">
-          <Letters letters={view.letters} stage={stage} />
+          <Letters letters={view.letters} />
         </h1>
         {anyDifferent && <p className="kres__hint">색이 다른 글자는 소리가 달라요</p>}
         <p className="kres__sounds">
@@ -114,24 +111,9 @@ export function ResultView({
         </p>
 
         {view.kind === 'result' ? (
-          <>
-            <StepCard
-              tone={view.lips === 'ok' ? 'mint' : view.stage === 'lips' ? 'coral' : 'plain'}
-              icon={view.lips === 'ok' ? 'check' : 'x'}
-              title="1. 입술"
-              pill={view.lips === 'ok' ? '맞아요' : '먼저 해 봐요'}
-            >
-              {view.lipText}
-            </StepCard>
-            <StepCard
-              tone={view.stage === 'sound' ? 'orange' : 'plain'}
-              icon={view.stage === 'sound' ? 'x' : 'lock'}
-              title="2. 소리"
-              pill={view.stage === 'sound' ? '혀랑 숨' : undefined}
-            >
-              {view.soundText}
-            </StepCard>
-          </>
+          <StepCard tone="coral" icon="x" title="다르게 들린 소리" pill="해 봐요">
+            {view.heardText}
+          </StepCard>
         ) : (
           <StepCard tone="mint" icon="check" title="소리" pill="잘했어요">
             소리가 목표에 가깝게 들렸어요. 한 번 더 해 보면 더 좋아져요.
@@ -151,18 +133,14 @@ export function ResultView({
         <div className="kres__spacer" />
         <p className="kres__note">
           <KidIcon name="info" size={16} />
-          {view.kind === 'result' && view.stage === 'sound' ? (
+          {view.kind === 'result' ? (
             <span>
               <strong>혀는 카메라로 볼 수 없어요</strong>
               <br />
-              소리로 짐작했어요. 틀릴 수도 있어요.
+              입술과 소리를 같이 보고 짐작했어요. 틀릴 수도 있어요.
             </span>
           ) : (
-            <span>
-              {view.kind === 'result'
-                ? '하나씩 알려 줄게요. 지금은 입술만 봐요.'
-                : '틀릴 수도 있어요. 참고만 해 줘요.'}
-            </span>
+            <span>틀릴 수도 있어요. 참고만 해 줘요.</span>
           )}
         </p>
       </section>
@@ -179,24 +157,34 @@ export function ResultView({
         ) : (
           <>
             <h2 id="kres-right" className="kres__right-title">
-              {view.stage === 'lips' ? '따라 할 입술' : '혀는 이렇게 해 봐요'}
-              {view.stage === 'sound' && <span className="kpill kpill--subtle">그림 보기</span>}
+              이렇게 해 봐요
+              <span className="kview" role="group" aria-label="보는 방향">
+                {(['front', 'side'] as const).map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="kview__button"
+                    aria-pressed={direction === item}
+                    onClick={() => setDirection(item)}
+                  >
+                    {item === 'front' ? '입술' : '혀'}
+                  </button>
+                ))}
+              </span>
             </h2>
             <div className="kres__stage">
               <AvatarGuide
                 key={material.id}
                 content={material}
                 recordingMode
-                view={view.stage === 'lips' ? 'front' : 'side'}
+                view={direction}
                 initialIndex={view.focus}
                 replayToken={replay}
               />
-              {view.stage === 'sound' && <p className="kres__callout">{view.callout}</p>}
+              {direction === 'side' && <p className="kres__callout">{view.tongueGuide}</p>}
             </div>
-            {view.stage === 'lips' && (
-              <p className="kres__caption">
-                따라 할 입술 · {view.lipText.split('소리는 ')[1] ?? view.lipText}
-              </p>
+            {direction === 'front' && (
+              <p className="kres__caption">따라 할 입술 · {view.lipGuide}</p>
             )}
           </>
         )}
@@ -308,16 +296,14 @@ export function UnclearView({
         {word}
       </h1>
       <p className="kpill kpill--subtle">이번엔 잘 모르겠어요</p>
-      <ul className="kres__judges" aria-label="입술과 소리">
-        {['입술', '소리'].map((name) => (
-          <li key={name} className="kres__judge">
-            <span className="kres__judge-q" aria-hidden="true">
-              ?
-            </span>
-            <span className="kres__judge-name">{name}</span>
-            <span className="kres__judge-text">잘 모르겠어요</span>
-          </li>
-        ))}
+      <ul className="kres__judges" aria-label="소리와 입 모양">
+        <li className="kres__judge">
+          <span className="kres__judge-q" aria-hidden="true">
+            ?
+          </span>
+          <span className="kres__judge-name">소리와 입 모양</span>
+          <span className="kres__judge-text">잘 모르겠어요</span>
+        </li>
       </ul>
       <p className="kres__no-judge">맞다 틀리다는 말하지 않을게요.</p>
       <ul className="kres__why">
