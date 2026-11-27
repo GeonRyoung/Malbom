@@ -439,10 +439,17 @@ export interface LearningPlanChange {
 
 export type AssignmentUnit = 'syllable' | 'word' | 'phrase' | 'sentence'
 
-/** POST /learners/{id}/assignments 요청 */
-export interface AssignmentRequest {
-  /** 게시된 콘텐츠 1~100개(중복 없이) */
-  contentIds: string[]
+/**
+ * 과제로 낼 연습 대상 하나. 서버에 게시된 콘텐츠(`contentId`)이거나, 앱에 미리 정해 둔 단어(`catalogKey`)입니다.
+ * 서버 콘텐츠가 없어도 앱의 단어로 과제를 낼 수 있도록 계약(MaterialAssignment)이 둘을 함께 받습니다.
+ */
+export type AssignmentTarget = { contentId: string } | { catalogKey: string }
+
+/** POST /learners/{id}/assignments 요청. 대상은 `contentIds`(게시된 콘텐츠만) 또는 `targets`(콘텐츠·앱 단어 섞어서) 중 하나로 보냅니다. */
+export type AssignmentRequest = AssignmentSettings &
+  ({ contentIds: string[] } | { targets: AssignmentTarget[] })
+
+interface AssignmentSettings {
   /**
    * 이용자가 확립한 소리 번호(최대 46개). 비워 둬도 됩니다.
    * 확립한 소리의 번호와 자모의 대응이 계약에 없어서 화면에서는 보내지 않습니다.
