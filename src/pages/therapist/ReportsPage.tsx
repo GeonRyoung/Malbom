@@ -182,8 +182,8 @@ function ExportCard({ report, state }: ExportCardProps) {
           이 보고서를 볼 때 알아두세요
         </h2>
         <ul className="reports__list">
-          <li>점수가 아니라 “입술·소리가 모두 맞은 비율”이에요.</li>
-          <li>혀 위치는 직접 재지 못하고 입 모양과 소리로 짐작해서 안내해요.</li>
+          <li>점수가 아니라 “모두 맞은 비율”이에요.</li>
+          <li>혀 위치는 직접 재지 못하고 입 모양과 소리를 함께 분석해 짐작해서 안내해요.</li>
           <li>{report.notice}</li>
         </ul>
       </section>
@@ -327,7 +327,7 @@ function MonthReport({ institutionId, name, month, thisMonth, onMonth }: MonthRe
               caption={participatingCaption(load.data.report.summary, load.data.previous)}
             />
             <StatTile
-              label="입술·소리 모두 맞은 비율"
+              label="모두 맞은 비율"
               value={formatPercent(load.data.report.summary.combinedAccuracy)}
               caption="이달 기준"
               tone="brand"
@@ -362,9 +362,7 @@ function MonthReport({ institutionId, name, month, thisMonth, onMonth }: MonthRe
                 <h2 id="reports-learners" className="reports__card-title">
                   이용자별 이번 달 연습
                 </h2>
-                <span className="reports__hint">
-                  내가 담당하는 이용자 · 입술·소리 모두 맞은 비율
-                </span>
+                <span className="reports__hint">내가 담당하는 이용자 · 모두 맞은 비율</span>
               </div>
               <LearnerTable rows={load.data.rows} />
             </section>

@@ -50,8 +50,22 @@ function detail(attemptId: string, word: string, recordedAt: string): ResultDeta
       },
       soundDecision: { decision: 'difficult_to_assess', phones: [] },
       segments: [
-        { segmentId: 's0', message: 'ㅜ를 낼 때 입술이 옆으로 퍼져요.', evidenceIds: ['c1'] },
-        { segmentId: 's1', message: '받침 ㅇ이 빠졌어요.', evidenceIds: [] },
+        {
+          segmentId: 's0',
+          targetPhoneId: 1,
+          operation: 'match',
+          confidence: 0.9,
+          message: 'ㅜ를 낼 때 입술이 옆으로 퍼져요.',
+          evidenceIds: ['c1'],
+        },
+        {
+          segmentId: 's1',
+          targetPhoneId: 2,
+          operation: 'deletion',
+          confidence: 0.9,
+          message: '받침 ㅇ이 빠졌어요.',
+          evidenceIds: [],
+        },
       ],
     },
     publishedExplanation: null,
@@ -142,9 +156,12 @@ describe('AI 설명·근거 검토', () => {
       expect(router.state.location.pathname).toBe(therapistExplanationPath('learner-1', 'a2')),
     )
     const decision = screen.getByRole('region', { name: /모델 판정/ })
+    // 입술·소리를 나누지 않고 한 판정(배지 + 함께 분석한 결과 + 요약)으로만 보여 준다.
     expect(within(decision).getByText('목표에 가까워요')).toBeInTheDocument()
     expect(within(decision).getByText('판단한 소리 2개 중 1개가 맞았어요')).toBeInTheDocument()
-    expect(within(decision).getByText('판단하기 어려웠어요')).toBeInTheDocument()
+    expect(within(decision).getByText('입술 모양을 다시 연습해 보세요.')).toBeInTheDocument()
+    expect(within(decision).queryByText('입술')).not.toBeInTheDocument()
+    expect(within(decision).queryByText('소리')).not.toBeInTheDocument()
     // 왼쪽 목록에서 다른 시도로 옮길 수 있다.
     expect(screen.getByRole('link', { name: /국물/ })).toBeInTheDocument()
   })
@@ -171,6 +188,73 @@ describe('AI 설명·근거 검토', () => {
     const verify = screen.getByRole('region', { name: /응답 검증/ })
     expect(within(verify).getByText('판정을 바꾸지 않았어요')).toBeInTheDocument()
     expect(within(verify).getByText('문장 1개 모두 근거가 이어졌어요')).toBeInTheDocument()
+  })
+
+  describe('근거 원문 인용', () => {
+    const quote = '표준 발음법 제18항: 받침 ‘ㄱ’은 ‘ㅁ’ 앞에서 [ㅇ]으로 발음한다.'
+    const lead = '목표 소리 ‘ㅇ’ 자리에 ‘ㄱ’ 소리가 인식됐어요.'
+    const quoted = draft({
+      sentences: [
+        {
+          id: 's0',
+          text: `${lead} ${quote}`,
+          practice: null,
+          evidenceIds: ['c1'],
+          verification: 'grounded_comparison',
+        },
+      ],
+      evidence: [
+        {
+          chunk_id: 'c1',
+          title: '표준 발음법 제18항',
+          text: quote,
+          url: 'https://example.org/spr/18',
+          license: 'CC BY-SA 2.0 KR',
+          display_policy: 'paraphrase_only',
+          review_status: 'draft',
+        },
+      ],
+    })
+
+    it('비교 문장과 근거 원문 인용을 나누고, 출처 링크와 검수 전 표시를 함께 보여 준다', async () => {
+      const { user } = open(therapistExplanationPath('learner-1', 'a2'), {
+        'POST /learners/learner-1/results/a2/explanations': () => json(quoted, { status: 202 }),
+      })
+      await user.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
+
+      expect(
+        await screen.findByText(lead, { selector: 'p.expl__sentence-text' }),
+      ).toBeInTheDocument()
+      const sentence = screen.getByText(quote, { selector: 'blockquote' })
+      const figure = sentence.closest('figure') as HTMLElement
+      expect(within(figure).getByText('팀 작성 설명 · 전문가 검수 전')).toBeInTheDocument()
+      expect(within(figure).getByRole('link', { name: '원문 보기' })).toHaveAttribute(
+        'href',
+        'https://example.org/spr/18',
+      )
+      const evidenceCard = screen.getByRole('region', { name: /근거 \(검색된 자료\)/ })
+      expect(within(evidenceCard).getByText(quote)).toBeInTheDocument()
+      expect(within(evidenceCard).getByText('이용조건 CC BY-SA 2.0 KR')).toBeInTheDocument()
+      expect(screen.getByText('규칙 비교 · 근거 원문 인용')).toBeInTheDocument()
+      const verify = screen.getByRole('region', { name: /응답 검증/ })
+      expect(
+        within(verify).getByText('근거 원문을 그대로 인용한 글 1개가 원문과 같아요'),
+      ).toBeInTheDocument()
+    })
+
+    it('규칙 비교가 아닌 방식으로 만든 설명은 보호자에게 보내지 못한다', async () => {
+      const { user } = open(therapistExplanationPath('learner-1', 'a2'), {
+        'POST /learners/learner-1/results/a2/explanations': () =>
+          json({ ...quoted, generator: 'local_model' }, { status: 202 }),
+      })
+      await user.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
+      await user.click(await screen.findByRole('checkbox', { name: '1번 문장을 확인했어요' }))
+
+      expect(
+        await screen.findByText('규칙 비교가 아닌 방식으로 만든 설명이에요'),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '승인하고 보호자에게 보내기' })).toBeDisabled()
+    })
   })
 
   it('모든 문장을 확인해야 승인하고 보낼 수 있고, 승인·피드백·공개를 이어서 한다', async () => {

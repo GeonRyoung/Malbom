@@ -33,13 +33,17 @@ import { PATHS, therapistExplanationPath, therapistResultPath } from '../../rout
 import { formatDateTime } from '../../utils/date.ts'
 import {
   canRegenerate,
-  channelSummary,
+  combinedSummary,
   decisionLabel,
   evidenceReviewed,
   explanationStatusLabel,
   feedbackText,
   MAX_GENERATIONS,
+  quoteLabel,
+  type SentenceQuote,
+  sentenceParts,
   sentencesUsing,
+  sourceUrl,
   verificationLabel,
   verifyExplanation,
 } from '../../utils/explanation.ts'
@@ -115,22 +119,34 @@ function DecisionCard({ assessment }: { assessment: PhoneAssessment | null }) {
       </div>
       {assessment ? (
         <>
-          <div className="expl__channels">
-            <div className="expl__channel">
-              <p className="expl__channel-name">입술</p>
-              <p className="expl__hint">{channelSummary(assessment.lipDecision)}</p>
-            </div>
-            <div className="expl__channel">
-              <p className="expl__channel-name">소리</p>
-              <p className="expl__hint">{channelSummary(assessment.soundDecision)}</p>
-            </div>
-          </div>
+          <p className="expl__hint">{combinedSummary(assessment)}</p>
           {assessment.summary && <p className="expl__hint">{assessment.summary}</p>}
         </>
       ) : (
         <p className="expl__hint">아직 분석이 끝나지 않았어요.</p>
       )}
     </section>
+  )
+}
+
+/** 문장이 근거에서 그대로 가져온 글. 고치지 않은 원문이라 출처와 함께 보여 줍니다. */
+function QuoteBlock({ quote }: { quote: SentenceQuote }) {
+  const url = quote.item ? sourceUrl(quote.item) : null
+  return (
+    <figure className="expl__quote">
+      <blockquote className="expl__quote-text">{quote.text}</blockquote>
+      <figcaption className="expl__row">
+        <Badge tone="neutral">{quoteLabel(quote.item)}</Badge>
+        <span className="expl__hint">
+          {quote.item?.title ?? quote.item?.source_id ?? quote.evidenceId}
+        </span>
+        {url && (
+          <a className="expl__link" href={url} target="_blank" rel="noreferrer">
+            원문 보기
+          </a>
+        )}
+      </figcaption>
+    </figure>
   )
 }
 
@@ -158,6 +174,7 @@ function EvidenceCard({ items, explanation }: EvidenceCardProps) {
           {items.map((item, index) => {
             const used = explanation ? sentencesUsing(explanation, item.chunk_id) : []
             const isReviewed = evidenceReviewed(item)
+            const url = sourceUrl(item)
             return (
               <li key={item.chunk_id} className="expl__evidence">
                 <div className="expl__row">
@@ -180,7 +197,18 @@ function EvidenceCard({ items, explanation }: EvidenceCardProps) {
                       ? (DISPLAY_POLICIES[item.display_policy] ?? item.display_policy)
                       : '이용 조건: 값 없음'}
                   </Badge>
+                  {item.license && <Badge tone="neutral">{`이용조건 ${item.license}`}</Badge>}
                 </div>
+                {item.text && (
+                  <p className="expl__evidence-text" aria-label={`근거 원문 ${index + 1}`}>
+                    {item.text}
+                  </p>
+                )}
+                {url && (
+                  <a className="expl__link" href={url} target="_blank" rel="noreferrer">
+                    원문 출처 보기
+                  </a>
+                )}
               </li>
             )
           })}
@@ -342,11 +370,16 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
             ② AI 설명 (보호자에게 보이는 글)
           </h2>
           {explanation && (
-            <Badge tone={fallback ? 'neutral' : approvable ? 'ok' : 'brand'}>
-              {fallback
-                ? '생성하지 않았어요'
-                : `${explanationStatusLabel(explanation.status)} · 다시 만들기 ${explanation.generationCount} / ${MAX_GENERATIONS}`}
-            </Badge>
+            <span className="expl__badges">
+              {explanation.generator === 'comparison' && !fallback && (
+                <Badge tone="neutral">규칙 비교 · 근거 원문 인용</Badge>
+              )}
+              <Badge tone={fallback ? 'neutral' : approvable ? 'ok' : 'brand'}>
+                {fallback
+                  ? '생성하지 않았어요'
+                  : `${explanationStatusLabel(explanation.status)} · 다시 만들기 ${explanation.generationCount} / ${MAX_GENERATIONS}`}
+              </Badge>
+            </span>
           )}
         </div>
 
@@ -378,44 +411,50 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
               문장마다 근거를 연결해서 검증해요. 모든 문장을 확인하면 승인하고 보낼 수 있어요.
             </p>
             <ol className="expl__list">
-              {sentences.map((sentence, index) => (
-                <li key={sentence.id} className="expl__sentence">
-                  <div className="expl__row">
-                    <Badge tone="brand">{verificationLabel(sentence.verification)}</Badge>
-                    <Badge tone="neutral">
-                      {sentence.evidenceIds.length > 0
-                        ? `근거 ${sentence.evidenceIds.length}개`
-                        : '연결된 근거 없음'}
-                    </Badge>
-                  </div>
-                  <p className="expl__sentence-text">{sentence.text}</p>
-                  {sentence.practice && <p className="expl__hint">{sentence.practice}</p>}
-                  {explanation.status !== 'approved' && (
-                    <div className="expl__row expl__row--end">
-                      <Checkbox
-                        label={`${index + 1}번 문장을 확인했어요`}
-                        checked={confirmed.includes(sentence.id)}
-                        disabled={busy || alreadySent}
-                        onChange={(event) =>
-                          setConfirmed((current) =>
-                            event.target.checked
-                              ? [...current, sentence.id]
-                              : current.filter((id) => id !== sentence.id),
-                          )
-                        }
-                      />
-                      <Button
-                        variant="secondary"
-                        disabled={busy || alreadySent || !canRegenerate(explanation)}
-                        aria-label={`${index + 1}번 문장 다시 만들기`}
-                        onClick={() => void regenerate(sentence.id)}
-                      >
-                        다시 만들기
-                      </Button>
+              {sentences.map((sentence, index) => {
+                const parts = sentenceParts(sentence, explanation.evidence)
+                return (
+                  <li key={sentence.id} className="expl__sentence">
+                    <div className="expl__row">
+                      <Badge tone="brand">{verificationLabel(sentence.verification)}</Badge>
+                      <Badge tone="neutral">
+                        {sentence.evidenceIds.length > 0
+                          ? `근거 ${sentence.evidenceIds.length}개`
+                          : '연결된 근거 없음'}
+                      </Badge>
                     </div>
-                  )}
-                </li>
-              ))}
+                    {parts.lead && <p className="expl__sentence-text">{parts.lead}</p>}
+                    {parts.quotes.map((quote) => (
+                      <QuoteBlock key={quote.evidenceId} quote={quote} />
+                    ))}
+                    {sentence.practice && <p className="expl__hint">{sentence.practice}</p>}
+                    {explanation.status !== 'approved' && (
+                      <div className="expl__row expl__row--end">
+                        <Checkbox
+                          label={`${index + 1}번 문장을 확인했어요`}
+                          checked={confirmed.includes(sentence.id)}
+                          disabled={busy || alreadySent}
+                          onChange={(event) =>
+                            setConfirmed((current) =>
+                              event.target.checked
+                                ? [...current, sentence.id]
+                                : current.filter((id) => id !== sentence.id),
+                            )
+                          }
+                        />
+                        <Button
+                          variant="secondary"
+                          disabled={busy || alreadySent || !canRegenerate(explanation)}
+                          aria-label={`${index + 1}번 문장 다시 만들기`}
+                          onClick={() => void regenerate(sentence.id)}
+                        >
+                          다시 만들기
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
               {omittedSegments.map((segment) => (
                 <li key={segment.segmentId} className="expl__sentence expl__sentence--omitted">
                   <Badge tone="weak">연결된 근거 없음</Badge>

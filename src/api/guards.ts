@@ -238,6 +238,23 @@ export function isContentDetail(value: unknown): value is ContentDetail {
   )
 }
 
+export function isAssignedMaterial(value: unknown): value is PracticeSession['content'] {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.contentId) &&
+    isCount(value.contentRevision) &&
+    isNonEmptyString(value.practiceText) &&
+    typeof value.categoryId === 'string' &&
+    typeof value.kind === 'string' &&
+    CONTENT_KINDS.includes(value.kind) &&
+    typeof value.difficulty === 'string' &&
+    DIFFICULTIES.includes(value.difficulty) &&
+    (value.pronunciationText === null || typeof value.pronunciationText === 'string') &&
+    Array.isArray(value.guideSteps) &&
+    value.guideSteps.every(isGuideStep)
+  )
+}
+
 export function isPracticeSession(value: unknown): value is PracticeSession {
   if (!isRecord(value) || !isRecord(value.content)) return false
   const content = value.content
@@ -523,7 +540,15 @@ function isExplanationSentence(value: unknown): boolean {
     isNonEmptyString(value.id) &&
     typeof value.text === 'string' &&
     isStringArray(value.evidenceIds) &&
-    typeof value.verification === 'string'
+    typeof value.verification === 'string' &&
+    (value.quotes === undefined ||
+      (Array.isArray(value.quotes) &&
+        value.quotes.every(
+          (quote) =>
+            isRecord(quote) &&
+            typeof quote.evidenceId === 'string' &&
+            typeof quote.text === 'string',
+        )))
   )
 }
 

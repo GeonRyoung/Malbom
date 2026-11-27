@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PracticeAttempt } from '../api/types.ts'
 import { PATHS } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
@@ -106,6 +106,35 @@ describe('아이패드 오늘의 학습', () => {
 
     expect(await screen.findByRole('heading', { name: '우유' })).toBeInTheDocument()
     expect(screen.getByText('선생님이 준 숙제예요')).toBeInTheDocument()
+  })
+
+  it('오늘의 과제에 담긴 두 번째 단어도 서버 스냅샷으로 열고 해당 과제 세션을 만든다', async () => {
+    const material = { ...contentSeven, contentId: 'snapshot-1', contentRevision: 3 }
+    const { user, api, router } = openKid(PATHS.kidHome, {
+      [`GET ${L}/today`]: {
+        date: '2026-11-26',
+        assignments: [
+          {
+            ...assignment,
+            catalogKeys: [],
+            contentIds: ['snapshot-1', 'snapshot-2'],
+            materials: [material, { ...material, contentId: 'snapshot-2', practiceText: '바다' }],
+          },
+        ],
+      },
+      'POST /practice-sessions': () =>
+        json(practiceSession, { status: 201, headers: { ETag: '"1"' } }),
+    })
+    await user.click(await screen.findByRole('link', { name: '바다' }))
+    expect(await screen.findByRole('heading', { name: '바다' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: '말하기 시작' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidRecording))
+    expect(api.requests('GET', '/contents/snapshot-2')).toHaveLength(0)
+    expect(api.requests('POST', '/practice-sessions')[0].body).toEqual({
+      contentId: 'snapshot-2',
+      contentRevision: 3,
+      assignmentId: assignment.id,
+    })
   })
 
   it('숙제가 없으면 내가 고른 것만 보여 준다', async () => {
@@ -257,8 +286,30 @@ describe('아이패드 오늘의 학습', () => {
     expect(await screen.findByRole('heading', { name: '우유' })).toBeInTheDocument()
   })
 
-  it('학습 지도에서 입 모양을 정면과 측면으로 바꿔 볼 수 있다', async () => {
-    const { user } = openKid(`${PATHS.kidGuide}?key=gungmul`)
+  it('고기 연습에서 측면을 누르면 선택한 음절의 CHIMERA 단면을 보여 준다', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage?: (event: { data: unknown }) => void
+        postMessage({ stills }: { stills: boolean }) {
+          this.onmessage?.({
+            data: {
+              lesson: {
+                fps: 1,
+                frames: stills ? [{}, {}] : [],
+                phones: [
+                  { position: 'nucleus', ipa: 'o', pron: 'ㅗ', t0: 0, t1: 1 },
+                  { position: 'nucleus', ipa: 'i', pron: 'ㅣ', t0: 1, t1: 2 },
+                ],
+              },
+            },
+          })
+        }
+        terminate() {}
+      },
+    )
+    const { user } = openKid(`${PATHS.kidGuide}?key=gogi`)
 
     const group = await screen.findByRole('group', { name: '입 모양 보는 방향' })
     const front = within(group).getByRole('button', { name: '정면' })
@@ -267,11 +318,15 @@ describe('아이패드 오늘의 학습', () => {
     expect(side).toHaveAttribute('aria-pressed', 'false')
 
     await user.click(side)
-    expect(side).toHaveAttribute('aria-pressed', 'true')
-    expect(front).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('img', { name: /^고 CHIMERA 측면/ })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: '2번째 음절 기' }))
+    expect(screen.getByRole('img', { name: /^기 CHIMERA 측면/ })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: '전체' }))
+    expect(screen.getByRole('img', { name: /^고기 CHIMERA 측면/ })).toBeVisible()
 
     await user.click(front)
     expect(front).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('img', { name: /CHIMERA 측면/ })).toBeNull()
   })
 
   it('"설명 다시 보기"를 누르면 단어마다 있는 한 줄 설명을 말풍선으로 보여 주고 닫을 수 있다', async () => {

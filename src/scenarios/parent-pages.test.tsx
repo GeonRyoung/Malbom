@@ -172,8 +172,8 @@ describe('부모 학습 통계·단계', () => {
         // 7일 비교: 지금(오늘 포함 7일) 62%, 그 앞 7일 45%
         return json(
           from === addDays(today, -6)
-            ? usage({ lipAccuracy: 0.62, soundAccuracy: 0.48 })
-            : usage({ lipAccuracy: 0.45, soundAccuracy: 0.38 }),
+            ? usage({ combinedAccuracy: 0.62 })
+            : usage({ combinedAccuracy: 0.45 }),
         )
       },
       [`GET ${L}/learning-plan/history`]: {
@@ -195,8 +195,11 @@ describe('부모 학습 통계·단계', () => {
     statistics()
 
     expect(await screen.findByText('2일 · 9번')).toBeInTheDocument()
+    // 입술·소리를 나누지 않고 모두 맞은 비율 하나만 보여 준다.
+    expect(screen.getByText('모두 맞은 비율')).toBeInTheDocument()
     expect(screen.getByText('45% → 62%')).toBeInTheDocument()
-    expect(screen.getByText('38% → 48%')).toBeInTheDocument()
+    expect(screen.queryByText('입술이 맞은 비율')).not.toBeInTheDocument()
+    expect(screen.queryByText('소리가 맞은 비율')).not.toBeInTheDocument()
     expect(screen.getByText('치료사와 센터에서 마쳤어요 (10.28)')).toBeInTheDocument()
     expect(screen.getByText('음절 ✓ → 단어 (진행 중) → 구 → 문장')).toBeInTheDocument()
     expect(screen.getByText('집·학교에서 써 보기')).toBeInTheDocument()
@@ -223,11 +226,11 @@ describe('부모 학습 통계·단계', () => {
       [`GET ${L}/statistics`]: (call) =>
         call.query.get('from') === addDays(today, -13)
           ? problem(500, 'INTERNAL')
-          : json(usage({ lipAccuracy: 0.62, soundAccuracy: null })),
+          : json(usage({ combinedAccuracy: 0.62 })),
     })
 
     expect(await screen.findByText('62%')).toBeInTheDocument()
-    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(screen.queryByText(/% → /)).not.toBeInTheDocument()
   })
 
   it('치료사가 결과를 공유하기 전(404)에는 볼 수 없다고 안내한다', async () => {
@@ -241,14 +244,9 @@ function result(
   attemptId: string,
   word: string,
   recordedAt: string,
-  lipOk: boolean,
-  soundOk: boolean,
+  ok: boolean,
   published: Explanation | null = null,
 ): ResultDetail {
-  const channel = (ok: boolean) => ({
-    decision: ok ? 'match' : 'substitution',
-    phones: [{ targetPhoneId: 1, observedPhoneId: 1, decision: ok ? 'match' : 'substitution' }],
-  })
   return {
     attemptId,
     sessionId: 'session-1',
@@ -256,11 +254,15 @@ function result(
     recordedAt,
     status: 'completed',
     assessment: {
-      decision: lipOk && soundOk ? 'close_to_target' : 'practice_recommended',
+      decision: ok ? 'close_to_target' : 'practice_recommended',
       summary: '',
-      lipDecision: channel(lipOk),
-      soundDecision: channel(soundOk),
-      segments: [],
+      lipDecision: null,
+      soundDecision: null,
+      // 입술·소리를 함께 분석한 소리 구간: 모두 맞으면 ok, 하나라도 다르면 아님
+      segments: [
+        { targetPhoneId: 1, operation: 'match', confidence: 0.9 },
+        { targetPhoneId: 2, operation: ok ? 'match' : 'substitution', confidence: 0.9 },
+      ],
     },
     publishedExplanation: published,
   }
@@ -270,9 +272,9 @@ describe('부모 연습 결과 (목록·상세)', () => {
   const now = new Date().toISOString()
   const lastWeek = `${addDays(monday, -3)}T03:00:00.000Z`
   const results = [
-    result('a1', '국물', now, true, false),
-    result('a2', '앞', now, false, false),
-    result('a3', '마음', lastWeek, true, true),
+    result('a1', '국물', now, false),
+    result('a2', '앞', now, false),
+    result('a3', '마음', lastWeek, true),
   ]
 
   function list(overrides: Parameters<typeof mockApi>[0] = {}) {
@@ -293,16 +295,15 @@ describe('부모 연습 결과 (목록·상세)', () => {
     })
   }
 
-  it('이번 주 연습을 날짜별로 묶어 입술·소리 요약과 함께 보여 준다', async () => {
+  it('이번 주 연습을 날짜별로 묶어 소리와 입 모양을 함께 본 요약과 보여 준다', async () => {
     list()
 
-    expect(
-      await screen.findByText('입술은 맞고 소리가 달라서 혀·숨을 안내했어요'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('입술부터 고치도록 안내했어요')).toBeInTheDocument()
+    expect((await screen.findAllByText('맞은 부분과 연습할 부분을 안내했어요')).length).toBe(2)
     expect(screen.getByText('국물')).toBeInTheDocument()
     expect(screen.queryByText('마음')).not.toBeInTheDocument()
-    expect(screen.getByText(/왼쪽 동그라미는 입술/)).toBeInTheDocument()
+    // 입술·소리를 나눠 말하지 않고 동그라미 하나로 보여 준다.
+    expect(screen.getByText(/동그라미는 소리와 입 모양을 함께 본 결과/)).toBeInTheDocument()
+    expect(screen.queryByText(/왼쪽 동그라미는 입술/)).not.toBeInTheDocument()
   })
 
   it('기간을 지난주·전체로 바꾼다', async () => {
@@ -310,7 +311,7 @@ describe('부모 연습 결과 (목록·상세)', () => {
 
     await screen.findByText('국물')
     await user.click(screen.getByRole('radio', { name: '지난주' }))
-    expect(await screen.findByText('입술도 소리도 맞았어요')).toBeInTheDocument()
+    expect(await screen.findByText('모두 맞았어요')).toBeInTheDocument()
     expect(screen.getByText('마음')).toBeInTheDocument()
     expect(screen.queryByText('국물')).not.toBeInTheDocument()
 
@@ -375,13 +376,17 @@ describe('부모 연습 결과 (목록·상세)', () => {
     omittedSentenceIds: [],
   }
 
-  it('상세에서 판정, 입술·소리, 치료사가 확인한 AI 설명과 근거를 보여 준다', async () => {
+  it('상세에서 판정, 소리와 입 모양, 치료사가 확인한 AI 설명과 근거를 보여 준다', async () => {
     open(parentResultPath('a1'), {
-      [`GET ${L}/results/a1`]: result('a1', '국물', now, true, false, explanation),
+      [`GET ${L}/results/a1`]: result('a1', '국물', now, false, explanation),
     })
 
     expect(await screen.findByText('연습 권장')).toBeInTheDocument()
     expect(screen.getByText('국물')).toBeInTheDocument()
+    // 입술·소리를 나눈 두 칸이 아니라 함께 본 결과 한 칸만 있다.
+    expect(screen.getByText('소리와 입 모양')).toBeInTheDocument()
+    expect(screen.getByText('판단한 소리 2개 중 1개가 맞았어요')).toBeInTheDocument()
+    expect(screen.queryByText('입술')).not.toBeInTheDocument()
     expect(screen.getByText('말봄 AI 설명')).toBeInTheDocument()
     expect(screen.getByText(/ㅜ를 낼 때 입술이 옆으로 퍼져 있어요/)).toBeInTheDocument()
     expect(screen.getByText('치료사가 설명 문장을 확인하고 보냈어요')).toBeInTheDocument()
@@ -395,7 +400,7 @@ describe('부모 연습 결과 (목록·상세)', () => {
   })
 
   it('치료사가 보낸 설명이 없으면 그렇다고 알려 준다', async () => {
-    open(parentResultPath('a2'), { [`GET ${L}/results/a2`]: result('a2', '앞', now, false, false) })
+    open(parentResultPath('a2'), { [`GET ${L}/results/a2`]: result('a2', '앞', now, false) })
 
     expect(await screen.findByText('치료사가 확인해 보낸 설명이 아직 없어요.')).toBeInTheDocument()
     expect(screen.queryByText('말봄 AI 설명')).not.toBeInTheDocument()

@@ -7,12 +7,12 @@ import { policies, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
 
 describe('치료사 로그인 화면', () => {
-  it('기관 치료사용 안내와 링크, 이용자 안내를 보여 준다', async () => {
+  it('기관 치료사용 문구 없이 안내와 링크, 이용자 안내를 보여 준다', async () => {
     mockApi({ 'GET /users/me': () => problem(401, 'AUTHENTICATION_REQUIRED') })
     renderApp(PATHS.login)
 
     await screen.findByRole('heading', { name: '로그인' })
-    expect(screen.getByText('기관 치료사용')).toBeInTheDocument()
+    expect(screen.queryByText('기관 치료사용')).not.toBeInTheDocument()
     expect(
       screen.getByText('이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.'),
     ).toBeInTheDocument()

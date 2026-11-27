@@ -1,4 +1,5 @@
-import type { ChannelResult, LearningPlan } from '../api/types.ts'
+import type { LearningPlan, PhoneAssessment } from '../api/types.ts'
+import { combinedTally } from './results.ts'
 import { addDays, mondayOf } from './week.ts'
 
 export const STAGE_ORDER = ['establishment', 'stabilization', 'transfer', 'maintenance'] as const
@@ -44,21 +45,17 @@ export function previousRange(range: { from: string; to: string }): { from: stri
   return { from: addDays(range.from, -days), to: addDays(range.from, -1) }
 }
 
-/** 입술·소리 한쪽이 맞았는지. 판단한 소리가 없거나 판단하기 어려웠으면 null입니다. */
-export function channelOk(channel: ChannelResult | null | undefined): boolean | null {
-  if (!channel) return null
-  const scored = channel.phones.filter(
-    (phone) => phone.targetPhoneId && phone.decision !== 'difficult_to_assess',
-  )
-  if (scored.length === 0 || channel.decision === 'difficult_to_assess') return null
-  return scored.every((phone) => phone.decision === 'match')
+/**
+ * 입술·소리를 함께 분석한 결과가 모두 맞았는지. 입술과 소리를 따로 가르지 않습니다.
+ * 판단한 소리가 없거나 입력 품질 때문에 판단하지 못했으면 null입니다.
+ */
+export function assessmentOk(assessment: PhoneAssessment | null | undefined): boolean | null {
+  const { matched, total } = combinedTally(assessment)
+  return total === 0 ? null : matched === total
 }
 
 /** 연습 한 건의 한 줄 요약(시안 24의 문구). 점수가 아니라 안내를 말합니다. */
-export function attemptSummary(lip: boolean | null, sound: boolean | null): string {
-  if (lip === null && sound === null) return '판단하기 어려웠어요'
-  if (lip === true && sound === true) return '입술도 소리도 맞았어요'
-  if (lip === true && sound === false) return '입술은 맞고 소리가 달라서 혀·숨을 안내했어요'
-  if (lip === false) return '입술부터 고치도록 안내했어요'
-  return '맞은 부분과 연습할 부분을 안내했어요'
+export function attemptSummary(ok: boolean | null): string {
+  if (ok === null) return '판단하기 어려웠어요'
+  return ok ? '모두 맞았어요' : '맞은 부분과 연습할 부분을 안내했어요'
 }

@@ -1,4 +1,11 @@
-import type { ChannelResult, EvidenceItem, Explanation, PhoneAssessment } from '../api/types.ts'
+import type {
+  ChannelResult,
+  EvidenceItem,
+  Explanation,
+  ExplanationSentence,
+  PhoneAssessment,
+} from '../api/types.ts'
+import { combinedTally } from './results.ts'
 
 /**
  * AI 설명·근거 검토에 쓰는 문구와 확인. 서버가 값을 문자열로만 정의해서, 서버 코드에 있는 값만 화면 문구로 옮기고
@@ -44,6 +51,91 @@ export function channelSummary(channel: ChannelResult | null | undefined): strin
   }
   const matched = scored.filter((phone) => phone.decision === 'match').length
   return `판단한 소리 ${scored.length}개 중 ${matched}개가 맞았어요`
+}
+
+/** 입술·소리를 함께 분석한 결과를 "판단한 소리 3개 중 2개가 맞았어요"로 줄입니다. 판단하지 못했으면 그렇게 말합니다. */
+export function combinedSummary(assessment: PhoneAssessment | null | undefined): string {
+  const { matched, total } = combinedTally(assessment)
+  if (total === 0) return '판단하기 어려웠어요'
+  return `판단한 소리 ${total}개 중 ${matched}개가 맞았어요`
+}
+
+/** 문장이 근거에서 그대로 가져온 글 하나 */
+export interface SentenceQuote {
+  evidenceId: string
+  text: string
+  /** 이 글을 가진 근거. 설명의 근거 목록에 없으면 undefined */
+  item: EvidenceItem | undefined
+}
+
+export interface SentenceParts {
+  /** 규칙으로 만든 비교 문장(인용을 뺀 나머지) */
+  lead: string
+  /** 근거 원문 그대로 가져온 글 */
+  quotes: SentenceQuote[]
+  /** 문장이 쓴 근거 중 원문(text)이 있는데 인용되지 않은 것 */
+  unquoted: EvidenceItem[]
+  /** 서버가 따로 준 인용이 근거 원문과 다른 것 */
+  mismatched: SentenceQuote[]
+}
+
+const hasText = (item: EvidenceItem | undefined): item is EvidenceItem & { text: string } =>
+  typeof item?.text === 'string' && item.text.length > 0
+
+/**
+ * 문장을 "비교 문장"과 "근거 원문 인용"으로 나눕니다. LLM이 문장을 다듬지 않으므로, 인용은 근거 원문과 글자까지 같아야 합니다.
+ * - 서버가 `quotes`를 따로 주면 그대로 쓰고, 근거 원문과 다른 것은 mismatched로 알립니다.
+ * - 아직 문장 뒤에 이어 붙여 주면, 문장이 쓴 근거의 원문이 문장 안에 있는지 찾아 인용으로 나눕니다.
+ */
+export function sentenceParts(
+  sentence: ExplanationSentence,
+  evidence: EvidenceItem[],
+): SentenceParts {
+  const byId = new Map(evidence.map((item) => [item.chunk_id, item]))
+  const quotes: SentenceQuote[] = []
+  const mismatched: SentenceQuote[] = []
+  for (const quote of sentence.quotes ?? []) {
+    const item = byId.get(quote.evidenceId)
+    const entry = { evidenceId: quote.evidenceId, text: quote.text, item }
+    quotes.push(entry)
+    if (
+      !sentence.evidenceIds.includes(quote.evidenceId) ||
+      !hasText(item) ||
+      item.text !== quote.text ||
+      item.display_policy === 'internal_only'
+    )
+      mismatched.push(entry)
+  }
+  let lead = sentence.text
+  const unquoted: EvidenceItem[] = []
+  for (const id of sentence.evidenceIds) {
+    const item = byId.get(id)
+    if (!hasText(item) || quotes.some((quote) => quote.evidenceId === id)) continue
+    if (lead.includes(item.text)) {
+      quotes.push({ evidenceId: id, text: item.text, item })
+      lead = lead.replace(item.text, '')
+    } else {
+      unquoted.push(item)
+    }
+  }
+  return { lead: lead.replace(/\s{2,}/g, ' ').trim(), quotes, unquoted, mismatched }
+}
+
+/** 원문 링크는 https만 엽니다. 다른 모양이면 링크로 쓰지 않습니다. */
+export function sourceUrl(item: EvidenceItem): string | null {
+  return typeof item.url === 'string' && /^https:\/\//i.test(item.url) ? item.url : null
+}
+
+/**
+ * 인용한 글에 붙이는 이름. 원문은 "원문 그대로", 팀이 쓴 설명(paraphrase_only)은 검수 전이면 그 상태를 같이 적습니다.
+ * 검수가 끝났다고 확인되지 않은 자료를 "검수 완료"처럼 보이게 하지 않습니다.
+ */
+export function quoteLabel(item: EvidenceItem | undefined): string {
+  if (item?.display_policy === 'verbatim') return '원문 그대로'
+  if (item?.display_policy === 'paraphrase_only') {
+    return evidenceReviewed(item) === true ? '팀 작성 설명' : '팀 작성 설명 · 전문가 검수 전'
+  }
+  return '근거 원문'
 }
 
 export type CheckTone = 'ok' | 'warn' | 'error'
@@ -100,6 +192,27 @@ export function verifyExplanation(
       text: `근거가 없어서 빠진 문장이 ${explanation.omittedSentenceIds.length}개 있어요`,
     })
   }
+  // LLM 없이 규칙 비교 문장과 근거 원문 인용만 쓰기로 해서, 다른 방식으로 만든 설명은 보내지 못하게 합니다.
+  if (explanation.generator !== undefined && explanation.generator !== 'comparison') {
+    checks.push({ tone: 'error', text: '규칙 비교가 아닌 방식으로 만든 설명이에요' })
+  }
+  const parts = explanation.sentences.map((sentence) =>
+    sentenceParts(sentence, explanation.evidence),
+  )
+  const quoted = parts.reduce((sum, part) => sum + part.quotes.length, 0)
+  const mismatched = parts.reduce((sum, part) => sum + part.mismatched.length, 0)
+  const unquoted = parts.reduce((sum, part) => sum + part.unquoted.length, 0)
+  if (mismatched > 0) {
+    checks.push({ tone: 'error', text: `근거 원문과 다르게 인용한 글이 ${mismatched}개 있어요` })
+  } else if (quoted > 0) {
+    checks.push({ tone: 'ok', text: `근거 원문을 그대로 인용한 글 ${quoted}개가 원문과 같아요` })
+  }
+  if (unquoted > 0) {
+    checks.push({
+      tone: 'warn',
+      text: `이어진 근거 중 원문이 문장에 인용되지 않은 것이 ${unquoted}개 있어요`,
+    })
+  }
   const unreviewed = explanation.evidence.filter((item) => evidenceReviewed(item) !== true)
   if (unreviewed.length > 0) {
     checks.push({
@@ -110,13 +223,19 @@ export function verifyExplanation(
   return checks
 }
 
-/** 보호자에게 보내는 글. 설명 없이 판정 문구만 보내는 상태면 판정 문구, 아니면 확인한 문장을 이어 붙입니다. */
+/**
+ * 보호자에게 보내는 글. 설명 없이 판정 문구만 보내는 상태면 판정 문구, 아니면 확인한 문장을 이어 붙입니다.
+ * 서버가 인용을 문장과 따로 주면(quotes) 문장 뒤에 인용을 붙여서, 근거 원문이 빠지지 않게 합니다.
+ */
 export function feedbackText(explanation: Explanation): string {
   if (explanation.sentences.length === 0) return explanation.fixedText
   return explanation.sentences
-    .map((sentence) =>
-      sentence.practice ? `${sentence.text} ${sentence.practice}` : sentence.text,
-    )
+    .map((sentence) => {
+      const apart = (sentence.quotes ?? [])
+        .map((quote) => quote.text)
+        .filter((text) => !sentence.text.includes(text))
+      return [sentence.text, ...apart, sentence.practice].filter(Boolean).join(' ')
+    })
     .join('\n')
 }
 

@@ -117,12 +117,11 @@ describe('결과 화면 판단', () => {
     expect(view.letters.every((letter) => !letter.different)).toBe(true)
   })
 
-  it('다르게 들린 소리가 있으면 글자를 표시하고 입술부터 알려 준다', () => {
+  it('다르게 들린 소리가 있으면 글자를 표시하고 입술·혀 안내를 한꺼번에 준다', () => {
     const view = kidResultView(assessment(), '국물')
 
     expect(view.kind).toBe('result')
     if (view.kind !== 'result') return
-    expect(view.stage).toBe('lips')
     expect(view.letters).toEqual([
       { text: '국', different: true },
       { text: '물', different: false },
@@ -131,59 +130,30 @@ describe('결과 화면 판단', () => {
     expect(view.heard).toBe('구물')
     expect(view.focus).toBe(0)
     expect(view.syllable).toBe('궁')
-    // 입술이 어땠는지는 알 수 없으므로 "목표 소리의 입술 모양"만 알려 준다
-    expect(view.lips).toBe('unknown')
-    expect(view.lipText).toBe('“궁” 소리는 입술을 동그랗게 “오” 해요.')
-    expect(view.soundText).toBe('받침 [ㅇ]이 안 들렸어요. 입술부터 하고 다시 해 봐요.')
+    expect(view.heardText).toBe('받침 [ㅇ]이 안 들렸어요.')
+    // 입술과 소리는 함께 분석하므로 단계를 나누지 않고 둘 다 알려 준다
+    expect(view.lipGuide).toBe('입술을 동그랗게 “오” 해요')
+    expect(view.tongueGuide).toBe('혀 안쪽을 위로 올려요')
+    expect(view).not.toHaveProperty('stage')
   })
 
-  it('입술이 맞다고 판단됐을 때만 혀·숨 안내로 넘어간다', () => {
-    const view = kidResultView(
+  it('서버가 입술·소리 판단을 따로 줘도 화면은 나누지 않는다', () => {
+    const plain = kidResultView(assessment(), '국물')
+    const withChannels = kidResultView(
       assessment({
         lipDecision: {
           decision: 'close_to_target',
           phones: [{ targetPhoneId: 32, observedPhoneId: 32, decision: 'match' }],
         },
-      }),
-      '국물',
-    )
-
-    expect(view.kind).toBe('result')
-    if (view.kind !== 'result') return
-    expect(view.stage).toBe('sound')
-    expect(view.lips).toBe('ok')
-    expect(view.lipText).toBe('입술이 좋아졌어요! 그대로 해 봐요.')
-    expect(view.soundText).toBe('받침 [ㅇ]이 안 들렸어요. 혀 안쪽을 위로 올려요.')
-    expect(view.callout).toBe('혀 안쪽을 위로 올려요')
-  })
-
-  it('입술이 다르다고 판단되면 입술부터 알려 준다', () => {
-    const view = kidResultView(
-      assessment({
-        lipDecision: {
+        soundDecision: {
           decision: 'needs_practice',
-          phones: [{ targetPhoneId: 32, observedPhoneId: 27, decision: 'substitution' }],
+          phones: [{ targetPhoneId: 46, observedPhoneId: null, decision: 'deletion' }],
         },
       }),
       '국물',
     )
 
-    expect(view.kind === 'result' && view.stage).toBe('lips')
-    expect(view.kind === 'result' && view.lips).toBe('differs')
-  })
-
-  it('판단하기 어려운 소리뿐인 입술 판단은 알 수 없음으로 본다', () => {
-    const view = kidResultView(
-      assessment({
-        lipDecision: {
-          decision: 'difficult_to_assess',
-          phones: [{ targetPhoneId: 32, observedPhoneId: null, decision: 'difficult_to_assess' }],
-        },
-      }),
-      '국물',
-    )
-
-    expect(view.kind === 'result' && view.lips).toBe('unknown')
+    expect(withChannels).toEqual(plain)
   })
 
   it('글자 수와 목표 음절 수가 다르면 어느 글자가 다른지 표시하지 않는다', () => {
@@ -232,7 +202,7 @@ describe('결과 화면 판단', () => {
 
     expect(view.kind).toBe('result')
     if (view.kind !== 'result') return
-    expect(view.soundText).toContain('[ㅜ]가 [ㅗ] 같았어요')
-    expect(view.soundText).toContain('[ㄴ] 소리가 더 들렸어요')
+    expect(view.heardText).toContain('[ㅜ]가 [ㅗ] 같았어요')
+    expect(view.heardText).toContain('[ㄴ] 소리가 더 들렸어요')
   })
 })

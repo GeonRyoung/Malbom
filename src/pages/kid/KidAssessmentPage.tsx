@@ -207,7 +207,7 @@ function AssessmentWordStep({
   assessmentId: string
   onDone: (sessionId: string) => void
 }) {
-  const [showMouth, setShowMouth] = useState(false)
+  const [showMouth, setShowMouth] = useState(true)
   const sessionKey = useRef(crypto.randomUUID())
   const opened = useRef<ReturnType<typeof openAssessmentSession> | null>(null)
   const startWhenReady = useRef(false)

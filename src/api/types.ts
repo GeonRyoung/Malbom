@@ -439,10 +439,15 @@ export interface LearningPlanChange {
 
 export type AssignmentUnit = 'syllable' | 'word' | 'phrase' | 'sentence'
 
-/** POST /learners/{id}/assignments 요청 */
-export interface AssignmentRequest {
-  /** 게시된 콘텐츠 1~100개(중복 없이) */
-  contentIds: string[]
+/** 게시된 콘텐츠, 기본 카탈로그 단어, 또는 치료사가 직접 입력한 연습 문구. */
+export type AssignmentTarget =
+  { contentId: string } | { catalogKey: string } | { customText: string }
+
+/** 게시된 콘텐츠만 배정할 때는 contentIds, 여러 종류의 대상을 함께 배정할 때는 targets를 사용합니다. */
+export type AssignmentRequest = AssignmentSettings &
+  ({ contentIds: string[] } | { targets: AssignmentTarget[] })
+
+interface AssignmentSettings {
   /**
    * 이용자가 확립한 소리 번호(최대 46개). 비워 둬도 됩니다.
    * 확립한 소리의 번호와 자모의 대응이 계약에 없어서 화면에서는 보내지 않습니다.
@@ -517,6 +522,14 @@ export interface EvidenceItem {
   display_policy?: string
   review_status?: string
   title?: string
+  /** 근거 원문(검색된 문장 그대로). 설명 문장은 이 글을 고치지 않고 그대로 인용합니다. */
+  text?: string
+  /** 원문 출처 링크 */
+  url?: string
+  /** 자료 이용조건(예: CC BY-SA 2.0 KR) */
+  license?: string
+  /** 자료 종류(예: dictionary) */
+  kind?: string
   [key: string]: unknown
 }
 
@@ -576,6 +589,11 @@ export interface ExplanationSentence {
   practice: string | null
   evidenceIds: string[]
   verification: string
+  /**
+   * 문장이 그대로 인용한 근거 원문. 서버가 비교 문장과 인용을 나눠 주면 여기에 담기고,
+   * 아직 문장 뒤에 이어 붙여 주면 비어 있습니다(화면이 근거 원문과 맞춰 찾아 나눕니다).
+   */
+  quotes?: Array<{ evidenceId: string; text: string }>
 }
 
 /**

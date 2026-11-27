@@ -119,6 +119,49 @@
   gap: 8px;
 }
 
+.assign__custom-row {
+  display: flex;
+  gap: 8px;
+}
+
+.assign__text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.assign__custom-row .btn {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  font: var(--font-label-m);
+}
+
+.assign__custom-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.assign__custom-items li {
+  max-width: 100%;
+}
+
+.assign__custom-items button {
+  max-width: 100%;
+  padding: 6px 12px;
+  font: var(--font-label-m);
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--brand-primary);
+  cursor: pointer;
+  background: var(--brand-primary-light);
+  border: 0;
+  border-radius: 16px;
+}
+
 .assign__field-head {
   display: flex;
   gap: 8px;
@@ -166,18 +209,24 @@
   color: var(--text-primary);
 }
 
-.assign__textarea {
+.assign__textarea,
+.assign__text-input {
   width: 100%;
   padding: 12px 14px;
   font: var(--font-body-m);
   color: var(--text-primary);
-  resize: vertical;
   background: var(--bg-subtle);
   border: 1px solid transparent;
   border-radius: var(--radius-input);
 }
 
-.assign__textarea:focus-visible {
+.assign__textarea {
+  resize: vertical;
+}
+
+.assign__textarea:focus-visible,
+.assign__text-input:focus-visible,
+.assign__custom-items button:focus-visible {
   outline: 3px solid var(--brand-primary);
   outline-offset: 2px;
 }

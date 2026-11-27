@@ -44,12 +44,8 @@
   justify-content: center;
 }
 
-.kres__letter--lips {
+.kres__letter--different {
   color: var(--kid-coral);
-}
-
-.kres__letter--sound {
-  color: var(--kid-orange);
 }
 
 .kres__letter--great {
@@ -84,11 +80,6 @@
   background: var(--kid-mint-light);
 }
 
-.kres__step--orange {
-  background: var(--kid-yellow-light);
-  border: 2px solid var(--kid-orange);
-}
-
 .kres__step-head {
   display: flex;
   gap: 8px;
@@ -117,11 +108,6 @@
   background: var(--kid-mint);
 }
 
-.kres__step--orange .kres__step-icon {
-  color: var(--kid-surface);
-  background: var(--kid-coral);
-}
-
 .kres__step-title {
   flex: 1;
   font: var(--font-kid-label);
@@ -134,10 +120,6 @@
 
 .kres__step--mint .kres__step-title {
   color: var(--kid-mint);
-}
-
-.kres__step--orange .kres__step-title {
-  color: var(--kid-orange);
 }
 
 .kres__step-pill {
@@ -156,17 +138,9 @@
   background: var(--kid-mint);
 }
 
-.kres__step--orange .kres__step-pill {
-  background: var(--kid-orange);
-}
-
 .kres__step-text {
   font: var(--font-kid-body);
   color: var(--kid-ink);
-}
-
-.kres__step--plain .kres__step-text {
-  color: var(--kid-ink-sub);
 }
 
 .kres__replay {

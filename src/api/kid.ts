@@ -1,5 +1,6 @@
 import { apiRequest } from './client.ts'
-import { isRecord } from './guards.ts'
+import { isAssignedMaterial, isRecord } from './guards.ts'
+import type { PracticeSessionContent } from './types.ts'
 
 /** 아이패드에서 보는 오늘의 치료사 숙제 한 건(GET /learners/{id}/today의 assignments 항목) */
 export interface KidAssignment {
@@ -8,6 +9,7 @@ export interface KidAssignment {
   catalogKeys: string[]
   /** 서버 콘텐츠로 배정했을 때의 콘텐츠 번호 */
   contentIds: string[]
+  materials: PracticeSessionContent[]
   /** 치료사가 적은 지시 문구 */
   instruction: string | null
   unit: string | null
@@ -48,6 +50,7 @@ export async function getKidToday(learnerId: string, signal?: AbortSignal): Prom
       id: String(item.id),
       catalogKeys: strings(item.catalogKeys),
       contentIds: strings(item.contentIds),
+      materials: Array.isArray(item.materials) ? item.materials.filter(isAssignedMaterial) : [],
       instruction:
         typeof item.instruction === 'string' && item.instruction ? item.instruction : null,
       unit: typeof item.unit === 'string' ? item.unit : null,
