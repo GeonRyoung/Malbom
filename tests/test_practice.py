@@ -463,3 +463,15 @@ def test_invalid_free_sentence(practice_env, client, text):
         PATH, json={"customText": text}, headers={**practice_env, "Idempotency-Key": str(uuid4())}
     )
     assert response.status_code == 422
+
+
+def test_public_practice_catalog_uses_assignable_keys(client):
+    from app.api.v1.practice import catalog
+
+    response = client.get("/api/v1/practice-catalog")
+    assert response.status_code == 200
+    published = response.json()
+    assert [w["id"] for w in published["words"]] == list(catalog())
+    groups = {group["id"] for group in published["categories"]}
+    assert all(w["category"] in groups for w in published["words"])
+    assert next(w for w in published["words"] if w["id"] == "gogi")["text"] == "고기"

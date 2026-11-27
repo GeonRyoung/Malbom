@@ -4,7 +4,7 @@ from fastapi import APIRouter, Request
 from pydantic import Field
 from sqlalchemy import select
 
-from app.analysis.explanation import phrases, select_wording
+from app.analysis.explanation import phrases
 from app.api.v1.institutions import DB, MemberRoute
 from app.api.v1.learning import READ, STAFF, event_view, events, revision_check, write_event
 from app.core import auth
@@ -112,7 +112,28 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
                 }
                 for segment in assessment.get("segments", [])
             ]
-    data["publishedExplanation"] = explanation_view(exp) if exp else None
+    published = explanation_view(exp) if exp else None
+    if published and request.state.auth_user_id == learner.guardian_id:
+        # Previously approved drafts may reference staff-only material.
+        public = [
+            e
+            for e in published["evidence"]
+            if e.get("display_policy") in ("verbatim", "paraphrase_only")
+        ]
+        allowed = {e["chunk_id"] for e in public}
+        sentences = []
+        for sentence in published["sentences"]:
+            ids = [key for key in sentence["evidenceIds"] if key in allowed]
+            if ids:
+                sentences.append(
+                    {
+                        **sentence,
+                        "evidenceIds": ids,
+                        "quotes": [q for q in sentence.get("quotes", []) if q["evidenceId"] in ids],
+                    }
+                )
+        published = {**published, "evidence": public, "sentences": sentences}
+    data["publishedExplanation"] = published
     return data
 
 
@@ -127,61 +148,67 @@ def grounded_draft(assessment, previous=None, failed=()):
         for item in assessment.get("evidence", [])
         if item.get("chunk_id")
         and item.get("source_id")
-        and item.get("display_policy") in ("verbatim", "paraphrase_only", "internal_only")
+        and item.get("display_policy") in ("verbatim", "paraphrase_only")
     }
     old = {s["id"]: s for s in (previous or {}).get("sentences", [])}
     sentences = []
-    candidates = {}
     omitted = set()
     for segment in assessment.get("segments", []):
         sid = segment["segmentId"]
-        if previous and sid not in failed:
-            if sid in old:
-                sentences.append(old[sid])
-            continue
         forms = phrases(segment)
-        ids = [key for key in segment.get("evidenceIds", []) if key in sources]
+        ids = list(dict.fromkeys(key for key in segment.get("evidenceIds", []) if key in sources))
         if not ids or not forms or assessment.get("decisionReason") == "input_quality":
             omitted.add(sid)
             continue
-        for key in ids:
-            source = sources[key]
-            if (
-                key.startswith("malbom:pronunciation:")
-                and source["display_policy"] == "paraphrase_only"
-                and isinstance(source.get("text"), str)
-            ):
-                forms = [f"{form} {source['text']}" for form in forms]
-                break
-        candidates[sid] = [form for form in forms if form != old.get(sid, {}).get("text")]
-        if not candidates[sid]:
-            candidates.pop(sid)
-            omitted.add(sid)
-            continue
+        prior = old.get(sid, {}).get("text", "")
+        last = next((form for form in forms if prior == form or prior.startswith(form + " ")), None)
+        wording = (
+            next((form for form in forms if form != last), forms[0])
+            if sid in failed
+            else (last or forms[0])
+        )
+        quotes = [
+            {"evidenceId": key, "text": sources[key]["text"]}
+            for key in ids
+            if quotable(sources[key])
+        ]
         sentences.append(
             {
                 "id": sid,
-                "text": candidates[sid][0],
+                "text": wording,
+                "quotes": quotes,
                 "practice": segment.get("practice"),
                 "evidenceIds": ids,
                 "verification": "grounded_comparison",
             }
         )
-    selected, generator = select_wording(candidates)
-    for sentence in sentences:
-        if sentence["id"] in selected:
-            sentence["text"] = selected[sentence["id"]]
     used = {key for sentence in sentences for key in sentence["evidenceIds"]}
     return {
         "sentences": sentences,
-        "generator": generator,
+        "generator": "comparison",
         "evidence": [
-            {k: v for k, v in sources[key].items() if k != "text"} for key in sorted(used)
+            {k: v for k, v in sources[key].items() if k != "text" or quotable(sources[key])}
+            for key in sorted(used)
         ],
         "fixedText": assessment.get("summary", "판단하기 어려워요."),
         "decision": assessment.get("decision"),
         "omittedSentenceIds": sorted(omitted),
     }
+
+
+def quotable(item):
+    # pronunciation:* contains MalBom's own paraphrases, not the upstream source text.
+    return (
+        isinstance(item.get("text"), str)
+        and bool(item["text"].strip())
+        and (
+            item["display_policy"] == "verbatim"
+            or (
+                item["display_policy"] == "paraphrase_only"
+                and item["chunk_id"].startswith("malbom:pronunciation:")
+            )
+        )
+    )
 
 
 @router.post(

@@ -1085,6 +1085,15 @@
       "title": "보호자 발음 사전 및 근거 조회",
       "priority": "P1",
       "status": "implemented"
+    },
+    {
+      "number": 114,
+      "operationId": "getPracticeCatalog",
+      "method": "GET",
+      "path": "/api/v1/practice-catalog",
+      "title": "배정 가능한 기본 연습 카탈로그",
+      "priority": "P1",
+      "status": "implemented"
     }
   ]
 }
