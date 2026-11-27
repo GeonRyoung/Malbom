@@ -27,7 +27,7 @@ function participatingCaption(current: UsageView, previous: UsageView | null): s
  * Figma 02 · 기관 대시보드: 이번 주(월~일) 지표 네 가지와 내 이용자 목록.
  * 시안과 달라진 점(#58, 백엔드 계약 기준):
  * - "확인이 필요해요"(3일 이상 쉼·과제 미수행)는 API에 없어 "이번 주 연습 안 한 이용자"로 보여 줍니다.
- * - 목록의 이번 주 연습·과제 수행·마지막 연습은 목록 API에 없어 이름·구분·단계·상태만 보여 줍니다.
+ * - 목록의 이번 주 연습·과제 수행·마지막 연습은 목록 API에 없어, 이용자마다 통계를 읽어 채웁니다(LearnerTable).
  */
 export function DashboardPage() {
   const institution = useInstitution()

@@ -121,6 +121,18 @@
   background: var(--status-weak-bg);
 }
 
+/* 마지막 연습 옆 "확인 필요": 날짜와 간격을 두고 한 줄에 놓는다 */
+.learners__badge--check {
+  height: 24px;
+  margin-left: 8px;
+  color: var(--status-weak-text);
+  background: var(--status-weak-bg);
+}
+
+.learners__muted {
+  color: var(--text-secondary);
+}
+
 .learners__badge--neutral {
   color: var(--text-secondary);
   background: var(--bg-subtle);

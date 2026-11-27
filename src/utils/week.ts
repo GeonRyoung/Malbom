@@ -25,6 +25,11 @@ export function addDays(date: string, days: number): string {
   return fromTime(toTime(date) + days * DAY_MS)
 }
 
+/** `from`에서 `to`까지 며칠인지(같은 날이면 0, `to`가 더 앞이면 음수) */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toTime(to) - toTime(from)) / DAY_MS)
+}
+
 /** 그 날짜가 속한 주의 월요일 */
 export function mondayOf(date: string): string {
   const weekday = new Date(toTime(date)).getUTCDay() // 0 일요일 ~ 6 토요일
