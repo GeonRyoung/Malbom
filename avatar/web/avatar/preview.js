@@ -171,6 +171,7 @@ async function startPlayback(audioOnly=false){
   $('voice').options[0].textContent=payload.voice+' · 동기화 음성';
   $('timeline').replaceChildren(...playback.syllables.map(s=>{
    const button=document.createElement('button');button.type='button';button.textContent=s.label;button.title=s.label+' · 발음 '+s.pron;button.setAttribute('aria-label',s.label+' 음절 살펴보기');
+   button.dataset.start=s.start;button.dataset.end=s.end;
    button.onclick=()=>inspectSyllable(s.index);return button;
   }));
   $('pronunciation').textContent='['+payload.target.pron+'] · 실제 음성 시간에 맞춘 입모양'+(payload.inferredPhones?' · 일부 음소 경계 보간':'');
