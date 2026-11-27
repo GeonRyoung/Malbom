@@ -23,7 +23,13 @@ interface LearnerTableProps {
 }
 
 /** 연습·과제·마지막 연습 세 칸. 이용자 한 명의 통계에서 만든 값이라 칸마다 불러오는 중·실패를 따로 보여 줍니다. */
-function ActivityCells({ activity, today }: { activity: ActivityState | undefined; today: string }) {
+function ActivityCells({
+  activity,
+  today,
+}: {
+  activity: ActivityState | undefined
+  today: string
+}) {
   if (activity === undefined) {
     // 이용 중이 아닌 이용자(초대 중 등)는 연습이 없습니다.
     return (
