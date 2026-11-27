@@ -2,7 +2,12 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { FamilyInvite, OrgLearner } from '../api/types.ts'
-import { PATHS, therapistUserPath } from '../routes/paths.ts'
+import {
+  PATHS,
+  therapistAssignmentPath,
+  therapistResultPath,
+  therapistUserPath,
+} from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
 import { therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
@@ -186,15 +191,85 @@ describe('이용자 초대', () => {
 
 describe('이용자 목록', () => {
   it('이용자 메뉴에서 담당 이용자를 보고, 이름을 누르면 상세로 갈 수 있다', async () => {
-    open(PATHS.therapistUsers)
+    open(PATHS.therapistUsers, { 'GET /learners/learner-1/assignments': { items: [] } })
 
-    const link = await screen.findByRole('link', { name: /김하늘/ })
+    const link = await screen.findByRole('link', { name: '김하늘' })
     expect(link).toHaveAttribute('href', therapistUserPath('learner-1'))
-    expect(screen.getByRole('link', { name: /정서아/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '정서아' })).toHaveAttribute(
       'href',
       therapistUserPath('learner-3'),
     )
     expect(screen.getByRole('button', { name: '이용자 초대' })).toBeInTheDocument()
+  })
+
+  it('이용 중인 이용자 행에서 과제 배정·결과 보기로 바로 가고, 초대 중인 이용자에게는 없다', async () => {
+    open(PATHS.therapistUsers, { 'GET /learners/learner-1/assignments': { items: [] } })
+
+    expect(await screen.findByRole('link', { name: '김하늘 과제 배정' })).toHaveAttribute(
+      'href',
+      therapistAssignmentPath('learner-1'),
+    )
+    expect(screen.getByRole('link', { name: '김하늘 결과 보기' })).toHaveAttribute(
+      'href',
+      therapistResultPath('learner-1'),
+    )
+    expect(screen.queryByRole('link', { name: '정서아 과제 배정' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '정서아 결과 보기' })).not.toBeInTheDocument()
+  })
+
+  it('이용자마다 진행 중인 과제 수를 보여 주고, 마감이 지난 과제와 해제한 과제는 세지 않는다', async () => {
+    const task = (id: string, status: string, dueDate: string) => ({
+      id,
+      learnerId: 'learner-1',
+      kind: 'assignment',
+      status,
+      revision: 1,
+      createdAt: '2026-11-20T00:00:00.000Z',
+      dueDate,
+    })
+    open(PATHS.therapistUsers, {
+      'GET /learners/learner-1/assignments': {
+        items: [
+          task('a1', 'assigned', addDays(todayInSeoul(), 3)),
+          task('a2', 'assigned', '2020-01-01'),
+          task('a3', 'canceled', addDays(todayInSeoul(), 3)),
+        ],
+      },
+    })
+
+    const row = await screen.findByRole('row', { name: /김하늘/ })
+    expect(await within(row).findByText('진행 중 1개')).toBeInTheDocument()
+  })
+
+  it('진행 중인 과제를 불러오지 못해도 표와 바로가기는 그대로 보인다', async () => {
+    open(PATHS.therapistUsers, {
+      'GET /learners/learner-1/assignments': () => problem(503, 'SERVICE_UNAVAILABLE'),
+    })
+
+    expect(await screen.findByRole('link', { name: '김하늘 과제 배정' })).toBeInTheDocument()
+  })
+
+  it('이용자 없이 열던 예전 과제·결과 주소는 이용자 목록으로 보낸다', async () => {
+    const first = open('/therapist/assignments', {
+      'GET /learners/learner-1/assignments': { items: [] },
+    })
+    await waitFor(() => expect(first.router.state.location.pathname).toBe(PATHS.therapistUsers))
+  })
+
+  it('왼쪽 메뉴에는 과제·결과·피드백 따로 없고, 이용자 한 명의 화면에서도 "이용자"가 켜져 있다', async () => {
+    open(therapistAssignmentPath('learner-1'), {
+      'GET /learners/learner-1': active,
+      'GET /learners/learner-1/assignments': { items: [] },
+      'GET /content-categories': { items: [] },
+      'GET /contents': () =>
+        json({ items: [], page: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }),
+      'GET /practice-catalog': { categories: [], words: [] },
+    })
+
+    const menu = within(await screen.findByRole('navigation', { name: '치료사 메뉴' }))
+    expect(menu.queryByRole('link', { name: '과제' })).not.toBeInTheDocument()
+    expect(menu.queryByRole('link', { name: '결과·피드백' })).not.toBeInTheDocument()
+    expect(menu.getByRole('link', { name: '이용자' })).toHaveClass('therapist__item--active')
   })
 })
 
@@ -217,7 +292,12 @@ describe('이용자 상세', () => {
     openDetail()
 
     expect(await screen.findByRole('heading', { level: 1, name: '김하늘' })).toBeInTheDocument()
-    expect(screen.getByText('아동 · 안정화 · 단어 단계')).toBeInTheDocument()
+    expect(screen.getByText('아동')).toBeInTheDocument()
+    expect(screen.getByText('안정화 · 단어 단계')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '← 이용자 목록' })).toHaveAttribute(
+      'href',
+      PATHS.therapistUsers,
+    )
     expect(screen.getByRole('radio', { name: '안정화' })).toBeChecked()
     expect(screen.getByRole('radio', { name: '단어' })).toBeChecked()
 

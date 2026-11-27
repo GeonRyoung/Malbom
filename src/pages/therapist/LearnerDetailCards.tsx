@@ -11,15 +11,51 @@ import { Button } from '../../components/Button.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { therapistAssignmentPath } from '../../routes/paths.ts'
-import { assignmentTitle, isActiveAssignment } from '../../utils/assignments.ts'
+import type { TaskView } from '../../api/types.ts'
+import { activeAssignments, assignmentTitle, isActiveAssignment } from '../../utils/assignments.ts'
 import { formatMonthDay, todayInSeoul } from '../../utils/week.ts'
 
-/** 시안 04의 "이번 주 과제": 배정해 둔 과제와 마감, 서버 콘텐츠로 낸 과제의 진행 */
+function TaskItems({ tasks, today }: { tasks: TaskView[]; today: string }) {
+  return (
+    <ul className="detail__tasks">
+      {tasks.map((task) => {
+        const total = task.contentIds?.length ?? 0
+        const done = task.completedContentIds?.length ?? 0
+        return (
+          <li key={task.id} className="detail__task">
+            <div className="detail__task-text">
+              <p className="detail__task-title">{assignmentTitle(task)}</p>
+              {task.instruction && <p className="detail__muted">{task.instruction}</p>}
+            </div>
+            {total > 0 && (
+              <span className="detail__task-count">
+                {done} / {total}
+              </span>
+            )}
+            <span className="detail__task-meta">
+              {task.dueDate
+                ? `${isActiveAssignment(task, today) ? '마감' : '마감 지남'} ${formatMonthDay(task.dueDate)}`
+                : '마감 없음'}
+              {task.repetitionsPerDay ? ` · 하루 ${task.repetitionsPerDay}번` : ''}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/**
+ * 시안 04의 "이번 주 과제": 배정해 둔 과제와 마감, 서버 콘텐츠로 낸 과제의 진행.
+ * 진행 중인 과제를 위에 두고, 마감이 지난 과제는 접어서 따로 둡니다.
+ */
 export function TasksCard({ learnerId }: { learnerId: string }) {
   const { load } = useLoad((signal) => listLearnerAssignments(learnerId, signal), [learnerId])
   const today = todayInSeoul()
-  const tasks =
+  const assigned =
     load.status === 'ready' ? load.data.items.filter((task) => task.status === 'assigned') : []
+  const running = activeAssignments(assigned, today)
+  const past = assigned.filter((task) => !isActiveAssignment(task, today))
 
   return (
     <section className="detail__card" aria-labelledby="detail-tasks">
@@ -33,35 +69,15 @@ export function TasksCard({ learnerId }: { learnerId: string }) {
       </div>
       {load.status === 'loading' && <LoadingState />}
       {load.status === 'error' && <p className="detail__muted">과제를 불러오지 못했어요.</p>}
-      {load.status === 'ready' && tasks.length === 0 && (
+      {load.status === 'ready' && running.length === 0 && (
         <p className="detail__muted">진행 중인 과제가 없어요.</p>
       )}
-      {tasks.length > 0 && (
-        <ul className="detail__tasks">
-          {tasks.map((task) => {
-            const total = task.contentIds?.length ?? 0
-            const done = task.completedContentIds?.length ?? 0
-            return (
-              <li key={task.id} className="detail__task">
-                <div className="detail__task-text">
-                  <p className="detail__task-title">{assignmentTitle(task)}</p>
-                  {task.instruction && <p className="detail__muted">{task.instruction}</p>}
-                </div>
-                {total > 0 && (
-                  <span className="detail__task-count">
-                    {done} / {total}
-                  </span>
-                )}
-                <span className="detail__task-meta">
-                  {task.dueDate
-                    ? `${isActiveAssignment(task, today) ? '마감' : '마감 지남'} ${formatMonthDay(task.dueDate)}`
-                    : '마감 없음'}
-                  {task.repetitionsPerDay ? ` · 하루 ${task.repetitionsPerDay}번` : ''}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+      {running.length > 0 && <TaskItems tasks={running} today={today} />}
+      {past.length > 0 && (
+        <details className="detail__past">
+          <summary>마감이 지난 과제 {past.length}개</summary>
+          <TaskItems tasks={past} today={today} />
+        </details>
       )}
     </section>
   )

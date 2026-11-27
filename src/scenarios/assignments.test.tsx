@@ -100,12 +100,11 @@ function open(path: string, overrides: Parameters<typeof mockApi>[0] = {}) {
 }
 
 describe('과제를 배정할 이용자 고르기', () => {
-  it('이용 중인 이용자만 보여 주고, 누르면 그 이용자의 배정 화면으로 간다', async () => {
-    const { router, user } = open('/therapist/assignments')
+  it('이용자 목록에서 이용 중인 이용자의 "과제 배정"을 누르면 그 이용자의 배정 화면으로 간다', async () => {
+    const { router, user } = open('/therapist/users')
 
-    const link = await screen.findByRole('link', { name: /김하늘/ })
-    expect(screen.queryByText('정서아')).not.toBeInTheDocument()
-    await user.click(link)
+    expect(screen.queryByRole('link', { name: '정서아 과제 배정' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: '김하늘 과제 배정' }))
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(therapistAssignmentPath('learner-1')),
@@ -196,7 +195,10 @@ describe('이미 과제를 받은 이용자', () => {
     await user.click(screen.getByRole('button', { name: '배정하기' }))
 
     const dialog = await screen.findByRole('dialog', { name: '이미 진행 중인 과제가 있어요' })
-    expect(within(dialog).getByText('이미 배정된 단어가 들어 있어요: 국물')).toBeInTheDocument()
+    expect(within(dialog).getByText('이미 배정된 단어가 들어 있어요')).toBeInTheDocument()
+    expect(within(dialog).getByText('국물')).toBeInTheDocument()
+    // 진행 중인 과제도 창 안에서 함께 보여 준다.
+    expect(within(dialog).getByText('단어 1개')).toBeInTheDocument()
   })
 
   it('진행 중인 과제를 불러오지 못해도 배정은 할 수 있고, 확인하지 못했다고 알려 준다', async () => {
@@ -213,11 +215,29 @@ describe('이미 과제를 받은 이용자', () => {
     expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(1)
   })
 
-  it('이용자를 고르는 목록에서도 진행 중인 과제 수를 보여 준다', async () => {
-    open('/therapist/assignments', withRunning)
+  it('진행 중인 과제가 3개 이상이면 2개만 풀어서 보여 주고 나머지는 개수로 알린다', async () => {
+    open(therapistAssignmentPath('learner-1'), {
+      'GET /learners/learner-1/assignments': {
+        items: ['a', 'b', 'c'].map((id) => ({ ...running, id: `assignment-${id}` })),
+      },
+    })
 
-    const link = await screen.findByRole('link', { name: /김하늘/ })
-    expect(await within(link).findByText('진행 중인 과제 1개')).toBeInTheDocument()
+    const notice = await screen.findByRole('region', { name: '이미 진행 중인 과제가 3개 있어요' })
+    expect(within(notice).getAllByText('단어 1개')).toHaveLength(2)
+    expect(within(notice).getByText('외 1개 더 있어요')).toBeInTheDocument()
+  })
+
+  it('확인 창에서는 안전한 "돌아가기"가 주 버튼이다', async () => {
+    const { user } = open(therapistAssignmentPath('learner-1'), withRunning)
+
+    await user.click(await screen.findByRole('checkbox', { name: '밥' }))
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    const dialog = await screen.findByRole('dialog', { name: '이미 진행 중인 과제가 있어요' })
+    expect(within(dialog).getByRole('button', { name: '돌아가기' })).toHaveClass('btn--primary')
+    expect(within(dialog).getByRole('button', { name: '추가로 배정하기' })).toHaveClass(
+      'btn--secondary',
+    )
   })
 })
 
@@ -240,12 +260,12 @@ describe('이용자 화면 사이 오가기', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
   })
 
-  it('"이용자 바꾸기"는 같은 메뉴의 이용자 목록으로 돌아간다', async () => {
+  it('"← 이용자 목록"으로 다른 이용자를 고르러 돌아간다', async () => {
     const { router, user } = open(therapistAssignmentPath('learner-1'))
 
-    await user.click(await screen.findByRole('link', { name: '이용자 바꾸기' }))
+    await user.click(await screen.findByRole('link', { name: '← 이용자 목록' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/assignments'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/users'))
   })
 })
 
@@ -278,7 +298,8 @@ describe('과제 배정', () => {
       'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
     })
 
-    expect(await screen.findByText('김하늘 · 안정화 · 단어 단계')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: '김하늘' })).toBeInTheDocument()
+    expect(screen.getByText('안정화 · 단어 단계')).toBeInTheDocument()
     // 아무것도 고르지 않았으면 배정할 수 없다.
     expect(screen.getByRole('button', { name: '배정하기' })).toBeDisabled()
 

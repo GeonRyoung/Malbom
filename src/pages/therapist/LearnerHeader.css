@@ -1,0 +1,98 @@
+/* 이용자 한 명의 화면 머리말: 이름 줄 + 탭. 세 화면(개요·과제·결과·피드백)이 같은 모양과 높이를 씁니다. */
+.learner-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 2px;
+}
+
+.learner-head__back {
+  align-self: flex-start;
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+}
+
+.learner-head__row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.learner-head__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font: var(--font-heading-2);
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-radius: 26px;
+}
+
+.learner-head__id {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.learner-head__name {
+  font: var(--font-heading-1);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.learner-head__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+
+.learner-head__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.learner-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.learner-head__tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.learner-head__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  margin-bottom: -1px;
+  font: var(--font-label-m);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+a.learner-head__tab:hover {
+  color: var(--text-primary);
+}
+
+.learner-head__tab--current {
+  color: var(--brand-primary);
+  border-bottom-color: var(--brand-primary);
+}

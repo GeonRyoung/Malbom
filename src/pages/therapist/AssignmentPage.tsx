@@ -18,6 +18,7 @@ import type {
   OrgLearner,
   TaskView,
 } from '../../api/types.ts'
+import alertIcon from '../../assets/icons/alert-weak.svg'
 import infoIcon from '../../assets/icons/info-circle.svg'
 import starIcon from '../../assets/icons/star.svg'
 import { useAuth } from '../../auth/useAuth.ts'
@@ -31,10 +32,9 @@ import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS, therapistUserPath } from '../../routes/paths.ts'
 import { activeAssignments, assignmentTitle, assignmentWordKeys } from '../../utils/assignments.ts'
-import { learnerStageLabel } from '../../utils/learner.ts'
 import { addDays, formatMonthDay, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
 import { cleanSentence, validSentence } from '../practice/material.ts'
-import { LearnerTabs } from './LearnerTabs.tsx'
+import { LearnerHeader } from './LearnerHeader.tsx'
 import './AssignmentPage.css'
 
 /** 한 번에 배정할 수 있는 콘텐츠 수의 상한(계약) */
@@ -58,6 +58,8 @@ const UNIT_CHOICES = [
 ] as const
 
 const ALL = 'all'
+/** 이미 진행 중인 과제 안내에 풀어서 보여 주는 과제 수(나머지는 "외 N개") */
+const MAX_SHOWN_EXISTING = 2
 
 function isUnit(value: string | undefined): value is AssignmentUnit {
   return UNIT_CHOICES.some((choice) => choice.value === value)
@@ -127,6 +129,19 @@ interface FormProps {
   existing: TaskView[] | null
 }
 
+/** 마감·하루 횟수·진행을 한 줄로 */
+function taskSummary(task: TaskView): string {
+  const total = task.contentIds?.length ?? 0
+  const done = task.completedContentIds?.length ?? 0
+  return [
+    task.dueDate ? `마감 ${formatMonthDay(task.dueDate)}` : '마감 없음',
+    task.repetitionsPerDay ? `하루 ${task.repetitionsPerDay}번` : '',
+    total > 0 ? `${done} / ${total}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 /**
  * 이미 진행 중인 과제가 있다는 안내. 서버는 과제를 여러 개 받아 주지만, 이용자 아이패드에는 모두 나타나고
  * 칭찬 스티커는 과제 종류로 하루 1장만 받으므로, 같은 이용자에게 또 배정하기 전에 먼저 보여 줍니다.
@@ -140,31 +155,29 @@ function ExistingAssignments({ tasks }: { tasks: TaskView[] | null }) {
     )
   }
   if (tasks.length === 0) return null
+  const shown = tasks.slice(0, MAX_SHOWN_EXISTING)
+  const more = tasks.length - shown.length
   return (
     <section className="assign__existing" aria-labelledby="assign-existing">
-      <h2 id="assign-existing" className="assign__existing-title">
-        이미 진행 중인 과제가 {tasks.length}개 있어요
-      </h2>
-      <ul className="assign__existing-list">
-        {tasks.map((task) => {
-          const total = task.contentIds?.length ?? 0
-          const done = task.completedContentIds?.length ?? 0
-          return (
+      <img src={alertIcon} alt="" width={20} height={20} className="assign__existing-icon" />
+      <div className="assign__existing-body">
+        <h2 id="assign-existing" className="assign__existing-title">
+          이미 진행 중인 과제가 {tasks.length}개 있어요
+        </h2>
+        <ul className="assign__existing-list">
+          {shown.map((task) => (
             <li key={task.id}>
               <strong>{assignmentTitle(task)}</strong>
-              <span className="assign__hint">
-                {task.dueDate ? `마감 ${formatMonthDay(task.dueDate)}` : '마감 없음'}
-                {task.repetitionsPerDay ? ` · 하루 ${task.repetitionsPerDay}번` : ''}
-                {total > 0 ? ` · ${done} / ${total}` : ''}
-              </span>
+              <span className="assign__hint">{taskSummary(task)}</span>
             </li>
-          )
-        })}
-      </ul>
-      <p className="assign__hint">
-        새로 배정하면 아이 아이패드의 “오늘의 학습”에 함께 나타나요. 과제로 받는 칭찬 스티커는
-        하루에 1장이라, 과제가 여러 개여도 더 받지는 않아요.
-      </p>
+          ))}
+          {more > 0 && <li className="assign__hint">외 {more}개 더 있어요</li>}
+        </ul>
+        <p className="assign__hint">
+          새로 배정하면 아이 아이패드의 “오늘의 학습”에 함께 나타나요. 과제로 받는 칭찬 스티커는
+          하루에 1장이라, 과제가 여러 개여도 더 받지는 않아요.
+        </p>
+      </div>
     </section>
   )
 }
@@ -290,24 +303,7 @@ function AssignmentForm({
 
   return (
     <div className="assign">
-      <header className="assign__top">
-        <div>
-          <h1 className="assign__title">과제 배정</h1>
-          <p className="assign__sub">
-            {learner.alias} · {learnerStageLabel(learner)} 단계
-          </p>
-        </div>
-        <div className="assign__actions">
-          <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
-            취소
-          </ButtonLink>
-          <Button disabled={saving || (!selected.length && !text)} onClick={() => void submit()}>
-            {saving ? '배정하는 중…' : '배정하기'}
-          </Button>
-        </div>
-      </header>
-
-      <LearnerTabs learnerId={learner.learnerId} current="assignments" />
+      <LearnerHeader learner={learner} current="assignments" />
 
       <ExistingAssignments tasks={existing} />
 
@@ -380,7 +376,7 @@ function AssignmentForm({
           {categories.length > 0 && (
             <ChoiceChips
               options={[
-                { value: ALL, label: '모음' },
+                { value: ALL, label: '전체' },
                 ...categories.map((c) => ({ value: c.id, label: c.name })),
               ]}
               value={category}
@@ -545,6 +541,22 @@ function AssignmentForm({
         </aside>
       </div>
 
+      <div className="assign__bar">
+        <p className="assign__bar-summary" aria-live="polite">
+          {items.length === 0
+            ? '연습할 단어나 문장을 골라 주세요'
+            : `선택 ${items.length}개 · 마감 ${formatMonthDayWeekday(dueDate)} · 하루 ${repetitions}번`}
+        </p>
+        <div className="assign__bar-actions">
+          <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
+            취소
+          </ButtonLink>
+          <Button disabled={saving || (!selected.length && !text)} onClick={() => void submit()}>
+            {saving ? '배정하는 중…' : '배정하기'}
+          </Button>
+        </div>
+      </div>
+
       <Modal
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
@@ -552,17 +564,38 @@ function AssignmentForm({
         description={`${learner.alias}에게 진행 중인 과제가 ${existing?.length ?? 0}개 있어요. 새 과제를 더 배정할까요?`}
         actions={
           <>
-            <Button fullWidth onClick={() => void submit(true)}>
-              추가로 배정하기
-            </Button>
-            <Button variant="secondary" fullWidth onClick={() => setConfirmOpen(false)}>
+            <Button fullWidth onClick={() => setConfirmOpen(false)}>
               돌아가기
+            </Button>
+            <Button variant="secondary" fullWidth onClick={() => void submit(true)}>
+              추가로 배정하기
             </Button>
           </>
         }
       >
-        {repeated.length > 0 && (
-          <p className="assign__hint">이미 배정된 단어가 들어 있어요: {repeated.join(', ')}</p>
+        {confirmOpen && (
+          <div className="assign__confirm">
+            <ul className="assign__existing-list">
+              {(existing ?? []).slice(0, MAX_SHOWN_EXISTING).map((task) => (
+                <li key={task.id}>
+                  <strong>{assignmentTitle(task)}</strong>
+                  <span className="assign__hint">{taskSummary(task)}</span>
+                </li>
+              ))}
+            </ul>
+            {repeated.length > 0 && (
+              <div className="assign__repeated">
+                <p className="assign__hint">이미 배정된 단어가 들어 있어요</p>
+                <ul className="assign__chips">
+                  {repeated.map((word) => (
+                    <li key={word} className="assign__chip">
+                      {word}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         )}
       </Modal>
     </div>

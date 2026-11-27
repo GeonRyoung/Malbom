@@ -137,3 +137,44 @@
   color: var(--text-secondary);
   background: var(--bg-subtle);
 }
+
+/* 열이 많아 좁은 화면에서는 표만 가로로 밀립니다. */
+.learners__scroll {
+  overflow-x: auto;
+}
+
+/* 진행 중인 과제가 있는 이용자 */
+.learners__badge--running {
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+}
+
+/* 행 끝 바로가기: 과제 배정(주), 결과 보기 */
+.learners__actions {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.learners__action {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  font: var(--font-caption-bold);
+  color: var(--text-primary);
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+}
+
+.learners__action:hover {
+  border-color: var(--brand-primary);
+}
+
+.learners__action--primary {
+  color: var(--brand-primary);
+  background: var(--brand-primary-light);
+  border-color: transparent;
+}

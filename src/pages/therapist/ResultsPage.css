@@ -5,29 +5,10 @@
   gap: 16px;
 }
 
-.results__top {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 84px;
-}
-
-.results__title {
-  font: var(--font-heading-1);
-  color: var(--text-primary);
-}
-
 .results__sub,
 .results__hint {
   font: var(--font-caption);
   color: var(--text-secondary);
-}
-
-.results__actions {
-  display: flex;
-  flex: none;
-  gap: 10px;
 }
 
 .results__tiles {

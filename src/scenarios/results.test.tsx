@@ -153,12 +153,13 @@ function submitButton() {
 }
 
 describe('결과·피드백 이용자 고르기', () => {
-  it('이용 중인 이용자만 보여 주고, 누르면 그 이용자의 결과·피드백으로 간다', async () => {
-    const { router, user } = open('/therapist/results')
+  it('이용자 목록에서 이용 중인 이용자의 "결과 보기"를 누르면 그 이용자의 결과·피드백으로 간다', async () => {
+    const { router, user } = open('/therapist/users', {
+      'GET /learners/learner-1/assignments': { items: [] },
+    })
 
-    const link = await screen.findByRole('link', { name: /김하늘/ })
-    expect(screen.queryByText('정서아')).not.toBeInTheDocument()
-    await user.click(link)
+    expect(screen.queryByRole('link', { name: '정서아 결과 보기' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: '김하늘 결과 보기' }))
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(therapistResultPath('learner-1')),
@@ -167,7 +168,7 @@ describe('결과·피드백 이용자 고르기', () => {
 })
 
 describe('결과·피드백', () => {
-  it('이용자 탭으로 개요·과제에 이용자를 다시 고르지 않고 갈 수 있고, 이용자 바꾸기는 목록으로 간다', async () => {
+  it('이용자 탭으로 개요·과제에 이용자를 다시 고르지 않고 갈 수 있고, 이용자 목록으로 돌아갈 수 있다', async () => {
     const { router, user } = open(therapistResultPath('learner-1'))
 
     const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
@@ -176,9 +177,9 @@ describe('결과·피드백', () => {
       'href',
       therapistAssignmentPath('learner-1'),
     )
-    await user.click(screen.getByRole('link', { name: '이용자 바꾸기' }))
+    await user.click(screen.getByRole('link', { name: '← 이용자 목록' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/results'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/users'))
   })
 
   it('이번 주 요약을 서버 값으로 보여 준다', async () => {

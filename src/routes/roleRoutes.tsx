@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { lazyPage } from './lazyPage.ts'
 import { PATHS } from './paths.ts'
 
@@ -22,8 +22,9 @@ export const therapistRoutes: RouteObject[] = [
     ...lazyPage(() => import('../pages/therapist/LearnerDetailPage.tsx'), 'LearnerDetailPage'),
   },
   {
+    // 이용자를 따로 고르는 화면은 없앴습니다. 예전 주소로 들어와도 이용자 목록에서 고르게 합니다.
     path: PATHS.therapistAssignments,
-    ...lazyPage(() => import('../pages/therapist/LearnerPickerPage.tsx'), 'AssignmentLearnersPage'),
+    element: <Navigate to={PATHS.therapistUsers} replace />,
   },
   {
     path: PATHS.therapistAssignmentNew,
@@ -31,7 +32,7 @@ export const therapistRoutes: RouteObject[] = [
   },
   {
     path: PATHS.therapistResults,
-    ...lazyPage(() => import('../pages/therapist/LearnerPickerPage.tsx'), 'ResultLearnersPage'),
+    element: <Navigate to={PATHS.therapistUsers} replace />,
   },
   {
     path: PATHS.therapistResultNew,

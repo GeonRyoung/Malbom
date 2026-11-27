@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import {
   cancelFamilyInvitation,
@@ -23,14 +23,12 @@ import { formatDate } from '../../utils/date.ts'
 import {
   deliveryLabel,
   invitationStatusLabel,
-  learnerStageLabel,
-  learnerTypeLabel,
   STAGE_OPTIONS,
   UNIT_OPTIONS,
 } from '../../utils/learner.ts'
 import { addDays, formatMonthDay, todayInSeoul } from '../../utils/week.ts'
 import { AssessmentCard, TasksCard } from './LearnerDetailCards.tsx'
-import { LearnerTabs } from './LearnerTabs.tsx'
+import { LearnerHeader } from './LearnerHeader.tsx'
 import './LearnerDetailPage.css'
 
 /** 최근 연습을 보여 주는 일수 */
@@ -168,24 +166,15 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
 
   return (
     <div className="detail">
-      <Link to={PATHS.therapistUsers} className="detail__back">
-        ← 이용자
-      </Link>
-      <header className="detail__top">
-        <div>
-          <h1 className="detail__title">{learner.alias}</h1>
-          <p className="detail__sub">
-            {learnerTypeLabel(learner)} · {learnerStageLabel(learner)} 단계
-          </p>
-        </div>
-        {active && (
-          <div className="detail__actions">
+      <LearnerHeader
+        learner={learner}
+        current={active ? 'overview' : undefined}
+        actions={
+          active && (
             <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
-          </div>
-        )}
-      </header>
-
-      {active && <LearnerTabs learnerId={learner.learnerId} current="overview" />}
+          )
+        }
+      />
 
       {message && (
         <p

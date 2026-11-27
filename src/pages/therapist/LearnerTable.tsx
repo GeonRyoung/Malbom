@@ -6,10 +6,15 @@ import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { therapistUserPath } from '../../routes/paths.ts'
+import {
+  therapistAssignmentPath,
+  therapistResultPath,
+  therapistUserPath,
+} from '../../routes/paths.ts'
 import { learnerStageLabel, learnerStatus, learnerTypeLabel } from '../../utils/learner.ts'
 import { LOOKBACK_WEEKS, needsCheck } from '../../utils/learnerActivity.ts'
 import { formatMonthDayWeekday, mondayOf, todayInSeoul } from '../../utils/week.ts'
+import { useActiveAssignmentCounts, type AssignmentCount } from './useActiveAssignmentCounts.ts'
 import { useLearnerActivity, type ActivityState } from './useLearnerActivity.ts'
 import './LearnerTable.css'
 
@@ -20,6 +25,21 @@ interface LearnerTableProps {
   institutionId: string
   /** 값이 바뀌면 목록을 다시 불러옵니다(예: 이용자를 초대한 뒤). */
   reloadKey?: number
+  /** 이용자 메뉴에서 켭니다: 진행 중인 과제 수와, 과제 배정·결과 보기로 바로 가는 버튼을 더합니다. */
+  shortcuts?: boolean
+}
+
+/** 진행 중인 과제 수 칩. 있으면 강조하고, 없으면 흐리게 둡니다. */
+function AssignmentCountCell({ count }: { count: AssignmentCount }) {
+  if (count === undefined) return <td className="learners__muted">불러오는 중</td>
+  if (count === null) return <td className="learners__muted">-</td>
+  return (
+    <td>
+      <span className={`learners__badge learners__badge--${count > 0 ? 'running' : 'neutral'}`}>
+        {count > 0 ? `진행 중 ${count}개` : '없음'}
+      </span>
+    </td>
+  )
 }
 
 /** 연습·과제·마지막 연습 세 칸. 이용자 한 명의 통계에서 만든 값이라 칸마다 불러오는 중·실패를 따로 보여 줍니다. */
@@ -79,7 +99,11 @@ function ActivityCells({
  * 연습·과제·마지막 연습은 목록 API에 없어서 이용자마다 통계(GET /learners/{id}/statistics)를 읽어 채웁니다(#58).
  * 시안의 "3일 이상 쉬거나 과제 미수행" 중 쉬는 날 수만 "확인 필요"로 표시합니다. 과제는 주 초에는 아직 못 한 것이 당연해서 뺍니다.
  */
-export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps) {
+export function LearnerTable({
+  institutionId,
+  reloadKey = 0,
+  shortcuts = false,
+}: LearnerTableProps) {
   const titleId = useId()
   const [query, setQuery] = useState('')
   const [applied, setApplied] = useState('')
@@ -93,6 +117,10 @@ export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps
     [institutionId, applied, reloadKey],
   )
   const today = todayInSeoul()
+  const assignmentCount = useActiveAssignmentCounts(
+    load.status === 'ready' ? load.data : undefined,
+    shortcuts,
+  )
   const activityOf = useLearnerActivity(
     load.status === 'ready' ? load.data : undefined,
     mondayOf(today),
@@ -134,45 +162,79 @@ export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps
             }
           />
         ) : (
-          <table className="learners__table">
-            <thead>
-              <tr>
-                <th scope="col">이름</th>
-                <th scope="col">구분</th>
-                <th scope="col">현재 단계</th>
-                <th scope="col">이번 주 연습</th>
-                <th scope="col">과제 수행</th>
-                <th scope="col">마지막 연습</th>
-                <th scope="col">상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {load.data.map((learner) => {
-                const status = learnerStatus(learner)
-                const activity = activityOf(learner.learnerId)
-                return (
-                  <tr key={learner.learnerId}>
-                    <th scope="row">
-                      <Link to={therapistUserPath(learner.learnerId)} className="learners__name">
-                        <span className="learners__avatar" aria-hidden="true">
-                          {[...learner.alias][0]}
+          <div className="learners__scroll">
+            <table className="learners__table">
+              <thead>
+                <tr>
+                  <th scope="col">이름</th>
+                  <th scope="col">구분</th>
+                  <th scope="col">현재 단계</th>
+                  <th scope="col">이번 주 연습</th>
+                  <th scope="col">과제 수행</th>
+                  <th scope="col">마지막 연습</th>
+                  {shortcuts && <th scope="col">진행 중인 과제</th>}
+                  <th scope="col">상태</th>
+                  {shortcuts && <th scope="col">바로가기</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {load.data.map((learner) => {
+                  const status = learnerStatus(learner)
+                  const activity = activityOf(learner.learnerId)
+                  return (
+                    <tr key={learner.learnerId}>
+                      <th scope="row">
+                        <Link to={therapistUserPath(learner.learnerId)} className="learners__name">
+                          <span className="learners__avatar" aria-hidden="true">
+                            {[...learner.alias][0]}
+                          </span>
+                          {learner.alias}
+                        </Link>
+                      </th>
+                      <td>{learnerTypeLabel(learner)}</td>
+                      <td>{learnerStageLabel(learner)}</td>
+                      <ActivityCells activity={activity} today={today} />
+                      {shortcuts &&
+                        (learner.status === 'active' ? (
+                          <AssignmentCountCell count={assignmentCount(learner.learnerId)} />
+                        ) : (
+                          <td className="learners__muted">-</td>
+                        ))}
+                      <td>
+                        <span className={`learners__badge learners__badge--${status.tone}`}>
+                          {status.label}
                         </span>
-                        {learner.alias}
-                      </Link>
-                    </th>
-                    <td>{learnerTypeLabel(learner)}</td>
-                    <td>{learnerStageLabel(learner)}</td>
-                    <ActivityCells activity={activity} today={today} />
-                    <td>
-                      <span className={`learners__badge learners__badge--${status.tone}`}>
-                        {status.label}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      {shortcuts && (
+                        <td>
+                          {learner.status === 'active' ? (
+                            <span className="learners__actions">
+                              <Link
+                                to={therapistAssignmentPath(learner.learnerId)}
+                                className="learners__action learners__action--primary"
+                                aria-label={`${learner.alias} 과제 배정`}
+                              >
+                                과제 배정
+                              </Link>
+                              <Link
+                                to={therapistResultPath(learner.learnerId)}
+                                className="learners__action"
+                                aria-label={`${learner.alias} 결과 보기`}
+                              >
+                                결과 보기
+                              </Link>
+                            </span>
+                          ) : (
+                            <span className="learners__muted">-</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         ))}
     </section>
   )

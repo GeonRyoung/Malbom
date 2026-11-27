@@ -99,6 +99,11 @@ describe('이용자 상세: 배정한 과제', () => {
     expect(screen.getByText('단어 2개')).toBeInTheDocument()
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
     expect(screen.queryByText('불')).not.toBeInTheDocument()
+    // 마감이 지난 과제는 진행 중인 과제와 나눠 접어 둔다.
+    const past = screen.getByText('마감이 지난 과제 1개').closest('details')!
+    expect(past).not.toHaveAttribute('open')
+    expect(within(past).getByText('국물, 앞')).toBeInTheDocument()
+    expect(within(past).queryByText('단어 2개')).not.toBeInTheDocument()
   })
 
   it('과제가 없으면 그렇게 알려 준다', async () => {
