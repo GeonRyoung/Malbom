@@ -541,11 +541,35 @@
   gap: 6px;
 }
 
-.kmission__words a {
+.kmission__words {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kmission__step {
   padding: 5px 10px;
-  color: var(--kid-ink);
-  background: white;
-  border: 1px solid currentColor;
+  border: 1px solid transparent;
+}
+
+.kmission__step[aria-current='step'] {
+  border-color: var(--kid-pink);
+}
+
+.kmission__progress {
+  font: var(--font-kid-caption);
+  color: var(--kid-pink);
+}
+
+/* 끝낸 숙제 카드 */
+.kmission--finished {
+  background: var(--kid-mint-light);
+  border-color: var(--kid-mint);
+}
+
+.kmission--finished .kmission__title,
+.kmission--finished .kmission__note {
+  opacity: 0.7;
 }
 
 .kmission__title {
@@ -561,8 +585,10 @@
 
 .kmission__go {
   flex: none;
-  width: 120px;
+  min-width: 120px;
   min-height: 60px;
+  padding-inline: 20px;
+  white-space: nowrap;
 }
 
 /* 스티커판: 노란 카드, 모서리 45, 너비 400 */
@@ -598,6 +624,22 @@
   list-style: none;
   background: var(--kid-surface);
   border-radius: 34px;
+}
+
+.kboard__gift {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kboard__gift-title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kboard__gift-go {
+  width: 100%;
 }
 
 .kboard__track {
@@ -703,6 +745,15 @@
 .kguide__sub {
   font: var(--font-kid-caption);
   color: var(--kid-ink-sub);
+}
+
+.kguide__progress {
+  padding: 6px 16px;
+  align-self: flex-start;
+  font: var(--font-kid-caption);
+  color: var(--kid-pink);
+  background: var(--kid-pink-light);
+  border-radius: 20px;
 }
 
 .kguide__note {

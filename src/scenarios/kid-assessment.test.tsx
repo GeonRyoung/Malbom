@@ -81,12 +81,19 @@ function practiceSession(id: string, key: string) {
   }
 }
 
+/** 서버는 평가를 마치면 지정을 해제한다(목록에서 completed로 돌아온다). 문지기가 돌아온 화면에서 다시 읽기 때문에 가짜 서버도 같게 한다. */
+let assessmentDone = false
+const finishAssessment = () => {
+  assessmentDone = true
+}
+
 function assessmentApi(extra: Record<string, Parameters<typeof mockApi>[0][string]> = {}) {
   let created = 0
   return mockApi({
     'GET /users/me': () => problem(403, 'DEVICE_ACCESS_DENIED'),
     'POST /device-sessions/resume': () => json(session),
-    'GET /learners/learner-9/assessments': () => json({ items: [assessment] }),
+    'GET /learners/learner-9/assessments': () =>
+      json({ items: [assessmentDone ? { ...assessment, status: 'completed' } : assessment] }),
     'POST /practice-sessions': (call) => {
       const key = (call.body as { catalogKey: string }).catalogKey
       created += 1
@@ -103,6 +110,7 @@ function assessmentApi(extra: Record<string, Parameters<typeof mockApi>[0][strin
 
 beforeEach(() => {
   window.localStorage.clear()
+  assessmentDone = false
 })
 
 describe('시작 평가 (아이패드)', () => {
@@ -110,7 +118,8 @@ describe('시작 평가 (아이패드)', () => {
     mockApi({
       'GET /users/me': () => problem(403, 'DEVICE_ACCESS_DENIED'),
       'POST /device-sessions/resume': () => json(session),
-      'GET /learners/learner-9/assessments': () => json({ items: [] }),
+      'GET /learners/learner-9/assessments': () =>
+        json({ items: [{ ...assessment, status: 'completed' }] }),
     })
     const router = renderApp(PATHS.kidAssessment)
 
@@ -168,7 +177,10 @@ describe('시작 평가 (아이패드)', () => {
         json(practiceSession('session-1', 'kul'), { headers: { ETag: '"2"' } }),
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession('session-1', 'kul'), status: 'completed' }),
-      'POST /assessments/task-1/complete': () => json({ ...assessment, status: 'completed' }),
+      'POST /assessments/task-1/complete': () => {
+        finishAssessment()
+        return json({ ...assessment, status: 'completed' })
+      },
     })
     const router = renderApp(PATHS.kidAssessment)
     const user = userEvent.setup()
@@ -177,6 +189,8 @@ describe('시작 평가 (아이패드)', () => {
     await user.click(screen.getByRole('button', { name: '말하기 시작' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    expect(await screen.findByRole('heading', { name: /오늘은 \d가지만 해 보자/ })).toBeVisible()
+    expect(router.state.location.pathname).toBe(PATHS.kidHome)
     expect(api.requests('POST', '/practice-sessions')[0].body).toEqual({
       catalogKey: 'kul',
       assessmentId: 'task-1',
@@ -194,9 +208,9 @@ describe('시작 평가 (아이패드)', () => {
     const api = assessmentApi({
       'POST /assessments/task-1/complete': () => {
         attempts += 1
-        return attempts === 1
-          ? problem(503, 'SERVICE_UNAVAILABLE')
-          : json({ ...assessment, status: 'completed' })
+        if (attempts === 1) return problem(503, 'SERVICE_UNAVAILABLE')
+        finishAssessment()
+        return json({ ...assessment, status: 'completed' })
       },
     })
     const router = renderApp(PATHS.kidAssessment)
@@ -205,6 +219,8 @@ describe('시작 평가 (아이패드)', () => {
     // 8개를 모두 마친 채 돌아오면 바로 이어서 끝내려 하고, 실패하면 다시 시도할 수 있다.
     await user.click(await screen.findByRole('button', { name: '다시 시도' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    expect(await screen.findByRole('heading', { name: /오늘은 \d가지만 해 보자/ })).toBeVisible()
+    expect(router.state.location.pathname).toBe(PATHS.kidHome)
     expect(api.requests('POST', '/assessments/task-1/complete')).toHaveLength(2)
     expect(api.requests('POST', '/practice-sessions')).toHaveLength(0)
   })

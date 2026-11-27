@@ -17,13 +17,35 @@ const SLOTS = 8
 export function KidStickerPage() {
   const { state } = useLocation()
   const { deviceLearnerId } = useAuth()
-  if ((state as { sticker?: unknown } | null)?.sticker !== 'given' || !deviceLearnerId) {
+  const given = state as { sticker?: unknown; kind?: unknown; next?: unknown } | null
+  if (given?.sticker !== 'given' || !deviceLearnerId) {
     return <Navigate to={PATHS.kidHome} replace />
   }
-  return <Earned learnerId={deviceLearnerId} />
+  return (
+    <Earned
+      learnerId={deviceLearnerId}
+      homework={given.kind !== 'self'}
+      next={readNext(given.next)}
+    />
+  )
 }
 
-function Earned({ learnerId }: { learnerId: string }) {
+/** 스티커를 받은 뒤 이어서 할 숙제(있으면 "다음 숙제 하기"가 거기로 갑니다). */
+function readNext(value: unknown): { to: string; state?: unknown } | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { to, state } = value as { to?: unknown; state?: unknown }
+  return typeof to === 'string' && to.startsWith('/') ? { to, state } : null
+}
+
+function Earned({
+  learnerId,
+  homework,
+  next,
+}: {
+  learnerId: string
+  homework: boolean
+  next: { to: string; state?: unknown } | null
+}) {
   const { load } = useLoad((signal) => getStickerBoard(learnerId, signal), [learnerId])
   const board = load.status === 'ready' ? load.data : null
   const earned = board?.earned ?? null
@@ -33,7 +55,7 @@ function Earned({ learnerId }: { learnerId: string }) {
 
   return (
     <section className="ksticker" aria-labelledby="ksticker-title">
-      <p className="kpill kpill--yellow">숙제 끝!</p>
+      <p className="kpill kpill--yellow">{homework ? '숙제 끝!' : '연습 끝!'}</p>
       <div className="ksticker__hero">
         <Mascot mood="cheer" size={190} label="" />
         <Sticker
@@ -69,9 +91,15 @@ function Earned({ learnerId }: { learnerId: string }) {
         <Link to={PATHS.kidStickerBook} className="kbtn kbtn--primary">
           스티커북에 붙이기
         </Link>
-        <Link to={PATHS.kidHome} replace className="kbtn kbtn--secondary">
-          다음 숙제 하기
-        </Link>
+        {next ? (
+          <Link to={next.to} state={next.state} replace className="kbtn kbtn--secondary">
+            다음 숙제 하기
+          </Link>
+        ) : (
+          <Link to={PATHS.kidHome} replace className="kbtn kbtn--secondary">
+            오늘의 학습으로
+          </Link>
+        )}
       </div>
     </section>
   )

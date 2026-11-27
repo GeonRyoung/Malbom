@@ -15,6 +15,38 @@ export function giftPhase(status: string): GiftPhase {
   return 'waiting'
 }
 
+/** 부모가 구매를 기록해 선물이 오는 중인 요청 */
+export function giftPurchased(status: string): boolean {
+  return giftPhase(status) === 'approved' && /purchas|deliver|fulfil|bought/i.test(status)
+}
+
+/**
+ * 아이가 지금 선물에서 어디에 있는지(홈·스티커북이 보여 줄 다음 할 일).
+ * - choose: 아직 고른 선물이 없음 → 선물 고르기
+ * - waiting: 부모에게 물어보고 기다리는 중 → 소식 보기
+ * - collecting: 승인돼서 스티커를 모으는 중 → 스티커북
+ * - arrived: 부모가 구매를 기록함 → 소식 보기("선물이 도착해요!")
+ * - declined: 마지막 요청이 거절됨 → 다른 선물 고르기
+ * 거절된 요청은 지난 일이라, 거절되지 않은 가장 최근 요청이 있으면 그것을 따릅니다.
+ */
+export type GiftEntry =
+  | { kind: 'choose'; request: null }
+  | { kind: 'declined'; request: GiftRequest }
+  | { kind: 'waiting' | 'collecting' | 'arrived'; request: GiftRequest | null }
+
+export function giftEntry(requests: GiftRequest[], hasGoal: boolean): GiftEntry {
+  const open = [...requests].reverse().find((request) => giftPhase(request.status) !== 'declined')
+  if (open) {
+    const phase = giftPhase(open.status)
+    if (phase === 'waiting') return { kind: 'waiting', request: open }
+    return { kind: giftPurchased(open.status) ? 'arrived' : 'collecting', request: open }
+  }
+  const last = requests.at(-1)
+  if (last) return { kind: 'declined', request: last }
+  // 요청 이력을 읽지 못했어도 스티커판에 모으는 선물이 있으면 모으는 중으로 봅니다.
+  return hasGoal ? { kind: 'collecting', request: null } : { kind: 'choose', request: null }
+}
+
 /** 요청 번호로 찾고, 번호가 없거나 못 찾으면 가장 마지막 요청을 씁니다. */
 export function pickRequest(requests: GiftRequest[], requestId: string | null): GiftRequest | null {
   return requests.find((request) => request.requestId === requestId) ?? requests.at(-1) ?? null

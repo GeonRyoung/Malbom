@@ -11,6 +11,8 @@ import './KidResult.css'
 export interface ResultActions {
   busy: boolean
   error: boolean
+  /** 이 연습을 마치고 가는 버튼의 글자. 숙제를 이어서 하는 중이면 "다음 문장"·"숙제 마치기"처럼 알려 줍니다. */
+  nextLabel?: string
   /** 같은 연습으로 다시 녹음합니다. */
   onRetry: () => void
   /** 이 연습을 마치고 다음으로 갑니다(스티커를 받을 수 있으면 스티커 화면으로). */
@@ -84,6 +86,8 @@ export function ResultView({
 }) {
   const [replay, setReplay] = useState(0)
   const [direction, setDirection] = useState<'front' | 'side'>('front')
+  // 잘했어요 화면은 처음에 응원 그림만 보여 주므로, 시범 보기를 누르면 그 자리에 입 모양 시범을 띄웁니다.
+  const [demoOpen, setDemoOpen] = useState(false)
   const material = useMemo<PracticeMaterial>(
     () => ({
       id: word.contentId,
@@ -124,7 +128,10 @@ export function ResultView({
           <button
             type="button"
             className="kbtn kbtn--secondary"
-            onClick={() => setReplay((n) => n + 1)}
+            onClick={() => {
+              setDemoOpen(true)
+              setReplay((n) => n + 1)
+            }}
           >
             시범 보기
           </button>
@@ -146,7 +153,22 @@ export function ResultView({
       </section>
 
       <section className="kres__card kres__right" aria-labelledby="kres-right">
-        {view.kind === 'great' ? (
+        {view.kind === 'great' && demoOpen ? (
+          <>
+            <h2 id="kres-right" className="kres__right-title">
+              이렇게 해 봐요
+            </h2>
+            <div className="kres__stage">
+              <AvatarGuide
+                key={material.id}
+                content={material}
+                view="front"
+                initialIndex={view.focus}
+                replayToken={replay}
+              />
+            </div>
+          </>
+        ) : view.kind === 'great' ? (
           <div className="kres__cheer">
             <Mascot mood="cheer" size={200} label="" />
             <h2 id="kres-right" className="kres__right-title">
@@ -195,7 +217,7 @@ export function ResultView({
             disabled={actions.busy}
             onClick={actions.onNext}
           >
-            {actions.busy ? '마치는 중…' : '다음 단어'}
+            {actions.busy ? '마치는 중…' : (actions.nextLabel ?? '다음 단어')}
           </button>
           <button
             type="button"
@@ -270,7 +292,11 @@ export function RetakeView({
           disabled={actions.busy}
           onClick={actions.onNext}
         >
-          {actions.busy ? '마치는 중…' : '이번엔 넘어가기'}
+          {actions.busy
+            ? '마치는 중…'
+            : actions.nextLabel
+              ? `이번엔 넘어가기 · ${actions.nextLabel}`
+              : '이번엔 넘어가기'}
         </button>
       </div>
       <p className="kres__small">다시 해도, 넘어가도 괜찮아요. 끝까지 하면 스티커를 줘요.</p>
@@ -332,7 +358,7 @@ export function UnclearView({
           disabled={actions.busy}
           onClick={actions.onNext}
         >
-          {actions.busy ? '마치는 중…' : '다음 단어'}
+          {actions.busy ? '마치는 중…' : (actions.nextLabel ?? '다음 단어')}
         </button>
       </div>
     </section>

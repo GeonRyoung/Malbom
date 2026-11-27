@@ -260,7 +260,10 @@ describe('아이패드 스티커 받기·스티커북', () => {
     expect(await screen.findByText('스티커 8장 모았어!')).toBeInTheDocument()
     expect(document.querySelectorAll('.reveal-cover')).toHaveLength(12)
     expect(document.querySelectorAll('.kbook__cover--open')).toHaveLength(0)
-    expect(window.localStorage.getItem('malbom:kid-book-seen:learner-9')).toBe('8')
+    // 본 수는 화면이 그려진 뒤(효과)에 저장되므로 바로 읽지 않고 저장될 때까지 기다린다.
+    await waitFor(() =>
+      expect(window.localStorage.getItem('malbom:kid-book-seen:learner-9')).toBe('8'),
+    )
   })
 
   it('정한 선물이 없으면 그렇게 알려 준다', async () => {

@@ -338,3 +338,100 @@ describe('스티커북 조각 덮개가 사라지는 움직임(19)', () => {
     expect(window.localStorage.getItem(SEEN)).toBe('8')
   })
 })
+
+describe('홈에서 선물 소식으로 가는 길', () => {
+  const board = (activeGoal: string | null) => ({
+    activeGoal,
+    boardId: 'b1',
+    earned: 3,
+    required: activeGoal ? 20 : null,
+    remaining: activeGoal ? 17 : null,
+    status: 'active',
+  })
+  const today = {
+    date: '2026-11-26',
+    assignments: [],
+    stickersToday: 0,
+    practiceModes: [],
+    activities: [],
+  }
+  function home(
+    goal: string | null,
+    requests: Parameters<typeof mockApi>[0][string],
+    extra: Parameters<typeof mockApi>[0] = {},
+  ) {
+    return openKid(PATHS.kidHome, {
+      [`GET ${L}/today`]: today,
+      [`GET ${L}/sticker-board`]: board(goal),
+      [`GET ${L}/gift-requests`]: requests,
+      ...extra,
+    })
+  }
+
+  it('고른 선물이 없으면 홈에서 바로 선물 고르기로 간다', async () => {
+    const { router, user } = home(null, { items: [] })
+
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('갖고 싶은 선물이 있나요?')).toBeInTheDocument()
+    await user.click(within(panel).getByRole('link', { name: '선물 고르기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+
+  it('부모의 답을 기다리는 중이면 홈에서 소식 화면으로 간다(선물을 다시 고르지 않아도 된다)', async () => {
+    const { router, user } = home(null, history('requested'))
+
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('엄마·아빠에게 물어봤어요')).toBeInTheDocument()
+    await user.click(within(panel).getByRole('link', { name: '소식 보기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGiftStatus))
+    expect(router.state.location.state).toEqual({ requestId: 'req-1' })
+    expect(await screen.findByRole('heading', { name: '엄마·아빠에게 물어봤어요' })).toBeVisible()
+  })
+
+  it('승인돼서 모으는 중이면 스티커북으로, 거절됐으면 다른 선물 고르기로 보낸다', async () => {
+    const approved = home('g1', history('approved'))
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('블록 세트 모으는 중')).toBeInTheDocument()
+    await approved.user.click(within(panel).getByRole('link', { name: '스티커북 보기' }))
+    await waitFor(() => expect(approved.router.state.location.pathname).toBe(PATHS.kidStickerBook))
+  })
+
+  it('거절됐으면 홈에서 다른 선물 고르기로 보낸다', async () => {
+    const { router, user } = home(null, history('declined', { childMessage: '다음에 사 줄게' }))
+
+    const panel = await screen.findByRole('complementary')
+    await user.click(await within(panel).findByRole('link', { name: '다른 선물 고르기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+
+  it('구매가 기록되면 선물이 도착한다는 소식을 홈에서 보여 준다', async () => {
+    home(null, history('purchased'))
+
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('선물이 도착해요!')).toBeInTheDocument()
+    // 받침이 없는 이름 뒤에는 "가"가 붙는다.
+    expect(within(panel).getByText('블록 세트가 곧 와요')).toBeInTheDocument()
+  })
+
+  it('선물 이력을 읽지 못하면 소식 칸은 숨기고 스티커북 링크만 둔다', async () => {
+    home(null, () => problem(403, 'FORBIDDEN'))
+
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByRole('link', { name: '스티커북 보기' })).toBeInTheDocument()
+    expect(within(panel).queryByRole('link', { name: '선물 고르기' })).not.toBeInTheDocument()
+  })
+
+  it('스티커북에서도 승인을 기다리는 중이면 선물 고르기 대신 소식으로 보낸다', async () => {
+    const { router, user } = openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: board(null),
+      [`GET ${L}/today`]: today,
+      [`GET ${L}/gift-requests`]: history('requested'),
+    })
+
+    const panel = await screen.findByRole('complementary')
+    expect(within(panel).queryByRole('link', { name: '선물 고르기' })).not.toBeInTheDocument()
+    await user.click(await within(panel).findByRole('link', { name: '선물 소식 보기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGiftStatus))
+  })
+})

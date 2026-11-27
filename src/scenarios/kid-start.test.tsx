@@ -21,6 +21,11 @@ function task(status: string, id = 'task-1'): TaskView {
   }
 }
 
+/** 시작 평가 문항 8개의 단어 키를 붙인다(평가 화면이 열리려면 필요). */
+function withWords(item: TaskView): TaskView {
+  return { ...item, catalogKeys: ['bul', 'pul', 'ppul', 'dal', 'tal', 'ttal', 'gul', 'kul'] }
+}
+
 /** 연결된 아이 기기로 이어 쓰는 상태에서 평가 목록만 정해 준다. */
 function deviceApi(
   items: TaskView[],
@@ -171,5 +176,84 @@ describe('영상·음성 안내 (아이패드)', () => {
     await user.click(await screen.findByRole('button', { name: '나중에' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidWho))
     expect(window.localStorage.getItem('malbom.kid.notice.learner-9')).toBeNull()
+  })
+})
+
+describe('시작 평가 문지기 (아이패드)', () => {
+  it('재평가가 지정돼 있으면 누구예요?를 거치지 않고 주소로 들어와도 시작 평가로 보낸다', async () => {
+    deviceApi([withWords(task('assigned', 'task-2')), task('completed', 'task-1')])
+    const router = renderApp(PATHS.kidHome)
+
+    expect(await screen.findByRole('heading', { name: '처음 말해 보기' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.kidAssessment)
+  })
+
+  it('연습 화면(단어 고르기)으로 바로 들어와도 같은 확인을 거친다', async () => {
+    deviceApi([task('assigned', 'task-2'), task('completed', 'task-1')])
+    const router = renderApp(PATHS.kidChoose)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidAssessment))
+  })
+
+  it('처음인데 안내를 아직 안 봤으면 영상·음성 안내로 보낸다', async () => {
+    deviceApi([])
+    const router = renderApp(PATHS.kidHome)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidNotice))
+  })
+
+  it('안내를 본 뒤 평가가 지정되지 않았으면 오늘의 학습을 연다', async () => {
+    window.localStorage.setItem('malbom.kid.notice.learner-9', '1')
+    deviceApi([], {
+      'GET /learners/learner-9/today': { date: '2026-11-28', assignments: [] },
+      'GET /learners/learner-9/sticker-board': { activeGoal: null },
+    })
+    const router = renderApp(PATHS.kidHome)
+
+    expect(
+      await screen.findByRole('heading', { name: /오늘은 1가지만 해 보자/ }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.kidHome)
+  })
+
+  it('평가를 마친 두 번째부터는 막지 않고 바로 연다', async () => {
+    deviceApi([task('completed')], {
+      'GET /learners/learner-9/today': { date: '2026-11-28', assignments: [] },
+      'GET /learners/learner-9/sticker-board': { activeGoal: null },
+    })
+    const router = renderApp(PATHS.kidHome)
+
+    expect(
+      await screen.findByRole('heading', { name: /오늘은 1가지만 해 보자/ }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.kidHome)
+  })
+
+  it('평가 도중 로고를 눌러도 평가로 되돌아온다', async () => {
+    deviceApi([withWords(task('assigned', 'task-2')), task('completed', 'task-1')])
+    const router = renderApp(PATHS.kidAssessment)
+    const user = userEvent.setup()
+
+    expect(await screen.findByRole('heading', { name: '처음 말해 보기' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /말봄/ }))
+    expect(await screen.findByRole('heading', { name: '처음 말해 보기' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.kidAssessment)
+  })
+
+  it('평가 목록을 불러오지 못하면 화면을 열지 않고 다시 시도하게 한다', async () => {
+    let calls = 0
+    deviceApi([], {
+      'GET /learners/learner-9/assessments': () => {
+        calls += 1
+        return calls === 1
+          ? problem(503, 'SERVICE_UNAVAILABLE')
+          : json({ items: [task('assigned', 'task-2'), task('completed', 'task-1')] })
+      },
+    })
+    const router = renderApp(PATHS.kidHome)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: '다시 시도' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidAssessment))
   })
 })
