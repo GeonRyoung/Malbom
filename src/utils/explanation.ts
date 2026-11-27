@@ -46,6 +46,16 @@ export function combinedSummary(assessment: PhoneAssessment | null | undefined):
   return `판단한 소리 ${total}개 중 ${matched}개가 맞았어요`
 }
 
+/** Older drafts also marked every matching phone as omitted. */
+export function omittedDifferences(explanation: Explanation, assessment: PhoneAssessment | null) {
+  const ids = new Set(explanation.omittedSentenceIds)
+  return (assessment?.segments ?? []).filter(
+    (segment) =>
+      ids.has(segment.segmentId ?? '') &&
+      ['substitution', 'deletion', 'insertion'].includes(segment.operation ?? ''),
+  )
+}
+
 /** 문장이 근거에서 그대로 가져온 글 하나 */
 export interface SentenceQuote {
   evidenceId: string
@@ -172,10 +182,11 @@ export function verifyExplanation(
       ? { tone: 'ok', text: `문장 ${explanation.sentences.length}개 모두 근거가 이어졌어요` }
       : { tone: 'error', text: `근거가 이어지지 않은 문장이 ${unlinked.length}개 있어요` },
   )
-  if (explanation.omittedSentenceIds.length > 0) {
+  const omitted = omittedDifferences(explanation, assessment).length
+  if (omitted > 0) {
     checks.push({
       tone: 'warn',
-      text: `근거가 없어서 빠진 문장이 ${explanation.omittedSentenceIds.length}개 있어요`,
+      text: `설명에서 보류한 음소 구간이 ${omitted}개 있어요`,
     })
   }
   // LLM 없이 규칙 비교 문장과 근거 원문 인용만 쓰기로 해서, 다른 방식으로 만든 설명은 보내지 못하게 합니다.
