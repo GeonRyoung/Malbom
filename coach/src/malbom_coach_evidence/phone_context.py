@@ -48,7 +48,7 @@ def retrieve(text, target, prediction, event):
         return []
     index = catalog()
     if event.operation == "deletion" and heard is None and pos is not None and 0 <= pos < len(target):
-        return background(index, target[pos], deletion=True)
+        return unreviewed_notes(index, target[pos]) or background(index, target[pos])
     if event.operation == "insertion" and pos is None and heard is not None and 0 <= heard < len(prediction):
         return background(index, prediction[heard])
     if (event.operation != "substitution" or pos is None or not 0 <= pos < len(target)
@@ -74,11 +74,7 @@ def retrieve(text, target, prediction, event):
     return list(articles.values())
 
 
-def background(index, phone, deletion=False):
-    if deletion and unreviewed_enabled():
-        for key, item in index.get("unreviewed_notes", {}).items():
-            if phone in item["phones"]:
-                return [unreviewed_note(index, key)]
+def background(index, phone):
     for article, phones in index["background"].items():
         if phone in phones:
             return [note(index, article)]
@@ -93,6 +89,14 @@ def note(index, article):
         "kind": "phone_inventory" if article in index["background"] else "context_rule",
         "text": index["articles"][article], "display_policy": "paraphrase_only",
     }
+
+
+def unreviewed_notes(index, phone):
+    """Flag-gated; only retrieve() reads the flag, so background() keeps its old behavior."""
+    if not unreviewed_enabled():
+        return []
+    return [unreviewed_note(index, key) for key, item in index.get("unreviewed_notes", {}).items()
+            if phone in item["phones"]]
 
 
 def unreviewed_note(index, key):

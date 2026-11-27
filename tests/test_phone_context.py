@@ -3,7 +3,8 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from malbom_coach_evidence.phone_context import UNREVIEWED_FLAG, retrieve
+from malbom_coach_evidence import phone_context
+from malbom_coach_evidence.phone_context import UNREVIEWED_FLAG, background, catalog, retrieve
 
 
 class PhoneContextTest(unittest.TestCase):
@@ -54,15 +55,46 @@ class UnreviewedCodaStopNoteTest(unittest.TestCase):
                     self.assertEqual(note["chunk_id"], "malbom:pronunciation:8-coda-stop")
                     self.assertEqual(note["kind"], "articulation_note")
                     self.assertEqual(note["title"], "팀 작성 설명 · 전문가 검수 전")
-                    self.assertIn("판정이 아니에요", note["text"])
+                    self.assertIn("판정은 아니에요", note["text"])
+                    self.assertTrue(note["source_id"] and note["url"])
 
     def test_flag_does_not_change_other_codas_or_insertion(self):
+        inventory = background(catalog(), "mf")
         with self.env(**{UNREVIEWED_FLAG: "1"}):
-            hits = self.deletion("밤", ["p0", "aa", "mf"], ["p0", "aa"], 2)
-            self.assertEqual([item["kind"] for item in hits], ["phone_inventory"])
+            for phone, text in (("nf", "산"), ("ll", "달"), ("mf", "밤"), ("ng", "강")):
+                with self.subTest(phone=phone):
+                    hits = self.deletion(text, ["p0", "aa", phone], ["p0", "aa"], 2)
+                    self.assertEqual(hits, background(catalog(), phone))
+                    self.assertEqual([item["chunk_id"] for item in hits], ["malbom:pronunciation:8"])
+            self.assertEqual(self.deletion("밤", ["p0", "aa", "mf"], ["p0", "aa"], 2), inventory)
             event = SimpleNamespace(operation="insertion", reference_index=None, predicted_index=2, char_start=1)
             hits = retrieve("바", ["p0", "aa"], ["p0", "aa", "kf"], event)
             self.assertEqual([item["chunk_id"] for item in hits], ["malbom:pronunciation:8"])
+
+    def test_off_output_is_exactly_the_old_inventory_note(self):
+        with self.env():
+            os.environ.pop(UNREVIEWED_FLAG, None)
+            for phone in ("kf", "tf", "pf"):
+                hits = self.deletion("학", ["hh", "aa", phone], ["hh", "aa"], 2)
+                self.assertEqual(hits, background(catalog(), phone))
+
+    def test_public_helpers_keep_their_signatures_and_ignore_the_flag(self):
+        index = catalog()
+        with self.env(**{UNREVIEWED_FLAG: "1"}):
+            self.assertEqual([n["kind"] for n in background(index, "kf")], ["phone_inventory"])
+            self.assertEqual(phone_context.note(index, "8")["kind"], "phone_inventory")
+            self.assertEqual(phone_context.note(index, "18")["kind"], "context_rule")
+
+    def test_the_new_note_is_never_a_context_rule_and_fits_the_card(self):
+        with self.env(**{UNREVIEWED_FLAG: "1"}):
+            note = self.deletion("학", ["hh", "aa", "kf"], ["hh", "aa"], 2)[0]
+        self.assertEqual(note["kind"], "articulation_note")
+        self.assertNotIn(note["kind"], ("context_rule", "conditional_rule"))
+        # WAS joins a segment message (about 30 chars) and this text into one FeedbackCard.message (limit 200).
+        self.assertLessEqual(len(note["text"]), 150)
+        self.assertLessEqual(30 + 1 + len(note["text"]), 200)
+        for word in ("학", "곧", "밥"):
+            self.assertNotIn(word, note["text"])
 
     def test_nothing_is_returned_without_a_prediction(self):
         with self.env(**{UNREVIEWED_FLAG: "1"}):
