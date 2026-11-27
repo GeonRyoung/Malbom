@@ -51,6 +51,7 @@ function open(path: string, overrides: Parameters<typeof mockApi>[0] = {}) {
   const api = mockApi({
     'GET /users/me': account,
     'GET /me/context': family,
+    'GET /me/notifications': { unreadCount: 0, items: [] },
     [`GET ${L}/gift-budget`]: budget,
     [`GET ${L}/sticker-board`]: board,
     [`GET ${L}/stickers`]: {
@@ -246,6 +247,62 @@ describe('부모 선물 스티커판(44)', () => {
     })
 
     expect(await screen.findByText('아직 모으고 있는 선물이 없어요')).toBeInTheDocument()
+  })
+})
+
+describe('부모 선물 소식(45)', () => {
+  const notice = (id: string, learnerId = 'learner-9') => ({
+    notificationId: id,
+    learnerId,
+    type: 'gift',
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  })
+  const readReply = () => json({ readAt: new Date().toISOString() })
+
+  it('선물 스티커판을 열면 이 이용자의 안 읽은 선물 알림을 읽음으로 바꾼다', async () => {
+    const { api } = open(PATHS.parentGifts, {
+      [`GET ${L}/gift-requests`]: { items: [gift('req-1', 'requested')] },
+      'GET /me/notifications': {
+        unreadCount: 3,
+        items: [notice('n-1'), notice('n-2'), notice('n-3', 'learner-other')],
+      },
+      'PATCH /me/notifications/n-1': readReply,
+      'PATCH /me/notifications/n-2': readReply,
+    })
+
+    expect(await screen.findByText('12 / 20장')).toBeInTheDocument()
+    await waitFor(() => expect(api.requests('PATCH', '/me/notifications/n-2')).toHaveLength(1))
+    expect(api.requests('PATCH', '/me/notifications/n-1')[0].body).toEqual({ read: true })
+    // 다른 이용자의 알림은 건드리지 않는다.
+    expect(api.calls.some((call) => call.path.endsWith('/n-3'))).toBe(false)
+  })
+
+  it('알림을 읽음으로 바꾸지 못해도 선물 스티커판은 그대로 보인다', async () => {
+    open(PATHS.parentGifts, {
+      [`GET ${L}/gift-requests`]: { items: [gift('req-1', 'requested')] },
+      'GET /me/notifications': () => problem(503, 'UNAVAILABLE'),
+    })
+
+    expect(await screen.findByText('12 / 20장')).toBeInTheDocument()
+  })
+
+  it('구매를 기록하면 서버가 만든 선물 알림을 바로 읽음으로 바꾼다', async () => {
+    const { api, router, user } = open(parentGiftPurchasePath('req-1'), {
+      [`GET ${L}/gift-requests`]: { items: [gift('req-1', 'approved')] },
+      'POST /gift-requests/req-1/purchase-records': () =>
+        json(
+          { purchaseRecordId: 'p-1', status: 'purchased', purchasedAt: new Date().toISOString() },
+          { status: 201 },
+        ),
+      'GET /me/notifications': { unreadCount: 1, items: [notice('n-9')] },
+      'PATCH /me/notifications/n-9': readReply,
+    })
+
+    await user.click(await screen.findByRole('button', { name: '구매 완료했어요' }))
+
+    await waitFor(() => expect(api.requests('PATCH', '/me/notifications/n-9')).toHaveLength(1))
+    expect(router.state.location.pathname).toBe(PATHS.parentGiftHistory)
   })
 })
 

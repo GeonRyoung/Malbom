@@ -214,6 +214,30 @@
   border-radius: 22px;
 }
 
+/* 선물 소식 카드: 칭찬 스티커 카드와 같은 모양에 연한 브랜드 바탕 */
+.hov__notice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--brand-primary-light);
+  border-radius: 22px;
+}
+
+.hov__notice-text {
+  flex: 1;
+}
+
+.hov__notice-title {
+  font: var(--font-label-m);
+  color: var(--text-primary);
+}
+
+.hov__notice-sub {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
 .hov__sticker {
   display: inline-flex;
   flex: none;
