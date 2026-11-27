@@ -248,7 +248,6 @@ export function SignupPage() {
 
   return (
     <section className="signup">
-      <p className="auth-tag">기관 치료사용</p>
       <h1 className="signup__title">회원가입</h1>
       <p className="signup__lead">가입 후 메일 인증이 필요해요.</p>
 
