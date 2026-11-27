@@ -61,7 +61,8 @@ async function toMission(assignment: KidAssignment, signal: AbortSignal): Promis
 
 /**
  * Figma 14 · iPad · 오늘의 학습·스티커판: 선생님 숙제와 내가 고른 것, 오른쪽에 오늘의 스티커판.
- * 선생님 숙제는 서버의 오늘의 연습(`/today`)에서 오고, "다시 하기"는 아이 기기가 지난 결과를 읽을 수 없어 아직 없습니다.
+ * 선생님 숙제는 서버의 오늘의 연습(`/today`)에서 오고, "다시 하기"는 MVP에서 뺐습니다.
+ * 지난 연습 결과(`/results`)는 치료사·보호자만 읽을 수 있어서 아이 기기가 다시 할 연습을 알 방법이 없습니다.
  * 스티커 선물·스티커북(#68·#71)은 이어서 만듭니다.
  */
 export function KidHomePage() {

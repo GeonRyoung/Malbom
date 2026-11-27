@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Explanation, PhoneAssessment } from '../api/types.ts'
 import {
   canRegenerate,
-  channelSummary,
   combinedSummary,
   decisionLabel,
   feedbackText,
@@ -57,21 +56,10 @@ const assessment: PhoneAssessment = {
 }
 
 describe('AI 설명 검토 문구와 확인', () => {
-  it('판정과 입술·소리 결과를 문구로 바꾼다', () => {
+  it('판정을 문구로 바꾼다', () => {
     expect(decisionLabel('close_to_target').label).toBe('목표에 가까워요')
     expect(decisionLabel('difficult_to_assess').tone).toBe('neutral')
     expect(decisionLabel('something_new').label).toBe('something_new')
-    expect(
-      channelSummary({
-        decision: 'x',
-        phones: [
-          { targetPhoneId: 1, observedPhoneId: 1, decision: 'match' },
-          { targetPhoneId: 2, observedPhoneId: 3, decision: 'substitution' },
-          { targetPhoneId: 3, observedPhoneId: null, decision: 'difficult_to_assess' },
-        ],
-      }),
-    ).toBe('판단한 소리 2개 중 1개가 맞았어요')
-    expect(channelSummary(null)).toBe('이 신호는 받지 못했어요')
   })
 
   it('입술·소리를 함께 분석한 결과는 소리 구간 기준으로 줄인다', () => {

@@ -1,5 +1,4 @@
 import type {
-  ChannelResult,
   EvidenceItem,
   Explanation,
   ExplanationSentence,
@@ -38,19 +37,6 @@ export function explanationStatusLabel(status: string): string {
 
 export function verificationLabel(verification: string): string {
   return verification === 'grounded_comparison' ? '판정과 일치' : verification
-}
-
-/** 입술·소리 한쪽의 결과를 "맞음 2 / 판단 3"으로 줄입니다. 판단하기 어려운 소리(difficult_to_assess)는 세지 않습니다. */
-export function channelSummary(channel: ChannelResult | null | undefined): string {
-  if (!channel) return '이 신호는 받지 못했어요'
-  const scored = channel.phones.filter(
-    (phone) => phone.targetPhoneId && phone.decision !== 'difficult_to_assess',
-  )
-  if (channel.decision === 'difficult_to_assess' || scored.length === 0) {
-    return '판단하기 어려웠어요'
-  }
-  const matched = scored.filter((phone) => phone.decision === 'match').length
-  return `판단한 소리 ${scored.length}개 중 ${matched}개가 맞았어요`
 }
 
 /** 입술·소리를 함께 분석한 결과를 "판단한 소리 3개 중 2개가 맞았어요"로 줄입니다. 판단하지 못했으면 그렇게 말합니다. */

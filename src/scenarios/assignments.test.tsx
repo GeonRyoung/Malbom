@@ -114,6 +114,29 @@ describe('과제를 배정할 이용자 고르기', () => {
 })
 
 describe('과제 배정', () => {
+  it('단어가 많으면 처음에는 일부만 보여 주고, 더보기를 누르면 아래로 더 펼친다', async () => {
+    const many = Array.from({ length: 20 }, (_, index) =>
+      content(`content-${index + 1}`, `단어${index + 1}`, 'cat-1'),
+    )
+    const { user } = open(therapistAssignmentPath('learner-1'), {
+      'GET /contents': () =>
+        json({ items: many, page: { page: 1, pageSize: 100, totalItems: 20, totalPages: 1 } }),
+    })
+
+    expect(await screen.findByRole('checkbox', { name: '단어1' })).toBeInTheDocument()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(8)
+    expect(screen.queryByRole('checkbox', { name: '단어9' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '더보기 (12개 더)' }))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(16)
+    expect(screen.getByRole('checkbox', { name: '단어9' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '더보기 (4개 더)' }))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(20)
+    // 다 펼치면 버튼이 사라진다.
+    expect(screen.queryByRole('button', { name: /더보기/ })).not.toBeInTheDocument()
+  })
+
   it('단어를 고르고 설정을 정해 배정한다', async () => {
     const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
       'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),

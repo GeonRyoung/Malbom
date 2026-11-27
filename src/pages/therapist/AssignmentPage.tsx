@@ -36,6 +36,8 @@ import './AssignmentPage.css'
 const MAX_CONTENTS = 100
 const MAX_REPETITIONS = 30
 const MAX_INSTRUCTION = 500
+/** 단어 목록을 처음 보여주는 개수이자, '더보기'를 누를 때마다 더 펼치는 개수 */
+const WORDS_PAGE_SIZE = 8
 
 const PERIOD_OPTIONS = [
   { value: '3', label: '3일' },
@@ -122,6 +124,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
   const navigate = useNavigate()
   const { user } = useAuth()
   const [category, setCategory] = useState(ALL)
+  const [shownCount, setShownCount] = useState(WORDS_PAGE_SIZE)
   // 고른 순서대로 배정되도록 배열로 둡니다.
   const [selected, setSelected] = useState<SelectedItem[]>([])
   const [draft, setDraft] = useState('')
@@ -146,6 +149,8 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
   const selectedIds = new Set(selected.map((item) => item.id))
   const categoryName = new Map(categories.map((item) => [item.id, item.name]))
   const visible = category === ALL ? choices : choices.filter((c) => c.categoryId === category)
+  const shownWords = visible.slice(0, shownCount)
+  const hiddenCount = visible.length - shownWords.length
   const customItems = selected.filter((item) => 'customText' in item.target)
   const text = cleanSentence(draft)
   const draftItem = { id: 'custom:' + text, text, target: { customText: text } }
@@ -310,7 +315,10 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
                 ...categories.map((c) => ({ value: c.id, label: c.name })),
               ]}
               value={category}
-              onChange={setCategory}
+              onChange={(next) => {
+                setCategory(next)
+                setShownCount(WORDS_PAGE_SIZE)
+              }}
               label="단어 분류"
             />
           )}
@@ -318,7 +326,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
             <p className="assign__hint">고를 수 있는 단어가 아직 없어요.</p>
           ) : (
             <ul className="assign__words">
-              {visible.map((choice) => (
+              {shownWords.map((choice) => (
                 <li key={choice.id} className="assign__word">
                   <Checkbox
                     label={
@@ -344,6 +352,15 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
                 </li>
               ))}
             </ul>
+          )}
+          {hiddenCount > 0 && (
+            <Button
+              variant="tonal"
+              fullWidth
+              onClick={() => setShownCount((count) => count + WORDS_PAGE_SIZE)}
+            >
+              더보기 ({hiddenCount}개 더)
+            </Button>
           )}
           <p className="assign__hint" aria-live="polite">
             {items.length === 0
