@@ -1,17 +1,31 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client.ts'
-import { completeAssignment } from '../../api/kid.ts'
+import { completeAssignment, getKidToday } from '../../api/kid.ts'
 import {
   completePracticeSession,
   createPracticeSession,
   getPracticeSession,
 } from '../../api/practice.ts'
+import { useAuth } from '../../auth/useAuth.ts'
 import { Mascot } from '../../components/Mascot.tsx'
 import { PATHS } from '../../routes/paths.ts'
 import { PracticeStartError } from '../practice/PracticeStartError.tsx'
 import { materialForDraft } from '../practice/material.ts'
 import { readResultState, readStoppedState, type ResultState } from '../practice/flow.ts'
+import {
+  assignmentSteps,
+  currentTarget,
+  ensureRun,
+  finishSet,
+  hasMoreAfter,
+  loadRun,
+  nextAssignmentTarget,
+  recordSession,
+  saveRun,
+  setComplete,
+  type AssignmentRun,
+} from './assignmentRun.ts'
 import { kidResultView } from './kidResult.ts'
 import { ResultView, RetakeView, UnclearView, type ResultActions } from './KidResultViews.tsx'
 import './Kid.css'
@@ -19,9 +33,87 @@ import './Kid.css'
 /** 숙제 연습을 마친 결과: 스티커를 받았는지, 이미 오늘 받을 만큼 받았는지, 알 수 없는지 */
 export type StickerOutcome = 'given' | 'already' | 'unknown'
 
+/** 이어서 갈 화면(다음 문장의 학습 지도, 다음 숙제 등) */
+export interface NextTarget {
+  to: string
+  state?: unknown
+}
+
+/** 연습 하나를 마친 뒤 아이가 갈 곳: 이어서 하거나(go), 숙제를 마친다(end) */
+type AfterPractice =
+  ({ kind: 'go' } & NextTarget) | { kind: 'end'; sticker: StickerOutcome; next: NextTarget | null }
+
 /**
- * 치료사 숙제로 한 연습이면 숙제의 한 회차로 올려 스티커를 받습니다. 올리지 못해도(이미 받았거나 오늘 받을 만큼 받음 등)
- * 연습은 마친 것이므로 오류로 보지 않고 결과만 돌려줍니다.
+ * 치료사 숙제 한 건을 한 가지 흐름으로 이어 가는 데 필요한 진행을 가져옵니다. 이 기기에 저장돼 있으면 그것을,
+ * 없으면(다른 탭·저장소 삭제) 오늘의 숙제에서 다시 만듭니다. 숙제를 찾지 못하면 null입니다.
+ */
+async function runFor(learnerId: string, assignmentId: string): Promise<AssignmentRun | null> {
+  const saved = loadRun(learnerId, assignmentId)
+  if (saved) return saved
+  try {
+    const today = await getKidToday(learnerId)
+    const assignment = today.assignments.find((item) => item.id === assignmentId)
+    if (!assignment) return null
+    const steps = await assignmentSteps(assignment)
+    return steps.length > 0 ? ensureRun(learnerId, assignment, steps) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 숙제 연습 하나를 마쳤을 때: 마친 칸을 기록하고, 이번 회차에 남은 문장이 있으면 다음 문장으로 이어 줍니다.
+ * 회차를 모두 마쳤으면 그때 서버에 회차 완료를 보냅니다(서버는 숙제의 모든 문장을 마쳐야 한 회차로 칩니다).
+ * 하루 횟수가 더 남았으면 처음 문장부터 이어 하고, 오늘 할 것을 다 마쳤으면 다음 숙제로 이어 줍니다.
+ * 같은 세션을 두 번 눌러도 두 번 세지 않아서, 중간에 실패하면 그대로 다시 눌러도 됩니다.
+ */
+async function continueAssignment(
+  learnerId: string,
+  assignmentId: string,
+  sessionId: string,
+): Promise<AfterPractice> {
+  let run = await runFor(learnerId, assignmentId)
+  if (!run) {
+    return { kind: 'end', sticker: await creditAssignment(sessionId, assignmentId), next: null }
+  }
+  run = recordSession(run, sessionId)
+  saveRun(learnerId, run)
+  if (!setComplete(run)) {
+    const target = currentTarget(run)
+    if (target) return { kind: 'go', ...target }
+  }
+
+  let outcome: StickerOutcome = 'unknown'
+  let finishedToday = false
+  try {
+    const { stickerDelta } = await completeAssignment(assignmentId, sessionId, sessionId)
+    finishedToday = stickerDelta > 0
+    outcome = finishedToday ? 'given' : 'unknown'
+  } catch (error) {
+    // 서버가 더 받을 회차가 없다고 하면(이미 오늘 몫을 채움) 숙제는 끝난 것입니다.
+    const used =
+      error instanceof ApiError &&
+      (error.code === 'ASSIGNMENT_NOT_DUE' || error.code === 'OCCURRENCE_USED')
+    if (!used) throw error
+    outcome = 'already'
+    finishedToday = true
+  }
+  run = finishSet(run, finishedToday)
+  saveRun(learnerId, run)
+  if (!run.finished) {
+    const target = currentTarget(run)
+    if (target) return { kind: 'go', ...target }
+  }
+  return {
+    kind: 'end',
+    sticker: outcome,
+    next: await nextAssignmentTarget(learnerId, assignmentId),
+  }
+}
+
+/**
+ * 진행을 알 수 없을 때(오늘의 숙제에서 찾지 못함)의 대비: 이 연습 하나만 숙제의 한 회차로 올려 스티커를 받습니다.
+ * 올리지 못해도(이미 받았거나 오늘 받을 만큼 받음 등) 연습은 마친 것이므로 오류로 보지 않고 결과만 돌려줍니다.
  */
 async function creditAssignment(
   sessionId: string,
@@ -56,6 +148,26 @@ export function KidResultPage() {
 
 function Result({ result: { sessionId, attempt, word, assessment } }: { result: ResultState }) {
   const navigate = useNavigate()
+  const { deviceLearnerId } = useAuth()
+  // 이 연습이 숙제의 몇 번째 칸인지 알아서 "다음 문장"인지 "숙제 마치기"인지 버튼에 알려 줍니다.
+  const [assignmentId, setAssignmentId] = useState<string | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    getPracticeSession(sessionId, controller.signal).then(
+      ({ session }) => setAssignmentId(session.assignmentId ?? null),
+      () => undefined,
+    )
+    return () => controller.abort()
+  }, [sessionId])
+  const run = assignmentId && deviceLearnerId ? loadRun(deviceLearnerId, assignmentId) : null
+  const nextLabel =
+    run && !run.finished
+      ? hasMoreAfter(run, sessionId)
+        ? run.steps.every((step) => step.material?.kind === 'sentence')
+          ? '다음 문장'
+          : '다음 단어'
+        : '숙제 마치기'
+      : undefined
   const running = useRef(false)
   const completeKey = useRef<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -70,6 +182,11 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
     setError(false)
     try {
       const { session, etag } = await getPracticeSession(sessionId)
+      // 숙제가 아닌 연습(내가 고른 것)은 서버가 마칠 때 하루 한 번 스티커를 줍니다. 받았는지는 오늘 받은 스티커 수로 압니다.
+      const stickersBefore =
+        !session.assignmentId && deviceLearnerId && session.status === 'in_progress'
+          ? (await getKidToday(deviceLearnerId).catch(() => null))?.stickersToday
+          : undefined
       if (session.status === 'in_progress') {
         if (!etag) throw new Error('missing etag')
         completeKey.current ??= crypto.randomUUID()
@@ -77,11 +194,42 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
       } else if (session.status !== 'completed') {
         throw new Error('session not available')
       }
-      const outcome = await creditAssignment(sessionId, session.assignmentId)
-      if (outcome === 'given') {
-        navigate(PATHS.kidSticker, { replace: true, state: { sticker: outcome } })
+
+      if (session.assignmentId && deviceLearnerId) {
+        const after = await continueAssignment(deviceLearnerId, session.assignmentId, sessionId)
+        if (after.kind === 'go') {
+          navigate(after.to, { replace: true, state: after.state })
+        } else if (after.sticker === 'given') {
+          navigate(PATHS.kidSticker, {
+            replace: true,
+            state: { sticker: 'given', kind: 'assignment', next: after.next },
+          })
+        } else if (after.next) {
+          navigate(after.next.to, { replace: true, state: after.next.state })
+        } else {
+          navigate(PATHS.kidHome, {
+            replace: true,
+            state: { finished: true, sticker: after.sticker },
+          })
+        }
+        return
+      }
+
+      const stickersAfter =
+        stickersBefore !== undefined && deviceLearnerId
+          ? (await getKidToday(deviceLearnerId).catch(() => null))?.stickersToday
+          : undefined
+      const gained =
+        stickersBefore !== undefined &&
+        stickersAfter !== undefined &&
+        stickersAfter > stickersBefore
+      if (gained) {
+        navigate(PATHS.kidSticker, {
+          replace: true,
+          state: { sticker: 'given', kind: 'self', next: null },
+        })
       } else {
-        navigate(PATHS.kidHome, { replace: true, state: { finished: true, sticker: outcome } })
+        navigate(PATHS.kidHome, { replace: true, state: { finished: true, sticker: 'unknown' } })
       }
     } catch {
       setError(true)
@@ -93,6 +241,7 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
   const actions: ResultActions = {
     busy,
     error,
+    nextLabel,
     onRetry: () => navigate(PATHS.kidRecording, { replace: true, state: { sessionId } }),
     onNext: () => void finish(),
   }
@@ -146,7 +295,7 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
           disabled={busy}
           onClick={() => void finish()}
         >
-          {busy ? '마치는 중…' : '연습 마치기'}
+          {busy ? '마치는 중…' : (nextLabel ?? '연습 마치기')}
         </button>
       </div>
     </section>

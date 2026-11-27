@@ -14,6 +14,7 @@ import { PATHS } from '../../routes/paths.ts'
 import { AvatarGuide, type GuideNotes } from '../practice/AvatarGuide.tsx'
 import { presetMaterial, type PracticeMaterial } from '../practice/material.ts'
 import { PracticeStartError } from '../practice/PracticeStartError.tsx'
+import { loadRun } from './assignmentRun.ts'
 import { HintBubble } from './HintBubble.tsx'
 import { kidSteps } from './kidNotes.ts'
 import { catalogWord, unitName } from './kidWords.ts'
@@ -98,7 +99,11 @@ function Guide({
 }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const { deviceLearnerId } = useAuth()
   const state = location.state as { instruction?: unknown; unit?: unknown } | null
+  // 숙제의 여러 문장을 차례로 하는 중이면 몇 번째인지 보여 줍니다.
+  const run = assignmentId && deviceLearnerId ? loadRun(deviceLearnerId, assignmentId) : null
+  const noun = run?.steps.every((step) => step.material?.kind === 'sentence') ? '문장' : '단어'
   const instruction =
     typeof state?.instruction === 'string' && state.instruction ? state.instruction : null
   const unit = typeof state?.unit === 'string' ? state.unit : null
@@ -171,10 +176,32 @@ function Guide({
             {assignmentId ? '선생님이랑 한 소리를 집에서 또 해 봐요' : '천천히 따라 해 봐요'}
           </p>
         </div>
-        <Link to={PATHS.kidChoose} className="kbtn kbtn--secondary">
-          단어 바꾸기
-        </Link>
+        {assignmentId ? (
+          <Link to={PATHS.kidHome} className="kbtn kbtn--secondary">
+            나중에 하기
+          </Link>
+        ) : (
+          <Link to={PATHS.kidChoose} className="kbtn kbtn--secondary">
+            단어 바꾸기
+          </Link>
+        )}
       </header>
+
+      {run && !run.finished && (run.steps.length > 1 || run.repetitions > 1) && (
+        <p className="kguide__progress" role="status">
+          {run.steps.length > 1 && (
+            <>
+              {noun} {Math.min(run.done + 1, run.steps.length)} / {run.steps.length}
+            </>
+          )}
+          {run.steps.length > 1 && run.repetitions > 1 && ' · '}
+          {run.repetitions > 1 && (
+            <>
+              하루 {run.repetitions}번 중 {Math.min(run.set + 1, run.repetitions)}번째
+            </>
+          )}
+        </p>
+      )}
 
       {instruction && (
         <p className="kguide__note">

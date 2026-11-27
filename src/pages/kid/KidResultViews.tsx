@@ -11,6 +11,8 @@ import './KidResult.css'
 export interface ResultActions {
   busy: boolean
   error: boolean
+  /** 이 연습을 마치고 가는 버튼의 글자. 숙제를 이어서 하는 중이면 "다음 문장"·"숙제 마치기"처럼 알려 줍니다. */
+  nextLabel?: string
   /** 같은 연습으로 다시 녹음합니다. */
   onRetry: () => void
   /** 이 연습을 마치고 다음으로 갑니다(스티커를 받을 수 있으면 스티커 화면으로). */
@@ -215,7 +217,7 @@ export function ResultView({
             disabled={actions.busy}
             onClick={actions.onNext}
           >
-            {actions.busy ? '마치는 중…' : '다음 단어'}
+            {actions.busy ? '마치는 중…' : (actions.nextLabel ?? '다음 단어')}
           </button>
           <button
             type="button"
@@ -290,7 +292,11 @@ export function RetakeView({
           disabled={actions.busy}
           onClick={actions.onNext}
         >
-          {actions.busy ? '마치는 중…' : '이번엔 넘어가기'}
+          {actions.busy
+            ? '마치는 중…'
+            : actions.nextLabel
+              ? `이번엔 넘어가기 · ${actions.nextLabel}`
+              : '이번엔 넘어가기'}
         </button>
       </div>
       <p className="kres__small">다시 해도, 넘어가도 괜찮아요. 끝까지 하면 스티커를 줘요.</p>
@@ -352,7 +358,7 @@ export function UnclearView({
           disabled={actions.busy}
           onClick={actions.onNext}
         >
-          {actions.busy ? '마치는 중…' : '다음 단어'}
+          {actions.busy ? '마치는 중…' : (actions.nextLabel ?? '다음 단어')}
         </button>
       </div>
     </section>

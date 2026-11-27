@@ -1,13 +1,18 @@
 import { Link, useLocation } from 'react-router'
-import { getKidToday, getStickerBoard, type KidAssignment } from '../../api/kid.ts'
-import { getContent } from '../../api/content.ts'
+import { activityDone, getKidToday, getStickerBoard, type KidToday } from '../../api/kid.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import { Mascot } from '../../components/Mascot.tsx'
 import { Sticker, type StickerKind } from '../../components/Sticker.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
-import { catalogWord, kidGuidePath } from './kidWords.ts'
+import {
+  assignmentSteps,
+  currentTarget,
+  ensureRun,
+  runStatus,
+  type AssignmentRun,
+} from './assignmentRun.ts'
 import './Kid.css'
 
 /** 스티커판 한 장에 들어가는 스티커 수(시안 14: 4×3) */
@@ -15,55 +20,49 @@ const SLOTS = 12
 const KINDS: StickerKind[] = ['star', 'heart', 'sun', 'leaf']
 
 interface Mission {
-  assignment: KidAssignment
-  /** 카드에 보여 줄 단어(쉼표로 이어 붙임) */
+  assignment: KidToday['assignments'][number]
+  /** 카드에 보여 줄 제목 */
   title: string
-  /** 학습 지도에서 처음 연습할 단어 */
-  start: string
+  /** 이 기기에 저장한 오늘의 진행(어디까지 했는지) */
+  run: AssignmentRun
 }
 
-/** 치료사 숙제를 카드에 쓸 제목과 시작 주소로 바꿉니다. 콘텐츠로 배정한 숙제는 콘텐츠 이름을 서버에서 가져옵니다. */
-async function toMission(assignment: KidAssignment, signal: AbortSignal): Promise<Mission | null> {
-  const [first] = assignment.materials
-  if (first) {
-    return {
-      assignment,
-      title: assignment.materials.map((item) => item.practiceText).join(', '),
-      start: kidGuidePath({ content: first.contentId }, assignment.id),
-    }
-  }
-  const catalog = assignment.catalogKeys.flatMap((key) => {
-    const word = catalogWord(key)
-    return word ? [word] : []
-  })
-  if (catalog.length > 0) {
-    return {
-      assignment,
-      title: catalog.map((word) => word.text).join(', '),
-      start: kidGuidePath({ key: catalog[0].id }, assignment.id),
-    }
-  }
-  if (assignment.contentIds.length > 0) {
-    const contents = await Promise.all(
-      assignment.contentIds.map((id) => getContent(id, signal).catch(() => null)),
-    )
-    const found = contents.flatMap((content) => (content ? [content] : []))
-    if (found.length > 0) {
-      return {
-        assignment,
-        title: found.map((content) => content.practiceText).join(', '),
-        start: kidGuidePath({ content: found[0].id }, assignment.id),
-      }
-    }
-  }
-  return null
+interface Home {
+  today: KidToday
+  missions: Mission[]
+}
+
+/** 카드 제목: 두 개까지는 쉼표로 잇고, 더 많으면 첫 번째 글자와 개수로 줄입니다. */
+function titleOf(texts: string[]): string {
+  return texts.length <= 2 ? texts.join(', ') : `${texts[0]} 외 ${texts.length - 1}개`
+}
+
+/**
+ * 치료사 숙제를 카드(제목·진행)로 바꿉니다. 서버는 끝낸 숙제도 마감일까지 계속 돌려주므로,
+ * 끝냈는지는 서버의 "오늘 숙제 스티커를 받았는지"와 이 기기의 진행으로 가립니다.
+ */
+async function toMissions(
+  learnerId: string,
+  today: KidToday,
+  signal: AbortSignal,
+): Promise<Mission[]> {
+  const serverDone = activityDone(today, 'assignment') && today.assignments.length === 1
+  const missions = await Promise.all(
+    today.assignments.map(async (assignment): Promise<Mission | null> => {
+      const steps = await assignmentSteps(assignment, signal)
+      if (steps.length === 0) return null
+      const run = ensureRun(learnerId, assignment, steps, { serverSaysDone: serverDone })
+      return { assignment, title: titleOf(steps.map((step) => step.text)), run }
+    }),
+  )
+  return missions.flatMap((mission) => (mission ? [mission] : []))
 }
 
 /**
  * Figma 14 · iPad · 오늘의 학습·스티커판: 선생님 숙제와 내가 고른 것, 오른쪽에 오늘의 스티커판.
  * 선생님 숙제는 서버의 오늘의 연습(`/today`)에서 오고, "다시 하기"는 MVP에서 뺐습니다.
  * 지난 연습 결과(`/results`)는 치료사·보호자만 읽을 수 있어서 아이 기기가 다시 할 연습을 알 방법이 없습니다.
- * 스티커 선물·스티커북(#68·#71)은 이어서 만듭니다.
+ * 숙제에 문장이 여러 개면 "시작" 한 번으로 차례로 끝까지 이어서 하고(assignmentRun.ts), 끝낸 숙제는 끝났다고 보여 줍니다.
  */
 export function KidHomePage() {
   const { deviceLearnerId, deviceAlias } = useAuth()
@@ -77,18 +76,24 @@ export function KidHomePage() {
         ? '오늘 받을 스티커는 이미 다 받았어요. 연습을 마쳤어요!'
         : '오늘도 연습을 마쳤어요! 정말 잘했어요.'
 
-  const { load, reload } = useLoad(
+  const { load, reload } = useLoad<Home | null>(
     async (signal) => {
-      if (!deviceLearnerId) return []
+      if (!deviceLearnerId) return null
       const today = await getKidToday(deviceLearnerId, signal)
-      const missions = await Promise.all(today.assignments.map((item) => toMission(item, signal)))
-      return missions.flatMap((mission) => (mission ? [mission] : []))
+      return { today, missions: await toMissions(deviceLearnerId, today, signal) }
     },
     [deviceLearnerId],
   )
 
-  const missions = load.status === 'ready' ? load.data : []
-  const count = missions.length + 1
+  const home = load.status === 'ready' ? load.data : null
+  const missions = home?.missions ?? []
+  const selfDone = home ? activityDone(home.today, 'self') : false
+  const total = missions.length + 1
+  const doneCount =
+    missions.filter((mission) => runStatus(mission.run) === 'done').length + (selfDone ? 1 : 0)
+  const left = total - doneCount
+  // 아직 안 끝낸 첫 숙제를 강조합니다.
+  const firstOpen = missions.findIndex((mission) => runStatus(mission.run) !== 'done')
 
   return (
     <div className="khome">
@@ -97,7 +102,8 @@ export function KidHomePage() {
           <Mascot size={96} label="" />
           <div>
             <h1 id="khome-title" className="khome__title">
-              {deviceAlias ? `${deviceAlias}야, 안녕!` : '안녕!'} 오늘은 {count}가지만 해 보자
+              {deviceAlias ? `${deviceAlias}야, 안녕! ` : '안녕! '}
+              {home && left === 0 ? '오늘 할 일을 다 했어요!' : `오늘은 ${left}가지만 해 보자`}
             </h1>
             <p className="khome__sub">끝까지 하면 스티커를 줘요. 틀려도 괜찮아요.</p>
           </div>
@@ -120,62 +126,12 @@ export function KidHomePage() {
 
         <ol className="khome__list">
           {missions.map((mission, index) => (
-            <li
+            <MissionCard
               key={mission.assignment.id}
-              className={
-                index === 0
-                  ? 'kmission kmission--pink kmission--first'
-                  : 'kmission kmission--yellow'
-              }
-            >
-              <span className="kmission__num" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="kmission__text">
-                <p className="kmission__tags">
-                  <span className="kpill kpill--pink">선생님 숙제</span>
-                  <span className="kpill kpill--yellow">스티커 1장</span>
-                </p>
-                <h2 className="kmission__title">{mission.title}</h2>
-                <p className="kmission__note">
-                  {mission.assignment.instruction ?? '선생님이 준 숙제예요'}
-                </p>
-                {mission.assignment.materials.length > 1 && (
-                  <nav className="kmission__words" aria-label="연습할 과제 단어">
-                    {mission.assignment.materials.map((material) => (
-                      <Link
-                        key={material.contentId}
-                        className="kpill"
-                        to={kidGuidePath({ content: material.contentId }, mission.assignment.id)}
-                        state={{
-                          material,
-                          instruction: mission.assignment.instruction,
-                          unit: mission.assignment.unit,
-                        }}
-                      >
-                        {material.practiceText}
-                      </Link>
-                    ))}
-                  </nav>
-                )}
-              </div>
-              <Link
-                to={mission.start}
-                state={{
-                  material: mission.assignment.materials[0],
-                  instruction: mission.assignment.instruction,
-                  unit: mission.assignment.unit,
-                }}
-                className={
-                  index === 0
-                    ? 'kbtn kbtn--primary kmission__go'
-                    : 'kbtn kbtn--secondary kmission__go'
-                }
-                aria-label={`${mission.title} 시작`}
-              >
-                시작
-              </Link>
-            </li>
+              mission={mission}
+              first={index === firstOpen}
+              index={index}
+            />
           ))}
           <li className="kmission kmission--mint">
             <span className="kmission__num" aria-hidden="true">
@@ -184,17 +140,21 @@ export function KidHomePage() {
             <div className="kmission__text">
               <p className="kmission__tags">
                 <span className="kpill kpill--mint">내가 고른 것</span>
-                <span className="kpill kpill--yellow">스티커 1장</span>
+                <span className="kpill kpill--yellow">
+                  {selfDone ? '스티커 받았어요' : '스티커 1장'}
+                </span>
               </p>
               <h2 className="kmission__title">단어 1개 더</h2>
-              <p className="kmission__note">쉬워도 괜찮아요</p>
+              <p className="kmission__note">
+                {selfDone ? '더 해도 좋아요. 스티커는 하루 한 장이에요' : '쉬워도 괜찮아요'}
+              </p>
             </div>
             <Link
               to={PATHS.kidChoose}
               className="kbtn kbtn--secondary kmission__go"
               aria-label="내가 고른 단어 시작"
             >
-              시작
+              {selfDone ? '더 해 보기' : '시작'}
             </Link>
           </li>
         </ol>
@@ -202,6 +162,89 @@ export function KidHomePage() {
 
       {deviceLearnerId && <StickerPanel learnerId={deviceLearnerId} />}
     </div>
+  )
+}
+
+/** 선생님 숙제 카드: 끝냈으면 끝났다고, 하는 중이면 "이어서 하기"와 진행을, 아니면 "시작"을 보여 줍니다. */
+function MissionCard({
+  mission,
+  first,
+  index,
+}: {
+  mission: Mission
+  first: boolean
+  index: number
+}) {
+  const { assignment, run, title } = mission
+  const status = runStatus(run)
+  const target = currentTarget(run)
+  const rounds =
+    run.repetitions > 1 ? ` · ${Math.min(run.set + 1, run.repetitions)}/${run.repetitions}번째` : ''
+
+  return (
+    <li
+      className={
+        status === 'done'
+          ? 'kmission kmission--pink kmission--finished'
+          : first
+            ? 'kmission kmission--pink kmission--first'
+            : 'kmission kmission--yellow'
+      }
+    >
+      <span className="kmission__num" aria-hidden="true">
+        {status === 'done' ? '✓' : index + 1}
+      </span>
+      <div className="kmission__text">
+        <p className="kmission__tags">
+          <span className="kpill kpill--pink">선생님 숙제</span>
+          <span className="kpill kpill--yellow">스티커 1장</span>
+          {status === 'done' && <span className="kpill kpill--mint">오늘 다 했어요</span>}
+        </p>
+        <h2 className="kmission__title">{title}</h2>
+        <p className="kmission__note">{assignment.instruction ?? '선생님이 준 숙제예요'}</p>
+        {run.steps.length > 1 && (
+          <ol className="kmission__words" aria-label="연습할 과제 단어">
+            {run.steps.map((step, position) => {
+              const stepDone = status === 'done' || position < run.done
+              const current = status !== 'done' && position === run.done
+              return (
+                <li
+                  key={position}
+                  className={
+                    current
+                      ? 'kpill kpill--pink kmission__step'
+                      : stepDone
+                        ? 'kpill kpill--mint kmission__step'
+                        : 'kpill kpill--subtle kmission__step'
+                  }
+                  aria-current={current ? 'step' : undefined}
+                >
+                  {stepDone ? '✓ ' : ''}
+                  {step.text}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+        {status === 'running' && (
+          <p className="kmission__progress" role="status">
+            {run.done}/{run.steps.length}개 했어요{rounds}
+          </p>
+        )}
+      </div>
+      {target ? (
+        <Link
+          to={target.to}
+          state={target.state}
+          className={
+            first ? 'kbtn kbtn--primary kmission__go' : 'kbtn kbtn--secondary kmission__go'
+          }
+          aria-label={`${title} ${status === 'running' ? '이어서 하기' : '시작'}`}
+        >
+          {status === 'running' ? '이어서 하기' : '시작'}
+        </Link>
+      ) : null}
+    </li>
   )
 }
 
