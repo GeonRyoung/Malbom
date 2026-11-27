@@ -16,9 +16,25 @@ export interface KidAssignment {
   repetitionsPerDay: number | null
 }
 
+/** 오늘의 3가지(서버가 정한 종류): 선생님 숙제 · 다시 하기 · 내가 고른 것 */
+export type KidActivityMode = 'assignment' | 'retry' | 'self'
+
 export interface KidToday {
   date: string
+  /**
+   * 오늘 받을 수 있는 선생님 숙제. 서버는 마감일까지, 이미 끝낸 숙제도 계속 돌려줍니다.
+   * 끝냈는지는 `activities`(스티커를 받았는지)와 이 기기에 저장한 진행(assignmentRun.ts)으로 가립니다.
+   */
   assignments: KidAssignment[]
+  /** 오늘 받은 스티커 수 */
+  stickersToday: number
+  /** 오늘의 3가지 중 스티커를 받은 것 */
+  activities: { mode: KidActivityMode; completed: boolean }[]
+}
+
+/** 오늘 이 종류의 스티커를 이미 받았는지 */
+export function activityDone(today: KidToday, mode: KidActivityMode): boolean {
+  return today.activities.some((item) => item.mode === mode && item.completed)
 }
 
 function strings(value: unknown): string[] {
@@ -27,9 +43,12 @@ function strings(value: unknown): string[] {
     : []
 }
 
-function isKidToday(
-  value: unknown,
-): value is { date: string; assignments: Record<string, unknown>[] } {
+function isKidToday(value: unknown): value is {
+  date: string
+  assignments: Record<string, unknown>[]
+  stickersToday?: unknown
+  activities?: unknown
+} {
   return (
     isRecord(value) &&
     typeof value.date === 'string' &&
@@ -38,14 +57,23 @@ function isKidToday(
   )
 }
 
-/** 오늘 아직 끝내지 않은 치료사 숙제. 기한이 지난 것은 서버가 빼서 줍니다. */
+/** 오늘의 연습(GET /learners/{id}/today): 마감이 지나지 않은 치료사 숙제와 오늘 받은 스티커. */
 export async function getKidToday(learnerId: string, signal?: AbortSignal): Promise<KidToday> {
   const data = await apiRequest(`/learners/${encodeURIComponent(learnerId)}/today`, {
     signal,
     validate: isKidToday,
   })
+  const activities = Array.isArray(data.activities) ? data.activities : []
   return {
     date: data.date,
+    stickersToday: typeof data.stickersToday === 'number' ? data.stickersToday : 0,
+    activities: activities.flatMap((item) =>
+      isRecord(item) &&
+      (item.mode === 'assignment' || item.mode === 'retry' || item.mode === 'self') &&
+      typeof item.completed === 'boolean'
+        ? [{ mode: item.mode, completed: item.completed }]
+        : [],
+    ),
     assignments: data.assignments.map((item) => ({
       id: String(item.id),
       catalogKeys: strings(item.catalogKeys),

@@ -108,7 +108,7 @@ describe('아이패드 오늘의 학습', () => {
     expect(screen.getByText('선생님이 준 숙제예요')).toBeInTheDocument()
   })
 
-  it('오늘의 과제에 담긴 두 번째 단어도 서버 스냅샷으로 열고 해당 과제 세션을 만든다', async () => {
+  it('오늘의 과제의 첫 문장을 서버 스냅샷으로 열고 해당 과제 세션을 만든다', async () => {
     const material = { ...contentSeven, contentId: 'snapshot-1', contentRevision: 3 }
     const { user, api, router } = openKid(PATHS.kidHome, {
       [`GET ${L}/today`]: {
@@ -125,13 +125,16 @@ describe('아이패드 오늘의 학습', () => {
       'POST /practice-sessions': () =>
         json(practiceSession, { status: 201, headers: { ETag: '"1"' } }),
     })
-    await user.click(await screen.findByRole('link', { name: '바다' }))
-    expect(await screen.findByRole('heading', { name: '바다' })).toBeVisible()
+    // 문장이 여러 개여도 시작은 하나이고, 첫 문장부터 차례로 합니다.
+    expect(screen.queryByRole('link', { name: '바다' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: '우유, 바다 시작' }))
+    expect(await screen.findByRole('heading', { name: '우유' })).toBeVisible()
+    expect(screen.getByText('단어 1 / 2')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '말하기 시작' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidRecording))
-    expect(api.requests('GET', '/contents/snapshot-2')).toHaveLength(0)
+    expect(api.requests('GET', '/contents/snapshot-1')).toHaveLength(0)
     expect(api.requests('POST', '/practice-sessions')[0].body).toEqual({
-      contentId: 'snapshot-2',
+      contentId: 'snapshot-1',
       contentRevision: 3,
       assignmentId: assignment.id,
     })
@@ -442,10 +445,19 @@ describe('아이패드 연습 마치기', () => {
     },
   }
 
+  /** 단어가 하나뿐인 숙제: 이 연습을 마치면 숙제 한 회차가 끝난다. */
+  const oneWordToday = {
+    date: '2026-11-26',
+    assignments: [{ ...assignment, catalogKeys: ['gungmul'] }],
+    stickersToday: 0,
+    activities: [],
+  }
+
   function result(overrides: Parameters<typeof mockApi>[0] = {}) {
     return openKid(
       PATHS.kidResult,
       {
+        [`GET ${L}/today`]: oneWordToday,
         'GET /practice-sessions/session-1': () =>
           json(practiceSession, { headers: { ETag: '"1"' } }),
         ...overrides,
@@ -500,7 +512,7 @@ describe('아이패드 연습 마치기', () => {
     expect(await screen.findByText(/이미 다 받았어요/)).toBeInTheDocument()
   })
 
-  it('숙제 회차로 올리는 중 알 수 없는 오류가 나도 연습은 마친 것으로 돌아간다', async () => {
+  it('숙제 회차로 올리는 중 알 수 없는 오류가 나면 알려 주고 다시 누르게 한다', async () => {
     const { router, user } = result({
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
@@ -511,8 +523,9 @@ describe('아이패드 연습 마치기', () => {
 
     await user.click(await screen.findByRole('button', { name: '연습 마치기' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
-    expect(await screen.findByText(/오늘도 연습을 마쳤어요/)).toBeInTheDocument()
+    // 서버가 잠깐 응답하지 못해도 스티커를 놓치지 않도록, 연습은 마친 채로 두고 다시 누르게 합니다.
+    expect(await screen.findByRole('alert')).toHaveTextContent('연습을 마치지 못했어요')
+    expect(router.state.location.pathname).toBe(PATHS.kidResult)
   })
 
   it('이전 탭에 숙제가 남아 있어도 자율 연습을 마치면 숙제 회차를 올리지 않는다', async () => {
@@ -569,5 +582,23 @@ describe('아이패드 연습 마치기', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: '오늘의 연습으로' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+  })
+})
+
+describe('아이패드 학습 지도의 단어 바꾸기', () => {
+  it('치료사 숙제를 하는 화면에는 단어 바꾸기가 없다', async () => {
+    openKid(`${PATHS.kidGuide}?key=gungmul&assignment=assign-1`)
+
+    expect(await screen.findByRole('heading', { name: '국물' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: '단어 바꾸기' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '나중에 하기' })).toBeInTheDocument()
+  })
+
+  it('내가 고른 단어를 하는 화면에는 단어 바꾸기가 있다', async () => {
+    openKid(`${PATHS.kidGuide}?key=gungmul`)
+
+    expect(await screen.findByRole('heading', { name: '국물' })).toBeVisible()
+    expect(screen.getByRole('link', { name: '단어 바꾸기' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '나중에 하기' })).not.toBeInTheDocument()
   })
 })

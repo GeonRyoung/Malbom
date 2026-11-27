@@ -51,6 +51,22 @@ const DEFAULTS: Record<string, Handler> = {
   'GET /health': {},
   // 로그인한 화면은 역할을 정하려고 이 API를 부른다. 기본은 아무 소속도 없는 계정이다.
   'GET /me/context': { memberships: [], familyLearners: [] },
+  // 아이 화면은 선물 소식(승인 기다리는 중 등)을 이 API로 확인한다. 기본은 요청한 선물이 없는 상태다.
+  'GET /learners/learner-9/gift-requests': { items: [] },
+  // 아이 화면은 시작 평가를 마쳤는지 이 API로 확인한다. 기본은 평가를 마친 두 번째부터인 아이다.
+  'GET /learners/learner-9/assessments': {
+    items: [
+      {
+        id: 'assessment-done',
+        learnerId: 'learner-9',
+        kind: 'assessment',
+        status: 'completed',
+        revision: 1,
+        createdAt: '2026-11-01T00:00:00.000Z',
+        assessmentKind: 'initial',
+      },
+    ],
+  },
   // 치료사 홈(대시보드)이 부르는 API의 기본 응답: 아무도 없는 기관. 필요한 테스트가 덮어쓴다.
   'GET /institutions/institution-1/dashboard': () => json(emptyUsage),
   'GET /institutions/institution-1/statistics': () => json(emptyUsage),

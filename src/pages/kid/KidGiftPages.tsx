@@ -14,7 +14,14 @@ import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
 import { KidIcon } from './KidIcon.tsx'
-import { giftCategories, giftLook, giftPhase, pickRequest, subjectParticle } from './kidGifts.ts'
+import {
+  giftCategories,
+  giftLook,
+  giftPhase,
+  giftPurchased,
+  pickRequest,
+  subjectParticle,
+} from './kidGifts.ts'
 import './Kid.css'
 import './KidSticker.css'
 import './KidGift.css'
@@ -273,7 +280,7 @@ export function KidGiftStatusPage() {
 
   const phase = giftPhase(request.status)
 
-  if (phase === 'approved' && /purchas|deliver|fulfil|bought/i.test(request.status)) {
+  if (giftPurchased(request.status)) {
     return (
       <section className="ksticker ksticker--reward" aria-labelledby="kgs-title">
         <Mascot mood="cheer" size={150} label="" />

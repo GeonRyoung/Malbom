@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { getGiftRequests } from '../../api/gifts.ts'
 import { getKidToday, getStickerBoard } from '../../api/kid.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import { Mascot } from '../../components/Mascot.tsx'
@@ -9,6 +10,7 @@ import { Sticker } from '../../components/Sticker.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
+import { giftEntry } from './kidGifts.ts'
 import {
   PIECES,
   PIECE_COLUMNS,
@@ -40,12 +42,14 @@ export function KidStickerBookPage() {
   const { load, reload } = useLoad(
     async (signal) => {
       if (!deviceLearnerId) return null
-      const [board, today] = await Promise.all([
+      const [board, today, requests] = await Promise.all([
         getStickerBoard(deviceLearnerId, signal),
         // 오늘 받을 수 있는 장수는 덤이라, 못 읽어도 스티커북은 보여 줍니다.
         getKidToday(deviceLearnerId, signal).catch(() => null),
+        // 선물 소식도 덤입니다. 못 읽으면 선물 고르기로 안내합니다.
+        getGiftRequests(deviceLearnerId, signal).catch(() => []),
       ])
-      return { board, receivable: today ? today.assignments.length : null }
+      return { board, receivable: today ? today.assignments.length : null, requests }
     },
     [deviceLearnerId],
   )
@@ -81,7 +85,7 @@ export function KidStickerBookPage() {
     )
   }
 
-  const { board, receivable } = load.data
+  const { board, receivable, requests } = load.data
   const earned = board.earned ?? 0
   const required = board.required ?? 0
 
@@ -118,6 +122,9 @@ export function KidStickerBookPage() {
   }
 
   const hasGoal = board.activeGoal !== null && required > 0
+  // 승인을 기다리는 중이거나 선물이 도착한 때는 새 선물을 고르게 하지 않고 그 소식으로 보냅니다.
+  const gift = giftEntry(requests, hasGoal)
+  const news = gift.kind === 'waiting' || gift.kind === 'arrived'
   const covered = hasGoal ? coveredPieces(earned, required) : []
   // 새로 드러난 조각은 처음에는 덮개를 덮어 두었다가 opened가 되면 걷습니다.
   const pieces = hasGoal ? [...covered, ...reveal] : []
@@ -168,7 +175,11 @@ export function KidStickerBookPage() {
             </p>
           </>
         ) : (
-          <p className="ksticker__sub">아직 모으는 선물이 없어요. 선생님이나 부모님과 정해 봐요.</p>
+          <p className="ksticker__sub">
+            {news
+              ? '엄마·아빠에게 물어봤어요. 허락해 주시면 선물 그림이 나와요.'
+              : '아직 모으는 선물이 없어요. 선생님이나 부모님과 정해 봐요.'}
+          </p>
         )}
       </section>
 
@@ -218,11 +229,20 @@ export function KidStickerBookPage() {
         <Link to={PATHS.kidHome} className="kbtn kbtn--primary kbook__go">
           오늘의 학습 하러 가기
         </Link>
-        {!hasGoal && (
-          <Link to={PATHS.kidGifts} className="kbtn kbtn--secondary kbook__go">
-            선물 고르기
-          </Link>
-        )}
+        {!hasGoal &&
+          (news ? (
+            <Link
+              to={PATHS.kidGiftStatus}
+              state={gift.request ? { requestId: gift.request.requestId } : undefined}
+              className="kbtn kbtn--secondary kbook__go"
+            >
+              선물 소식 보기
+            </Link>
+          ) : (
+            <Link to={PATHS.kidGifts} className="kbtn kbtn--secondary kbook__go">
+              선물 고르기
+            </Link>
+          ))}
       </aside>
     </div>
   )

@@ -138,7 +138,10 @@ export const parentRoutes: RouteObject[] = [
   },
 ]
 
-/** 아이(아이패드): #65~#68, #71. 누구예요?·영상·음성 안내·시작 평가(#65)는 구현했고 나머지는 자리표시입니다. */
+/**
+ * 아이(아이패드): #65~#68, #71. 누구예요?·영상·음성 안내·시작 평가(#65)는 문지기 밖에 두고,
+ * 나머지 화면은 KidStartGate가 시작 평가·안내를 마쳤는지 확인한 뒤 엽니다.
+ */
 export const kidRoutes: RouteObject[] = [
   { path: PATHS.kidWho, ...lazyPage(() => import('../pages/kid/KidWhoPage.tsx'), 'KidWhoPage') },
   {
@@ -150,47 +153,52 @@ export const kidRoutes: RouteObject[] = [
     ...lazyPage(() => import('../pages/kid/KidAssessmentPage.tsx'), 'KidAssessmentPage'),
   },
   {
-    path: PATHS.kidHome,
-    ...lazyPage(() => import('../pages/kid/KidHomePage.tsx'), 'KidHomePage'),
-  },
-  {
-    path: PATHS.kidChoose,
-    ...lazyPage(() => import('../pages/kid/KidChoosePage.tsx'), 'KidChoosePage'),
-  },
-  {
-    path: PATHS.kidGuide,
-    ...lazyPage(() => import('../pages/kid/KidGuidePage.tsx'), 'KidGuidePage'),
-  },
-  {
-    path: PATHS.kidRecording,
-    ...lazyPage(() => import('../pages/kid/KidRecordingPage.tsx'), 'KidRecordingPage'),
-  },
-  {
-    path: PATHS.kidResult,
-    ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidResultPage'),
-  },
-  {
-    path: PATHS.kidSticker,
-    ...lazyPage(() => import('../pages/kid/KidStickerPage.tsx'), 'KidStickerPage'),
-  },
-  {
-    path: PATHS.kidStickerBook,
-    ...lazyPage(() => import('../pages/kid/KidStickerBookPage.tsx'), 'KidStickerBookPage'),
-  },
-  {
-    path: PATHS.kidGifts,
-    ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftChoosePage'),
-  },
-  {
-    path: PATHS.kidGiftAsk,
-    ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftAskPage'),
-  },
-  {
-    path: PATHS.kidGiftStatus,
-    ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftStatusPage'),
-  },
-  {
-    path: PATHS.kidStopped,
-    ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidStoppedPage'),
+    ...lazyPage(() => import('../pages/kid/KidStartGate.tsx'), 'KidStartGate'),
+    children: [
+      {
+        path: PATHS.kidHome,
+        ...lazyPage(() => import('../pages/kid/KidHomePage.tsx'), 'KidHomePage'),
+      },
+      {
+        path: PATHS.kidChoose,
+        ...lazyPage(() => import('../pages/kid/KidChoosePage.tsx'), 'KidChoosePage'),
+      },
+      {
+        path: PATHS.kidGuide,
+        ...lazyPage(() => import('../pages/kid/KidGuidePage.tsx'), 'KidGuidePage'),
+      },
+      {
+        path: PATHS.kidRecording,
+        ...lazyPage(() => import('../pages/kid/KidRecordingPage.tsx'), 'KidRecordingPage'),
+      },
+      {
+        path: PATHS.kidResult,
+        ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidResultPage'),
+      },
+      {
+        path: PATHS.kidSticker,
+        ...lazyPage(() => import('../pages/kid/KidStickerPage.tsx'), 'KidStickerPage'),
+      },
+      {
+        path: PATHS.kidStickerBook,
+        ...lazyPage(() => import('../pages/kid/KidStickerBookPage.tsx'), 'KidStickerBookPage'),
+      },
+      {
+        path: PATHS.kidGifts,
+        ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftChoosePage'),
+      },
+      {
+        path: PATHS.kidGiftAsk,
+        ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftAskPage'),
+      },
+      {
+        path: PATHS.kidGiftStatus,
+        ...lazyPage(() => import('../pages/kid/KidGiftPages.tsx'), 'KidGiftStatusPage'),
+      },
+      {
+        path: PATHS.kidStopped,
+        ...lazyPage(() => import('../pages/kid/KidResultPage.tsx'), 'KidStoppedPage'),
+      },
+    ],
   },
 ]
