@@ -68,7 +68,7 @@
   background: var(--bg-subtle);
 }
 
-/* 입술·소리 카드 두 개: 모서리 18, 안쪽 12·14 */
+/* 소리와 입 모양을 함께 본 판단 카드 하나: 모서리 18, 안쪽 12·14 */
 .pdet__judges {
   display: flex;
   gap: 10px;
