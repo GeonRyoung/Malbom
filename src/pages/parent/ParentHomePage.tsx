@@ -6,6 +6,7 @@ import tabletIcon from '../../assets/icons/tablet.svg'
 import { ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
+import { PronunciationQuestion } from '../../features/coach/PronunciationQuestion.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
@@ -100,6 +101,7 @@ export function ParentHomePage() {
           연결 상태를 불러오지 못했어요. 잠시 후 다시 열어 주세요.
         </p>
       )}
+      <PronunciationQuestion collapsible />
     </>
   )
 }
