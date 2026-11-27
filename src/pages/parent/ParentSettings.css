@@ -50,6 +50,11 @@
   text-decoration: none;
 }
 
+/* 알림·선물 카드는 여백을 줄마다 주므로(.pset__row), 링크 줄도 양옆 16을 맞춥니다 */
+.pset__card:not(.pset__card--account) > .pset__link-row {
+  padding: 8px 16px 10px;
+}
+
 .pset__link-text {
   flex: 1;
   font: var(--font-body-m);
