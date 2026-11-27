@@ -17,7 +17,7 @@ WAS 는 RAG 저장소의 스크립트나 enabled.json 을 읽지 않는다(기�
 
 ## 2. 의존성·설치 (Leo)
 
-- 패키지: malbom-coach-evidence 0.1.0, Python >=3.11 (WAS 는 3.12), 직접 의존성 langchain-core>=1.8.4,<2 (pydantic 은 그 의존성).
+- 패키지: malbom-coach-evidence 0.1.6, Python >=3.11 (WAS 는 3.12), 직접 의존성 langchain-core>=1.8.4,<2 (pydantic 은 그 의존성).
 - 검증한 조합: Python 3.12.3, langchain-core 1.8.4, langgraph 1.0.10, langsmith 0.16.2 (Leo 의 requirements.txt 와 한 환경에 해석됨).
 - 설치(절대 경로 불필요): RAG 체크아웃에서 pip install ./coach, 또는 휠 pip wheel ./coach -w dist 를 만들어 WAS 이미지에 넣는다.
   휠에 coach/src/malbom_coach_evidence/data/pilot/*.json 이 포함되는 것을 확인했다.
@@ -127,3 +127,4 @@ status 가 ok 가 아니면 사유와 무관하게 동일한 고정 카드. reas
 - 키워드/임베딩 검색, 순위화, 예외 판단은 없다(정확 일치 + 첫 발췌). 규칙 ID 추정도 하지 않는다.
 - 분석 서비스의 기존 released.json(규칙 ID 키) 경로와 이 코치 경로는 별개다. 합칠지는 PM 결정.
 - 인증·권한·공유·철회는 WAS 책임이다. 이 패키지는 그 결과(approved_*)를 받아 적용만 한다.
+- **검수 전 조음 설명은 플래그로 끈다 (0.1.6).** `phone_context` 는 받침 ㄱ·ㄷ·ㅂ 이 빠진 사건에 환경 변수 `MALBOM_COACH_UNREVIEWED_NOTES=1` 일 때만 팀 작성 설명(`chunk_id` `malbom:pronunciation:8-coda-stop`, `kind` `articulation_note`, `source_id` `malbom-team-note`, 제목 "팀 작성 설명 · 전문가 검수 전")을 돌려주고, 이때 제8항 목록 대신 나간다. 값이 `1` 이 아니거나 없으면 이전과 똑같이 동작한다. 감수 전에는 켜지 않는다. `articulation_note` 는 WAS 가 "different" 판정이 아니라 `hold` 로 다뤄야 하는 종류다.
