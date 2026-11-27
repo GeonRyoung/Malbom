@@ -176,6 +176,37 @@ describe('과제 배정', () => {
     expect(screen.queryByRole('checkbox', { name: '앞 [압]' })).not.toBeInTheDocument()
   })
 
+  it('서버에 연습 콘텐츠가 없으면 앱에 정해 둔 단어를 소리 종류별로 고르게 하고, 단어 키로 배정한다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
+      'GET /content-categories': { items: [] },
+      'GET /contents': () =>
+        json({ items: [], page: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }),
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+
+    // 비어 있다는 안내 대신 단어와 소리 종류가 나온다.
+    await user.click(await screen.findByRole('checkbox', { name: '불' }))
+    expect(screen.queryByText('고를 수 있는 단어가 아직 없어요.')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'ㅅ / ㅆ' })).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: '풀' }))
+    expect(screen.getByText('2개 선택')).toBeInTheDocument()
+
+    // 소리 종류를 누르면 그 종류의 단어만 보인다.
+    await user.click(screen.getByRole('radio', { name: 'ㅅ / ㅆ' }))
+    expect(screen.queryByRole('checkbox', { name: '불' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    const [request] = api.requests('POST', '/learners/learner-1/assignments')
+    expect(request.body).toMatchObject({
+      targets: [{ catalogKey: 'bul' }, { catalogKey: 'pul' }],
+      targetPhones: [],
+      unit: 'word',
+    })
+    expect(request.body).not.toHaveProperty('contentIds')
+  })
+
   it('하루 연습 횟수는 1~30번 안에서만 바꾼다', async () => {
     const { user } = open(therapistAssignmentPath('learner-1'))
 

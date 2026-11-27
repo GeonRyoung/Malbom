@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client.ts'
 import { createAssignment, getLearner } from '../../api/institution.ts'
 import type {
   AssignmentRequest,
+  AssignmentTarget,
   AssignmentUnit,
   ContentCategory,
   ContentSummary,
@@ -21,6 +22,7 @@ import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS, therapistUserPath } from '../../routes/paths.ts'
+import { categories as catalogCategories, words as catalogWords } from '../practice/material.ts'
 import { learnerStageLabel } from '../../utils/learner.ts'
 import { addDays, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
 import './AssignmentPage.css'
@@ -63,13 +65,55 @@ function submitMessage(error: unknown): string {
   return generic
 }
 
+/** 고르는 단어 한 개. 서버 콘텐츠이거나 앱에 미리 정해 둔 단어입니다. */
+interface Choice {
+  id: string
+  text: string
+  pronunciation: string | null
+  categoryId: string
+  target: AssignmentTarget
+}
+
+/**
+ * 서버에 게시된 연습 콘텐츠가 하나도 없으면(아직 채우기 전) 앱에 미리 정해 둔 단어(소리 종류별)를 고르게 합니다.
+ * 아이패드가 쓰는 단어와 같은 목록이고, 과제에는 단어의 키(catalogKey)로 담깁니다.
+ */
+function catalogChoices(): { categories: ContentCategory[]; choices: Choice[] } {
+  return {
+    categories: catalogCategories.map(([id, name], index) => ({
+      id,
+      code: id,
+      name,
+      description: '',
+      sortOrder: index,
+    })),
+    choices: catalogWords.map((word) => ({
+      id: word.id,
+      text: word.text,
+      pronunciation: word.pron && word.pron !== word.text ? word.pron : null,
+      categoryId: word.category,
+      target: { catalogKey: word.id },
+    })),
+  }
+}
+
+function contentChoices(contents: ContentSummary[]): Choice[] {
+  return contents.map((content) => ({
+    id: content.id,
+    text: content.practiceText,
+    pronunciation: content.pronunciationText || null,
+    categoryId: content.categoryId,
+    target: { contentId: content.id },
+  }))
+}
+
 interface FormProps {
   learner: OrgLearner
   categories: ContentCategory[]
   contents: ContentSummary[]
 }
 
-function AssignmentForm({ learner, categories, contents }: FormProps) {
+function AssignmentForm({ learner, categories: serverCategories, contents }: FormProps) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [category, setCategory] = useState(ALL)
@@ -88,10 +132,14 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
 
   const today = todayInSeoul()
   const dueDate = addDays(today, Number(days))
-  const byId = new Map(contents.map((content) => [content.id, content]))
+  const fromCatalog = contents.length === 0
+  const { categories, choices } = fromCatalog
+    ? catalogChoices()
+    : { categories: serverCategories, choices: contentChoices(contents) }
+  const byId = new Map(choices.map((choice) => [choice.id, choice]))
   const categoryName = new Map(categories.map((item) => [item.id, item.name]))
-  const visible = category === ALL ? contents : contents.filter((c) => c.categoryId === category)
-  const selectedTexts = selected.flatMap((id) => byId.get(id)?.practiceText ?? [])
+  const visible = category === ALL ? choices : choices.filter((c) => c.categoryId === category)
+  const selectedTexts = selected.flatMap((id) => byId.get(id)?.text ?? [])
 
   function toggle(id: string, checked: boolean) {
     setSelected((current) => {
@@ -102,8 +150,10 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
 
   async function submit() {
     if (saving || selected.length === 0) return
+    // 서버 콘텐츠만 고르면 예전처럼 contentIds로, 앱 단어를 고르면 targets로 보냅니다.
+    const targets = selected.flatMap((id) => byId.get(id)?.target ?? [])
     const request: AssignmentRequest = {
-      contentIds: selected,
+      ...(fromCatalog ? { targets } : { contentIds: selected }),
       targetPhones: [],
       unit,
       dueDate,
@@ -174,28 +224,26 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
             <p className="assign__hint">고를 수 있는 단어가 아직 없어요.</p>
           ) : (
             <ul className="assign__words">
-              {visible.map((content) => (
-                <li key={content.id} className="assign__word">
+              {visible.map((choice) => (
+                <li key={choice.id} className="assign__word">
                   <Checkbox
                     label={
                       <>
-                        <strong className="assign__word-text">{content.practiceText}</strong>
-                        {content.pronunciationText && (
+                        <strong className="assign__word-text">{choice.text}</strong>
+                        {choice.pronunciation && (
                           <>
                             {' '}
-                            <span className="assign__word-sound">
-                              [{content.pronunciationText}]
-                            </span>
+                            <span className="assign__word-sound">[{choice.pronunciation}]</span>
                           </>
                         )}
                       </>
                     }
-                    checked={selected.includes(content.id)}
-                    disabled={!selected.includes(content.id) && selected.length >= MAX_CONTENTS}
-                    onChange={(event) => toggle(content.id, event.target.checked)}
+                    checked={selected.includes(choice.id)}
+                    disabled={!selected.includes(choice.id) && selected.length >= MAX_CONTENTS}
+                    onChange={(event) => toggle(choice.id, event.target.checked)}
                   />
                   <span className="assign__word-tag">
-                    {categoryName.get(content.categoryId) ?? ''}
+                    {categoryName.get(choice.categoryId) ?? ''}
                   </span>
                 </li>
               ))}
@@ -283,9 +331,9 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
           <div className="assign__box">
             <img src={infoIcon} alt="" width={18} height={18} />
             <div>
-              <p className="assign__box-title">피드백 순서: 입술 → 소리</p>
+              <p className="assign__box-title">피드백: 입술과 소리를 함께 분석해요</p>
               <p className="assign__hint">
-                입술이 틀리면 입술부터, 입술이 맞으면 혀·숨 순서로 알려줘요.
+                다르게 들린 소리와 입술·혀 안내를 한 화면에서 함께 알려줘요.
               </p>
             </div>
           </div>
@@ -319,7 +367,7 @@ function AssignmentForm({ learner, categories, contents }: FormProps) {
 }
 
 /**
- * Figma 05 · 과제 배정(#60): 단어를 고르고(서버의 연습 콘텐츠), 기간·하루 연습 횟수·치료사 지시·연습 단위를 정해 배정합니다.
+ * Figma 05 · 과제 배정(#60): 단어를 고르고(서버의 연습 콘텐츠, 없으면 앱에 정해 둔 단어), 기간·하루 연습 횟수·치료사 지시·연습 단위를 정해 배정합니다.
  * 계약에 없는 것은 만들지 않았습니다. 시안의 소리별 분류(입술 소리·받침·기식…)와 단어마다의 소리 표시는
  * 콘텐츠에 해당 정보가 없어서 서버의 카테고리로 나누고, 시범 운영 영상 피드백 켜기/끄기는 과제 필드에 없어서 뺐습니다.
  */
