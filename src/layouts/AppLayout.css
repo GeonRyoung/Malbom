@@ -12,15 +12,3 @@
   padding: 24px;
   margin: 0 auto;
 }
-
-/* 연습 화면: 전체 폭, 안쪽 여백 24/32 (Figma 04 본문) */
-.app-main--wide {
-  max-width: none;
-  padding: 24px 32px;
-}
-
-@media (width <= 900px) {
-  .app-main--wide {
-    padding: 16px;
-  }
-}

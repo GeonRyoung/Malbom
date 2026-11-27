@@ -60,8 +60,8 @@ export function AccountPage() {
     <>
       <div className="account-title">
         <h1>내 정보</h1>
-        <ButtonLink to={PATHS.practice} variant="secondary">
-          연습으로 돌아가기
+        <ButtonLink to={PATHS.home} variant="secondary">
+          홈으로 돌아가기
         </ButtonLink>
       </div>
 

@@ -2,13 +2,18 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { completeAssignment } from '../../api/kid.ts'
-import { completePracticeSession, getPracticeSession } from '../../api/practice.ts'
+import {
+  completePracticeSession,
+  createPracticeSession,
+  getPracticeSession,
+} from '../../api/practice.ts'
 import { Mascot } from '../../components/Mascot.tsx'
 import { PATHS } from '../../routes/paths.ts'
-import { readResultState, type ResultState } from '../practice/flow.ts'
+import { PracticeStartError } from '../practice/PracticeStartError.tsx'
+import { materialForDraft } from '../practice/material.ts'
+import { readResultState, readStoppedState, type ResultState } from '../practice/flow.ts'
 import { kidResultView } from './kidResult.ts'
 import { ResultView, RetakeView, UnclearView, type ResultActions } from './KidResultViews.tsx'
-import { recalledAssignment, rememberPractice } from './kidWords.ts'
 import './Kid.css'
 
 /** 숙제 연습을 마친 결과: 스티커를 받았는지, 이미 오늘 받을 만큼 받았는지, 알 수 없는지 */
@@ -18,8 +23,10 @@ export type StickerOutcome = 'given' | 'already' | 'unknown'
  * 치료사 숙제로 한 연습이면 숙제의 한 회차로 올려 스티커를 받습니다. 올리지 못해도(이미 받았거나 오늘 받을 만큼 받음 등)
  * 연습은 마친 것이므로 오류로 보지 않고 결과만 돌려줍니다.
  */
-async function creditAssignment(sessionId: string): Promise<StickerOutcome> {
-  const assignmentId = recalledAssignment()
+async function creditAssignment(
+  sessionId: string,
+  assignmentId?: string | null,
+): Promise<StickerOutcome> {
   if (!assignmentId) return 'unknown'
   try {
     const { stickerDelta } = await completeAssignment(assignmentId, sessionId, sessionId)
@@ -32,8 +39,6 @@ async function creditAssignment(sessionId: string): Promise<StickerOutcome> {
       return 'already'
     }
     return 'unknown'
-  } finally {
-    rememberPractice(null)
   }
 }
 
@@ -72,7 +77,7 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
       } else if (session.status !== 'completed') {
         throw new Error('session not available')
       }
-      const outcome = await creditAssignment(sessionId)
+      const outcome = await creditAssignment(sessionId, session.assignmentId)
       if (outcome === 'given') {
         navigate(PATHS.kidSticker, { replace: true, state: { sticker: outcome } })
       } else {
@@ -150,14 +155,65 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
 
 /** 연습을 중간에 쉬었을 때(녹음·분석 중단) 보는 화면 */
 export function KidStoppedPage() {
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const word = readStoppedState(state)
+  const key = useRef<string | null>(null)
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<unknown>()
+  async function restart() {
+    if (!word || starting) return
+    key.current ??= crypto.randomUUID()
+    if (materialForDraft(state?.draft)) {
+      navigate(PATHS.kidRecording, {
+        replace: true,
+        state: { draft: state.draft, startKey: key.current },
+      })
+      return
+    }
+    setStarting(true)
+    setError(undefined)
+    try {
+      const { session } = await createPracticeSession(
+        {
+          contentId: word.contentId,
+          contentRevision: word.contentRevision,
+          ...(typeof state?.assignmentId === 'string' && { assignmentId: state.assignmentId }),
+        },
+        key.current,
+      )
+      navigate(PATHS.kidRecording, { replace: true, state: { sessionId: session.id } })
+    } catch (caught) {
+      setStarting(false)
+      setError(caught)
+    }
+  }
+
   return (
     <section className="kresult" aria-labelledby="kstopped-title">
       <Mascot mood="happy" size={130} label="" />
       <h1 id="kstopped-title" className="kresult__title">
         쉬었다 해도 괜찮아요
       </h1>
-      <p className="khome__sub">준비되면 언제든 다시 할 수 있어요.</p>
-      <Link to={PATHS.kidHome} replace className="kbtn kbtn--primary">
+      <p className="khome__sub">
+        {word ? word.practiceText : '준비되면 언제든 다시 할 수 있어요.'}
+      </p>
+      {error !== undefined && (
+        <PracticeStartError
+          error={error}
+          message="연습을 다시 시작하지 못했어요. 다시 눌러 주세요."
+        />
+      )}
+      {word && (
+        <button type="button" className="kbtn kbtn--primary" onClick={restart} disabled={starting}>
+          {starting ? '준비하는 중…' : '같은 내용 다시 시작'}
+        </button>
+      )}
+      <Link
+        to={PATHS.kidHome}
+        replace
+        className={word ? 'kbtn kbtn--secondary' : 'kbtn kbtn--primary'}
+      >
         오늘의 연습으로
       </Link>
     </section>

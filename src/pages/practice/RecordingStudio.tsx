@@ -53,7 +53,7 @@ export function RecordingStudio({
           <h1>{content.practiceText}</h1>
           {content.pronunciationText && <p>소리 나는 대로 [{content.pronunciationText}]</p>}
         </div>
-        <AvatarGuide content={content} recordingMode locked={guideLocked} />
+        <AvatarGuide content={content} locked={guideLocked} />
       </aside>
       <div className="studio-rec__main">
         <div className="studio-rec__camera">

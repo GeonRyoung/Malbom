@@ -25,45 +25,13 @@ export const routes: RouteObject[] = [
         ...lazyPage(() => import('../pages/AccountDeletedPage.tsx'), 'AccountDeletedPage'),
       },
 
-      // 로그인이 필요한 화면: 홈(역할별 홈으로 보냄), 그리고 "샘플로 체험"으로 들어가는 샘플 시작 화면과
-      // 지금까지 구현한 연습 화면
       {
         element: <ProtectedRoute />,
         children: [
           { index: true, element: <RoleHome /> },
           {
-            path: PATHS.sample,
-            ...lazyPage(() => import('../pages/SamplePage.tsx'), 'SamplePage'),
-          },
-          {
-            path: PATHS.practice,
-            ...lazyPage(() => import('../pages/PracticePage.tsx'), 'PracticePage'),
-          },
-          { path: PATHS.guide, ...lazyPage(() => import('../pages/GuidePage.tsx'), 'GuidePage') },
-          {
-            path: PATHS.recording,
-            ...lazyPage(() => import('../pages/RecordingPage.tsx'), 'RecordingPage'),
-          },
-          {
-            path: PATHS.stopped,
-            ...lazyPage(() => import('../pages/StoppedPage.tsx'), 'StoppedPage'),
-          },
-          {
-            path: PATHS.analyzing,
-            ...lazyPage(() => import('../pages/AnalyzingPage.tsx'), 'AnalyzingPage'),
-          },
-          {
-            path: PATHS.result,
-            ...lazyPage(() => import('../pages/ResultPage.tsx'), 'ResultPage'),
-          },
-          {
-            path: PATHS.compare,
-            ...lazyPage(() => import('../pages/ComparePage.tsx'), 'ComparePage'),
-          },
-          { path: PATHS.graph, ...lazyPage(() => import('../pages/GraphPage.tsx'), 'GraphPage') },
-          {
-            path: PATHS.complete,
-            ...lazyPage(() => import('../pages/CompletePage.tsx'), 'CompletePage'),
+            path: '/sample/*',
+            ...lazyPage(() => import('./RetiredSampleRedirect.tsx'), 'RetiredSampleRedirect'),
           },
         ],
       },

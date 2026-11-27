@@ -13,9 +13,10 @@ import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
 import { AvatarGuide, type GuideNotes } from '../practice/AvatarGuide.tsx'
 import { presetMaterial, type PracticeMaterial } from '../practice/material.ts'
+import { PracticeStartError } from '../practice/PracticeStartError.tsx'
 import { HintBubble } from './HintBubble.tsx'
 import { kidSteps } from './kidNotes.ts'
-import { catalogWord, rememberPractice, unitName } from './kidWords.ts'
+import { catalogWord, unitName } from './kidWords.ts'
 import './Kid.css'
 
 /**
@@ -106,7 +107,7 @@ function Guide({
   /** 입 모양을 보는 방향: 정면은 입술, 측면은 혀가 잘 보입니다. */
   const [view, setView] = useState<Direction>('front')
   const [starting, setStarting] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<unknown>()
   /** 단어마다 있는 한 줄 설명(소리 내는 방법). "설명 다시 보기"를 누르면 말풍선으로 보여 줍니다. */
   const guideStep = material.guideSteps[0]?.instruction ?? note
   const [hintOpen, setHintOpen] = useState(false)
@@ -129,8 +130,7 @@ function Guide({
   async function start() {
     if (starting) return
     setStarting(true)
-    setError('')
-    rememberPractice(assignmentId)
+    setError(undefined)
     try {
       if (catalogKey) {
         navigate(PATHS.kidRecording, {
@@ -151,11 +151,7 @@ function Guide({
       )
       navigate(PATHS.kidRecording, { state: { sessionId: session.id } })
     } catch (caught) {
-      setError(
-        caught instanceof ApiError && caught.code === 'ACTIVE_SESSION_EXISTS'
-          ? '아직 끝내지 못한 연습이 있어요. 잠시 뒤에 다시 해 봐요.'
-          : '연습을 시작하지 못했어요. 다시 눌러 주세요.',
-      )
+      setError(caught)
       setStarting(false)
     }
   }
@@ -212,12 +208,10 @@ function Guide({
           </h2>
           <p className="kstep__text">화면의 입 모양을 보고 따라 해요.</p>
           <div className="kstep__guide">
-            {/* 아이패드에서는 어른용 3컷 화면으로 나가는 링크와 소리별 설명 목록 없이 아바타와 재생 버튼만 둡니다. */}
             <AvatarGuide
               key={material.id}
               content={material}
               replayToken={replay}
-              recordingMode
               chimeraSide
               view={view}
               onNotes={setGuide}
@@ -253,10 +247,15 @@ function Guide({
         </section>
       </div>
 
-      {error && (
-        <p className="khome__alert" role="alert">
-          {error}
-        </p>
+      {error !== undefined && (
+        <PracticeStartError
+          error={error}
+          message={
+            error instanceof ApiError && error.code === 'ACTIVE_SESSION_EXISTS'
+              ? '아직 끝내지 못한 연습이 있어요. 잠시 뒤에 다시 해 봐요.'
+              : '연습을 시작하지 못했어요. 다시 눌러 주세요.'
+          }
+        />
       )}
 
       <div className="kguide__buttons">

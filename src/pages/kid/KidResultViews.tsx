@@ -176,7 +176,6 @@ export function ResultView({
               <AvatarGuide
                 key={material.id}
                 content={material}
-                recordingMode
                 view={direction}
                 initialIndex={view.focus}
                 replayToken={replay}

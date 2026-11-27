@@ -81,10 +81,6 @@ export function TherapistLayout() {
 
         <div className="therapist__spacer" />
 
-        <Link to={PATHS.sample} className="therapist__sample">
-          샘플로 체험
-        </Link>
-
         {user && (
           <NavLink to={PATHS.therapistAccount} className="therapist__me" aria-label="내 정보">
             <span className="therapist__avatar" aria-hidden="true">
