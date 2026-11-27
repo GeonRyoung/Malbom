@@ -517,6 +517,14 @@ export interface EvidenceItem {
   display_policy?: string
   review_status?: string
   title?: string
+  /** 근거 원문(검색된 문장 그대로). 설명 문장은 이 글을 고치지 않고 그대로 인용합니다. */
+  text?: string
+  /** 원문 출처 링크 */
+  url?: string
+  /** 자료 이용조건(예: CC BY-SA 2.0 KR) */
+  license?: string
+  /** 자료 종류(예: dictionary) */
+  kind?: string
   [key: string]: unknown
 }
 
@@ -576,6 +584,11 @@ export interface ExplanationSentence {
   practice: string | null
   evidenceIds: string[]
   verification: string
+  /**
+   * 문장이 그대로 인용한 근거 원문. 서버가 비교 문장과 인용을 나눠 주면 여기에 담기고,
+   * 아직 문장 뒤에 이어 붙여 주면 비어 있습니다(화면이 근거 원문과 맞춰 찾아 나눕니다).
+   */
+  quotes?: Array<{ evidenceId: string; text: string }>
 }
 
 /**
