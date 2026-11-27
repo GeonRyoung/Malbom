@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { freeId, type PracticeMaterial } from './material'
 import { PATHS } from '../../routes/paths'
@@ -11,6 +11,7 @@ import {
 } from '../../chimera/syllables'
 import { phoneLabel, type Direction } from '../../chimera/lesson'
 import { useLesson } from '../../chimera/useLesson'
+import { ChimeraSideView } from '../../chimera/ChimeraSideView'
 import { ViewSwitch } from '../../chimera/ViewSwitch'
 import './AvatarGuide.css'
 
@@ -67,6 +68,7 @@ export interface GuideNotes {
 export function AvatarGuide({
   content,
   recordingMode = false,
+  chimeraSide = false,
   locked = false,
   view = 'front',
   onViewChange,
@@ -76,6 +78,7 @@ export function AvatarGuide({
 }: {
   content: PracticeMaterial
   recordingMode?: boolean
+  chimeraSide?: boolean
   locked?: boolean
   view?: Direction
   onViewChange?: (view: Direction) => void
@@ -87,8 +90,12 @@ export function AvatarGuide({
   initialIndex?: number
 }) {
   const { practiceText: text } = content
-  const { lesson } = useLesson(text, false)
-  const rows = lesson ? syllableRows(lesson.phones, text, content.pronunciationText) : []
+  const showChimera = chimeraSide && view === 'side'
+  const { lesson, failure: lessonFailed, retry: retryLesson } = useLesson(text, chimeraSide)
+  const rows = useMemo(
+    () => (lesson ? syllableRows(lesson.phones, text, content.pronunciationText) : []),
+    [lesson, text, content.pronunciationText],
+  )
   const letters = hangul(text)
   const pronunciation = hangul(content.pronunciationText ?? '')
   const frame = useRef<HTMLIFrameElement>(null)
@@ -105,11 +112,13 @@ export function AvatarGuide({
   const [repeat, setRepeat] = useState(false)
   const [status, setStatus] = useState('아바타를 불러오고 있어요.')
   const [pausedByUser, setPausedByUser] = useState(false)
-  const viewRef = useRef(view)
+  const avatarView = chimeraSide ? 'front' : view
+  const viewRef = useRef(avatarView)
   useEffect(() => {
-    viewRef.current = view
+    viewRef.current = avatarView
   })
   const current = index === null ? undefined : rows[index]
+  const canChooseSyllable = ready || (showChimera && Boolean(lesson?.frames.length))
   const notes: GuideNote[] = current
     ? current.cuts.map(({ phone }, j) => ({
         text: cutInstruction(current.cuts, j, index !== null && index < rows.length - 1),
@@ -247,8 +256,8 @@ export function AvatarGuide({
     click('button[data-pose="' + poses[vowel] + '"]')
   }, [ready, previewLetter, index])
   useEffect(() => {
-    if (ready) click('button[data-view="' + viewerButton[view] + '"]')
-  }, [ready, view])
+    if (ready) click('button[data-view="' + viewerButton[avatarView] + '"]')
+  }, [ready, avatarView])
   useEffect(() => {
     if (locked) {
       pending.current = null
@@ -262,13 +271,7 @@ export function AvatarGuide({
     replayNow.current = () => {
       if (!ready || failed || locked) return
       setPausedByUser(false)
-      if (index === null) {
-        sound(true)
-        setOption('#repeat', repeat ? 'sentence' : 'none', false)
-        click('#play')
-      } else {
-        playSyllable(index, repeat)
-      }
+      startSelection()
     }
   })
   useEffect(() => {
@@ -300,6 +303,9 @@ export function AvatarGuide({
       click('#pause')
       return
     }
+    startSelection()
+  }
+  function startSelection() {
     if (index === null) {
       sound(true)
       setOption('#repeat', repeat ? 'sentence' : 'none', false)
@@ -340,7 +346,7 @@ export function AvatarGuide({
               type="button"
               aria-label={i + 1 + '번째 음절 ' + letter}
               aria-pressed={index === i}
-              disabled={locked || !ready}
+              disabled={locked || !canChooseSyllable}
               onClick={() => choose(i)}
             >
               {letter}
@@ -351,7 +357,7 @@ export function AvatarGuide({
         {letters.length > 1 && (
           <button
             type="button"
-            disabled={locked || !ready}
+            disabled={locked || !canChooseSyllable}
             aria-pressed={index === null}
             onClick={() => choose(null)}
           >
@@ -362,7 +368,9 @@ export function AvatarGuide({
       <div className="avatar-body">
         {failed ? (
           <div className="avatar-unavailable">
-            <p>아바타를 불러오지 못했어요.</p>
+            <p>
+              {showChimera ? '음성 재생기를 불러오지 못했어요.' : '아바타를 불러오지 못했어요.'}
+            </p>
             <button
               type="button"
               onClick={() => {
@@ -383,11 +391,37 @@ export function AvatarGuide({
           <iframe
             key={retry}
             ref={frame}
+            aria-hidden={showChimera || undefined}
+            inert={showChimera}
             title={text + ' MakeHuman 입모양 아바타'}
             src="/avatar/"
             allow="autoplay; camera 'none'; microphone 'none'"
             onLoad={connect}
           />
+        )}
+        {showChimera && (
+          <div className="avatar-chimera">
+            {lessonFailed ? (
+              <div role="alert">
+                <p>측면 입모양을 불러오지 못했어요.</p>
+                <button type="button" onClick={retryLesson}>
+                  다시 시도
+                </button>
+              </div>
+            ) : lesson?.frames.length ? (
+              <ChimeraSideView
+                lesson={lesson}
+                rows={rows}
+                index={index}
+                player={frame}
+                text={text}
+                playing={playing}
+                followAudio={playing || pausedByUser}
+              />
+            ) : (
+              <p role="status">측면 입모양을 준비하고 있어요.</p>
+            )}
+          </div>
         )}
         {!recordingMode && (
           <ol className="avatar-notes">

@@ -439,13 +439,11 @@ export interface LearningPlanChange {
 
 export type AssignmentUnit = 'syllable' | 'word' | 'phrase' | 'sentence'
 
-/**
- * 과제로 낼 연습 대상 하나. 서버에 게시된 콘텐츠(`contentId`)이거나, 앱에 미리 정해 둔 단어(`catalogKey`)입니다.
- * 서버 콘텐츠가 없어도 앱의 단어로 과제를 낼 수 있도록 계약(MaterialAssignment)이 둘을 함께 받습니다.
- */
-export type AssignmentTarget = { contentId: string } | { catalogKey: string }
+/** 게시된 콘텐츠, 기본 카탈로그 단어, 또는 치료사가 직접 입력한 연습 문구. */
+export type AssignmentTarget =
+  { contentId: string } | { catalogKey: string } | { customText: string }
 
-/** POST /learners/{id}/assignments 요청. 대상은 `contentIds`(게시된 콘텐츠만) 또는 `targets`(콘텐츠·앱 단어 섞어서) 중 하나로 보냅니다. */
+/** 게시된 콘텐츠만 배정할 때는 contentIds, 여러 종류의 대상을 함께 배정할 때는 targets를 사용합니다. */
 export type AssignmentRequest = AssignmentSettings &
   ({ contentIds: string[] } | { targets: AssignmentTarget[] })
 

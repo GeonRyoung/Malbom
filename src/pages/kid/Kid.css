@@ -535,6 +535,19 @@
   align-items: center;
 }
 
+.kmission__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kmission__words a {
+  padding: 5px 10px;
+  color: var(--kid-ink);
+  background: white;
+  border: 1px solid currentColor;
+}
+
 .kmission__title {
   font: var(--font-kid-h1);
   color: var(--kid-ink);
@@ -914,16 +927,34 @@
 }
 
 .kstep__guide .avatar-body {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   max-width: 360px;
 }
 
-.kstep__guide .avatar-body iframe {
+.kstep__guide .avatar-body iframe,
+.kstep__guide .avatar-chimera {
+  grid-area: 1 / 1;
   width: 100%;
   height: clamp(190px, 22vh, 200px);
   background: var(--kid-bg);
   border-radius: 28px;
+}
+
+.kstep__guide .avatar-chimera {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #e7ebfa;
+}
+
+.kstep__guide .avatar-chimera canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .kstep__guide .avatar-footer {

@@ -166,6 +166,57 @@ describe('과제 배정', () => {
     expect(screen.getByRole('radio', { name: '단어' })).toBeChecked()
   })
 
+  it('목록 단어와 자유 단어·문장을 함께 배정하고 입력 중인 마지막 문장도 포함한다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+    const input = await screen.findByRole('textbox', { name: '자유 단어·문장' })
+    await user.type(input, '토끼{Enter}')
+    await user.click(screen.getByRole('checkbox', { name: '국물 [궁물]' }))
+    await user.type(input, '  토끼가  풀을 먹어요.  ')
+    const preview = screen.getByRole('complementary', { name: '아이 아이패드 미리보기' })
+    expect(within(preview).getByText('토끼 · 국물 · 토끼가 풀을 먹어요.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    expect(api.requests('POST', '/learners/learner-1/assignments')[0].body).toMatchObject({
+      targets: [
+        { customText: '토끼' },
+        { contentId: 'content-1' },
+        { customText: '토끼가 풀을 먹어요.' },
+      ],
+    })
+  })
+
+  it('직접 입력한 문구만 배정할 수 있고, 중복 문구와 잘못된 입력은 전송하지 않는다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+    const input = await screen.findByRole('textbox', { name: '자유 단어·문장' })
+    const add = screen.getByRole('button', { name: '추가' })
+    const submit = screen.getByRole('button', { name: '배정하기' })
+    await user.type(input, '밥을 먹어요.')
+    await user.click(add)
+    await user.type(input, '밥을  먹어요.')
+    await user.click(add)
+    expect(input).toHaveAccessibleDescription('이미 추가한 문구예요.')
+    await user.clear(input)
+    await user.type(input, 'ABC')
+    await user.click(submit)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(0)
+    await user.clear(input)
+    await user.click(screen.getByRole('button', { name: '밥을 먹어요. 삭제' }))
+    expect(submit).toBeDisabled()
+    await user.type(input, '밖에 나가요.')
+    await user.click(submit)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    expect(api.requests('POST', '/learners/learner-1/assignments')[0].body).toMatchObject({
+      targets: [{ customText: '밖에 나가요.' }],
+    })
+  })
+
   it('분류를 누르면 그 분류의 단어만 보여 준다', async () => {
     const { user } = open(therapistAssignmentPath('learner-1'))
 
@@ -179,6 +230,16 @@ describe('과제 배정', () => {
   it('서버에 연습 콘텐츠가 없으면 앱에 정해 둔 단어를 소리 종류별로 고르게 하고, 단어 키로 배정한다', async () => {
     const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
       'GET /content-categories': { items: [] },
+      'GET /practice-catalog': {
+        categories: [
+          { id: 'contrast', name: '입술' },
+          { id: 'sibilant', name: 'ㅅ / ㅆ' },
+        ],
+        words: [
+          { id: 'server-bul', text: '불', pron: '불', category: 'contrast' },
+          { id: 'pul', text: '풀', pron: '풀', category: 'contrast' },
+        ],
+      },
       'GET /contents': () =>
         json({ items: [], page: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }),
       'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
@@ -200,7 +261,7 @@ describe('과제 배정', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
     const [request] = api.requests('POST', '/learners/learner-1/assignments')
     expect(request.body).toMatchObject({
-      targets: [{ catalogKey: 'bul' }, { catalogKey: 'pul' }],
+      targets: [{ catalogKey: 'server-bul' }, { catalogKey: 'pul' }],
       targetPhones: [],
       unit: 'word',
     })

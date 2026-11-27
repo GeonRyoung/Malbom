@@ -24,6 +24,14 @@ interface Mission {
 
 /** 치료사 숙제를 카드에 쓸 제목과 시작 주소로 바꿉니다. 콘텐츠로 배정한 숙제는 콘텐츠 이름을 서버에서 가져옵니다. */
 async function toMission(assignment: KidAssignment, signal: AbortSignal): Promise<Mission | null> {
+  const [first] = assignment.materials
+  if (first) {
+    return {
+      assignment,
+      title: assignment.materials.map((item) => item.practiceText).join(', '),
+      start: kidGuidePath({ content: first.contentId }, assignment.id),
+    }
+  }
   const catalog = assignment.catalogKeys.flatMap((key) => {
     const word = catalogWord(key)
     return word ? [word] : []
@@ -131,10 +139,29 @@ export function KidHomePage() {
                 <p className="kmission__note">
                   {mission.assignment.instruction ?? '선생님이 준 숙제예요'}
                 </p>
+                {mission.assignment.materials.length > 1 && (
+                  <nav className="kmission__words" aria-label="연습할 과제 단어">
+                    {mission.assignment.materials.map((material) => (
+                      <Link
+                        key={material.contentId}
+                        className="kpill"
+                        to={kidGuidePath({ content: material.contentId }, mission.assignment.id)}
+                        state={{
+                          material,
+                          instruction: mission.assignment.instruction,
+                          unit: mission.assignment.unit,
+                        }}
+                      >
+                        {material.practiceText}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
               </div>
               <Link
                 to={mission.start}
                 state={{
+                  material: mission.assignment.materials[0],
                   instruction: mission.assignment.instruction,
                   unit: mission.assignment.unit,
                 }}

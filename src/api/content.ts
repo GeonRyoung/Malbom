@@ -1,6 +1,32 @@
 import { apiRequest } from './client.ts'
-import { isContentCategoryList, isContentDetail, isContentList } from './guards.ts'
+import { isContentCategoryList, isContentDetail, isContentList, isRecord } from './guards.ts'
 import type { ContentCategory, ContentDetail, ContentList, ContentSummary } from './types.ts'
+
+export interface PracticeCatalog {
+  categories: { id: string; name: string }[]
+  words: { id: string; text: string; pron: string; category: string }[]
+}
+
+export function getPracticeCatalog(signal?: AbortSignal): Promise<PracticeCatalog> {
+  return apiRequest('/practice-catalog', {
+    signal,
+    validate: (v): v is PracticeCatalog =>
+      isRecord(v) &&
+      Array.isArray(v.categories) &&
+      Array.isArray(v.words) &&
+      v.categories.every(
+        (c) => isRecord(c) && typeof c.id === 'string' && typeof c.name === 'string',
+      ) &&
+      v.words.every(
+        (w) =>
+          isRecord(w) &&
+          typeof w.id === 'string' &&
+          typeof w.text === 'string' &&
+          typeof w.pron === 'string' &&
+          typeof w.category === 'string',
+      ),
+  })
+}
 
 /** 연습 콘텐츠의 카테고리 목록(정렬 순서대로). 로그인 없이 조회할 수 있습니다. */
 export async function getContentCategories(signal?: AbortSignal): Promise<ContentCategory[]> {

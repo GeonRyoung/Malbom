@@ -38,7 +38,13 @@ export function syllableRows(phones: Phone[], text: string, pronunciation: strin
       (Math.min(onset, medial, final) >= 0
         ? String.fromCharCode(0xac00 + (onset * 21 + medial) * 28 + final)
         : original)
-    return { original, sound, cuts: landmarkPhones(phones) }
+    return {
+      original,
+      sound,
+      start: phones[0].t0,
+      end: phones[phones.length - 1].t1,
+      cuts: landmarkPhones(phones),
+    }
   })
 }
 

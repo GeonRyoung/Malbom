@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { getAllContents, getContentCategories } from '../../api/content.ts'
+import {
+  getAllContents,
+  getContentCategories,
+  getPracticeCatalog,
+  type PracticeCatalog,
+} from '../../api/content.ts'
 import { ApiError } from '../../api/client.ts'
 import { createAssignment, getLearner } from '../../api/institution.ts'
 import type {
@@ -22,9 +27,9 @@ import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS, therapistUserPath } from '../../routes/paths.ts'
-import { categories as catalogCategories, words as catalogWords } from '../practice/material.ts'
 import { learnerStageLabel } from '../../utils/learner.ts'
 import { addDays, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
+import { cleanSentence, validSentence } from '../practice/material.ts'
 import './AssignmentPage.css'
 
 /** 한 번에 배정할 수 있는 콘텐츠 수의 상한(계약) */
@@ -65,29 +70,28 @@ function submitMessage(error: unknown): string {
   return generic
 }
 
-/** 고르는 단어 한 개. 서버 콘텐츠이거나 앱에 미리 정해 둔 단어입니다. */
-interface Choice {
+interface SelectedItem {
   id: string
   text: string
-  pronunciation: string | null
-  categoryId: string
   target: AssignmentTarget
 }
 
+interface Choice extends SelectedItem {
+  pronunciation: string | null
+  categoryId: string
+}
+
 /**
- * 서버에 게시된 연습 콘텐츠가 하나도 없으면(아직 채우기 전) 앱에 미리 정해 둔 단어(소리 종류별)를 고르게 합니다.
- * 아이패드가 쓰는 단어와 같은 목록이고, 과제에는 단어의 키(catalogKey)로 담깁니다.
+ * 서버에 게시된 연습 콘텐츠가 하나도 없으면(아직 채우기 전) 서버 기본 카탈로그 단어(소리 종류별)를 고르게 합니다.
+ * 목록 조회와 과제 생성에 같은 서버 카탈로그 키(catalogKey)를 씁니다.
  */
-function catalogChoices(): { categories: ContentCategory[]; choices: Choice[] } {
+function catalogChoices(catalog: PracticeCatalog): {
+  categories: Pick<ContentCategory, 'id' | 'name'>[]
+  choices: Choice[]
+} {
   return {
-    categories: catalogCategories.map(([id, name], index) => ({
-      id,
-      code: id,
-      name,
-      description: '',
-      sortOrder: index,
-    })),
-    choices: catalogWords.map((word) => ({
+    categories: catalog.categories,
+    choices: catalog.words.map((word) => ({
       id: word.id,
       text: word.text,
       pronunciation: word.pron && word.pron !== word.text ? word.pron : null,
@@ -111,14 +115,18 @@ interface FormProps {
   learner: OrgLearner
   categories: ContentCategory[]
   contents: ContentSummary[]
+  catalog: PracticeCatalog | null
 }
 
-function AssignmentForm({ learner, categories: serverCategories, contents }: FormProps) {
+function AssignmentForm({ learner, categories: serverCategories, contents, catalog }: FormProps) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [category, setCategory] = useState(ALL)
   // 고른 순서대로 배정되도록 배열로 둡니다.
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<SelectedItem[]>([])
+  const [draft, setDraft] = useState('')
+  const [showDraftError, setShowDraftError] = useState(false)
+  const draftInput = useRef<HTMLInputElement>(null)
   const [days, setDays] = useState<(typeof PERIOD_OPTIONS)[number]['value']>('7')
   const [repetitions, setRepetitions] = useState(1)
   const [instruction, setInstruction] = useState('')
@@ -132,28 +140,57 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
 
   const today = todayInSeoul()
   const dueDate = addDays(today, Number(days))
-  const fromCatalog = contents.length === 0
-  const { categories, choices } = fromCatalog
-    ? catalogChoices()
+  const { categories, choices } = catalog
+    ? catalogChoices(catalog)
     : { categories: serverCategories, choices: contentChoices(contents) }
-  const byId = new Map(choices.map((choice) => [choice.id, choice]))
+  const selectedIds = new Set(selected.map((item) => item.id))
   const categoryName = new Map(categories.map((item) => [item.id, item.name]))
   const visible = category === ALL ? choices : choices.filter((c) => c.categoryId === category)
-  const selectedTexts = selected.flatMap((id) => byId.get(id)?.text ?? [])
+  const customItems = selected.filter((item) => 'customText' in item.target)
+  const text = cleanSentence(draft)
+  const draftItem = { id: 'custom:' + text, text, target: { customText: text } }
+  function validateDraft() {
+    if (!validSentence(text)) return '한글 단어나 문장을 문장부호 포함 80자 이내로 입력해 주세요.'
+    if (selectedIds.has(draftItem.id)) return '이미 추가한 문구예요.'
+    if (selected.length >= MAX_CONTENTS)
+      return `한 과제에 최대 ${MAX_CONTENTS}개까지 담을 수 있어요.`
+    return ''
+  }
+  const draftError = text ? validateDraft() : ''
+  const items = text && !draftError ? [...selected, draftItem] : selected
 
-  function toggle(id: string, checked: boolean) {
+  function toggle(choice: SelectedItem, checked: boolean) {
     setSelected((current) => {
-      if (!checked) return current.filter((item) => item !== id)
-      return current.includes(id) || current.length >= MAX_CONTENTS ? current : [...current, id]
+      if (!checked) return current.filter((item) => item.id !== choice.id)
+      return current.length >= MAX_CONTENTS || current.some((item) => item.id === choice.id)
+        ? current
+        : [...current, choice]
     })
   }
 
+  function addDraft() {
+    if (!text || saving) return
+    setShowDraftError(Boolean(draftError))
+    if (!draftError) {
+      setSelected(items)
+      setDraft('')
+    }
+    draftInput.current?.focus()
+  }
+
   async function submit() {
-    if (saving || selected.length === 0) return
-    // 서버 콘텐츠만 고르면 예전처럼 contentIds로, 앱 단어를 고르면 targets로 보냅니다.
-    const targets = selected.flatMap((id) => byId.get(id)?.target ?? [])
+    if (saving) return
+    if (draftError) {
+      setShowDraftError(true)
+      draftInput.current?.focus()
+      return
+    }
+    if (!items.length) return
+    const targets = items.map((item) => item.target)
     const request: AssignmentRequest = {
-      ...(fromCatalog ? { targets } : { contentIds: selected }),
+      ...(targets.every((target) => 'contentId' in target)
+        ? { contentIds: targets.map((target) => target.contentId) }
+        : { targets }),
       targetPhones: [],
       unit,
       dueDate,
@@ -176,7 +213,9 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
     }
   }
 
-  const preview = selectedTexts.length > 0 ? selectedTexts.join(' · ') : '단어를 골라 주세요'
+  const preview = items.length
+    ? items.map((item) => item.text).join(' · ')
+    : '연습할 단어나 문장을 골라 주세요'
   const trimmed = instruction.trim()
 
   return (
@@ -192,7 +231,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
           <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
             취소
           </ButtonLink>
-          <Button disabled={saving || selected.length === 0} onClick={submit}>
+          <Button disabled={saving || (!selected.length && !text)} onClick={submit}>
             {saving ? '배정하는 중…' : '배정하기'}
           </Button>
         </div>
@@ -209,6 +248,61 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
           <h2 id="assign-pick" className="assign__card-title">
             소리·단어 고르기
           </h2>
+          <div className="assign__field">
+            <label className="assign__label" htmlFor="assign-custom">
+              자유 단어·문장
+            </label>
+            <div className="assign__custom-row">
+              <input
+                ref={draftInput}
+                id="assign-custom"
+                className="assign__text-input"
+                value={draft}
+                disabled={saving}
+                placeholder="예) 토끼가 풀을 먹어요."
+                aria-describedby="assign-custom-help"
+                aria-invalid={showDraftError && Boolean(draftError)}
+                onChange={(event) => {
+                  setDraft(event.target.value)
+                  setShowDraftError(false)
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === 'Enter' &&
+                    !event.nativeEvent.isComposing &&
+                    event.nativeEvent.keyCode !== 229
+                  ) {
+                    event.preventDefault()
+                    addDraft()
+                  }
+                }}
+              />
+              <Button variant="tonal" disabled={saving || !text} onClick={addDraft}>
+                추가
+              </Button>
+            </div>
+            <p id="assign-custom-help" className="assign__hint" aria-live="polite">
+              {showDraftError && draftError
+                ? draftError
+                : '한 번에 한 단어나 문장을 입력해 주세요. 문구 하나당 최대 80자예요.'}
+            </p>
+            {customItems.length > 0 && (
+              <ul className="assign__custom-items" aria-label="추가한 자유 단어·문장">
+                {customItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={`${item.text} 삭제`}
+                      onClick={() => toggle(item, false)}
+                    >
+                      {item.text} <span aria-hidden="true">×</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {categories.length > 0 && (
             <ChoiceChips
               options={[
@@ -238,9 +332,11 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
                         )}
                       </>
                     }
-                    checked={selected.includes(choice.id)}
-                    disabled={!selected.includes(choice.id) && selected.length >= MAX_CONTENTS}
-                    onChange={(event) => toggle(choice.id, event.target.checked)}
+                    checked={selectedIds.has(choice.id)}
+                    disabled={
+                      saving || (!selectedIds.has(choice.id) && selected.length >= MAX_CONTENTS)
+                    }
+                    onChange={(event) => toggle(choice, event.target.checked)}
                   />
                   <span className="assign__word-tag">
                     {categoryName.get(choice.categoryId) ?? ''}
@@ -250,9 +346,9 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
             </ul>
           )}
           <p className="assign__hint" aria-live="polite">
-            {selected.length === 0
-              ? `단어를 골라 주세요 (최대 ${MAX_CONTENTS}개)`
-              : `${selected.length}개 선택`}
+            {items.length === 0
+              ? `연습할 단어나 문장을 골라 주세요 (최대 ${MAX_CONTENTS}개)`
+              : `${items.length}개 선택`}
           </p>
         </section>
 
@@ -367,7 +463,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents }: For
 }
 
 /**
- * Figma 05 · 과제 배정(#60): 단어를 고르고(서버의 연습 콘텐츠, 없으면 앱에 정해 둔 단어), 기간·하루 연습 횟수·치료사 지시·연습 단위를 정해 배정합니다.
+ * Figma 05 · 과제 배정(#60): 단어를 고르고(서버의 연습 콘텐츠, 없으면 서버 기본 카탈로그 단어), 기간·하루 연습 횟수·치료사 지시·연습 단위를 정해 배정합니다.
  * 계약에 없는 것은 만들지 않았습니다. 시안의 소리별 분류(입술 소리·받침·기식…)와 단어마다의 소리 표시는
  * 콘텐츠에 해당 정보가 없어서 서버의 카테고리로 나누고, 시범 운영 영상 피드백 켜기/끄기는 과제 필드에 없어서 뺐습니다.
  */
@@ -380,7 +476,8 @@ export function AssignmentPage() {
         getContentCategories(signal),
         getAllContents(signal),
       ])
-      return { learner, categories, contents }
+      const catalog = contents.length ? null : await getPracticeCatalog(signal)
+      return { learner, categories, contents, catalog }
     },
     [learnerId],
   )
@@ -406,7 +503,7 @@ export function AssignmentPage() {
     )
   }
 
-  const { learner, categories, contents } = load.data
+  const { learner, categories, contents, catalog } = load.data
   if (learner.status !== 'active') {
     return (
       <EmptyState
@@ -422,6 +519,7 @@ export function AssignmentPage() {
       learner={learner}
       categories={categories}
       contents={contents}
+      catalog={catalog}
     />
   )
 }

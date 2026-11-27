@@ -1,6 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getContent } from '../../api/content.ts'
+import { getKidToday } from '../../api/kid.ts'
+import { isAssignedMaterial } from '../../api/guards.ts'
+import { useAuth } from '../../auth/useAuth.ts'
 import { ApiError } from '../../api/client.ts'
 import { createPracticeSession } from '../../api/practice.ts'
 import cameraIcon from '../../assets/icons/camera.svg'
@@ -25,14 +28,31 @@ export function KidGuidePage() {
   const key = params.get('key')
   const contentId = params.get('content')
   const assignmentId = params.get('assignment')
+  const { deviceLearnerId } = useAuth()
+  const snapshot = useLocation().state?.material
 
   const word = catalogWord(key)
   const { load, reload } = useLoad(
     async (signal): Promise<PracticeMaterial | null> => {
       if (word) return presetMaterial(word)
-      return contentId ? await getContent(contentId, signal) : null
+      if (!contentId) return null
+      if (assignmentId && isAssignedMaterial(snapshot) && snapshot.contentId === contentId) {
+        return { ...snapshot, id: snapshot.contentId, revision: snapshot.contentRevision }
+      }
+      try {
+        return await getContent(contentId, signal)
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404 && assignmentId && deviceLearnerId))
+          throw error
+        const today = await getKidToday(deviceLearnerId, signal)
+        const material = today.assignments
+          .find((item) => item.id === assignmentId)
+          ?.materials.find((item) => item.contentId === contentId)
+        if (!material) throw error
+        return { ...material, id: material.contentId, revision: material.contentRevision }
+      }
     },
-    [key, contentId],
+    [key, contentId, assignmentId, deviceLearnerId, snapshot],
   )
 
   if (load.status === 'loading') return <LoadingState />
@@ -198,6 +218,7 @@ function Guide({
               content={material}
               replayToken={replay}
               recordingMode
+              chimeraSide
               view={view}
               onNotes={setGuide}
             />
