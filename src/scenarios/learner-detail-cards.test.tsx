@@ -56,7 +56,7 @@ function open(overrides: Parameters<typeof mockApi>[0] = {}) {
 }
 
 describe('이용자 상세 탭', () => {
-  it('개요·과제·기록·평가 탭을 보여 주고 과제·기록은 해당 화면으로 이어진다', async () => {
+  it('개요·과제·결과·피드백 탭을 보여 주고 과제·결과는 해당 화면으로 이어진다', async () => {
     open()
 
     const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
@@ -65,11 +65,10 @@ describe('이용자 상세 탭', () => {
       'href',
       therapistAssignmentPath('learner-1'),
     )
-    expect(tabs.getByRole('link', { name: '기록' })).toHaveAttribute(
+    expect(tabs.getByRole('link', { name: '결과·피드백' })).toHaveAttribute(
       'href',
       therapistResultPath('learner-1'),
     )
-    expect(tabs.getByRole('link', { name: '평가' })).toHaveAttribute('href', '#detail-assessment')
   })
 })
 
@@ -95,7 +94,8 @@ describe('이용자 상세: 배정한 과제', () => {
 
     expect(await screen.findByText('국물, 앞')).toBeInTheDocument()
     expect(screen.getByText('입술을 먼저 모은 뒤 소리 확인')).toBeInTheDocument()
-    expect(screen.getByText('마감 11.15 · 하루 3번')).toBeInTheDocument()
+    // 마감이 지난 과제는 지났다고 알려 준다(이 테스트의 기준일은 실제 오늘이라 11월 15일은 이미 지났다).
+    expect(screen.getByText('마감 지남 11.15 · 하루 3번')).toBeInTheDocument()
     expect(screen.getByText('단어 2개')).toBeInTheDocument()
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
     expect(screen.queryByText('불')).not.toBeInTheDocument()

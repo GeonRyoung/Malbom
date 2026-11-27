@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Feedback, OrgLearner, ResultDetail } from '../api/types.ts'
-import { therapistResultPath, therapistUserPath } from '../routes/paths.ts'
+import { therapistAssignmentPath, therapistResultPath, therapistUserPath } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
 import { therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
@@ -167,6 +167,20 @@ describe('결과·피드백 이용자 고르기', () => {
 })
 
 describe('결과·피드백', () => {
+  it('이용자 탭으로 개요·과제에 이용자를 다시 고르지 않고 갈 수 있고, 이용자 바꾸기는 목록으로 간다', async () => {
+    const { router, user } = open(therapistResultPath('learner-1'))
+
+    const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
+    expect(tabs.getByText('결과·피드백')).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getByRole('link', { name: '과제' })).toHaveAttribute(
+      'href',
+      therapistAssignmentPath('learner-1'),
+    )
+    await user.click(screen.getByRole('link', { name: '이용자 바꾸기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/results'))
+  })
+
   it('이번 주 요약을 서버 값으로 보여 준다', async () => {
     open(therapistResultPath('learner-1'))
 

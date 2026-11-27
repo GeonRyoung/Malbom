@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { ContentSummary, OrgLearner } from '../api/types.ts'
-import { therapistAssignmentPath, therapistUserPath } from '../routes/paths.ts'
+import { therapistAssignmentPath, therapistResultPath, therapistUserPath } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
 import { therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
@@ -75,6 +75,7 @@ function open(path: string, overrides: Parameters<typeof mockApi>[0] = {}) {
     [`GET ${ORG}/learners`]: { items: [active, invited] },
     'GET /learners/learner-1': active,
     'GET /learners/learner-3': invited,
+    'GET /learners/learner-1/assignments': { items: [] },
     'GET /content-categories': categories,
     'GET /contents': () =>
       json({ items: contents, page: { page: 1, pageSize: 100, totalItems: 3, totalPages: 1 } }),
@@ -110,6 +111,141 @@ describe('과제를 배정할 이용자 고르기', () => {
       expect(router.state.location.pathname).toBe(therapistAssignmentPath('learner-1')),
     )
     expect(await screen.findByRole('heading', { name: '소리·단어 고르기' })).toBeInTheDocument()
+  })
+})
+
+describe('이미 과제를 받은 이용자', () => {
+  const inAWeek = addDays(todayInSeoul(), 7)
+  const running = {
+    id: 'assignment-0',
+    learnerId: 'learner-1',
+    kind: 'assignment',
+    status: 'assigned',
+    revision: 1,
+    createdAt: '2026-11-20T00:00:00.000Z',
+    contentIds: ['content-1'],
+    completedContentIds: [],
+    dueDate: inAWeek,
+    repetitionsPerDay: 2,
+  }
+  const withRunning = {
+    'GET /learners/learner-1/assignments': {
+      items: [
+        running,
+        // 마감이 지난 과제와 해제한 과제는 진행 중으로 세지 않는다.
+        { ...running, id: 'assignment-old', dueDate: '2020-01-01' },
+        { ...running, id: 'assignment-canceled', status: 'canceled' },
+      ],
+    },
+    'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+  }
+
+  it('배정 화면 위쪽에 진행 중인 과제를 먼저 보여 준다', async () => {
+    open(therapistAssignmentPath('learner-1'), withRunning)
+
+    const notice = await screen.findByRole('region', { name: '이미 진행 중인 과제가 1개 있어요' })
+    expect(within(notice).getByText('단어 1개')).toBeInTheDocument()
+    expect(within(notice).getByText(/하루 2번/)).toBeInTheDocument()
+    expect(within(notice).getByText(/스티커는 하루에/)).toBeInTheDocument()
+  })
+
+  it('진행 중인 과제가 없으면 안내를 보여 주지 않고 바로 배정한다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+
+    await user.click(await screen.findByRole('checkbox', { name: '밥' }))
+    expect(screen.queryByRole('region', { name: /이미 진행 중인 과제/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(1)
+  })
+
+  it('"배정하기"를 누르면 먼저 한 번 더 묻고, 돌아가기를 누르면 배정하지 않는다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), withRunning)
+
+    await user.click(await screen.findByRole('checkbox', { name: '밥' }))
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    const dialog = await screen.findByRole('dialog', { name: '이미 진행 중인 과제가 있어요' })
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(0)
+    await user.click(within(dialog).getByRole('button', { name: '돌아가기' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(0)
+    expect(router.state.location.pathname).toBe(therapistAssignmentPath('learner-1'))
+  })
+
+  it('"추가로 배정하기"를 누르면 그때 배정한다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), withRunning)
+
+    await user.click(await screen.findByRole('checkbox', { name: '밥' }))
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+    const dialog = await screen.findByRole('dialog', { name: '이미 진행 중인 과제가 있어요' })
+    await user.click(within(dialog).getByRole('button', { name: '추가로 배정하기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(1)
+  })
+
+  it('이미 배정된 단어를 또 고르면 그 단어를 알려 준다', async () => {
+    const { user } = open(therapistAssignmentPath('learner-1'), withRunning)
+
+    await user.click(await screen.findByRole('checkbox', { name: '국물 [궁물]' }))
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    const dialog = await screen.findByRole('dialog', { name: '이미 진행 중인 과제가 있어요' })
+    expect(within(dialog).getByText('이미 배정된 단어가 들어 있어요: 국물')).toBeInTheDocument()
+  })
+
+  it('진행 중인 과제를 불러오지 못해도 배정은 할 수 있고, 확인하지 못했다고 알려 준다', async () => {
+    const { api, router, user } = open(therapistAssignmentPath('learner-1'), {
+      'GET /learners/learner-1/assignments': () => problem(503, 'SERVICE_UNAVAILABLE'),
+      'POST /learners/learner-1/assignments': () => json(created, { status: 201 }),
+    })
+
+    expect(await screen.findByText(/진행 중인 과제를 확인하지 못했어요/)).toBeInTheDocument()
+    await user.click(await screen.findByRole('checkbox', { name: '밥' }))
+    await user.click(screen.getByRole('button', { name: '배정하기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+    expect(api.requests('POST', '/learners/learner-1/assignments')).toHaveLength(1)
+  })
+
+  it('이용자를 고르는 목록에서도 진행 중인 과제 수를 보여 준다', async () => {
+    open('/therapist/assignments', withRunning)
+
+    const link = await screen.findByRole('link', { name: /김하늘/ })
+    expect(await within(link).findByText('진행 중인 과제 1개')).toBeInTheDocument()
+  })
+})
+
+describe('이용자 화면 사이 오가기', () => {
+  it('과제 배정 화면에서 탭으로 결과·피드백에 이용자를 다시 고르지 않고 간다', async () => {
+    const { router, user } = open(therapistAssignmentPath('learner-1'))
+
+    const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
+    expect(tabs.getByText('과제')).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getByRole('link', { name: '개요' })).toHaveAttribute(
+      'href',
+      therapistUserPath('learner-1'),
+    )
+    expect(tabs.getByRole('link', { name: '결과·피드백' })).toHaveAttribute(
+      'href',
+      therapistResultPath('learner-1'),
+    )
+    await user.click(tabs.getByRole('link', { name: '개요' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
+  })
+
+  it('"이용자 바꾸기"는 같은 메뉴의 이용자 목록으로 돌아간다', async () => {
+    const { router, user } = open(therapistAssignmentPath('learner-1'))
+
+    await user.click(await screen.findByRole('link', { name: '이용자 바꾸기' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/assignments'))
   })
 })
 

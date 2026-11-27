@@ -54,3 +54,14 @@
   font: var(--font-caption);
   color: var(--text-secondary);
 }
+
+.learner-pick__status {
+  margin-left: auto;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.learner-pick__status--busy {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+}

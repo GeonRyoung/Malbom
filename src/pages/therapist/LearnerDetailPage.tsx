@@ -18,7 +18,7 @@ import { Modal } from '../../components/Modal.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { PATHS, therapistAssignmentPath, therapistResultPath } from '../../routes/paths.ts'
+import { PATHS, therapistAssignmentPath } from '../../routes/paths.ts'
 import { formatDate } from '../../utils/date.ts'
 import {
   deliveryLabel,
@@ -29,7 +29,8 @@ import {
   UNIT_OPTIONS,
 } from '../../utils/learner.ts'
 import { addDays, formatMonthDay, todayInSeoul } from '../../utils/week.ts'
-import { AssessmentCard, DetailTabs, TasksCard } from './LearnerDetailCards.tsx'
+import { AssessmentCard, TasksCard } from './LearnerDetailCards.tsx'
+import { LearnerTabs } from './LearnerTabs.tsx'
 import './LearnerDetailPage.css'
 
 /** 최근 연습을 보여 주는 일수 */
@@ -179,15 +180,12 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
         </div>
         {active && (
           <div className="detail__actions">
-            <ButtonLink variant="secondary" to={therapistResultPath(learner.learnerId)}>
-              결과·피드백
-            </ButtonLink>
             <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
           </div>
         )}
       </header>
 
-      {active && <DetailTabs learnerId={learner.learnerId} />}
+      {active && <LearnerTabs learnerId={learner.learnerId} current="overview" />}
 
       {message && (
         <p

@@ -29,6 +29,7 @@ import {
   type WordResult,
 } from '../../utils/results.ts'
 import { addDays, formatMonthDayWeekday, mondayOf, todayInSeoul } from '../../utils/week.ts'
+import { LearnerTabs } from './LearnerTabs.tsx'
 import './ResultsPage.css'
 
 /** 단어별 표에 쓰는 최근 연습 결과의 수. 결과는 한 건씩 받아 와야 해서 많이 받지 않습니다. */
@@ -311,14 +312,13 @@ function Results({ learner }: { learner: OrgLearner }) {
           </p>
         </div>
         <div className="results__actions">
-          <ButtonLink variant="secondary" to={PATHS.therapistResults}>
-            이용자 바꾸기
-          </ButtonLink>
           <Button disabled={!form.canSend} onClick={() => void form.send()}>
             {form.sending ? '보내는 중…' : '보호자에게 보내기'}
           </Button>
         </div>
       </header>
+
+      <LearnerTabs learnerId={learner.learnerId} current="results" />
 
       {load.status === 'loading' && <LoadingState />}
       {load.status === 'error' && (

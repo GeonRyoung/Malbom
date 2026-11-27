@@ -171,32 +171,6 @@
 }
 
 /* 탭: 개요(이 화면) · 과제 · 기록 · 평가 */
-.detail__tabs {
-  display: inline-flex;
-  gap: 2px;
-  align-self: flex-start;
-  padding: 3px;
-  background: var(--bg-subtle);
-  border-radius: 12px;
-}
-
-.detail__tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 18px;
-  font: var(--font-caption);
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-radius: 9px;
-}
-
-.detail__tab--current {
-  font: var(--font-label-m);
-  color: var(--brand-primary);
-  background: var(--bg-surface);
-}
-
 /* 배정한 과제 */
 .detail__tasks {
   display: flex;

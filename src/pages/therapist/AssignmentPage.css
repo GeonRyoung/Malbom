@@ -349,3 +349,40 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 이미 진행 중인 과제 안내 */
+.assign__existing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card-md);
+}
+
+.assign__existing--soft {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+.assign__existing-title {
+  font: var(--font-label-l);
+  color: var(--text-primary);
+}
+
+.assign__existing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.assign__existing-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}

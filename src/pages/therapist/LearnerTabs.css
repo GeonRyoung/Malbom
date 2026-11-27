@@ -1,0 +1,37 @@
+.learner-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.learner-tabs__list {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+}
+
+.learner-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 18px;
+  font: var(--font-caption);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 9px;
+}
+
+.learner-tabs__tab--current {
+  font: var(--font-label-m);
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+}
+
+.learner-tabs__switch {
+  font: var(--font-caption);
+  color: var(--text-secondary);
+}
