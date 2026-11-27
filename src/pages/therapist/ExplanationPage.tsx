@@ -62,6 +62,9 @@ function remember(key: string, value?: string): string | null {
 const explanationKey = (attemptId: string) => `malbom.explanation.${attemptId}`
 const createKey = (attemptId: string) => `malbom.explanation-create.${attemptId}`
 
+/** 빠진 구간이 이 개수 이하면 펼쳐서 보여 주고, 더 많으면 접어 둡니다. */
+const OMITTED_OPEN_MAX = 3
+
 const DISPLAY_POLICIES: Record<string, string> = {
   verbatim: '그대로 보여 줘도 돼요',
   paraphrase_only: '바꿔 쓴 설명만 보여 줘요',
@@ -455,18 +458,26 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
                   </li>
                 )
               })}
-              {omittedSegments.map((segment) => (
-                <li key={segment.segmentId} className="expl__sentence expl__sentence--omitted">
-                  <Badge tone="weak">연결된 근거 없음</Badge>
-                  <p className="expl__sentence-text expl__strike">
-                    {segment.message ?? '(안내 없음)'}
-                  </p>
-                  <p className="expl__hint">
-                    근거가 이어지지 않아 빠졌어요. 보내는 글에는 들어가지 않아요.
-                  </p>
-                </li>
-              ))}
             </ol>
+            {omittedSegments.length > 0 && (
+              // 녹음이 길거나 잡음이 많으면 빠진 구간이 수십 개가 될 수 있어서, 많을 때는 접어 둡니다.
+              <details className="expl__omitted" open={omittedSegments.length <= OMITTED_OPEN_MAX}>
+                <summary className="expl__omitted-summary">
+                  {`근거가 이어지지 않아 빠진 구간 ${omittedSegments.length}개`}
+                </summary>
+                <p className="expl__hint">
+                  보내는 글에는 들어가지 않아요. 입력 소리가 길거나 잡음이 많으면 이런 구간이
+                  많아져요.
+                </p>
+                <ul className="expl__list">
+                  {omittedSegments.map((segment) => (
+                    <li key={segment.segmentId} className="expl__omitted-item expl__strike">
+                      {segment.message ?? '(안내 없음)'}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {explanation.status !== 'approved' && !alreadySent && (
               <div className="expl__row">
                 <Button variant="secondary" disabled={busy} onClick={() => void giveBack()}>

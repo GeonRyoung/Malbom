@@ -190,6 +190,38 @@ describe('AI 설명·근거 검토', () => {
     expect(within(verify).getByText('문장 1개 모두 근거가 이어졌어요')).toBeInTheDocument()
   })
 
+  it('근거가 이어지지 않아 빠진 구간이 많으면 하나로 접어서 개수만 보여 준다', async () => {
+    const noisy = detail('a2', '불', '2026-11-24T05:00:00Z')
+    const extra = Array.from({ length: 5 }, (_, index) => ({
+      segmentId: `x${index}`,
+      targetPhoneId: 1,
+      operation: 'insertion',
+      confidence: 0.5,
+      message: `추가 소리 ${index + 1}번이 인식됐어요.`,
+      evidenceIds: [],
+    }))
+    noisy.assessment = {
+      ...noisy.assessment!,
+      segments: [...noisy.assessment!.segments!, ...extra],
+    }
+    const { user } = open(therapistExplanationPath('learner-1', 'a2'), {
+      'GET /learners/learner-1/results/a2': () => json(noisy),
+      'POST /learners/learner-1/results/a2/explanations': () =>
+        json(draft({ omittedSentenceIds: ['s1', ...extra.map((segment) => segment.segmentId)] }), {
+          status: 202,
+        }),
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
+
+    const summary = await screen.findByText('근거가 이어지지 않아 빠진 구간 6개')
+    const omitted = summary.closest('details')!
+    expect(omitted.open).toBe(false)
+    await user.click(summary)
+    expect(omitted.open).toBe(true)
+    expect(within(omitted).getByText('추가 소리 5번이 인식됐어요.')).toBeInTheDocument()
+  })
+
   describe('근거 원문 인용', () => {
     const quote = '표준 발음법 제18항: 받침 ‘ㄱ’은 ‘ㅁ’ 앞에서 [ㅇ]으로 발음한다.'
     const lead = '목표 소리 ‘ㅇ’ 자리에 ‘ㄱ’ 소리가 인식됐어요.'
