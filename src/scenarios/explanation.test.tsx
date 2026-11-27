@@ -179,7 +179,9 @@ describe('AI 설명·근거 검토', () => {
     const [created] = api.requests('POST', '/learners/learner-1/results/a2/explanations')
     expect(created.body).toEqual({ assessmentRevision: 7, locale: 'ko' })
     expect(created.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
-    // 근거가 없어 빠진 구간은 취소선으로 보여 준다.
+    expect(
+      screen.getByText('치료사 확인이 필요한 음소 구간 1개').closest('details'),
+    ).toHaveAttribute('open')
     expect(screen.getByText('받침 ㅇ이 빠졌어요.')).toBeInTheDocument()
     const evidenceCard = screen.getByRole('region', { name: /근거 \(검색된 자료\)/ })
     expect(within(evidenceCard).getAllByText('쓰인 문장 1번')).toHaveLength(2)
@@ -214,7 +216,7 @@ describe('AI 설명·근거 검토', () => {
 
     await user.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
 
-    const summary = await screen.findByText('근거가 이어지지 않아 빠진 구간 6개')
+    const summary = await screen.findByText('치료사 확인이 필요한 음소 구간 6개')
     const omitted = summary.closest('details')!
     expect(omitted.open).toBe(false)
     await user.click(summary)
@@ -267,7 +269,7 @@ describe('AI 설명·근거 검토', () => {
       const evidenceCard = screen.getByRole('region', { name: /근거 \(검색된 자료\)/ })
       expect(within(evidenceCard).getByText(quote)).toBeInTheDocument()
       expect(within(evidenceCard).getByText('이용조건 CC BY-SA 2.0 KR')).toBeInTheDocument()
-      expect(screen.getByText('규칙 비교 · 근거 원문 인용')).toBeInTheDocument()
+      expect(screen.getByText('음소 비교 · 발음 자료')).toBeInTheDocument()
       const verify = screen.getByRole('region', { name: /응답 검증/ })
       expect(
         within(verify).getByText('근거 원문을 그대로 인용한 글 1개가 원문과 같아요'),
@@ -364,6 +366,39 @@ describe('AI 설명·근거 검토', () => {
     expect(api.requests('POST', '/learners/learner-1/feedback')[0].body).toMatchObject({
       body: '입술 모양을 다시 연습해 보세요.',
       explanationId: 'expl-1',
+    })
+  })
+
+  it('예전 빈 설명을 다시 열면 차이가 난 구간만 골라 근거 조회를 재시도한다', async () => {
+    window.sessionStorage.setItem('malbom.explanation.a2', 'expl-1')
+    const { api, user } = open(therapistExplanationPath('learner-1', 'a2'), {
+      'GET /explanations/expl-1': () => json(fallback),
+      'POST /explanations/expl-1/regenerate': () =>
+        json(draft({ revision: 2, generationCount: 1 })),
+    })
+    expect(await screen.findByText('치료사 확인이 필요한 음소 구간 1개')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '음절별 근거 다시 찾기' }))
+    expect(await screen.findByRole('checkbox', { name: '1번 문장을 확인했어요' })).not.toBeChecked()
+    expect(api.requests('POST', '/explanations/expl-1/regenerate')[0].body).toEqual({
+      revision: 1,
+      failedSentenceIds: ['s1'],
+    })
+  })
+
+  it('긴 승인 설명은 결과에 그대로 연결하고 피드백에는 판정과 열람 안내를 보낸다', async () => {
+    const approved = draft({ status: 'approved' })
+    approved.sentences[0].text = '목표 소리와 인식된 소리를 비교했어요. '.repeat(120)
+    window.sessionStorage.setItem('malbom.explanation.a2', approved.explanationId)
+    const { api, user } = open(therapistExplanationPath('learner-1', 'a2'), {
+      'GET /explanations/expl-1': () => json(approved),
+      'POST /learners/learner-1/feedback': () => json(sentFeedback, { status: 201 }),
+      'POST /feedback/feedback-1/publish': () => json({ ...sentFeedback, status: 'published' }),
+    })
+    await user.click(await screen.findByRole('button', { name: '보호자에게 보내기' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('보호자에게 보냈어요')
+    expect(api.requests('POST', '/learners/learner-1/feedback')[0].body).toMatchObject({
+      body: expect.stringContaining('결과 상세에서 확인'),
+      explanationId: approved.explanationId,
     })
   })
 
