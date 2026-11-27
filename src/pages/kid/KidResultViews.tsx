@@ -84,6 +84,8 @@ export function ResultView({
 }) {
   const [replay, setReplay] = useState(0)
   const [direction, setDirection] = useState<'front' | 'side'>('front')
+  // 잘했어요 화면은 처음에 응원 그림만 보여 주므로, 시범 보기를 누르면 그 자리에 입 모양 시범을 띄웁니다.
+  const [demoOpen, setDemoOpen] = useState(false)
   const material = useMemo<PracticeMaterial>(
     () => ({
       id: word.contentId,
@@ -124,7 +126,10 @@ export function ResultView({
           <button
             type="button"
             className="kbtn kbtn--secondary"
-            onClick={() => setReplay((n) => n + 1)}
+            onClick={() => {
+              setDemoOpen(true)
+              setReplay((n) => n + 1)
+            }}
           >
             시범 보기
           </button>
@@ -146,7 +151,22 @@ export function ResultView({
       </section>
 
       <section className="kres__card kres__right" aria-labelledby="kres-right">
-        {view.kind === 'great' ? (
+        {view.kind === 'great' && demoOpen ? (
+          <>
+            <h2 id="kres-right" className="kres__right-title">
+              이렇게 해 봐요
+            </h2>
+            <div className="kres__stage">
+              <AvatarGuide
+                key={material.id}
+                content={material}
+                view="front"
+                initialIndex={view.focus}
+                replayToken={replay}
+              />
+            </div>
+          </>
+        ) : view.kind === 'great' ? (
           <div className="kres__cheer">
             <Mascot mood="cheer" size={200} label="" />
             <h2 id="kres-right" className="kres__right-title">
