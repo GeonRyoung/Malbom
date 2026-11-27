@@ -17,6 +17,7 @@ import { isNewFeedback, published, readSeen } from '../../utils/feedbackSeen.ts'
 import { stageUnitLabel, weekDates } from '../../utils/parent.ts'
 import { formatRate } from '../../utils/results.ts'
 import { addDays, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
+import { GiftNoticeCard } from './GiftNoticeCard.tsx'
 import { LoadProblem } from './LoadProblem.tsx'
 import './ParentHome.css'
 
@@ -65,6 +66,7 @@ export function HomeOverview({ learner }: { learner: FamilyLearner }) {
   return (
     <>
       <TodayCard progress={load.data} today={today} />
+      <GiftNoticeCard learnerId={learnerId} />
       <ProgressCard progress={load.data} learner={learner} today={today} />
       <FeedbackCard learnerId={learnerId} today={today} />
       <StickerCard learnerId={learnerId} />

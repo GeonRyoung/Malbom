@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import {
   decideGift,
@@ -8,6 +8,7 @@ import {
   setGiftBudget,
   type GiftRequest,
 } from '../../api/gifts.ts'
+import { markGiftNoticesRead } from '../../api/notifications.ts'
 import { getGiftBudget } from '../../api/parent.ts'
 import { getStickerBoard } from '../../api/kid.ts'
 import { Button, ButtonLink } from '../../components/Button.tsx'
@@ -498,6 +499,10 @@ function Board({ learner }: { learner: { learnerId: string; alias: string } }) {
     },
     [learner.learnerId],
   )
+  // 선물 소식(홈의 알림)은 선물 스티커판을 열어 보면 읽은 것으로 칩니다.
+  useEffect(() => {
+    void markGiftNoticesRead(learner.learnerId)
+  }, [learner.learnerId])
 
   if (load.status === 'loading') return <LoadingState />
   if (load.status === 'error') {
@@ -672,6 +677,8 @@ function Purchase({
     setError('')
     try {
       await recordGiftPurchase(request!.requestId)
+      // 서버는 구매를 기록할 때도 보호자에게 선물 알림을 만들어서, 내가 한 일이 새 소식으로 남지 않게 읽음 처리합니다.
+      void markGiftNoticesRead(learner.learnerId)
       navigate(PATHS.parentGiftHistory, { replace: true, state: { purchased: request!.name } })
     } catch {
       setError('구매 기록을 남기지 못했어요. 잠시 후 다시 시도해 주세요.')

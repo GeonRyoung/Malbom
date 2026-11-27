@@ -49,6 +49,7 @@ function open(path: string, overrides: Parameters<typeof mockApi>[0] = {}) {
   const api = mockApi({
     'GET /users/me': account,
     'GET /me/context': family,
+    'GET /me/notifications': { unreadCount: 0, items: [] },
     ...overrides,
   })
   const router = renderApp(path)
@@ -114,6 +115,51 @@ describe('부모 홈 (연결 뒤)', () => {
       'href',
       PATHS.parentFeedback,
     )
+  })
+
+  const notice = (id: string, learnerId = 'learner-9') => ({
+    notificationId: id,
+    learnerId,
+    type: 'gift',
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  })
+
+  it('안 읽은 선물 알림이 있으면 선물 소식 카드로 알리고 선물 스티커판으로 안내한다', async () => {
+    const { api } = home({
+      'GET /me/notifications': {
+        unreadCount: 3,
+        // 다른 이용자의 알림은 세지 않는다.
+        items: [notice('n-1'), notice('n-2'), notice('n-3', 'learner-other')],
+      },
+    })
+
+    const card = await screen.findByRole('region', { name: '선물 소식이 2개 있어요' })
+    expect(within(card).getByText('오늘 도착했어요')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: '확인하기' })).toHaveAttribute(
+      'href',
+      PATHS.parentGifts,
+    )
+    // 안 읽은 선물 알림만 요청한다.
+    const [request] = api.requests('GET', '/me/notifications')
+    expect(request.query.get('unread')).toBe('true')
+    expect(request.query.get('type')).toBe('gift')
+  })
+
+  it('안 읽은 선물 알림이 없으면 카드를 보여 주지 않는다', async () => {
+    home()
+
+    expect(await screen.findByRole('heading', { name: '오늘 연습을 마쳤어요' })).toBeInTheDocument()
+    expect(await screen.findByText('칭찬 스티커 12장')).toBeInTheDocument()
+    expect(screen.queryByText(/선물 소식이/)).not.toBeInTheDocument()
+  })
+
+  it('알림을 불러오지 못해도 홈의 나머지는 그대로 보인다', async () => {
+    home({ 'GET /me/notifications': () => problem(503, 'UNAVAILABLE') })
+
+    expect(await screen.findByRole('heading', { name: '오늘 연습을 마쳤어요' })).toBeInTheDocument()
+    expect(await screen.findByText('칭찬 스티커 12장')).toBeInTheDocument()
+    expect(screen.queryByText(/선물 소식이/)).not.toBeInTheDocument()
   })
 
   it('이미 본 피드백에는 새 표시를 달지 않는다', async () => {
