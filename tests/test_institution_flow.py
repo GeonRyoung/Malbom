@@ -10,13 +10,15 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
+from sqlalchemy import select
 
 from app import analysis_worker
 from app.api.v1 import learning
 from app.core import auth
+from app.db.analysis import AnalysisJob
 from app.db.engine import get_engine
 from app.db.institution import Learner
-from app.db.learning import LearnerEvent
+from app.db.learning import Explanation, LearnerEvent
 from app.db.seed import CONTENT_ID, SECOND_CONTENT_ID, seed_development
 from app.main import create_app
 from scripts import check_institution_http as smoke
@@ -145,6 +147,45 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
                 db.rollback()
             scenario.feedback()
             scenario.reporting()
+            # Reopen the old, unsent fallback through the same therapist API as the web page.
+            with auth.transaction() as db:
+                old = db.scalars(
+                    select(Explanation).where(Explanation.status == "fixed_fallback")
+                ).one()
+                scenario.ids["explanation"] = old.id
+                job = db.scalar(select(AnalysisJob).where(AnalysisJob.attempt_id == old.attempt_id))
+                job.result = {
+                    "assessment": {
+                        **job.result["assessment"],
+                        "displayText": "토끼",
+                        "decisionReason": "insufficient_evidence",
+                        "inputQuality": "unflagged",
+                        "qualityFlags": [],
+                        "observedPhoneIds": [16, 1],
+                        "segments": [
+                            {"segmentId": "s0", "operation": "match"},
+                            {
+                                "segmentId": "s1",
+                                "operation": "substitution",
+                                "targetPhoneId": 2,
+                                "observedPhoneId": 1,
+                                "confidence": 0.9,
+                                "charStart": 1,
+                                "charEnd": 2,
+                                "practice": "이 부분을 [끼]로 다시 읽어 보세요.",
+                            },
+                        ],
+                    }
+                }
+                revision = old.revision
+            retry = {"revision": revision, "failedSentenceIds": ["s1"]}
+            scenario.t(
+                "regenerateExplanation", {**retry, "failedSentenceIds": ["s0"]}, expected=404
+            )
+            restored = scenario.t("regenerateExplanation", retry)
+            assert restored["status"] == "draft" and restored["generationCount"] == 1
+            assert restored["sentences"][0]["id"] == "s1" and restored["sentences"][0]["quotes"]
+            scenario.t("regenerateExplanation", retry, expected=412)
         catalog = json.loads(
             (Path(__file__).resolve().parents[1] / "contracts/api-catalog.json").read_text("utf8")
         )

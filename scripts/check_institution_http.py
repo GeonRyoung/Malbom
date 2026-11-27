@@ -419,6 +419,9 @@ class Scenario:
                 "assessment": {
                     **base,
                     "decisionReason": "comparison_available",
+                    "observedPhoneIds": [8, 8],
+                    "inputQuality": "unflagged",
+                    "qualityFlags": [],
                     "evidence": [
                         {
                             "chunk_id": "qa-only",
