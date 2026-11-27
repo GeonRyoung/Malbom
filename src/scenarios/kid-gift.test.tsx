@@ -250,9 +250,16 @@ describe('아이패드 선물 승인 소식', () => {
   }, 20000)
 })
 
-describe('스티커북에서 선물 바꾸기', () => {
-  it('선물 바꾸기를 누르면 선물 고르기로 간다', async () => {
-    const { router, user } = openKid(PATHS.kidStickerBook, {
+describe('스티커북의 선물 링크', () => {
+  const today = {
+    date: '2026-11-26',
+    assignments: [],
+    stickersToday: 0,
+    practiceModes: [],
+  }
+
+  it('선물을 모으는 중에는 선물 바꾸기·고르기로 보내지 않는다(서버가 다른 선물 요청을 막는다)', async () => {
+    openKid(PATHS.kidStickerBook, {
       [`GET ${L}/sticker-board`]: {
         activeGoal: 'g1',
         boardId: 'b1',
@@ -261,16 +268,23 @@ describe('스티커북에서 선물 바꾸기', () => {
         remaining: 17,
         status: 'active',
       },
-      [`GET ${L}/today`]: {
-        date: '2026-11-26',
-        assignments: [],
-        stickersToday: 0,
-        practiceModes: [],
-      },
+      [`GET ${L}/today`]: today,
     })
 
     const panel = await screen.findByRole('complementary')
-    await user.click(within(panel).getByRole('link', { name: '선물 바꾸기' }))
+    expect(within(panel).getByRole('link', { name: '오늘의 학습 하러 가기' })).toBeInTheDocument()
+    expect(
+      within(panel).queryByRole('link', { name: /선물 (바꾸기|고르기)/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('모으는 선물이 없으면 선물 고르기로 간다', async () => {
+    const { router, user } = openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: { activeGoal: null },
+      [`GET ${L}/today`]: today,
+    })
+
+    await user.click(await screen.findByRole('link', { name: '선물 고르기' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
   })
 })
