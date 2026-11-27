@@ -11,6 +11,47 @@ from app.api.v1.feedback import grounded_draft
 from app.coach.phone_review import answer
 
 
+def test_comparison_quotes_only_displayable_evidence(monkeypatch):
+    monkeypatch.setenv("EXPLANATION_MODEL", "unused-for-shared-feedback")
+    ids = ["malbom:pronunciation:test", "rule-card", "restricted", "private"]
+    policies = ["paraphrase_only", "verbatim", "paraphrase_only", "internal_only"]
+    evidence = [
+        {
+            "chunk_id": key,
+            "source_id": "source",
+            "display_policy": policy,
+            "text": key + " 근거",
+            "url": "https://example.org/rule",
+            "license": "license",
+        }
+        for key, policy in zip(ids, policies, strict=True)
+    ]
+    assessment = {
+        "evidence": evidence,
+        "segments": [
+            {
+                "segmentId": "s0",
+                "operation": "substitution",
+                "targetPhoneId": 3,
+                "observedPhoneId": 8,
+                "evidenceIds": ids,
+            }
+        ],
+    }
+    draft = grounded_draft(assessment)
+    sentence = draft["sentences"][0]
+    assert draft["generator"] == "comparison"
+    assert sentence["evidenceIds"] == ids[:3]
+    assert sentence["quotes"] == [
+        {"evidenceId": e["chunk_id"], "text": e["text"]} for e in evidence[:2]
+    ]
+    assert all(q["text"] not in sentence["text"] for q in sentence["quotes"])
+    by_id = {e["chunk_id"]: e for e in draft["evidence"]}
+    assert by_id["rule-card"] == evidence[1]
+    assert "text" not in by_id["restricted"] and "private" not in by_id
+    assert grounded_draft(assessment, draft, {"s0"})["sentences"][0]["text"] != sentence["text"]
+
+
 @pytest.mark.parametrize("gap,expected", [(" ", True), ("  ", True), (", ", False), ("\n", False)])
 def test_connected_speech_requires_adjacent_words(gap, expected):
     text = "주식" + gap + "노하우"
@@ -93,7 +134,10 @@ def test_retrieve_for_sentence(monkeypatch, text, expected, observed, article):
     if article:
         monkeypatch.delenv("EXPLANATION_MODEL", raising=False)
         draft = grounded_draft(result)
-        assert result["evidence"][0]["text"] in draft["sentences"][0]["text"]
+        assert draft["sentences"][0]["quotes"] == [
+            {"evidenceId": ids[0], "text": result["evidence"][0]["text"]}
+        ]
+        assert draft["evidence"][0]["text"] == result["evidence"][0]["text"]
         assert draft["sentences"][0]["evidenceIds"] == ids
         if isinstance(article, int):
             assert f"제{article}항" in cards[1]["title"]

@@ -93,9 +93,41 @@ FREE_CATEGORY = "ef4c0c87-1d7a-48cb-b106-e364069b3561"
 
 
 @cache
-def catalog():
+def catalog_data():
     path = Path(__file__).resolve().parents[3] / "avatar/server/data/words.json"
-    return {item["id"]: item for item in json.loads(path.read_text(encoding="utf-8"))["words"]}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@cache
+def catalog():
+    return {item["id"]: item for item in catalog_data()["words"]}
+
+
+class PracticeCategory(OutputModel):
+    id: str
+    name: str
+
+
+class PracticeWord(OutputModel):
+    id: str
+    text: str
+    pron: str
+    category: str
+
+
+class PracticeCatalog(OutputModel):
+    categories: list[PracticeCategory]
+    words: list[PracticeWord]
+
+
+@router.get(
+    "/practice-catalog",
+    operation_id="getPracticeCatalog",
+    response_model=PracticeCatalog,
+    dependencies=[Depends(no_query)],
+)
+def practice_catalog():
+    return catalog_data()
 
 
 def catalog_id(key: str) -> str:

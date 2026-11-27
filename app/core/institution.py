@@ -107,6 +107,7 @@ DEVICE_OPERATIONS = {
     "getCsrfToken",
     "logout",
     "listContentCategories",
+    "getPracticeCatalog",
     "listContents",
     "getContent",
     "createPracticeSession",

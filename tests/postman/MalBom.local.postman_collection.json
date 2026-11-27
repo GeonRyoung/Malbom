@@ -3927,6 +3927,26 @@
           }
         }
       ]
+    },
+    {
+      "name": "Practice catalog",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/practice-catalog",
+        "description": "operationId: getPracticeCatalog"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Practice catalog', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().words.map(w => w.id)).to.include('gogi'); });"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
