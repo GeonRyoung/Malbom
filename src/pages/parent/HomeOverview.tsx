@@ -147,7 +147,7 @@ function ProgressCard({
       </ul>
       {now !== null && (
         <p className="hov__compare">
-          <span className="hov__compare-label">입술·소리가 모두 맞은 비율</span>
+          <span className="hov__compare-label">모두 맞은 비율</span>
           <span className="hov__compare-value">
             {before === null ? formatRate(now) : `${formatRate(before)} → ${formatRate(now)}`}
           </span>

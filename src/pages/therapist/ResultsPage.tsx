@@ -76,8 +76,6 @@ function WordTable({ words }: { words: WordResult[] }) {
         <tr>
           <th scope="col">단어</th>
           <th scope="col">연습</th>
-          <th scope="col">입술 맞음</th>
-          <th scope="col">소리 맞음</th>
           <th scope="col">모두 맞은 비율</th>
           <th scope="col">상태</th>
         </tr>
@@ -90,8 +88,6 @@ function WordTable({ words }: { words: WordResult[] }) {
             <tr key={word.word}>
               <th scope="row">{word.word}</th>
               <td>{word.attempts}번</td>
-              <td>{formatRate(rate(word.lip))}</td>
-              <td>{formatRate(rate(word.sound))}</td>
               <td className={both === null ? undefined : 'results__both'}>{formatRate(both)}</td>
               <td>
                 <span className={`results__badge results__badge--${status.tone}`}>
@@ -341,7 +337,7 @@ function Results({ learner }: { learner: OrgLearner }) {
             caption={`이번 주 연습 ${load.data.stats.attempts}회`}
           />
           <StatTile
-            label="입술·소리 모두 맞은 비율"
+            label="모두 맞은 비율"
             value={formatRate(load.data.stats.combinedAccuracy ?? null)}
             caption="이번 주 기준"
             tone="brand"
@@ -373,9 +369,7 @@ function Results({ learner }: { learner: OrgLearner }) {
             <h2 id="results-words" className="results__card-title">
               단어별 결과
             </h2>
-            <span className="results__hint">
-              입술·소리 모두 맞은 비율 · 최근 연습 {MAX_RESULTS}건
-            </span>
+            <span className="results__hint">모두 맞은 비율 · 최근 연습 {MAX_RESULTS}건</span>
           </div>
           {load.status === 'loading' && <LoadingState />}
           {load.status === 'ready' &&
@@ -389,8 +383,8 @@ function Results({ learner }: { learner: OrgLearner }) {
             ))}
           <div className="results__foot">
             <p className="results__hint">
-              점수가 아니라 비율이에요. 혀 위치는 직접 재지 못하고 입 모양과 소리로 짐작해서
-              안내해요.
+              점수가 아니라 비율이에요. 혀 위치는 직접 재지 못하고 입 모양과 소리를 함께 분석해
+              짐작해서 안내해요.
             </p>
             <Link to={therapistUserPath(learner.learnerId)} className="results__link">
               이용자 상세로

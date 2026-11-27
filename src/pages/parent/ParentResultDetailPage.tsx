@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { getLearnerResult } from '../../api/results.ts'
-import type { ChannelResult, EvidenceItem, Explanation, ResultDetail } from '../../api/types.ts'
+import type { EvidenceItem, Explanation, PhoneAssessment, ResultDetail } from '../../api/types.ts'
 import backIcon from '../../assets/icons/back-chevron.svg'
 import bookIcon from '../../assets/icons/book-blue.svg'
 import checkIcon from '../../assets/icons/check-16-ok.svg'
@@ -14,12 +14,12 @@ import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
 import {
-  channelSummary,
+  combinedSummary,
   decisionLabel,
   evidenceReviewed,
   feedbackText,
 } from '../../utils/explanation.ts'
-import { channelOk } from '../../utils/parent.ts'
+import { assessmentOk } from '../../utils/parent.ts'
 import { formatMonthDayWeekdayTime } from '../../utils/week.ts'
 import { JudgeDot } from './JudgeDot.tsx'
 import './ParentResultDetail.css'
@@ -46,7 +46,7 @@ function visibleEvidence(explanation: Explanation, detail: ResultDetail): Eviden
 }
 
 /**
- * Figma 29 · 모바일 · 연습 결과 상세(AI 설명): 단어와 판정, 입술·소리, 치료사가 확인해 보낸 AI 설명과 근거.
+ * Figma 29 · 모바일 · 연습 결과 상세(AI 설명): 단어와 판정, 소리와 입 모양(함께 분석한 결과), 치료사가 확인해 보낸 AI 설명과 근거.
  * 설명은 판정을 바꾸지 못하고, 치료사가 확인해 보낸 것(publishedExplanation)만 보여 줍니다.
  */
 export function ParentResultDetailPage() {
@@ -124,11 +124,10 @@ function Body({ detail }: { detail: ResultDetail }) {
 
       {assessment ? (
         <div className="pdet__judges">
-          <Judge title="입술" channel={assessment.lipDecision} />
-          <Judge title="소리" channel={assessment.soundDecision} />
+          <Judge title="소리와 입 모양" assessment={assessment} />
         </div>
       ) : (
-        <p className="pdet__plain">이 연습은 입술·소리를 판단하지 못했어요.</p>
+        <p className="pdet__plain">이 연습은 소리와 입 모양을 판단하지 못했어요.</p>
       )}
 
       {explanation ? (
@@ -178,14 +177,14 @@ function Body({ detail }: { detail: ResultDetail }) {
   )
 }
 
-function Judge({ title, channel }: { title: string; channel: ChannelResult | null }) {
+function Judge({ title, assessment }: { title: string; assessment: PhoneAssessment }) {
   return (
     <div className="pdet__judge">
       <div className="pdet__judge-head">
-        <JudgeDot ok={channelOk(channel)} label={title} />
+        <JudgeDot ok={assessmentOk(assessment)} label={title} />
         <span className="pdet__judge-title">{title}</span>
       </div>
-      <p className="pdet__judge-text">{channelSummary(channel)}</p>
+      <p className="pdet__judge-text">{combinedSummary(assessment)}</p>
     </div>
   )
 }

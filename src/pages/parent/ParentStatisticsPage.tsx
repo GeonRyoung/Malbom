@@ -43,7 +43,7 @@ interface Data {
 }
 
 /**
- * Figma 22 · 모바일 · 학습 통계·단계: 이번 주 요일별 연습 횟수, 입술·소리가 맞은 비율(이전 → 지금), 학습 단계와 다음 목표.
+ * Figma 22 · 모바일 · 학습 통계·단계: 이번 주 요일별 연습 횟수, 입술·소리를 함께 본 모두 맞은 비율(이전 → 지금), 학습 단계와 다음 목표.
  * 점수가 아니라 흐름을 보는 화면이라, 맞은 비율은 고른 기간을 바로 앞의 같은 기간과 견줍니다.
  */
 export function ParentStatisticsPage() {
@@ -146,8 +146,11 @@ function Ratio({ now, before }: { now: UsageView; before: UsageView | null }) {
       <h2 id="pstat-ratio" className="pstat__card-title">
         맞은 비율 (이전 → 지금)
       </h2>
-      <RatioRow label="입술이 맞은 비율" before={before?.lipAccuracy} now={now.lipAccuracy} />
-      <RatioRow label="소리가 맞은 비율" before={before?.soundAccuracy} now={now.soundAccuracy} />
+      <RatioRow
+        label="모두 맞은 비율"
+        before={before?.combinedAccuracy}
+        now={now.combinedAccuracy}
+      />
     </section>
   )
 }

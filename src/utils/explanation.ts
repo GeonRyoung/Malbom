@@ -1,4 +1,5 @@
 import type { ChannelResult, EvidenceItem, Explanation, PhoneAssessment } from '../api/types.ts'
+import { combinedTally } from './results.ts'
 
 /**
  * AI 설명·근거 검토에 쓰는 문구와 확인. 서버가 값을 문자열로만 정의해서, 서버 코드에 있는 값만 화면 문구로 옮기고
@@ -44,6 +45,13 @@ export function channelSummary(channel: ChannelResult | null | undefined): strin
   }
   const matched = scored.filter((phone) => phone.decision === 'match').length
   return `판단한 소리 ${scored.length}개 중 ${matched}개가 맞았어요`
+}
+
+/** 입술·소리를 함께 분석한 결과를 "판단한 소리 3개 중 2개가 맞았어요"로 줄입니다. 판단하지 못했으면 그렇게 말합니다. */
+export function combinedSummary(assessment: PhoneAssessment | null | undefined): string {
+  const { matched, total } = combinedTally(assessment)
+  if (total === 0) return '판단하기 어려웠어요'
+  return `판단한 소리 ${total}개 중 ${matched}개가 맞았어요`
 }
 
 export type CheckTone = 'ok' | 'warn' | 'error'

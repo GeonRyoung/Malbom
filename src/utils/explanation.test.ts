@@ -3,6 +3,7 @@ import type { Explanation, PhoneAssessment } from '../api/types.ts'
 import {
   canRegenerate,
   channelSummary,
+  combinedSummary,
   decisionLabel,
   feedbackText,
   sentencesUsing,
@@ -68,6 +69,22 @@ describe('AI 설명 검토 문구와 확인', () => {
       }),
     ).toBe('판단한 소리 2개 중 1개가 맞았어요')
     expect(channelSummary(null)).toBe('이 신호는 받지 못했어요')
+  })
+
+  it('입술·소리를 함께 분석한 결과는 소리 구간 기준으로 줄인다', () => {
+    const segments = [
+      { targetPhoneId: 1, operation: 'match', confidence: 0.9 },
+      { targetPhoneId: 2, operation: 'substitution', confidence: 0.9 },
+      { targetPhoneId: 3, operation: 'match', confidence: 0.2 },
+    ]
+
+    // 신뢰도가 낮은 구간은 세지 않는다.
+    expect(combinedSummary({ ...assessment, segments })).toBe('판단한 소리 2개 중 1개가 맞았어요')
+    expect(combinedSummary({ ...assessment, segments: [] })).toBe('판단하기 어려웠어요')
+    expect(combinedSummary({ ...assessment, decisionReason: 'input_quality', segments })).toBe(
+      '판단하기 어려웠어요',
+    )
+    expect(combinedSummary(null)).toBe('판단하기 어려웠어요')
   })
 
   it('판정이 같고 문장마다 근거가 이어졌으면 통과로 본다', () => {

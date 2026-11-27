@@ -9,7 +9,7 @@ import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { parentResultPath } from '../../routes/paths.ts'
 import { toSeoulDate } from '../../utils/date.ts'
-import { attemptSummary, channelOk } from '../../utils/parent.ts'
+import { assessmentOk, attemptSummary } from '../../utils/parent.ts'
 import { addDays, formatMonthDayWeekday, mondayOf, todayInSeoul } from '../../utils/week.ts'
 import { JudgeDot } from './JudgeDot.tsx'
 import { LoadProblem } from './LoadProblem.tsx'
@@ -43,7 +43,7 @@ function inRange(day: string, range: Range, today: string): boolean {
     : day >= addDays(monday, -7) && day <= addDays(monday, -1)
 }
 
-/** 연습 한 건의 판정(입술·소리)을 4개씩 동시에 불러옵니다. 한 번 불러온 것은 다시 부르지 않습니다. */
+/** 연습 한 건의 판정(소리와 입 모양을 함께 본 결과)을 4개씩 동시에 불러옵니다. 한 번 불러온 것은 다시 부르지 않습니다. */
 function useAttemptDetails(learnerId: string, ids: string[]): Record<string, Detail> {
   const [details, setDetails] = useState<Record<string, Detail>>({})
   const started = useRef(new Set<string>())
@@ -85,7 +85,7 @@ function useAttemptDetails(learnerId: string, ids: string[]): Record<string, Det
 }
 
 /**
- * Figma 24 · 모바일 · 연습 결과: 날짜별로 연습한 단어와 입술·소리 판정, 한 줄 요약을 보여 주고
+ * Figma 24 · 모바일 · 연습 결과: 날짜별로 연습한 단어와 판정(소리와 입 모양을 함께 본 결과), 한 줄 요약을 보여 주고
  * 누르면 상세(29)로 갑니다. 점수가 아니라 참고용 안내입니다.
  */
 export function ParentResultsPage() {
@@ -160,7 +160,7 @@ function Results({ learnerId }: { learnerId: string }) {
 
       {load.status === 'ready' && entries.length > 0 && (
         <p className="pres__note">
-          왼쪽 동그라미는 입술, 오른쪽은 소리예요. 점수가 아니라 참고용이에요. AI가 쉬운 말로
+          동그라미는 소리와 입 모양을 함께 본 결과예요. 점수가 아니라 참고용이에요. AI가 쉬운 말로
           설명하고 판정은 바꾸지 않아요. 혀는 직접 재지 못해 안내용이에요.
         </p>
       )}
@@ -170,19 +170,13 @@ function Results({ learnerId }: { learnerId: string }) {
 
 function Attempt({ entry, detail }: { entry: ResultEntry; detail: Detail | undefined }) {
   const loaded = detail !== undefined && detail !== 'error'
-  const lip = loaded ? channelOk(detail.assessment?.lipDecision) : null
-  const sound = loaded ? channelOk(detail.assessment?.soundDecision) : null
+  const ok = loaded ? assessmentOk(detail.assessment) : null
   return (
     <Link to={parentResultPath(entry.attemptId)} className="pres__attempt">
       <span className="pres__word">{entry.word}</span>
-      {loaded && (
-        <>
-          <JudgeDot ok={lip} label="입술" />
-          <JudgeDot ok={sound} label="소리" />
-        </>
-      )}
+      {loaded && <JudgeDot ok={ok} label="소리와 입 모양" />}
       <span className="pres__summary">
-        {loaded ? attemptSummary(lip, sound) : detail === 'error' ? '자세히 보기' : '불러오는 중…'}
+        {loaded ? attemptSummary(ok) : detail === 'error' ? '자세히 보기' : '불러오는 중…'}
       </span>
     </Link>
   )
