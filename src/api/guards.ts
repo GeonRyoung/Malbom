@@ -523,7 +523,15 @@ function isExplanationSentence(value: unknown): boolean {
     isNonEmptyString(value.id) &&
     typeof value.text === 'string' &&
     isStringArray(value.evidenceIds) &&
-    typeof value.verification === 'string'
+    typeof value.verification === 'string' &&
+    (value.quotes === undefined ||
+      (Array.isArray(value.quotes) &&
+        value.quotes.every(
+          (quote) =>
+            isRecord(quote) &&
+            typeof quote.evidenceId === 'string' &&
+            typeof quote.text === 'string',
+        )))
   )
 }
 

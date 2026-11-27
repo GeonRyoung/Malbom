@@ -18,6 +18,7 @@ import {
   decisionLabel,
   evidenceReviewed,
   feedbackText,
+  sourceUrl,
 } from '../../utils/explanation.ts'
 import { assessmentOk } from '../../utils/parent.ts'
 import { formatMonthDayWeekdayTime } from '../../utils/week.ts'
@@ -150,9 +151,22 @@ function Body({ detail }: { detail: ResultDetail }) {
                 {!evidenceDone && <span className="pdet__pill pdet__pill--weak">초안</span>}
               </div>
               <ul className="pdet__evidence-list">
-                {evidence.map((item) => (
-                  <li key={item.chunk_id}>• {item.title ?? '근거 자료'}</li>
-                ))}
+                {evidence.map((item) => {
+                  const url = sourceUrl(item)
+                  return (
+                    <li key={item.chunk_id}>
+                      • {item.title ?? '근거 자료'}
+                      {url && (
+                        <>
+                          {' '}
+                          <a href={url} target="_blank" rel="noreferrer">
+                            원문 보기
+                          </a>
+                        </>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
               <p className="pdet__evidence-state">
                 검수 상태: {evidenceDone ? '완료' : '초안'} · 이용 조건:{' '}
