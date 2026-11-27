@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router'
+import { getGiftRequests } from '../../api/gifts.ts'
 import { activityDone, getKidToday, getStickerBoard, type KidToday } from '../../api/kid.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import { Mascot } from '../../components/Mascot.tsx'
@@ -13,6 +14,7 @@ import {
   runStatus,
   type AssignmentRun,
 } from './assignmentRun.ts'
+import { giftEntry, subjectParticle, type GiftEntry } from './kidGifts.ts'
 import './Kid.css'
 
 /** 스티커판 한 장에 들어가는 스티커 수(시안 14: 4×3) */
@@ -248,6 +250,84 @@ function MissionCard({
   )
 }
 
+/** 선물 칸의 글자와 가는 곳 */
+function giftLinkOf(entry: GiftEntry): { title: string; text: string; label: string; to: string } {
+  const name = entry.request?.name
+  switch (entry.kind) {
+    case 'waiting':
+      return {
+        title: '엄마·아빠에게 물어봤어요',
+        text: `${name ?? '선물'} · 기다리는 중이에요`,
+        label: '소식 보기',
+        to: PATHS.kidGiftStatus,
+      }
+    case 'collecting':
+      return {
+        title: name ? `${name} 모으는 중` : '선물 그림 모으는 중',
+        text: '스티커를 받을 때마다 그림이 나와요',
+        label: '스티커북 보기',
+        to: PATHS.kidStickerBook,
+      }
+    case 'arrived':
+      return {
+        title: '선물이 도착해요!',
+        text: name ? `${name}${subjectParticle(name)} 곧 와요` : '선물이 곧 와요',
+        label: '소식 보기',
+        to: PATHS.kidGiftStatus,
+      }
+    case 'declined':
+      return {
+        title: '이번에는 다른 선물을 골라 봐요',
+        text: '괜찮아요. 스티커는 그대로 있어요',
+        label: '다른 선물 고르기',
+        to: PATHS.kidGifts,
+      }
+    default:
+      return {
+        title: '갖고 싶은 선물이 있나요?',
+        text: '스티커를 다 모으면 받을 수 있어요',
+        label: '선물 고르기',
+        to: PATHS.kidGifts,
+      }
+  }
+}
+
+/**
+ * 스티커판 아래의 선물 칸: 선물 소식(승인 기다리는 중·승인됨·거절됨·도착)을 홈에서 바로 보고 그곳으로 갑니다.
+ * 선물 요청 이력을 읽지 못하면(예: 부모가 선물을 아직 정하지 않음) 칸을 숨기고, 스티커북 링크만 둡니다.
+ */
+function GiftCorner({ learnerId, hasGoal }: { learnerId: string; hasGoal: boolean }) {
+  const { load } = useLoad(
+    (signal) => getGiftRequests(learnerId, signal).catch(() => null),
+    [learnerId],
+  )
+  if (load.status !== 'ready') return null
+  const entry = load.data ? giftEntry(load.data, hasGoal) : null
+  const link = entry ? giftLinkOf(entry) : null
+  return (
+    <div className="kboard__gift">
+      {link && (
+        <>
+          <p className="kboard__gift-title">{link.title}</p>
+          <p className="kboard__sub">{link.text}</p>
+          <Link
+            to={link.to}
+            state={entry?.request ? { requestId: entry.request.requestId } : undefined}
+            className="kbtn kbtn--primary kboard__gift-go"
+          >
+            {link.label}
+          </Link>
+        </>
+      )}
+      {entry?.kind !== 'collecting' && (
+        <Link to={PATHS.kidStickerBook} className="kbtn kbtn--secondary kboard__gift-go">
+          스티커북 보기
+        </Link>
+      )}
+    </div>
+  )
+}
+
 function StickerPanel({ learnerId }: { learnerId: string }) {
   const { load } = useLoad((signal) => getStickerBoard(learnerId, signal), [learnerId])
   const board = load.status === 'ready' ? load.data : null
@@ -298,6 +378,7 @@ function StickerPanel({ learnerId }: { learnerId: string }) {
             : '연습을 마치면 스티커를 모을 수 있어요.'}
         </p>
       )}
+      <GiftCorner learnerId={learnerId} hasGoal={board?.activeGoal != null} />
     </aside>
   )
 }

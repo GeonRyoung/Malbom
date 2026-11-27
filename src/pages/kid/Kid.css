@@ -626,6 +626,22 @@
   border-radius: 34px;
 }
 
+.kboard__gift {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kboard__gift-title {
+  font: var(--font-kid-h1);
+  color: var(--kid-ink);
+}
+
+.kboard__gift-go {
+  width: 100%;
+}
+
 .kboard__track {
   height: 12px;
   overflow: hidden;
