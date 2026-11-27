@@ -52,6 +52,53 @@ def test_comparison_quotes_only_displayable_evidence(monkeypatch):
     assert grounded_draft(assessment, draft, {"s0"})["sentences"][0]["text"] != sentence["text"]
 
 
+@pytest.mark.parametrize(
+    "text,expected_lemma",
+    [("만나서 반가워요", "반갑다"), ("토끼가 풀을 먹어요", "토끼")],
+)
+def test_sentence_draft_uses_aligned_syllables_and_public_references(
+    monkeypatch, text, expected_lemma
+):
+    def post(url, body):
+        if url.endswith("/compare"):
+            return ai.compare(ai.Compare.model_validate(body))
+        return rag.evidence(rag.EvidenceQuery.model_validate(body))
+
+    monkeypatch.setattr(analysis_worker, "post", post)
+    phones = ai.engine().label_text("하나 둘")["phone_ids"]
+    result = analysis_worker.assess(
+        {"practiceText": text, "contentRevision": 1},
+        {
+            "modelVersion": "olkavs-g2pk2-epoch7-v1",
+            "practiceDurationMs": 1400,
+            "utteranceDurationMs": 1400,
+            "observations": [
+                {"phoneId": p, "startMs": i * 70, "endMs": (i + 1) * 70, "confidence": 0.9}
+                for i, p in enumerate(phones)
+            ],
+        },
+    )
+    differences = [s for s in result["segments"] if s["operation"] != "match"]
+    if text == "만나서 반가워요":
+        assert len(differences) == 11
+    draft = grounded_draft(result)
+    assert len(draft["sentences"]) == len({s["charStart"] for s in differences})
+    assert not draft["omittedSentenceIds"]
+    assert draft["decision"] == result["decision"]
+    assert any(e["title"] == "한국어기초사전 · " + expected_lemma for e in draft["evidence"])
+    assert all(s["quotes"] and s["practice"] for s in draft["sentences"])
+    # Older stored assessments have a location cue but no structured syllable context.
+    for s in result["segments"]:
+        s.pop("syllableContext", None)
+    assert grounded_draft(result) == draft
+    assert not grounded_draft({**result, "inputQuality": "flagged"})["sentences"]
+    assert not grounded_draft({**result, "observedPhoneIds": []})["sentences"]
+    for s in result["segments"]:
+        if s["observedPhoneId"] is not None:
+            s["confidence"] = 0.2
+    assert not grounded_draft(result)["sentences"]
+
+
 @pytest.mark.parametrize("gap,expected", [(" ", True), ("  ", True), (", ", False), ("\n", False)])
 def test_connected_speech_requires_adjacent_words(gap, expected):
     text = "주식" + gap + "노하우"
