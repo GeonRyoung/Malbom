@@ -26,7 +26,7 @@ def test_default_off_and_explicit_opt_in():
 
 def test_inventory_counts_are_the_verified_counts(ref):
     assert ref.inventory() == {"enabled": True, "articles": 30, "verified_articles": 30, "units": 72,
-                               "exception_units": 17, "team_notes": 12}
+                               "exception_units": 17, "team_notes": 13}
 
 
 def test_baseline_ids_are_preserved(ref):
@@ -56,6 +56,19 @@ def test_official_units_are_separate_from_team_text(ref):
     assert "official_text" not in team and "scope_note" in team
     assert out["label"] == "팀 작성 설명 · 전문가 검수 전"
     assert ref.search("제1항 알려 주세요").public()["team_interpretation"] is None  # no team text is invented
+
+
+def test_article_8_team_note_explains_why_a_coda_g_may_not_be_recognized(ref):
+    """'컴퓨터공학과'의 '학' 받침 ㄱ 미인식: 공식 문장 한 줄만으로는 이유를 말할 수 없었다."""
+    out = ref.lookup(8).public()
+    unit, = out["official"]["units"]
+    team = out["team_interpretation"]
+    assert team is not None and team["authorship"] == "team_written" and team["expert_review"] == "not_reviewed"
+    assert team["evidence_id"] == "REAL-PUBLIC-08" and unit["official_text"] not in team["text"]
+    for must in ("터뜨리지 않아서", "작고 짧습니다", "놓칠 수 있습니다"):
+        assert must in team["text"]
+    assert "판정이 아닙니다" in team["text"]  # 인식 차이일 뿐 발음 오류 판정이 아님
+    assert out["label"] == "팀 작성 설명 · 전문가 검수 전"
 
 
 def test_every_article_resolves_with_hash_checked_units(ref):
@@ -136,6 +149,11 @@ def _edit(dst, name, fn):
     p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
 
 
+def _team_record(obj, source_id):
+    """팀 설명 기록을 위치가 아니라 source_id로 찾는다(기록이 추가돼도 시험이 어긋나지 않게)."""
+    return next(r for r in obj["evidence"] if r["source_id"] == source_id)
+
+
 def test_untouched_copy_loads(tmp_path):
     assert FullReference(enabled=True, directory=str(_copy(tmp_path))).inventory()["units"] == 72
 
@@ -160,9 +178,11 @@ def test_untouched_copy_loads(tmp_path):
     ("sources.json", lambda o: o["sources"].pop(20)),
     ("sources.json", lambda o: o["sources"][20]["rights"].update(search_index_internal_pilot=False)),
     ("sources.json", lambda o: o["sources"][20].update(official_quote="다른 문장이다.")),
-    ("evidence.json", lambda o: o["evidence"][0]["excerpts"][0].update(
+    ("evidence.json", lambda o: _team_record(o, "KORNORMS-PRON-09")["excerpts"][0].update(
         text="받침 ‘ㄲ, ㅋ’, ‘ㅅ, ㅆ, ㅈ, ㅊ, ㅌ’, ‘ㅍ’은 어말 또는 자음 앞에서 각각 대표음 [ㄱ, ㄷ, ㅂ]으로 발음한다.")),
-    ("evidence.json", lambda o: o["evidence"][0].update(authorship="official")),
+    ("evidence.json", lambda o: _team_record(o, "KORNORMS-PRON-09").update(authorship="official")),
+    ("evidence.json", lambda o: _team_record(o, "KORNORMS-PRON-08")["excerpts"][0].update(
+        text="받침소리로는 ‘ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ’의 7개 자음만 발음한다.")),
 ])
 def test_tampered_data_fails_closed(tmp_path, name, mutate):
     dst = _copy(tmp_path)
@@ -175,7 +195,7 @@ def test_tampered_data_fails_closed(tmp_path, name, mutate):
 def test_explicit_negative_removes_the_source_and_the_loader_fails_closed(tmp_path):
     # existing library rule: citable:false drops that source; this reference needs all 30, so it refuses to start
     dst = _copy(tmp_path)
-    _edit(dst, "evidence.json", lambda o: o["evidence"][0].update(citable=False))
+    _edit(dst, "evidence.json", lambda o: _team_record(o, "KORNORMS-PRON-09").update(citable=False))
     with pytest.raises(FullReferenceError):
         FullReference(enabled=True, directory=str(dst))
 

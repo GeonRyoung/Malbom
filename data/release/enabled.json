@@ -2,7 +2,7 @@
   "schema": 1,
   "_note": "이 파일에 없는 청크·항목은 색인하지 않는다 (docs/release-plan.md 5.3). 점검: python scripts/release_tools.py check. 항목 id 는 청크는 chunk_id, 조음 항목은 항목 id.",
   "internal-test": {
-    "_note": "비공개 내부 시험(release-plan 3.5). 법적 허락이 아니라 팀의 위험 감수 결정이다. 조음 항목(draft)은 reviewed 가 아니라 켤 수 없고, excluded 출처는 켜지 않는다.",
+    "_note": "비공개 내부 시험(release-plan 3.5). 법적 허락이 아니라 팀의 위험 감수 결정이다. 조음 항목(draft)은 reviewed 가 아니라 켤 수 없고, excluded 출처는 켜지 않는다. 표준 발음법 제1~3항(총칙·자음 19개·모음 21개 목록)은 음소·현상·조건이 없는 정의 청크라 'ㄴ은 한국어의 자음이다' 같은 근거만 만들어 2026-11-28 에 뺐다(release_tools.definition_only 가 다시 켜는 것을 막는다).",
     "decision": {
       "decided_at": "2026-11-26",
       "ref": "프로젝트 담당자 지시(Claude Code 세션 2026-11-26): 전문가 검수 없이 진행, 청크 전부 내부 시험에 켬. 팀원 전용·아동/외부 노출 금지(release-plan 3.5)"
@@ -15,6 +15,10 @@
       "nikl-spr": {
         "decided_at": "2026-11-26",
         "basis": "표준 발음법(고시 제2017-13호). 기관 서면 확인(4.2) 전. 저작권법 제24조의2 공공저작물 표시 기준으로 비공개 내부 시험에서만 사용. 외부 노출·공개 배포·재학습 금지."
+      },
+      "own-artic": {
+        "decided_at": "2026-11-28",
+        "basis": "팀 자체 작성 조음 항목 5개. R01(slp) 감수 통과(2026-11-28)를 전달받아 reviewed. 감수자 기여분의 저작권 귀속·이용 범위는 서면 합의 전이라 이용조건 미확정. 비공개 내부 시험에서만 사용. 팀원 전용·아동/외부 노출 금지, 공개 배포·재학습 금지."
       }
     },
     "items": [
@@ -29,9 +33,6 @@
       "ncic-spec-ed-2022:gl-p24",
       "ncic-spec-ed-2022:gl-p32",
       "ncic-spec-ed-2022:gl-p378",
-      "nikl-spr:art01",
-      "nikl-spr:art02",
-      "nikl-spr:art03",
       "nikl-spr:art04",
       "nikl-spr:art05",
       "nikl-spr:art06",
@@ -58,7 +59,12 @@
       "nikl-spr:art27",
       "nikl-spr:art28",
       "nikl-spr:art29",
-      "nikl-spr:art30"
+      "nikl-spr:art30",
+      "art-p-tensification",
+      "art-x-manner-ㄴㄹ",
+      "art-x-nasality-coda-ㄱㅇ",
+      "art-x-phon-ㅂㅃㅍ",
+      "art-x-vowel_backness-ㅣㅡ"
     ]
   },
   "stage-1": {

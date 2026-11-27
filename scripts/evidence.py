@@ -274,13 +274,23 @@ def selftest() -> int:
         real_src = json.loads(release_tools.SOURCES.read_text(encoding="utf-8"))
         real_chunks = [json.loads(l) for p in sorted(release_tools.CHUNK_DIR.glob("*.jsonl"))
                        if not p.name.endswith(".parents.jsonl") for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
-        spr = [c for c in real_chunks if c["source_id"] == "nikl-spr"]
+        spr_all = [c for c in real_chunks if c["source_id"] == "nikl-spr"]
+        spr = [c for c in spr_all if not release_tools.definition_only(c)]  # 제1~3항 같은 정의 청크는 켜지 않는다
         sim = {"schema": 1,
                "internal-test": {"decision": {"decided_at": "2026-01-01", "ref": "selftest"},
                                  "risk_acceptance": {"nikl-spr": {"decided_at": "2026-01-01", "basis": "selftest"}},
                                  "items": [c["chunk_id"] for c in spr]},
                "stage-1": {"items": []}, "stage-2": {"items": []}}
         rctx = make_context("internal-test", sim, real_src, real_chunks, [])
+        defs = [c["chunk_id"] for c in spr_all if release_tools.definition_only(c)]
+        with_defs = json.loads(json.dumps(sim))
+        with_defs["internal-test"]["items"] += defs
+        try:
+            make_context("internal-test", with_defs, real_src, real_chunks, [])
+            refused = False
+        except ValueError:
+            refused = True
+        case(f"[실제 청크] 목록·정의 청크 {len(defs)}개({', '.join(defs)})를 켜면 근거를 만들지 않는다", refused and len(defs) > 0)
         rids = sorted({r for c in spr for r in c["rule_ids"]})
         ok = all(not check_bundle(build_bundle(q(r), rctx), rctx) and build_bundle(q(r), rctx)["evidence"] for r in rids)
         case(f"[실제 청크] 표준 발음법 규칙 ID {len(rids)}개 모두 규칙을 지키는 묶음이 만들어진다", ok and len(rids) > 0)
