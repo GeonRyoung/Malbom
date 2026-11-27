@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PATHS } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
 import { renderApp } from '../test/render.tsx'
@@ -272,5 +272,55 @@ describe('스티커북에서 선물 바꾸기', () => {
     const panel = await screen.findByRole('complementary')
     await user.click(within(panel).getByRole('link', { name: '선물 바꾸기' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidGifts))
+  })
+})
+
+describe('스티커북 조각 덮개가 사라지는 움직임(19)', () => {
+  const SEEN = 'malbom:kid-book-seen:learner-9'
+  const board = {
+    activeGoal: 'g1',
+    boardId: 'b1',
+    earned: 8,
+    required: 20,
+    remaining: 12,
+    status: 'active',
+  }
+  const today = { date: '2026-11-26', assignments: [], stickersToday: 0, practiceModes: [] }
+  const covers = () => [...document.querySelectorAll('.kbook__cover')]
+  const opened = () => covers().filter((cover) => cover.classList.contains('kbook__cover--open'))
+
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it('마지막으로 본 뒤 새로 받은 만큼의 덮개가 처음엔 덮여 있다가 하나씩 걷힌다', async () => {
+    window.localStorage.setItem(SEEN, '4')
+    openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: board,
+      [`GET ${L}/today`]: today,
+    })
+
+    // 8/20장이면 덮개 12개가 남는 것이 맞고, 4장을 새로 받았으니 덮개 16개로 시작한다.
+    await waitFor(() => expect(covers()).toHaveLength(16))
+    expect(opened()).toHaveLength(0)
+    // 잠깐 뒤 새로 받은 4장 몫만 걷히기 시작한다. 걷힌 조각은 차례를 두고 하나씩 시작한다.
+    await waitFor(() => expect(opened()).toHaveLength(4), { timeout: 3000 })
+    const delays = opened().map((cover) => (cover as HTMLElement).style.transitionDelay)
+    expect(delays).toEqual(['0ms', '150ms', '300ms', '450ms'])
+    // 본 만큼은 이 기기에 기억해 다음에는 같은 조각을 또 걷지 않는다.
+    expect(window.localStorage.getItem(SEEN)).toBe('8')
+  })
+
+  it('처음 열었거나 새로 받은 스티커가 없으면 덮개를 움직이지 않는다', async () => {
+    openKid(PATHS.kidStickerBook, {
+      [`GET ${L}/sticker-board`]: board,
+      [`GET ${L}/today`]: today,
+    })
+
+    // 처음 열면(본 기록 없음) 지금 모습 그대로: 덮개 12개, 움직임 없음
+    await waitFor(() => expect(covers()).toHaveLength(12))
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    expect(opened()).toHaveLength(0)
+    expect(window.localStorage.getItem(SEEN)).toBe('8')
   })
 })
