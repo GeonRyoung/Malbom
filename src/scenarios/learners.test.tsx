@@ -202,6 +202,19 @@ describe('이용자 목록', () => {
     expect(screen.getByRole('button', { name: '이용자 초대' })).toBeInTheDocument()
   })
 
+  it('구분은 열 대신 이름 아래에 작게 보이고, 이용 중은 칩 없이 글자로만 보인다', async () => {
+    open(PATHS.therapistUsers, { 'GET /learners/learner-1/assignments': { items: [] } })
+
+    const row = await screen.findByRole('row', { name: /김하늘/ })
+    expect(screen.queryByRole('columnheader', { name: '구분' })).not.toBeInTheDocument()
+    expect(within(row).getByText('아동')).toHaveClass('learners__type')
+    expect(within(row).getByText('이용 중')).not.toHaveClass('learners__badge')
+    // 주의가 필요한 초대 중은 칩으로 남는다.
+    expect(within(screen.getByRole('row', { name: /정서아/ })).getByText('초대 중')).toHaveClass(
+      'learners__badge',
+    )
+  })
+
   it('이용 중인 이용자 행에서 과제 배정·결과 보기로 바로 가고, 초대 중인 이용자에게는 없다', async () => {
     open(PATHS.therapistUsers, { 'GET /learners/learner-1/assignments': { items: [] } })
 

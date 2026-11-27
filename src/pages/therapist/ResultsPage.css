@@ -5,9 +5,8 @@
   gap: 16px;
 }
 
-.results__sub,
 .results__hint {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -67,7 +66,7 @@
 
 .results__table thead th {
   padding-block: 10px;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
   background: var(--bg-subtle);
 }
@@ -98,7 +97,7 @@
   align-items: center;
   height: 28px;
   padding: 0 10px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   white-space: nowrap;
   border-radius: 14px;
 }
@@ -126,7 +125,7 @@
 }
 
 .results__count {
-  font: var(--font-caption);
+  font: var(--font-hint);
   text-align: right;
   color: var(--text-secondary);
 }
@@ -157,7 +156,7 @@ button.results__link:disabled {
   gap: 8px;
   align-items: flex-start;
   padding: 10px 12px;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-primary);
   background: var(--status-weak-bg);
   border-radius: var(--radius-input);
@@ -239,7 +238,7 @@ button.results__link:disabled {
 
 .results__sent-date {
   flex: none;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -257,4 +256,20 @@ button.results__link:disabled {
   .results__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* 참고용 안내: 탭과 지표 사이에 떠 있지 않게 배너로 */
+.results__notice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  font: var(--font-hint);
+  color: var(--text-primary);
+  background: var(--brand-primary-light);
+  border-radius: 12px;
+}
+
+.results__notice img {
+  flex: none;
 }

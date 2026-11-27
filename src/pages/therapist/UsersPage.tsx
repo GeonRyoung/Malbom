@@ -25,7 +25,9 @@ export function UsersPage() {
           <h1 className="users__title">이용자</h1>
           <p className="users__sub">내가 담당하는 이용자</p>
         </div>
-        <Button onClick={() => setInviteOpen(true)}>이용자 초대</Button>
+        <Button size="md" onClick={() => setInviteOpen(true)}>
+          이용자 초대
+        </Button>
       </header>
 
       <LearnerTable institutionId={institution.institutionId} reloadKey={reloadKey} shortcuts />

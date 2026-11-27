@@ -73,7 +73,7 @@
 /* "치료사가 바꿀 수 있어요" 알약 */
 .detail__tag {
   padding: 3px 10px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   color: var(--text-secondary);
   background: var(--bg-subtle);
   border-radius: 12px;
@@ -81,7 +81,7 @@
 
 .detail__muted,
 .detail__hint {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -106,7 +106,7 @@
   grid-template-columns: 48px minmax(0, 1fr) 40px;
   gap: 10px;
   align-items: center;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -186,7 +186,7 @@
 }
 
 .detail__task-meta {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -204,7 +204,7 @@
 }
 
 .detail__past summary {
-  font: var(--font-caption);
+  font: var(--font-hint);
   cursor: pointer;
 }
 

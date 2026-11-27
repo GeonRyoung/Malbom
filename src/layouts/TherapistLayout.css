@@ -151,3 +151,16 @@
   min-width: 0;
   padding: 32px;
 }
+
+/* 화면 이동용 글자 링크(← 이용자 목록, 배정하러 가기 등): 평소엔 보조 글자색, 올리면 브랜드색과 밑줄.
+   문장 안의 링크는 이 클래스를 쓰지 않아 밑줄이 그대로 남습니다. */
+.therapist-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.therapist-link:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

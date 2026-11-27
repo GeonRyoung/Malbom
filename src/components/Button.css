@@ -53,3 +53,18 @@
 .btn--tonal:hover:not(:disabled) {
   background: var(--border-default);
 }
+
+/* 데스크탑(치료사) 화면용: 표·칩과 높이가 어울리게 40px. 비활성은 투명하게 바래지 않고 회색으로 분명히 보입니다. */
+.btn--md {
+  height: 40px;
+  padding: 0 18px;
+  font: var(--font-label-m);
+  border-radius: 12px;
+}
+
+.btn--md:disabled {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-color: var(--border-default);
+  opacity: 1;
+}

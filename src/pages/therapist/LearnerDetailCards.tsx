@@ -63,7 +63,7 @@ export function TasksCard({ learnerId }: { learnerId: string }) {
         <h2 id="detail-tasks" className="detail__card-title">
           배정한 과제
         </h2>
-        <Link to={therapistAssignmentPath(learnerId)} className="detail__muted">
+        <Link to={therapistAssignmentPath(learnerId)} className="detail__muted therapist-link">
           배정하러 가기
         </Link>
       </div>
@@ -163,6 +163,7 @@ export function AssessmentCard({ learnerId }: { learnerId: string }) {
       {load.status === 'ready' &&
         (assigned ? (
           <Button
+            size="md"
             variant="secondary"
             disabled={busy}
             onClick={() => void change(() => cancelAssessment(assigned.id))}
@@ -171,6 +172,7 @@ export function AssessmentCard({ learnerId }: { learnerId: string }) {
           </Button>
         ) : (
           <Button
+            size="md"
             variant="secondary"
             disabled={busy}
             onClick={() => void change(() => assignAssessment(learnerId, 'initial'))}

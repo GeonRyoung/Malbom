@@ -34,7 +34,7 @@ export function LearnerHeader({ learner, current, actions }: LearnerHeaderProps)
 
   return (
     <header className="learner-head">
-      <Link to={PATHS.therapistUsers} className="learner-head__back">
+      <Link to={PATHS.therapistUsers} className="learner-head__back therapist-link">
         ← 이용자 목록
       </Link>
       <div className="learner-head__row">

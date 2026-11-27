@@ -13,6 +13,8 @@ interface ChoiceChipsProps<T extends string> {
   /** 그룹 이름. 화면에는 보이지 않고 스크린리더가 읽습니다. 예: "이용자 구분" */
   label: string
   disabled?: boolean
+  /** 모양을 바꿀 때(예: 한 줄로 밀기) 붙이는 클래스 */
+  className?: string
 }
 
 /**
@@ -25,11 +27,12 @@ export function ChoiceChips<T extends string>({
   onChange,
   label,
   disabled,
+  className,
 }: ChoiceChipsProps<T>) {
   const name = useId()
 
   return (
-    <fieldset className="chips" disabled={disabled}>
+    <fieldset className={className ? `chips ${className}` : 'chips'} disabled={disabled}>
       <legend className="visually-hidden">{label}</legend>
       {options.map((option) => (
         <label key={option.value} className="chips__item">

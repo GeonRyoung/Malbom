@@ -173,6 +173,10 @@ describe('결과·피드백', () => {
 
     const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
     expect(tabs.getByText('결과·피드백')).toHaveAttribute('aria-current', 'page')
+    // 참고용 안내는 탭과 지표 사이에 떠 있지 않고 안내 칸에 담긴다.
+    expect(
+      screen.getByText(/참고용 · 의료적 진단이 아니에요/).closest('.results__notice'),
+    ).not.toBeNull()
     expect(tabs.getByRole('link', { name: '과제' })).toHaveAttribute(
       'href',
       therapistAssignmentPath('learner-1'),

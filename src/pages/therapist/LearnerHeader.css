@@ -9,7 +9,6 @@
 .learner-head__back {
   align-self: flex-start;
   font: var(--font-label-m);
-  color: var(--text-secondary);
 }
 
 .learner-head__row {
@@ -58,7 +57,7 @@
   align-items: center;
   height: 24px;
   padding: 0 10px;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
   background: var(--bg-subtle);
   border-radius: 12px;

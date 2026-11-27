@@ -155,6 +155,8 @@ describe('이미 과제를 받은 이용자', () => {
 
     await user.click(await screen.findByRole('checkbox', { name: '밥' }))
     expect(screen.queryByRole('region', { name: /이미 진행 중인 과제/ })).not.toBeInTheDocument()
+    // 데스크탑 화면이라 작은(40px) 버튼을 쓴다.
+    expect(screen.getByRole('button', { name: '배정하기' })).toHaveClass('btn--md')
     await user.click(screen.getByRole('button', { name: '배정하기' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe(therapistUserPath('learner-1')))
@@ -401,7 +403,11 @@ describe('과제 배정', () => {
     const { user } = open(therapistAssignmentPath('learner-1'))
 
     await screen.findByRole('checkbox', { name: '국물 [궁물]' })
+    // 전체를 볼 때는 단어마다 분류가 보이고, 분류를 하나 고르면 같은 말이라 숨긴다.
+    expect(screen.getByRole('radio', { name: '전체' })).toBeChecked()
+    expect(document.querySelectorAll('.assign__word-tag').length).toBeGreaterThan(0)
     await user.click(screen.getByRole('radio', { name: '받침' }))
+    expect(document.querySelectorAll('.assign__word-tag')).toHaveLength(0)
 
     expect(screen.getByRole('checkbox', { name: '밥' })).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: '앞 [압]' })).not.toBeInTheDocument()

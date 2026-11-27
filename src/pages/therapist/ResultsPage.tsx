@@ -11,6 +11,7 @@ import {
 } from '../../api/results.ts'
 import type { Feedback, OrgLearner } from '../../api/types.ts'
 import alertIcon from '../../assets/icons/alert-weak.svg'
+import infoIcon from '../../assets/icons/info-circle.svg'
 import { Button, ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
@@ -229,10 +230,15 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
             </span>
           </p>
         )}
-        <ButtonLink variant="secondary" fullWidth to={therapistExplanationPath(learner.learnerId)}>
+        <ButtonLink
+          size="md"
+          variant="secondary"
+          fullWidth
+          to={therapistExplanationPath(learner.learnerId)}
+        >
           AI 설명 검토하기
         </ButtonLink>
-        <Button type="submit" fullWidth disabled={!canSend}>
+        <Button type="submit" size="md" fullWidth disabled={!canSend}>
           {sending ? '보내는 중…' : '보호자에게 보내기'}
         </Button>
       </form>
@@ -306,13 +312,14 @@ function Results({ learner }: { learner: OrgLearner }) {
         learner={learner}
         current="results"
         actions={
-          <Button disabled={!form.canSend} onClick={() => void form.send()}>
+          <Button size="md" disabled={!form.canSend} onClick={() => void form.send()}>
             {form.sending ? '보내는 중…' : '보호자에게 보내기'}
           </Button>
         }
       />
-      <p className="results__sub">
-        결과를 보고 보호자에게 피드백을 보내요 (참고용 · 의료적 진단이 아니에요)
+      <p className="results__notice">
+        <img src={infoIcon} alt="" width={18} height={18} />
+        <span>결과를 보고 보호자에게 피드백을 보내요 (참고용 · 의료적 진단이 아니에요)</span>
       </p>
 
       {load.status === 'loading' && <LoadingState />}
@@ -381,7 +388,10 @@ function Results({ learner }: { learner: OrgLearner }) {
               점수가 아니라 비율이에요. 혀 위치는 직접 재지 못하고 입 모양과 소리를 함께 분석해
               짐작해서 안내해요.
             </p>
-            <Link to={therapistUserPath(learner.learnerId)} className="results__link">
+            <Link
+              to={therapistUserPath(learner.learnerId)}
+              className="results__link therapist-link"
+            >
               이용자 상세로
             </Link>
           </div>

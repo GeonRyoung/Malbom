@@ -171,7 +171,9 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
         current={active ? 'overview' : undefined}
         actions={
           active && (
-            <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
+            <ButtonLink size="md" to={therapistAssignmentPath(learner.learnerId)}>
+              과제 배정
+            </ButtonLink>
           )
         }
       />
@@ -304,10 +306,15 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
                     {formatDate(invitation.expiresAt)}까지 쓸 수 있어요.
                   </p>
                   <div className="detail__actions">
-                    <Button variant="secondary" disabled={busy} onClick={resend}>
+                    <Button size="md" variant="secondary" disabled={busy} onClick={resend}>
                       초대 다시 보내기
                     </Button>
-                    <Button variant="danger" disabled={busy} onClick={() => setCancelOpen(true)}>
+                    <Button
+                      size="md"
+                      variant="danger"
+                      disabled={busy}
+                      onClick={() => setCancelOpen(true)}
+                    >
                       초대 취소
                     </Button>
                   </div>

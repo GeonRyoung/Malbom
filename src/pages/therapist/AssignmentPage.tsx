@@ -385,6 +385,7 @@ function AssignmentForm({
                 setShownCount(WORDS_PAGE_SIZE)
               }}
               label="단어 분류"
+              className="assign__categories"
             />
           )}
           {visible.length === 0 ? (
@@ -411,15 +412,18 @@ function AssignmentForm({
                     }
                     onChange={(event) => toggle(choice, event.target.checked)}
                   />
-                  <span className="assign__word-tag">
-                    {categoryName.get(choice.categoryId) ?? ''}
-                  </span>
+                  {category === ALL && (
+                    <span className="assign__word-tag">
+                      {categoryName.get(choice.categoryId) ?? ''}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           )}
           {hiddenCount > 0 && (
             <Button
+              size="md"
               variant="tonal"
               fullWidth
               onClick={() => setShownCount((count) => count + WORDS_PAGE_SIZE)}
@@ -548,10 +552,14 @@ function AssignmentForm({
             : `선택 ${items.length}개 · 마감 ${formatMonthDayWeekday(dueDate)} · 하루 ${repetitions}번`}
         </p>
         <div className="assign__bar-actions">
-          <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
+          <ButtonLink size="md" variant="secondary" to={therapistUserPath(learner.learnerId)}>
             취소
           </ButtonLink>
-          <Button disabled={saving || (!selected.length && !text)} onClick={() => void submit()}>
+          <Button
+            size="md"
+            disabled={saving || (!selected.length && !text)}
+            onClick={() => void submit()}
+          >
             {saving ? '배정하는 중…' : '배정하기'}
           </Button>
         </div>

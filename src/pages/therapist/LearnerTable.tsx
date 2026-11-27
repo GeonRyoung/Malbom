@@ -33,12 +33,13 @@ interface LearnerTableProps {
 function AssignmentCountCell({ count }: { count: AssignmentCount }) {
   if (count === undefined) return <td className="learners__muted">불러오는 중</td>
   if (count === null) return <td className="learners__muted">-</td>
-  return (
+  // 진행 중인 과제가 있을 때만 칩으로 눈에 띄게 합니다.
+  return count > 0 ? (
     <td>
-      <span className={`learners__badge learners__badge--${count > 0 ? 'running' : 'neutral'}`}>
-        {count > 0 ? `진행 중 ${count}개` : '없음'}
-      </span>
+      <span className="learners__badge learners__badge--running">진행 중 {count}개</span>
     </td>
+  ) : (
+    <td className="learners__muted">없음</td>
   )
 }
 
@@ -167,7 +168,6 @@ export function LearnerTable({
               <thead>
                 <tr>
                   <th scope="col">이름</th>
-                  <th scope="col">구분</th>
                   <th scope="col">현재 단계</th>
                   <th scope="col">이번 주 연습</th>
                   <th scope="col">과제 수행</th>
@@ -184,14 +184,21 @@ export function LearnerTable({
                   return (
                     <tr key={learner.learnerId}>
                       <th scope="row">
-                        <Link to={therapistUserPath(learner.learnerId)} className="learners__name">
+                        <div className="learners__who">
                           <span className="learners__avatar" aria-hidden="true">
                             {[...learner.alias][0]}
                           </span>
-                          {learner.alias}
-                        </Link>
+                          <div className="learners__who-text">
+                            <Link
+                              to={therapistUserPath(learner.learnerId)}
+                              className="learners__name"
+                            >
+                              {learner.alias}
+                            </Link>
+                            <span className="learners__type">{learnerTypeLabel(learner)}</span>
+                          </div>
+                        </div>
                       </th>
-                      <td>{learnerTypeLabel(learner)}</td>
                       <td>{learnerStageLabel(learner)}</td>
                       <ActivityCells activity={activity} today={today} />
                       {shortcuts &&
@@ -201,9 +208,17 @@ export function LearnerTable({
                           <td className="learners__muted">-</td>
                         ))}
                       <td>
-                        <span className={`learners__badge learners__badge--${status.tone}`}>
-                          {status.label}
-                        </span>
+                        {status.tone === 'ok' ? (
+                          // 정상 상태는 색 칩 대신 작은 점으로 줄여, 주의가 필요한 칩이 눈에 띄게 합니다.
+                          <span className="learners__state">
+                            <span className="learners__dot" aria-hidden="true" />
+                            {status.label}
+                          </span>
+                        ) : (
+                          <span className={`learners__badge learners__badge--${status.tone}`}>
+                            {status.label}
+                          </span>
+                        )}
                       </td>
                       {shortcuts && (
                         <td>

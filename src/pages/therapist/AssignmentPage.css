@@ -37,15 +37,31 @@
 }
 
 .assign__hint {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
-/* 단어 한 줄: 체크박스·단어·[발음] / 오른쪽에 분류. 고르면 연한 파랑 */
+/* 소리 분류: 한 줄로 두고 넘치면 옆으로 밀어서 봅니다(여러 줄로 감기면 들쭉날쭉해 보입니다). */
+.assign__categories {
+  flex-wrap: nowrap;
+  padding-bottom: 6px;
+  overflow-x: auto;
+}
+
+.assign__categories .chips__item {
+  flex: none;
+}
+
+.assign__categories .chips__label {
+  height: 34px;
+  padding: 0 14px;
+}
+
+/* 단어: 두 줄로 나란히, 한 줄 약 40px. 체크박스·단어·[발음] / 오른쪽에 분류. 고르면 연한 파랑 */
 .assign__words {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 6px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -53,13 +69,14 @@
 
 .assign__word {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  min-height: 40px;
+  padding: 6px 12px;
   background: var(--bg-subtle);
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .assign__word:has(input:checked) {
@@ -73,7 +90,7 @@
 }
 
 .assign__word-sound {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -86,7 +103,7 @@
 
 .assign__word-tag {
   flex: none;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -236,9 +253,12 @@
 
 /* 오른쪽: 아이 아이패드 미리보기 */
 .assign__preview {
+  position: sticky;
+  top: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  align-self: start;
   min-width: 0;
   padding: 20px;
   background: var(--brand-primary-light);
@@ -274,7 +294,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   color: var(--text-inverse);
   background: var(--brand-primary);
   border-radius: 50%;
@@ -284,10 +304,11 @@
   font: var(--font-heading-2);
   color: var(--text-primary);
   overflow-wrap: anywhere;
+  word-break: keep-all;
 }
 
 .assign__preview-note {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -300,7 +321,7 @@
 
 .assign__tag {
   padding: 3px 10px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   color: var(--text-secondary);
   background: var(--bg-subtle);
   border-radius: 12px;
@@ -339,7 +360,7 @@
 }
 
 .assign__existing--soft {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-primary);
 }
 
@@ -405,7 +426,7 @@
   align-items: center;
   height: 28px;
   padding: 0 12px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   color: var(--status-weak-text);
   background: var(--status-weak-bg);
   border-radius: 14px;
