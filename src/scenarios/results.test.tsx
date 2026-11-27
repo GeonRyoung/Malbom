@@ -33,16 +33,8 @@ function result(
   word: string,
   recordedAt: string,
   segments: Array<[string, number]>,
-  options: { reason?: string; lip?: string[]; sound?: string[] } = {},
+  options: { reason?: string } = {},
 ): ResultDetail {
-  const phones = (decisions: string[] = []) => ({
-    decision: 'x',
-    phones: decisions.map((decision, index) => ({
-      targetPhoneId: index + 1,
-      observedPhoneId: null,
-      decision,
-    })),
-  })
   return {
     attemptId,
     sessionId: 'session-1',
@@ -53,8 +45,8 @@ function result(
       decision: 'x',
       summary: '',
       decisionReason: options.reason,
-      lipDecision: phones(options.lip),
-      soundDecision: phones(options.sound),
+      lipDecision: null,
+      soundDecision: null,
       segments: segments.map(([operation, confidence], index) => ({
         targetPhoneId: index + 1,
         operation,
@@ -73,7 +65,7 @@ const details = [
       ['match', 1],
       ['substitution', 1],
     ],
-    { lip: ['match', 'substitution'], sound: ['match', 'match'] },
+    {},
   ),
   result(
     'a2',
@@ -83,7 +75,7 @@ const details = [
       ['match', 1],
       ['match', 1],
     ],
-    { lip: ['match', 'match'], sound: ['match', 'match'] },
+    {},
   ),
   result('a3', '밥', '2026-11-22T01:00:00Z', [['match', 1]], { reason: 'input_quality' }),
 ]
@@ -202,7 +194,11 @@ describe('결과·피드백', () => {
     const cells = within(rows[0])
       .getAllByRole('cell')
       .map((cell) => cell.textContent)
-    expect(cells).toEqual(['1번', '50%', '100%', '50%', '연습을 권장해요'])
+    // 입술·소리를 나눈 칸 없이 모두 맞은 비율만 있다.
+    expect(cells).toEqual(['1번', '50%', '연습을 권장해요'])
+    expect(within(table).queryByRole('columnheader', { name: '입술 맞음' })).not.toBeInTheDocument()
+    expect(within(table).queryByRole('columnheader', { name: '소리 맞음' })).not.toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: '모두 맞은 비율' })).toBeInTheDocument()
     expect(within(rows[1]).getByText('목표에 가까워요')).toBeInTheDocument()
     // 입력 품질 때문에 판단하지 못한 단어는 비율 대신 줄표와 안내를 보여 준다.
     expect(within(rows[2]).getByText('판단하기 어려워요')).toBeInTheDocument()

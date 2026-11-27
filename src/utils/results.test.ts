@@ -6,20 +6,10 @@ function result(
   word: string,
   recordedAt: string,
   options: {
-    lip?: string[]
-    sound?: string[]
     segments?: Array<[string, number]>
     reason?: string
   } = {},
 ): ResultDetail {
-  const phones = (decisions: string[] = []) => ({
-    decision: 'x',
-    phones: decisions.map((decision, index) => ({
-      targetPhoneId: index + 1,
-      observedPhoneId: null,
-      decision,
-    })),
-  })
   return {
     attemptId: `${word}-${recordedAt}`,
     sessionId: 's',
@@ -30,8 +20,8 @@ function result(
       decision: 'x',
       summary: '',
       decisionReason: options.reason,
-      lipDecision: phones(options.lip),
-      soundDecision: phones(options.sound),
+      lipDecision: null,
+      soundDecision: null,
       segments: (options.segments ?? []).map(([operation, confidence], index) => ({
         targetPhoneId: index + 1,
         operation,
@@ -42,11 +32,9 @@ function result(
 }
 
 describe('단어별 결과', () => {
-  it('판단하기 어려운 소리는 빼고 입술·소리 맞은 비율을 센다', () => {
+  it('입술·소리를 나누지 않고 모두 맞은 비율만 센다', () => {
     const [word] = groupByWord([
       result('국물', '2026-11-24T01:00:00Z', {
-        lip: ['match', 'substitution', 'difficult_to_assess'],
-        sound: ['match', 'match'],
         segments: [
           ['match', 0.9],
           ['substitution', 0.9],
@@ -54,8 +42,8 @@ describe('단어별 결과', () => {
       }),
     ])
 
-    expect(rate(word.lip)).toBe(0.5)
-    expect(rate(word.sound)).toBe(1)
+    expect(word).not.toHaveProperty('lip')
+    expect(word).not.toHaveProperty('sound')
     expect(rate(word.both)).toBe(0.5)
   })
 
