@@ -33,7 +33,7 @@ class PhoneOnlyNeverJudges(unittest.TestCase):
 
     def test_adapter_output_has_no_rule_or_syllable_reference(self):
         q = self.queries[0]
-        self.assertNotIn("rule_ids", q["target"])
+        self.assertEqual(q["target"].get("rule_ids", []), [])  # 음소 문맥에서 규칙 ID를 추측하지 않는다
         self.assertNotIn("char_range", q["target"])  # 음절 위치를 모르므로 음절 참조를 만들 수 없다
 
     def test_phone_queries_are_not_requests(self):

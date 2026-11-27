@@ -22,7 +22,11 @@ def jload(path):
 
 
 def real_enabled():
-    return jload(ENABLED_JSON)
+    """실제 enabled.json. 이 헬퍼를 쓰는 시험은 합성(빈) 출처·청크와 짝지으므로, 실제 청크를 가리키는
+    internal-test 항목은 비워 둔다. 공개 단계(stage-1, stage-2)는 있는 그대로이며 비어 있어야 한다."""
+    enabled = jload(ENABLED_JSON)
+    enabled["internal-test"] = {"items": [], "risk_acceptance": {}, "decision": None}
+    return enabled
 
 
 def fixture(name):

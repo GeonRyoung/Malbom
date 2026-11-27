@@ -28,7 +28,7 @@
 | 아이 눈높이 페르소나 | 시험용 v0.1 ([docs/persona-design.md](docs/persona-design.md)). 프롬프트·시험 질의 8개·점검 스크립트 완료, **실제 모델로는 돌려 보지 않음.** 어린이 이해도는 확인 못 함 |
 | 음성 판단 모델 연동 | v0.3 초안 ([docs/integration-design.md](docs/integration-design.md)), 파이프라인 그림 기준. 판정은 ④ 판정 로직(코드), 설명은 LLM. **Malbom-ai 출력 샘플 5건으로 필드를 확인함(2026-11-22)**; 삽입 이벤트 형식은 미확인. 전달 방식(4필드 직접 전달 / `rule_ids`), 판정 로직 담당이 미정 |
 | 단계별 출시안 | 초안 완료 ([docs/release-plan.md](docs/release-plan.md)). 팀 결정 9건 대기. 변경 금지 자료(`verbatim_only`)는 LLM 입력에서 제외하고 원문 카드로만 사용 |
-| 단계별 켜기·끄기 목록 | 구현 (`data/release/enabled.json`, `scripts/release_tools.py`). 지금은 아무것도 켜지 않음. 내부 시험 단계(제안)는 팀 결정 대기 |
+| 단계별 켜기·끄기 목록 | 구현 (`data/release/enabled.json`, `scripts/release_tools.py`). **`internal-test`에 청크 41개(표준 발음법 30, 교육과정 11)를 켬(2026-11-26, 전문가 검수 없이 진행하기로 한 팀 결정, 위험 감수 기록 포함). `stage-1`·`stage-2`(공개)와 조음 항목은 비어 있음** |
 | 검색·색인 모듈 | **일부 구현:** 규칙 ID 직접 조회(경로 A)로 근거 묶음 만들기 (`scripts/evidence.py`). AI 작성 필드와 `verbatim_only` 청크가 LLM 근거에 들어가지 않도록 강제하고, 켜지지 않은 청크는 돌려주지 않음. **미구현:** 하이브리드 검색(경로 B)·재정렬, 예외·충돌 판단, 설명 응답 검사, 설명 LLM 호출 |
 
 ## 데이터 출처와 검증
