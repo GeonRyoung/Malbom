@@ -68,9 +68,14 @@
     "success_criterion": "표준 발음과 같게 읽는다. 서비스가 된소리 구간을 목표 음소(ㄲ ㄸ ㅃ ㅆ ㅉ)로 판정한다."
   },
   "review": {
-    "status": "draft",
+    "status": "reviewed",
     "drafted_by": "ai_assisted",
-    "reviews": [],
-    "changelog": [{"date": "2026-11-13", "by": "ai_assisted", "change": "초안 작성"}]
+    "reviews": [
+      {"reviewer_id": "R01", "role": "slp", "date": "2026-11-28", "result": "approve", "checklist": {}, "comments": "감수 통과(승인). 세부 의견은 전달받지 않아 기록하지 않음."}
+    ],
+    "changelog": [
+      {"date": "2026-11-13", "by": "ai_assisted", "change": "초안 작성"},
+      {"date": "2026-11-28", "by": "project_owner", "change": "R01(slp) 감수 통과를 전달받아 status 를 reviewed 로 변경"}
+    ]
   }
 }

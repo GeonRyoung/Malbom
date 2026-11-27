@@ -52,6 +52,15 @@ def chunk_reviewers(c: dict) -> int:
     return len(who)
 
 
+def definition_only(c: dict) -> bool:
+    """목록·정의만 있는 규범 청크인가 (표준 발음법 제1~3항: 총칙, 자음 19개, 모음 21개).
+
+    음소와 연결된 대상(target_phonemes)도, 음운 현상(phenomena)도, 적용 조건도 없어서 이런 청크는
+    어떤 음소 질의에든 "ㄴ은 한국어의 자음이다" 같은 말밖에 뒷받침하지 못한다. 설명 근거로 켜지 않는다."""
+    return (c.get("chunk_role") == "rule" and c.get("phenomena") == ["none"]
+            and not c.get("target_phonemes") and not c.get("conditions"))
+
+
 def entry_approvals(e: dict) -> int:
     return sum(1 for r in e.get("review", {}).get("reviews", []) if r.get("result") == "approve")
 
@@ -107,6 +116,8 @@ def validate(enabled: dict, src: dict, chunks: list[dict], entries: list[dict]) 
             else:
                 c = chunk_by_id[item]
                 st = c.get("review_status")
+                if definition_only(c):
+                    problems.append(f"{item}: 목록·정의만 있는 청크라 설명 근거로 켤 수 없음 (음소·현상·조건이 없음)")
                 if stage == "stage-2":
                     problems.append(f"{item}: stage-2 에는 조음 항목만 켠다 (청크는 stage-1)")
                 if stage == "internal-test":
@@ -168,6 +179,10 @@ def _fixture() -> tuple[dict, list[dict], list[dict]]:
         {"chunk_id": "unsettled:draft", "source_id": "unsettled", "review_status": "draft"},
         {"chunk_id": "unsettled:rej", "source_id": "unsettled", "review_status": "rejected"},
         {"chunk_id": "gone:rev", "source_id": "gone", "review_status": "reviewed", "reviewed_by": "r1"},
+        {"chunk_id": "open:list", "source_id": "open", "review_status": "reviewed", "reviewed_by": "r1",
+         "chunk_role": "rule", "phenomena": ["none"], "target_phonemes": [], "conditions": []},  # 자음 목록 같은 정의 청크
+        {"chunk_id": "open:rule", "source_id": "open", "review_status": "reviewed", "reviewed_by": "r1",
+         "chunk_role": "rule", "phenomena": ["coda_neutralization"], "target_phonemes": ["ㄱ@coda"], "conditions": [{}]},
     ]
     entries = [
         {"id": "art-ok", "review": {"status": "reviewed", "reviews": [{"result": "approve"}]}},
@@ -219,6 +234,12 @@ def selftest() -> int:
         ("internal-test: draft 조음 항목", build(internal_test={"items": ["art-draft"], "decision": good_decision}), False),
         ("internal-test: 이용조건이 확정된 출처는 위험 감수 기록 불필요",
          build(internal_test={"items": ["open:draft"], "decision": good_decision}), True),
+        ("stage-1: 목록·정의만 있는 청크(reviewed여도)", build(stage_1={"items": ["open:list"]}), False),
+        ("stage-1: 음소·현상·조건이 있는 규칙 청크", build(stage_1={"items": ["open:rule"]}), True),
+        ("internal-test: 목록·정의만 있는 청크",
+         build(internal_test={"items": ["open:list"], "decision": good_decision}), False),
+        ("internal-test: 음소·현상·조건이 있는 규칙 청크",
+         build(internal_test={"items": ["open:rule"], "decision": good_decision}), True),
         ("존재하지 않는 id", build(stage_1={"items": ["open:nope"]}), False),
         ("중복 id", build(stage_1={"items": ["open:rev", "open:rev"]}), False),
         ("단계 이름 오타", {**_empty(), "stage1": {"items": []}}, False),
