@@ -39,6 +39,7 @@ import {
   explanationStatusLabel,
   feedbackText,
   MAX_GENERATIONS,
+  omittedDifferences,
   quoteLabel,
   type SentenceQuote,
   sentenceParts,
@@ -61,6 +62,8 @@ function remember(key: string, value?: string): string | null {
 
 const explanationKey = (attemptId: string) => `malbom.explanation.${attemptId}`
 const createKey = (attemptId: string) => `malbom.explanation-create.${attemptId}`
+
+const OMITTED_OPEN_MAX = 3
 
 const DISPLAY_POLICIES: Record<string, string> = {
   verbatim: '그대로 보여 줘도 돼요',
@@ -137,6 +140,9 @@ function QuoteBlock({ quote }: { quote: SentenceQuote }) {
       <blockquote className="expl__quote-text">{quote.text}</blockquote>
       <figcaption className="expl__row">
         <Badge tone="neutral">{quoteLabel(quote.item)}</Badge>
+        {(quote.item?.kind === 'target_reference' || quote.item?.kind === 'phone_inventory') && (
+          <Badge tone="neutral">발음 참고 자료</Badge>
+        )}
         <span className="expl__hint">
           {quote.item?.title ?? quote.item?.source_id ?? quote.evidenceId}
         </span>
@@ -233,6 +239,7 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
   const [confirmed, setConfirmed] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const [feedbackStarted, setFeedbackStarted] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string }>()
   // 보내는 도중에 실패하면 이어서 보낼 수 있게, 만든 피드백 초안과 중복 방지 키를 남겨 둡니다.
   const sending = useRef<{ key: string; draft?: Feedback }>(undefined)
@@ -303,10 +310,17 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
       }
       sending.current ??= { key: crypto.randomUUID() }
       const flow = sending.current
-      flow.draft ??= await createFeedback(learner.learnerId, feedbackText(current), flow.key, {
+      const fullText = feedbackText(current)
+      // 긴 설명은 연결된 연습 결과에서 인용과 함께 전문을 읽을 수 있습니다.
+      const body =
+        fullText.length <= 2000
+          ? fullText
+          : `${current.fixedText}\n자세한 음절별 설명과 출처는 이 연습의 결과 상세에서 확인해 주세요.`
+      flow.draft ??= await createFeedback(learner.learnerId, body, flow.key, {
         attemptId: detail.attemptId,
         explanationId: current.explanationId,
       })
+      setFeedbackStarted(true)
       await publishFeedback(flow.draft.feedbackId, flow.draft.revision)
       sending.current = undefined
       setSent(true)
@@ -321,9 +335,10 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
   const checks = explanation ? verifyExplanation(explanation, assessment) : []
   const failed = checks.some((check) => check.tone === 'error')
   const evidenceItems = explanation?.evidence ?? assessment?.evidence ?? []
-  const omittedSegments = (assessment?.segments ?? []).filter((segment) =>
-    explanation?.omittedSentenceIds.includes(segment.segmentId ?? ''),
-  )
+  const omittedSegments = explanation ? omittedDifferences(explanation, assessment) : []
+  const retrySegment = omittedSegments[0]?.segmentId
+  const poorQuality =
+    assessment?.decisionReason === 'input_quality' || assessment?.inputQuality === 'flagged'
   const sendLabel = fallback
     ? '판정 문구만 보내기'
     : approvable
@@ -372,7 +387,7 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
           {explanation && (
             <span className="expl__badges">
               {explanation.generator === 'comparison' && !fallback && (
-                <Badge tone="neutral">규칙 비교 · 근거 원문 인용</Badge>
+                <Badge tone="neutral">음소 비교 · 발음 자료</Badge>
               )}
               <Badge tone={fallback ? 'neutral' : approvable ? 'ok' : 'brand'}>
                 {fallback
@@ -399,9 +414,25 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
         {explanation && fallback && (
           <>
             <p className="expl__hint">
-              연결할 근거가 없어서 문장을 쓰지 않아요. 아래는 ① 판정 값을 그대로 옮긴 고정 문구예요.
+              {poorQuality
+                ? '녹음 품질 때문에 음절별 비교를 보류했어요.'
+                : '이번 시도에서 근거와 함께 설명할 수 있는 차이를 확인하지 못했어요.'}
             </p>
             <p className="expl__sentence expl__sentence--fixed">{explanation.fixedText}</p>
+            {retrySegment &&
+              !alreadySent &&
+              !feedbackStarted &&
+              explanation.generationCount === 0 &&
+              !explanation.reviewedAt &&
+              !poorQuality && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void regenerate(retrySegment)}
+                >
+                  음절별 근거 다시 찾기
+                </Button>
+              )}
           </>
         )}
 
@@ -455,17 +486,6 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
                   </li>
                 )
               })}
-              {omittedSegments.map((segment) => (
-                <li key={segment.segmentId} className="expl__sentence expl__sentence--omitted">
-                  <Badge tone="weak">연결된 근거 없음</Badge>
-                  <p className="expl__sentence-text expl__strike">
-                    {segment.message ?? '(안내 없음)'}
-                  </p>
-                  <p className="expl__hint">
-                    근거가 이어지지 않아 빠졌어요. 보내는 글에는 들어가지 않아요.
-                  </p>
-                </li>
-              ))}
             </ol>
             {explanation.status !== 'approved' && !alreadySent && (
               <div className="expl__row">
@@ -478,6 +498,23 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
               </div>
             )}
           </>
+        )}
+        {omittedSegments.length > 0 && !poorQuality && (
+          <details className="expl__omitted" open={omittedSegments.length <= OMITTED_OPEN_MAX}>
+            <summary className="expl__omitted-summary">
+              치료사 확인이 필요한 음소 구간 {omittedSegments.length}개
+            </summary>
+            <p className="expl__hint">
+              인식 정보나 출처가 부족해 보호자에게 보내는 설명에서 보류한 구간이에요.
+            </p>
+            <ul className="expl__list">
+              {omittedSegments.map((segment) => (
+                <li key={segment.segmentId} className="expl__omitted-item">
+                  {segment.message ?? '이 구간의 인식 결과를 확인해 주세요.'}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </section>
 

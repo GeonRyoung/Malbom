@@ -109,12 +109,18 @@ describe('AI 설명 검토 문구와 확인', () => {
     const broken = verifyExplanation(
       explanation({
         sentences: [{ id: 's0', text: 'a', practice: null, evidenceIds: [], verification: 'x' }],
-        omittedSentenceIds: ['s1'],
+        omittedSentenceIds: ['s1', 's2'],
       }),
-      assessment,
+      {
+        ...assessment,
+        segments: [
+          { segmentId: 's1', operation: 'deletion' },
+          { segmentId: 's2', operation: 'match' },
+        ],
+      },
     )
     expect(broken.map((check) => check.tone)).toContain('error')
-    expect(broken.some((check) => check.text.includes('빠진 문장이 1개'))).toBe(true)
+    expect(broken.some((check) => check.text.includes('보류한 음소 구간이 1개'))).toBe(true)
   })
 
   it('설명 없이 판정 문구만 보내는 상태를 알린다', () => {

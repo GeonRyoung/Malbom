@@ -188,9 +188,28 @@
   color: var(--text-primary);
 }
 
-.expl__sentence--omitted {
+.expl__omitted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
   background: var(--status-sub-bg);
   border: 1px solid var(--status-sub);
+  border-radius: 16px;
+}
+
+.expl__omitted-summary {
+  font: var(--font-label-m);
+  color: var(--status-sub-text);
+  cursor: pointer;
+}
+
+.expl__omitted[open] > .expl__omitted-summary {
+  margin-bottom: 8px;
+}
+
+.expl__omitted-item {
+  font: var(--font-body-m);
 }
 
 .expl__sentence-text {
