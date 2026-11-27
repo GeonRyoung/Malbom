@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   attemptsPerWeek,
+  daysBetween,
   formatMonthDay,
   formatKoreanDate,
   formatMonthDayWeekdayTime,
@@ -24,6 +25,12 @@ describe('한 주(월~일) 계산', () => {
     expect(addDays('2026-11-28', 3)).toBe('2026-12-01')
     expect(addDays('2026-01-01', -1)).toBe('2025-12-31')
     expect(mondayOf('2026-01-01')).toBe('2025-12-29')
+  })
+
+  it('두 날짜 사이의 날 수를 센다', () => {
+    expect(daysBetween('2026-11-24', '2026-11-24')).toBe(0)
+    expect(daysBetween('2026-11-28', '2026-12-01')).toBe(3)
+    expect(daysBetween('2026-12-01', '2026-11-28')).toBe(-3)
   })
 
   it('월요일부터 일요일까지의 범위를 만든다', () => {

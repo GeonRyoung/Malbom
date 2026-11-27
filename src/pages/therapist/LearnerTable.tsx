@@ -8,6 +8,9 @@ import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { therapistUserPath } from '../../routes/paths.ts'
 import { learnerStageLabel, learnerStatus, learnerTypeLabel } from '../../utils/learner.ts'
+import { LOOKBACK_WEEKS, needsCheck } from '../../utils/learnerActivity.ts'
+import { formatMonthDayWeekday, mondayOf, todayInSeoul } from '../../utils/week.ts'
+import { useLearnerActivity, type ActivityState } from './useLearnerActivity.ts'
 import './LearnerTable.css'
 
 /** 이름 검색을 입력이 멈춘 뒤에 서버로 보내는 대기 시간(ms) */
@@ -19,9 +22,56 @@ interface LearnerTableProps {
   reloadKey?: number
 }
 
+/** 연습·과제·마지막 연습 세 칸. 이용자 한 명의 통계에서 만든 값이라 칸마다 불러오는 중·실패를 따로 보여 줍니다. */
+function ActivityCells({ activity, today }: { activity: ActivityState | undefined; today: string }) {
+  if (activity === undefined) {
+    // 이용 중이 아닌 이용자(초대 중 등)는 연습이 없습니다.
+    return (
+      <>
+        <td className="learners__muted">-</td>
+        <td className="learners__muted">-</td>
+        <td className="learners__muted">-</td>
+      </>
+    )
+  }
+  if (activity === 'loading' || activity === 'error') {
+    const text = activity === 'loading' ? '불러오는 중' : '-'
+    return (
+      <>
+        <td className="learners__muted" aria-busy={activity === 'loading'}>
+          {text}
+        </td>
+        <td className="learners__muted">{text}</td>
+        <td className="learners__muted">{text}</td>
+      </>
+    )
+  }
+  const check = needsCheck(activity, today)
+  return (
+    <>
+      <td>{activity.weekAttempts}회</td>
+      <td>
+        {activity.assigned === 0 ? (
+          <span className="learners__muted">과제 없음</span>
+        ) : (
+          `${activity.completed} / ${activity.assigned}개`
+        )}
+      </td>
+      <td>
+        {activity.lastPractice === null
+          ? `최근 ${LOOKBACK_WEEKS}주 동안 없어요`
+          : formatMonthDayWeekday(activity.lastPractice)}
+        {check && <span className="learners__badge learners__badge--check">확인 필요</span>}
+      </td>
+    </>
+  )
+}
+
 /**
- * 내가 담당하는 이용자 표(Figma 02 이용자 카드): 이름 검색, 이름·구분·현재 단계·상태. 이름을 누르면 이용자 상세(04)로 갑니다.
- * 시안의 이번 주 연습·과제 수행·마지막 연습은 목록 API에 없어서 보여 주지 않습니다(#58).
+ * 내가 담당하는 이용자 표(Figma 02 이용자 카드): 이름 검색, 이름·구분·현재 단계·이번 주 연습·과제 수행·마지막 연습·상태.
+ * 이름을 누르면 이용자 상세(04)로 갑니다.
+ * 연습·과제·마지막 연습은 목록 API에 없어서 이용자마다 통계(GET /learners/{id}/statistics)를 읽어 채웁니다(#58).
+ * 시안의 "3일 이상 쉬거나 과제 미수행" 중 쉬는 날 수만 "확인 필요"로 표시합니다. 과제는 주 초에는 아직 못 한 것이 당연해서 뺍니다.
  */
 export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps) {
   const titleId = useId()
@@ -35,6 +85,11 @@ export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps
   const { load, reload } = useLoad(
     (signal) => listInstitutionLearners(institutionId, { q: applied }, signal),
     [institutionId, applied, reloadKey],
+  )
+  const today = todayInSeoul()
+  const activityOf = useLearnerActivity(
+    load.status === 'ready' ? load.data : undefined,
+    mondayOf(today),
   )
 
   return (
@@ -79,12 +134,16 @@ export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps
                 <th scope="col">이름</th>
                 <th scope="col">구분</th>
                 <th scope="col">현재 단계</th>
+                <th scope="col">이번 주 연습</th>
+                <th scope="col">과제 수행</th>
+                <th scope="col">마지막 연습</th>
                 <th scope="col">상태</th>
               </tr>
             </thead>
             <tbody>
               {load.data.map((learner) => {
                 const status = learnerStatus(learner)
+                const activity = activityOf(learner.learnerId)
                 return (
                   <tr key={learner.learnerId}>
                     <th scope="row">
@@ -97,6 +156,7 @@ export function LearnerTable({ institutionId, reloadKey = 0 }: LearnerTableProps
                     </th>
                     <td>{learnerTypeLabel(learner)}</td>
                     <td>{learnerStageLabel(learner)}</td>
+                    <ActivityCells activity={activity} today={today} />
                     <td>
                       <span className={`learners__badge learners__badge--${status.tone}`}>
                         {status.label}
