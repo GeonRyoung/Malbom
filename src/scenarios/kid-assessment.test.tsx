@@ -130,7 +130,7 @@ describe('시작 평가 (아이패드)', () => {
     expect(screen.getByText('시험이 아니에요. 지금 말하는 모습만 봐요.')).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: '내 입 모양 보기' })).toHaveAttribute(
       'aria-checked',
-      'false',
+      'true',
     )
   })
 
