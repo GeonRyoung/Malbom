@@ -98,7 +98,13 @@ export function sentenceParts(
     const item = byId.get(quote.evidenceId)
     const entry = { evidenceId: quote.evidenceId, text: quote.text, item }
     quotes.push(entry)
-    if (hasText(item) && item.text !== quote.text) mismatched.push(entry)
+    if (
+      !sentence.evidenceIds.includes(quote.evidenceId) ||
+      !hasText(item) ||
+      item.text !== quote.text ||
+      item.display_policy === 'internal_only'
+    )
+      mismatched.push(entry)
   }
   let lead = sentence.text
   const unquoted: EvidenceItem[] = []
