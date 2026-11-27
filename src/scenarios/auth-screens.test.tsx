@@ -59,8 +59,8 @@ describe('약관 재동의', () => {
       },
       ...overrides,
     })
-    // 로그인 후 가려던 샘플 화면으로 들어가면 약관 재동의 화면으로 보낸다.
-    const router = renderApp(PATHS.sample)
+    // 로그인 후 가려던 기관 가입 화면으로 들어가면 약관 재동의 화면으로 보낸다.
+    const router = renderApp(PATHS.institutionJoin)
     await screen.findByRole('heading', { name: '약관이 바뀌었어요' })
     return { api, router, user: userEvent.setup() }
   }
@@ -97,8 +97,10 @@ describe('약관 재동의', () => {
     expect(screen.getByRole('checkbox', { name: /^개인정보 처리방침/ })).toBeChecked()
     await user.click(screen.getByRole('button', { name: '동의하고 계속하기' }))
 
-    expect(await screen.findByRole('heading', { name: '샘플로 체험' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(PATHS.sample)
+    expect(
+      await screen.findByRole('heading', { name: '기관 코드를 입력해 주세요' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PATHS.institutionJoin)
     expect(api.requests('POST', '/users/me/policy-consents')[0].body).toEqual({
       termsVersion: 'terms-v3',
       privacyVersion: 'privacy-v2',

@@ -6,7 +6,6 @@ import logoMarkSmall from '../assets/logo-mark-small.svg'
 import logoMark from '../assets/logo-mark.svg'
 import { PATHS } from '../routes/paths.ts'
 import { avatarInitial } from '../utils/user.ts'
-import { ButtonLink } from './Button.tsx'
 import './AppHeader.css'
 
 interface AppHeaderProps {
@@ -16,7 +15,7 @@ interface AppHeaderProps {
 
 type ModelStatus = 'checking' | 'ready' | 'preparing'
 
-/** Figma 앱 헤더: 로고·서비스 이름, 분석 모델 상태, 샘플 체험, 계정. */
+/** Figma 앱 헤더: 로고·서비스 이름, 분석 모델 상태, 계정. */
 export function AppHeader({ minimal = false }: AppHeaderProps) {
   const { user } = useAuth()
   const [status, setStatus] = useState<ModelStatus>('checking')
@@ -66,11 +65,6 @@ export function AppHeader({ minimal = false }: AppHeaderProps) {
               <span className="app-header__dot" aria-hidden="true" />
               {status === 'ready' ? '분석 모델 준비됨' : '분석 모델 준비 중'}
             </p>
-          )}
-          {user && (
-            <ButtonLink to={PATHS.sample} className="app-header__sample">
-              샘플로 체험
-            </ButtonLink>
           )}
           {user && (
             <Link to={PATHS.account} className="app-header__account">

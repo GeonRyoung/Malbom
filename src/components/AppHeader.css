@@ -83,16 +83,6 @@
   border-radius: 4px;
 }
 
-.app-header__sample.btn {
-  color: var(--brand-primary);
-  background: var(--brand-primary-light);
-}
-
-.app-header__sample.btn:hover {
-  background: var(--brand-primary-light);
-  filter: brightness(0.96);
-}
-
 /* 계정: 높이 40, 모서리 20 */
 .app-header__account {
   display: flex;

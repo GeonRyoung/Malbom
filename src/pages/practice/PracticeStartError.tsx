@@ -11,7 +11,7 @@ export function PracticeStartError({ error, message }: { error: unknown; message
         title="진행 중인 연습이 있어요."
         description="이전 연습을 이어가거나, 연습 중단을 눌러 다른 단어를 시작할 수 있어요."
         action={
-          <Link to={PATHS.recording} state={{ sessionId: error.resourceId }}>
+          <Link to={PATHS.kidRecording} replace state={{ sessionId: error.resourceId }}>
             진행 중인 연습 열기
           </Link>
         }

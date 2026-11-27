@@ -189,6 +189,8 @@ export interface PracticeSessionContent {
 /** POST /practice-sessions 의 응답(연습 세션) */
 export interface PracticeSession {
   id: string
+  /** 개별 세션 조회에서 돌려주는 이 연습의 과제 번호. */
+  assignmentId?: string | null
   content: PracticeSessionContent
   status: PracticeSessionStatus
   attemptCount: number

@@ -1,17 +1,125 @@
+import { useEffect, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router'
+import { ApiError } from '../../api/client.ts'
+import { createPracticeSession, getPracticeSession } from '../../api/practice.ts'
+import type { PracticeSession } from '../../api/types.ts'
+import { Button } from '../../components/Button.tsx'
+import { ErrorState } from '../../components/ErrorState.tsx'
+import { LoadingState } from '../../components/Spinner.tsx'
 import { PATHS } from '../../routes/paths.ts'
-import { RecordingPage } from '../RecordingPage.tsx'
+import { readRecordingState } from '../practice/flow.ts'
+import { PhoneRecording } from '../practice/PhoneRecording.tsx'
+import { materialForDraft, type PracticeDraft, type PracticeMaterial } from '../practice/material'
+import '../RecordingPage.css'
 
-/**
- * 녹음 화면은 샘플 체험과 같은 것을 쓰고, 끝난 뒤 가는 곳만 아이패드 화면으로 바꿉니다.
- * 입모양 보정("입 다문 채 2초")은 아이가 기다리거나 건너뛰기를 눌러야 하지 않도록, 짧은 안내만 보여 주고 녹음은 언제든 시작할 수 있게 합니다.
- */
-const KID_PATHS = {
-  practice: PATHS.kidHome,
-  recording: PATHS.kidRecording,
-  result: PATHS.kidResult,
-  stopped: PATHS.kidStopped,
-}
+type SessionLoad =
+  | { status: 'loading' }
+  | { status: 'ready'; session: PracticeSession }
+  | { status: 'error'; message: string }
 
 export function KidRecordingPage() {
-  return <RecordingPage paths={KID_PATHS} calibration="optional" />
+  const location = useLocation()
+  const state = readRecordingState(location.state)
+  const draft = location.state?.draft
+  const content = materialForDraft(draft)
+  if (content && typeof location.state?.startKey === 'string')
+    return <PrepareRecording content={content} draft={draft} startKey={location.state.startKey} />
+  if (!state) return <Navigate to={PATHS.kidHome} replace />
+  return <Recording key={state.sessionId} sessionId={state.sessionId} />
+}
+
+function PrepareRecording({
+  content,
+  draft,
+  startKey,
+}: {
+  content: PracticeMaterial
+  draft: PracticeDraft
+  startKey: string
+}) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const sessionId = readRecordingState(location.state)?.sessionId
+  async function resolveSession() {
+    if (sessionId) return (await getPracticeSession(sessionId)).session
+    const { session } = await createPracticeSession(draft, startKey)
+    navigate(PATHS.kidRecording, {
+      replace: true,
+      state: { draft, startKey, sessionId: session.id },
+    })
+    return session
+  }
+  return (
+    <PhoneRecording
+      content={content}
+      draft={draft}
+      sessionId={sessionId}
+      resolveSession={resolveSession}
+    />
+  )
+}
+
+function Recording({ sessionId }: { sessionId: string }) {
+  const navigate = useNavigate()
+  const [load, setLoad] = useState<SessionLoad>({ status: 'loading' })
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  // 새로고침해도 이어갈 수 있도록 세션은 서버에서 다시 가져옵니다.
+  useEffect(() => {
+    const controller = new AbortController()
+    getPracticeSession(sessionId, controller.signal)
+      .then(({ session }) => setLoad({ status: 'ready', session }))
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setLoad({
+          status: 'error',
+          message:
+            error instanceof ApiError && error.code !== 'UNKNOWN_ERROR'
+              ? error.message
+              : '연습 정보를 불러오지 못했어요.',
+        })
+      })
+    return () => controller.abort()
+  }, [sessionId, loadAttempt])
+
+  if (load.status === 'loading') {
+    return (
+      <section className="recording">
+        <LoadingState message="연습을 준비하는 중…" />
+      </section>
+    )
+  }
+
+  if (load.status === 'error') {
+    return (
+      <section className="recording">
+        <ErrorState
+          type="block"
+          title="연습 정보를 불러오지 못했어요"
+          description={load.message}
+          actions={
+            <>
+              <Button onClick={() => setLoadAttempt((count) => count + 1)}>다시 불러오기</Button>
+              <Button variant="secondary" onClick={() => navigate(PATHS.kidHome)}>
+                단어 고르기
+              </Button>
+            </>
+          }
+        />
+      </section>
+    )
+  }
+
+  // 이미 끝났거나 만료된 연습이면 녹음할 수 없으니 연습 화면으로 돌려보냅니다.
+  if (load.session.status !== 'in_progress') return <Navigate to={PATHS.kidHome} replace />
+  return (
+    <PhoneRecording
+      content={{
+        ...load.session.content,
+        id: load.session.content.contentId,
+        revision: load.session.content.contentRevision,
+      }}
+      sessionId={sessionId}
+      resolveSession={async () => load.session}
+    />
+  )
 }
