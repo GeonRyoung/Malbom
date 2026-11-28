@@ -9,7 +9,7 @@ import sparkleIcon from '../../assets/icons/sparkle-blue.svg'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
@@ -60,7 +60,7 @@ export function ParentResultDetailPage() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonCards />
   if (!learner) {
     return (
       <EmptyState
@@ -93,7 +93,7 @@ function Detail({ learnerId, attemptId }: { learnerId: string; attemptId: string
         )}
       </header>
 
-      {load.status === 'loading' && <LoadingState />}
+      {load.status === 'loading' && <SkeletonCards />}
       {load.status === 'error' &&
         (load.error instanceof ApiError && load.error.code === 'NOT_FOUND' ? (
           <EmptyState

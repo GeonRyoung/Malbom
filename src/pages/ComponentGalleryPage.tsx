@@ -11,6 +11,7 @@ import { Modal } from '../components/Modal.tsx'
 import { ProgressRing } from '../components/ProgressRing.tsx'
 import { RevealCover } from '../components/RevealCover.tsx'
 import { SegmentedToggle } from '../components/SegmentedToggle.tsx'
+import { SkeletonCards, SkeletonList } from '../components/Skeleton.tsx'
 import { LoadingState, Spinner } from '../components/Spinner.tsx'
 import { Sticker, type StickerKind, type StickerSize } from '../components/Sticker.tsx'
 import { StepList } from '../components/StepList.tsx'
@@ -165,6 +166,13 @@ export function ComponentGalleryPage() {
               { label: '피드백 카드 만들기', status: 'pending' },
             ]}
           />
+        </div>
+        <div
+          className="gallery__row"
+          style={{ flexDirection: 'column', width: '100%', maxWidth: 343 }}
+        >
+          <SkeletonCards />
+          <SkeletonList rows={3} />
         </div>
       </section>
 

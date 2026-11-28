@@ -11,7 +11,7 @@ import { CodeInput } from '../../components/CodeInput.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
 import { Modal } from '../../components/Modal.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS } from '../../routes/paths.ts'
@@ -323,7 +323,7 @@ export function ParentDevicePage() {
     [learner?.learnerId],
   )
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonCards />
   if (!learner) {
     return (
       <EmptyState
@@ -332,7 +332,7 @@ export function ParentDevicePage() {
       />
     )
   }
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error' || !load.data) {
     return (
       <ErrorState

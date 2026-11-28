@@ -6,7 +6,7 @@ import sendIcon from '../../assets/icons/send-white.svg'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonList } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { ParentSegment } from './ParentSegment.tsx'
@@ -43,7 +43,7 @@ export function ParentFeedbackPage() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonList />
 
   return (
     <div className="pfb">
@@ -75,7 +75,7 @@ function Inbox({ learnerId }: { learnerId: string }) {
     if (latest) writeSeen(learnerId, latest.publishedAt)
   }, [learnerId, latest])
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonList />
   if (load.status === 'error') {
     return (
       <ErrorState
