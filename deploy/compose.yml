@@ -122,6 +122,7 @@ services:
     expose: ["8102"]
     environment:
       ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+      MALBOM_COACH_UNREVIEWED_NOTES: ${MALBOM_COACH_UNREVIEWED_NOTES:-0}
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health',timeout=3)"]
       interval: 5s

@@ -606,13 +606,13 @@ wheels = [
 
 [[package]]
 name = "malbom-coach-evidence"
-version = "0.1.5"
-source = { path = "vendor/malbom_coach_evidence-0.1.5-py3-none-any.whl" }
+version = "0.1.6"
+source = { path = "vendor/malbom_coach_evidence-0.1.6-py3-none-any.whl" }
 dependencies = [
     { name = "langchain-core" },
 ]
 wheels = [
-    { filename = "malbom_coach_evidence-0.1.5-py3-none-any.whl", hash = "sha256:ea2923c63cbdd56b8a6fed3df72663d97f39ac745d22aad9161b7b621142084c" },
+    { filename = "malbom_coach_evidence-0.1.6-py3-none-any.whl", hash = "sha256:eb241c417d84f334dfe98db5c6f848b6f3ab24012827e262702025e8519b5179" },
 ]
 
 [package.metadata]
@@ -662,7 +662,7 @@ requires-dist = [
     { name = "langchain-core", specifier = ">=1,<2" },
     { name = "langgraph", specifier = ">=1.0.10,<2" },
     { name = "langsmith", specifier = ">=0.3,<1" },
-    { name = "malbom-coach-evidence", path = "vendor/malbom_coach_evidence-0.1.5-py3-none-any.whl" },
+    { name = "malbom-coach-evidence", path = "vendor/malbom_coach_evidence-0.1.6-py3-none-any.whl" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.8" },
     { name = "pydantic-settings", specifier = ">=2.16.2" },
     { name = "sqlalchemy", specifier = ">=2.1.8" },

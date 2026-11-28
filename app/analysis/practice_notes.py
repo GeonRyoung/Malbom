@@ -80,9 +80,11 @@ def practice_notes(data):
             dict.fromkeys(k for s in parts for k in s.get("evidenceIds", []) if k in evidence)
         )
         conditional = any(evidence[k]["kind"] == "conditional_rule" for k in refs)
+        articulation = any(evidence[k]["kind"] == "articulation_note" for k in refs)
         supported = (
             bool(context)
             and not conditional
+            and not articulation
             and all(
                 s.get("confidence") is not None
                 and s["confidence"] >= 0.5
@@ -93,7 +95,9 @@ def practice_notes(data):
                 for s in parts
             )
         )
-        if conditional:
+        if articulation:
+            why = "팀 작성 설명으로, 전문가 검수 전이에요. 원음을 확인할 때까지 판단을 보류했어요."
+        elif conditional:
             why = "낱말 사이를 쉬어 읽었는지에 따라 목표 발음이 달라요."
         elif supported:
             why = "이 문맥의 목표 발음과 모델이 인식한 소리가 달라요."

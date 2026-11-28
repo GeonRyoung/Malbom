@@ -5,10 +5,68 @@ from fastapi.testclient import TestClient
 
 from app import analysis_worker
 from app.analysis import ai, rag
+from app.analysis.practice_notes import practice_notes
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import syllable_context
 from app.api.v1.feedback import grounded_draft
 from app.coach.phone_review import answer
+
+
+def test_missing_coda_with_dictionary_keeps_team_note_on_hold(monkeypatch):
+    monkeypatch.setenv("MALBOM_COACH_UNREVIEWED_NOTES", "1")
+    context = syllable_context("밥", 0, 0, 1, "밥")
+    event = rag.PhoneEvent(
+        segment_id="s2",
+        operation="deletion",
+        reference_index=2,
+        predicted_index=None,
+        char_start=0,
+        word_start=0,
+        word_end=1,
+        surface="밥",
+    )
+    query = rag.EvidenceQuery(
+        rule_ids=[],
+        context={
+            "text": "밥",
+            "target": ["p0", "aa", "pf"],
+            "prediction": ["p0", "aa"],
+            "events": [],
+            "syllables": [{**context, "events": [event]}],
+        },
+    )
+    evidence = rag.evidence(query)["s2"]
+    note, dictionary = evidence
+    assert (note["source_id"], note["chunk_id"], dictionary["kind"]) == (
+        "malbom-team-note",
+        "malbom:pronunciation:8-coda-stop",
+        "dictionary",
+    )
+    segment = {
+        "segmentId": "s2",
+        "operation": "deletion",
+        "targetPhoneId": PHONES.index("pf"),
+        "observedPhoneId": None,
+        "charStart": 0,
+        "charEnd": 1,
+        "confidence": 0.95,
+        "syllableContext": context,
+        "evidenceIds": [e["chunk_id"] for e in evidence],
+        "message": "목표 받침에 대응하는 음소가 인식되지 않았어요.",
+    }
+    result = {
+        "displayText": "밥",
+        "summary": "음소 비교",
+        "observedPhoneIds": [8, 19],
+        "evidence": evidence,
+        "segments": [segment],
+    }
+    (row,) = practice_notes(result)
+    assert row["decision"] == "hold"
+    assert note["text"] in row["explanation"] and "전문가 검수 전" in row["explanation"]
+    card = analysis_worker.comparison_cards(result)[1]
+    assert note["title"] in card["title"] and note["text"] in card["message"]
+    assert len(card["message"]) <= 200
 
 
 def test_comparison_quotes_only_displayable_evidence(monkeypatch):

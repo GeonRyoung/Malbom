@@ -69,6 +69,7 @@ jobs:
           PROD_POSTGRES_PASSWORD: ${{ secrets.PROD_POSTGRES_PASSWORD }}
           PROD_CSRF_SECRET_KEY: ${{ secrets.PROD_CSRF_SECRET_KEY }}
           PROD_WEB_HOST: ${{ vars.PROD_WEB_HOST || '211.233.219.6' }}
+          PROD_CODA_NOTES: ${{ vars.PROD_MALBOM_COACH_UNREVIEWED_NOTES || '1' }}
           DEV_POSTGRES_PASSWORD: ${{ secrets.DEV_POSTGRES_PASSWORD }}
           DEV_CSRF_SECRET_KEY: ${{ secrets.DEV_CSRF_SECRET_KEY }}
         run: |
@@ -111,6 +112,8 @@ jobs:
             echo "PUBLIC_PORT=$public_port"
             if [ "$GITHUB_REF_NAME" = main ]; then
               echo "WEB_ROOT=/opt/malbom-web"
+              [[ "$PROD_CODA_NOTES" =~ ^[01]$ ]]
+              echo "MALBOM_COACH_UNREVIEWED_NOTES=$PROD_CODA_NOTES"
               echo "PROD_WEB_HOST=$PROD_WEB_HOST"
               # An operator-provided signup.env owns the full public policy and registration settings.
               if [[ ! -e "$DEPLOY_DIR/signup.env" ]]; then
