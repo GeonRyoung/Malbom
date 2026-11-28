@@ -42,6 +42,8 @@ export interface AssignmentRun {
   sessions: string[]
   /** 오늘 할 회차를 모두 마쳤는지 */
   finished: boolean
+  /** 서버가 이 회차를 인정하지 않아 한 번 처음 문장부터 다시 하게 했는지(같은 일이 반복되지 않게 한 번만 합니다). */
+  resynced?: boolean
 }
 
 /** 한국 시간 기준 오늘(서버가 하루를 나누는 기준과 같습니다). */
@@ -173,6 +175,14 @@ export function recordSession(run: AssignmentRun, sessionId: string): Assignment
 export function finishSet(run: AssignmentRun, rewarded: boolean): AssignmentRun {
   const set = run.set + 1
   return { ...run, set, done: 0, finished: rewarded || set >= run.repetitions }
+}
+
+/**
+ * 서버가 "아직 한 회차를 채우지 않았다"고 해서 이 회차를 처음 문장부터 다시 하게 합니다.
+ * 이 기기가 센 진행과 서버가 센 진행이 어긋난 경우를 바로잡기 위한 것으로, 하루 한 번만 합니다.
+ */
+export function resyncSet(run: AssignmentRun): AssignmentRun {
+  return { ...run, done: 0, sessions: [], resynced: true }
 }
 
 export function runStatus(run: AssignmentRun | null): 'new' | 'running' | 'done' {

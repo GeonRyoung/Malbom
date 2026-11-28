@@ -162,7 +162,9 @@ export function KidHomePage() {
         </ol>
       </section>
 
-      {deviceLearnerId && <StickerPanel learnerId={deviceLearnerId} />}
+      {deviceLearnerId && (
+        <StickerPanel learnerId={deviceLearnerId} todayStickers={home?.today.stickersToday ?? 0} />
+      )}
     </div>
   )
 }
@@ -328,7 +330,11 @@ function GiftCorner({ learnerId, hasGoal }: { learnerId: string; hasGoal: boolea
   )
 }
 
-function StickerPanel({ learnerId }: { learnerId: string }) {
+/**
+ * 스티커판의 장수는 "선물 목표를 승인한 뒤" 받은 스티커만 셉니다(서버 규칙). 목표를 정하기 전에 받은 스티커는 0장으로 보여서,
+ * 스티커를 받고도 못 받은 것처럼 보이지 않게 오늘 받은 스티커 수를 따로 알려 줍니다.
+ */
+function StickerPanel({ learnerId, todayStickers }: { learnerId: string; todayStickers: number }) {
   const { load } = useLoad((signal) => getStickerBoard(learnerId, signal), [learnerId])
   const board = load.status === 'ready' ? load.data : null
   const earned = Math.min(board?.earned ?? 0, SLOTS)
@@ -338,6 +344,11 @@ function StickerPanel({ learnerId }: { learnerId: string }) {
       <h2 id="kboard-title" className="kboard__title">
         오늘의 스티커판
       </h2>
+      {todayStickers > 0 && (
+        <p className="kboard__sub" role="status">
+          오늘 받은 스티커 {todayStickers}장
+        </p>
+      )}
       {board && board.earned !== null ? (
         <>
           <p className="kboard__sub">

@@ -91,6 +91,28 @@ describe('아이패드 오늘의 학습', () => {
     )
   })
 
+  it('오늘 받은 스티커가 있으면 스티커판이 0장이어도(목표를 정하기 전에 받음) 오늘 받은 장수를 알려 준다', async () => {
+    openKid(PATHS.kidHome, {
+      [`GET ${L}/today`]: {
+        date: '2026-11-26',
+        assignments: [assignment],
+        stickersToday: 1,
+        activities: [{ mode: 'self', completed: true }],
+      },
+      [`GET ${L}/sticker-board`]: { ...board, earned: 0, remaining: 8 },
+    })
+
+    expect(await screen.findByText('오늘 받은 스티커 1장')).toBeInTheDocument()
+    expect(await screen.findByText(/스티커 0장!/)).toBeInTheDocument()
+  })
+
+  it('오늘 받은 스티커가 없으면 오늘 받은 장수 줄은 보이지 않는다', async () => {
+    openKid(PATHS.kidHome)
+
+    expect(await screen.findByText(/스티커 5장!/)).toBeInTheDocument()
+    expect(screen.queryByText(/오늘 받은 스티커/)).not.toBeInTheDocument()
+  })
+
   it('서버 콘텐츠로 배정한 숙제는 콘텐츠의 글자를 보여 준다', async () => {
     openKid(PATHS.kidHome, {
       [`GET ${L}/today`]: {
@@ -499,6 +521,12 @@ describe('아이패드 연습 마치기', () => {
 
   it('오늘 받을 스티커를 이미 다 받았으면 그렇게 알려 준다', async () => {
     const { router, user } = result({
+      // 서버가 "숙제 스티커를 받았다"고 알려 줄 때만 이미 받은 것으로 본다
+      [`GET ${L}/today`]: {
+        ...oneWordToday,
+        stickersToday: 1,
+        activities: [{ mode: 'assignment', completed: true }],
+      },
       'POST /practice-sessions/session-1/complete': () =>
         json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } }),
       'GET /practice-sessions/session-1': () =>
