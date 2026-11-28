@@ -93,7 +93,7 @@ if start_services && check_health && compose exec -T -e "EXPECTED_CODA_NOTES=${c
     compose exec -T api python -m app.db.seed --development --word-only
     touch .sample-tree-v1-installed
   fi
-  if [[ "$PROJECT" == "malbom-dev" && ! -e .sample-gift-blocks-v1-installed ]]; then
+  if [[ ! -e .sample-gift-blocks-v1-installed ]]; then
     compose exec -T api python -m app.db.seed --development --block-gift
     touch .sample-gift-blocks-v1-installed
   fi
