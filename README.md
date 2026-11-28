@@ -108,8 +108,11 @@ python scripts/check_all.py
 
 ## 구조
 
+자료(데이터 파일)가 무엇이고 어디서 왔으며 지금 써도 되는 상태인지는 [docs/data-catalog.md](docs/data-catalog.md)에 한곳으로 정리했습니다.
+
 ```
 docs/
+  data-catalog.md          자료 안내: 파일별 내용·출처·개수·검수/이용조건 상태
   metadata-schema.md       청크 스키마, 태그 체계, 질의·출력 형식
   spr-mapping.md           표준 발음법 항별 규칙 ID 대응표
   source-survey.md         출처별 이용조건과 후보 자료 조사
