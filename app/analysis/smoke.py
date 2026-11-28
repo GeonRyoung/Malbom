@@ -28,6 +28,29 @@ def main():
     if not any("malbom:pronunciation:18" in s["evidenceIds"] for s in context_result["segments"]):
         raise RuntimeError("Contextual RAG lookup failed for 국물")
     origin = os.environ.get("ANALYSIS_RAG_ORIGIN", "http://rag:8102").rstrip("/")
+    if expected := os.environ.get("EXPECTED_CODA_NOTES"):
+        query = {
+            "rule_ids": [],
+            "context": {
+                "text": "밥",
+                "target": ["p0", "aa", "pf"],
+                "prediction": ["p0", "aa"],
+                "events": [
+                    {
+                        "segment_id": "s2",
+                        "operation": "deletion",
+                        "reference_index": 2,
+                        "predicted_index": None,
+                        "char_start": 0,
+                    }
+                ],
+            },
+        }
+        hits = post(origin + "/evidence", query).get("s2", [])
+        article = "8-coda-stop" if expected == "1" else "8"
+        if [hit["chunk_id"] for hit in hits] != [f"malbom:pronunciation:{article}"]:
+            raise RuntimeError("Deployed RAG returned unexpected coda-stop evidence")
+        print(f"Verified deployed RAG coda-stop evidence: {article}")
     reference = post(origin + "/reference", {"question": "무지개는 어떻게 읽어요?"})
     if reference["status"] != "answer" or not any(
         "ParaWordNo=15401" in hit["citation"]["url"] for hit in reference["hits"]

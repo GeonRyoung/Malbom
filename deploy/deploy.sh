@@ -65,7 +65,8 @@ compose up --detach --wait --wait-timeout 90 db
 # 마이그레이션이 실패하면 기존 컨테이너를 그대로 두고 배포를 중단한다.
 compose run --rm --no-deps api alembic upgrade head
 
-if start_services && check_health && compose exec -T analysis-worker python -m app.analysis.smoke; then
+coda_notes=$(sed -n 's/^MALBOM_COACH_UNREVIEWED_NOTES=//p' .env)
+if start_services && check_health && compose exec -T -e "EXPECTED_CODA_NOTES=${coda_notes:-0}" analysis-worker python -m app.analysis.smoke; then
   if [[ "$PROJECT" == "malbom-prod" ]]; then
     web_host=$(sed -n 's/^PROD_WEB_HOST=//p' .env)
     [[ "$web_host" =~ ^[a-z0-9]+([.-][a-z0-9]+)*$ ]]
