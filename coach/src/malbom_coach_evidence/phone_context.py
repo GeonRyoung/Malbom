@@ -1,9 +1,18 @@
 """Retrieve source-linked pronunciation notes using aligned sounds and spelling."""
 
 import json
+import os
 from functools import lru_cache
 from importlib.resources import files
 from math import sqrt
+
+
+# Team-written notes that no expert has reviewed stay off unless this variable is "1".
+UNREVIEWED_FLAG = "MALBOM_COACH_UNREVIEWED_NOTES"
+
+
+def unreviewed_enabled():
+    return os.environ.get(UNREVIEWED_FLAG) == "1"
 
 
 @lru_cache(maxsize=1)
@@ -39,7 +48,7 @@ def retrieve(text, target, prediction, event):
         return []
     index = catalog()
     if event.operation == "deletion" and heard is None and pos is not None and 0 <= pos < len(target):
-        return background(index, target[pos])
+        return unreviewed_notes(index, target[pos]) or background(index, target[pos])
     if event.operation == "insertion" and pos is None and heard is not None and 0 <= heard < len(prediction):
         return background(index, prediction[heard])
     if (event.operation != "substitution" or pos is None or not 0 <= pos < len(target)
@@ -79,4 +88,22 @@ def note(index, article):
         "title": "국립국어원 표준 발음법 제" + article + "항",
         "kind": "phone_inventory" if article in index["background"] else "context_rule",
         "text": index["articles"][article], "display_policy": "paraphrase_only",
+    }
+
+
+def unreviewed_notes(index, phone):
+    """Flag-gated; only retrieve() reads the flag, so background() keeps its old behavior."""
+    if not unreviewed_enabled():
+        return []
+    return [unreviewed_note(index, key) for key, item in index.get("unreviewed_notes", {}).items()
+            if phone in item["phones"]]
+
+
+def unreviewed_note(index, key):
+    item = index["unreviewed_notes"][key]
+    return {
+        "chunk_id": "malbom:pronunciation:" + item["article"] + "-" + key,
+        "source_id": "malbom-team-note", "url": index["source"],
+        "title": item["title"], "kind": "articulation_note",
+        "text": item["text"], "display_policy": "paraphrase_only",
     }
