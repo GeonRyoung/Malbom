@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import {
   cancelFamilyInvitation,
@@ -18,18 +18,17 @@ import { Modal } from '../../components/Modal.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
-import { PATHS, therapistAssignmentPath, therapistResultPath } from '../../routes/paths.ts'
+import { PATHS, therapistAssignmentPath } from '../../routes/paths.ts'
 import { formatDate } from '../../utils/date.ts'
 import {
   deliveryLabel,
   invitationStatusLabel,
-  learnerStageLabel,
-  learnerTypeLabel,
   STAGE_OPTIONS,
   UNIT_OPTIONS,
 } from '../../utils/learner.ts'
 import { addDays, formatMonthDay, todayInSeoul } from '../../utils/week.ts'
-import { AssessmentCard, DetailTabs, TasksCard } from './LearnerDetailCards.tsx'
+import { AssessmentCard, TasksCard } from './LearnerDetailCards.tsx'
+import { LearnerHeader } from './LearnerHeader.tsx'
 import './LearnerDetailPage.css'
 
 /** 최근 연습을 보여 주는 일수 */
@@ -167,27 +166,17 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
 
   return (
     <div className="detail">
-      <Link to={PATHS.therapistUsers} className="detail__back">
-        ← 이용자
-      </Link>
-      <header className="detail__top">
-        <div>
-          <h1 className="detail__title">{learner.alias}</h1>
-          <p className="detail__sub">
-            {learnerTypeLabel(learner)} · {learnerStageLabel(learner)} 단계
-          </p>
-        </div>
-        {active && (
-          <div className="detail__actions">
-            <ButtonLink variant="secondary" to={therapistResultPath(learner.learnerId)}>
-              결과·피드백
+      <LearnerHeader
+        learner={learner}
+        current={active ? 'overview' : undefined}
+        actions={
+          active && (
+            <ButtonLink size="md" to={therapistAssignmentPath(learner.learnerId)}>
+              과제 배정
             </ButtonLink>
-            <ButtonLink to={therapistAssignmentPath(learner.learnerId)}>과제 배정</ButtonLink>
-          </div>
-        )}
-      </header>
-
-      {active && <DetailTabs learnerId={learner.learnerId} />}
+          )
+        }
+      />
 
       {message && (
         <p
@@ -317,10 +306,15 @@ function LearnerDetail({ initial }: { initial: OrgLearner }) {
                     {formatDate(invitation.expiresAt)}까지 쓸 수 있어요.
                   </p>
                   <div className="detail__actions">
-                    <Button variant="secondary" disabled={busy} onClick={resend}>
+                    <Button size="md" variant="secondary" disabled={busy} onClick={resend}>
                       초대 다시 보내기
                     </Button>
-                    <Button variant="danger" disabled={busy} onClick={() => setCancelOpen(true)}>
+                    <Button
+                      size="md"
+                      variant="danger"
+                      disabled={busy}
+                      onClick={() => setCancelOpen(true)}
+                    >
                       초대 취소
                     </Button>
                   </div>

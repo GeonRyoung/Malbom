@@ -74,6 +74,9 @@
   --font-label-m: 500 14px/20px var(--font-sans);
   --font-caption: 400 12px/18px var(--font-sans);
   --font-caption-bold: 700 12px/18px var(--font-sans);
+  /* 데스크탑(치료사) 화면의 보조 글자. 오래 읽는 화면이라 한 단계 키웠습니다. */
+  --font-hint: 400 13px/20px var(--font-sans);
+  --font-hint-bold: 700 13px/20px var(--font-sans);
 
   /*
    * 아이용 UI 키트(아이패드) — Figma "아이패드 UI 키트 · 말봄이 + 컬러·글꼴"의 Kid colors·Kid type입니다.

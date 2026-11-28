@@ -30,10 +30,11 @@ export const PATHS = {
   therapistUsers: '/therapist/users',
   // 04 이용자 상세 (:learnerId는 이용자 번호). 링크를 만들 때는 therapistUserPath를 씁니다.
   therapistUserDetail: '/therapist/users/:learnerId',
-  // 05 과제 배정: 이용자를 고르는 목록과, 이용자 한 명에게 배정하는 화면(:learnerId). 링크는 therapistAssignmentPath를 씁니다.
+  // 05 과제 배정: 이용자 한 명에게 배정하는 화면(:learnerId). 링크는 therapistAssignmentPath를 씁니다.
+  // therapistAssignments(이용자 없이)는 예전 주소라 이용자 목록으로 보냅니다.
   therapistAssignments: '/therapist/assignments',
   therapistAssignmentNew: '/therapist/assignments/:learnerId',
-  // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐)
+  // 55 결과·피드백(28 AI 설명·근거 검토로 이어짐). therapistResults(이용자 없이)도 이용자 목록으로 보냅니다.
   therapistResults: '/therapist/results',
   therapistResultNew: '/therapist/results/:learnerId',
   // 28 AI 설명·근거 검토 (:attemptId는 연습 한 건. 없으면 가장 최근 시도)

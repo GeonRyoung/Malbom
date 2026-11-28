@@ -653,7 +653,7 @@ export function ExplanationPage() {
         <EmptyState
           title="찾을 수 없는 이용자예요"
           description="내가 담당하는 이용자만 볼 수 있어요. 목록에서 다시 골라 주세요."
-          actions={<ButtonLink to={PATHS.therapistResults}>이용자 고르기</ButtonLink>}
+          actions={<ButtonLink to={PATHS.therapistUsers}>이용자 목록으로</ButtonLink>}
         />
       )
     }
