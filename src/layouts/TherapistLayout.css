@@ -80,6 +80,9 @@
 }
 
 .therapist__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
   padding: 12px 14px;
   font: var(--font-label-m);
   color: var(--text-secondary);
@@ -95,6 +98,11 @@
   font-weight: 700;
   color: var(--brand-primary);
   background: var(--brand-primary-light);
+}
+
+/* 아이콘은 글자색을 따라가고, 줄 높이와 상관없이 가운데에 놓입니다. */
+.therapist__icon {
+  flex: none;
 }
 
 .therapist__spacer {
@@ -150,4 +158,17 @@
   flex: 1;
   min-width: 0;
   padding: 32px;
+}
+
+/* 화면 이동용 글자 링크(← 이용자 목록, 배정하러 가기 등): 평소엔 보조 글자색, 올리면 브랜드색과 밑줄.
+   문장 안의 링크는 이 클래스를 쓰지 않아 밑줄이 그대로 남습니다. */
+.therapist-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.therapist-link:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

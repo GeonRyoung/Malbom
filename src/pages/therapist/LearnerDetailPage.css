@@ -5,29 +5,6 @@
   gap: 16px;
 }
 
-.detail__back {
-  align-self: flex-start;
-  margin-top: 16px;
-  font: var(--font-label-m);
-}
-
-.detail__top {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.detail__title {
-  font: var(--font-heading-1);
-  color: var(--text-primary);
-}
-
-.detail__sub {
-  font: var(--font-caption);
-  color: var(--text-secondary);
-}
-
 .detail__message {
   padding: 12px 16px;
   font: var(--font-body-m);
@@ -96,7 +73,7 @@
 /* "치료사가 바꿀 수 있어요" 알약 */
 .detail__tag {
   padding: 3px 10px;
-  font: var(--font-caption-bold);
+  font: var(--font-hint-bold);
   color: var(--text-secondary);
   background: var(--bg-subtle);
   border-radius: 12px;
@@ -104,7 +81,7 @@
 
 .detail__muted,
 .detail__hint {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -129,7 +106,7 @@
   grid-template-columns: 48px minmax(0, 1fr) 40px;
   gap: 10px;
   align-items: center;
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
 }
 
@@ -168,33 +145,6 @@
   .detail__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* 탭: 개요(이 화면) · 과제 · 기록 · 평가 */
-.detail__tabs {
-  display: inline-flex;
-  gap: 2px;
-  align-self: flex-start;
-  padding: 3px;
-  background: var(--bg-subtle);
-  border-radius: 12px;
-}
-
-.detail__tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 18px;
-  font: var(--font-caption);
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-radius: 9px;
-}
-
-.detail__tab--current {
-  font: var(--font-label-m);
-  color: var(--brand-primary);
-  background: var(--bg-surface);
 }
 
 /* 배정한 과제 */
@@ -236,11 +186,28 @@
 }
 
 .detail__task-meta {
-  font: var(--font-caption);
+  font: var(--font-hint);
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
 .detail__muted--error {
   color: var(--status-sub-text);
+}
+
+/* 마감이 지난 과제: 접어 두고 흐리게 */
+.detail__past {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.detail__past summary {
+  font: var(--font-hint);
+  cursor: pointer;
+}
+
+.detail__past[open] summary {
+  margin-bottom: 8px;
 }

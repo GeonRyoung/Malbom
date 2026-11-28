@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Feedback, OrgLearner, ResultDetail } from '../api/types.ts'
-import { therapistResultPath, therapistUserPath } from '../routes/paths.ts'
+import { therapistAssignmentPath, therapistResultPath, therapistUserPath } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
 import { therapistContext, user as account } from '../test/fixtures.ts'
 import { renderApp } from '../test/render.tsx'
@@ -153,12 +153,13 @@ function submitButton() {
 }
 
 describe('결과·피드백 이용자 고르기', () => {
-  it('이용 중인 이용자만 보여 주고, 누르면 그 이용자의 결과·피드백으로 간다', async () => {
-    const { router, user } = open('/therapist/results')
+  it('이용자 목록에서 이용 중인 이용자의 "결과 보기"를 누르면 그 이용자의 결과·피드백으로 간다', async () => {
+    const { router, user } = open('/therapist/users', {
+      'GET /learners/learner-1/assignments': { items: [] },
+    })
 
-    const link = await screen.findByRole('link', { name: /김하늘/ })
-    expect(screen.queryByText('정서아')).not.toBeInTheDocument()
-    await user.click(link)
+    expect(screen.queryByRole('link', { name: '정서아 결과 보기' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: '김하늘 결과 보기' }))
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(therapistResultPath('learner-1')),
@@ -167,6 +168,24 @@ describe('결과·피드백 이용자 고르기', () => {
 })
 
 describe('결과·피드백', () => {
+  it('이용자 탭으로 개요·과제에 이용자를 다시 고르지 않고 갈 수 있고, 이용자 목록으로 돌아갈 수 있다', async () => {
+    const { router, user } = open(therapistResultPath('learner-1'))
+
+    const tabs = within(await screen.findByRole('navigation', { name: '이용자 정보' }))
+    expect(tabs.getByText('결과·피드백')).toHaveAttribute('aria-current', 'page')
+    // 참고용 안내는 탭과 지표 사이에 떠 있지 않고 안내 칸에 담긴다.
+    expect(
+      screen.getByText(/참고용 · 의료적 진단이 아니에요/).closest('.results__notice'),
+    ).not.toBeNull()
+    expect(tabs.getByRole('link', { name: '과제' })).toHaveAttribute(
+      'href',
+      therapistAssignmentPath('learner-1'),
+    )
+    await user.click(screen.getByRole('link', { name: '← 이용자 목록' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/therapist/users'))
+  })
+
   it('이번 주 요약을 서버 값으로 보여 준다', async () => {
     open(therapistResultPath('learner-1'))
 

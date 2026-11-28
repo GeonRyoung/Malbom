@@ -10,33 +10,46 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'tonal'
 
 interface ButtonStyleProps {
   variant?: Variant
+  /** md: 데스크탑(치료사) 화면용 40px. 정하지 않으면 56px(아이패드·휴대폰 화면) */
+  size?: 'md'
   /** 가로 전체 너비 (폼 안의 버튼) */
   fullWidth?: boolean
 }
 
-function buttonClass({ variant = 'primary', fullWidth }: ButtonStyleProps, className?: string) {
-  return ['btn', `btn--${variant}`, fullWidth && 'btn--full', className].filter(Boolean).join(' ')
+function buttonClass(
+  { variant = 'primary', size, fullWidth }: ButtonStyleProps,
+  className?: string,
+) {
+  return ['btn', `btn--${variant}`, size && `btn--${size}`, fullWidth && 'btn--full', className]
+    .filter(Boolean)
+    .join(' ')
 }
 
 /** Figma Button: 높이 56, 모서리 16. primary는 브랜드 색, secondary는 흰 배경에 테두리. */
 export function Button({
   variant,
+  size,
   fullWidth,
   className,
   type = 'button',
   ...props
 }: ButtonStyleProps & ComponentPropsWithRef<'button'>) {
   return (
-    <button type={type} className={buttonClass({ variant, fullWidth }, className)} {...props} />
+    <button
+      type={type}
+      className={buttonClass({ variant, size, fullWidth }, className)}
+      {...props}
+    />
   )
 }
 
 /** 화면 이동용 링크를 버튼 모양으로 보여 줍니다. */
 export function ButtonLink({
   variant,
+  size,
   fullWidth,
   className,
   ...props
 }: ButtonStyleProps & LinkProps) {
-  return <Link className={buttonClass({ variant, fullWidth }, className)} {...props} />
+  return <Link className={buttonClass({ variant, size, fullWidth }, className)} {...props} />
 }

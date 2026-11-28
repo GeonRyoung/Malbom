@@ -64,7 +64,9 @@ function Dashboard({ institution }: { institution: OrgMembership }) {
             이번 주 ({formatMonthDay(monday)} – {formatMonthDay(addDays(monday, 6))})
           </p>
         </div>
-        <Button onClick={() => setInviteOpen(true)}>이용자 초대</Button>
+        <Button size="md" onClick={() => setInviteOpen(true)}>
+          이용자 초대
+        </Button>
       </header>
 
       {week.status === 'loading' && <LoadingState />}

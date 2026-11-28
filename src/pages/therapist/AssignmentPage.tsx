@@ -7,6 +7,7 @@ import {
   type PracticeCatalog,
 } from '../../api/content.ts'
 import { ApiError } from '../../api/client.ts'
+import { listLearnerAssignments } from '../../api/assessments.ts'
 import { createAssignment, getLearner } from '../../api/institution.ts'
 import type {
   AssignmentRequest,
@@ -15,7 +16,9 @@ import type {
   ContentCategory,
   ContentSummary,
   OrgLearner,
+  TaskView,
 } from '../../api/types.ts'
+import alertIcon from '../../assets/icons/alert-weak.svg'
 import infoIcon from '../../assets/icons/info-circle.svg'
 import starIcon from '../../assets/icons/star.svg'
 import { useAuth } from '../../auth/useAuth.ts'
@@ -24,12 +27,14 @@ import { Checkbox } from '../../components/Checkbox.tsx'
 import { ChoiceChips } from '../../components/ChoiceChips.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
+import { Modal } from '../../components/Modal.tsx'
 import { LoadingState } from '../../components/Spinner.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS, therapistUserPath } from '../../routes/paths.ts'
-import { learnerStageLabel } from '../../utils/learner.ts'
-import { addDays, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
+import { activeAssignments, assignmentTitle, assignmentWordKeys } from '../../utils/assignments.ts'
+import { addDays, formatMonthDay, formatMonthDayWeekday, todayInSeoul } from '../../utils/week.ts'
 import { cleanSentence, validSentence } from '../practice/material.ts'
+import { LearnerHeader } from './LearnerHeader.tsx'
 import './AssignmentPage.css'
 
 /** 한 번에 배정할 수 있는 콘텐츠 수의 상한(계약) */
@@ -53,6 +58,8 @@ const UNIT_CHOICES = [
 ] as const
 
 const ALL = 'all'
+/** 이미 진행 중인 과제 안내에 풀어서 보여 주는 과제 수(나머지는 "외 N개") */
+const MAX_SHOWN_EXISTING = 2
 
 function isUnit(value: string | undefined): value is AssignmentUnit {
   return UNIT_CHOICES.some((choice) => choice.value === value)
@@ -118,9 +125,70 @@ interface FormProps {
   categories: ContentCategory[]
   contents: ContentSummary[]
   catalog: PracticeCatalog | null
+  /** 이 이용자에게 이미 배정돼 있는 과제(마감 전). 불러오지 못했으면 null */
+  existing: TaskView[] | null
 }
 
-function AssignmentForm({ learner, categories: serverCategories, contents, catalog }: FormProps) {
+/** 마감·하루 횟수·진행을 한 줄로 */
+function taskSummary(task: TaskView): string {
+  const total = task.contentIds?.length ?? 0
+  const done = task.completedContentIds?.length ?? 0
+  return [
+    task.dueDate ? `마감 ${formatMonthDay(task.dueDate)}` : '마감 없음',
+    task.repetitionsPerDay ? `하루 ${task.repetitionsPerDay}번` : '',
+    total > 0 ? `${done} / ${total}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
+ * 이미 진행 중인 과제가 있다는 안내. 서버는 과제를 여러 개 받아 주지만, 이용자 아이패드에는 모두 나타나고
+ * 칭찬 스티커는 과제 종류로 하루 1장만 받으므로, 같은 이용자에게 또 배정하기 전에 먼저 보여 줍니다.
+ */
+function ExistingAssignments({ tasks }: { tasks: TaskView[] | null }) {
+  if (tasks === null) {
+    return (
+      <p className="assign__existing assign__existing--soft" role="status">
+        진행 중인 과제를 확인하지 못했어요. 이미 배정했는지 이용자 개요에서 확인해 주세요.
+      </p>
+    )
+  }
+  if (tasks.length === 0) return null
+  const shown = tasks.slice(0, MAX_SHOWN_EXISTING)
+  const more = tasks.length - shown.length
+  return (
+    <section className="assign__existing" aria-labelledby="assign-existing">
+      <img src={alertIcon} alt="" width={20} height={20} className="assign__existing-icon" />
+      <div className="assign__existing-body">
+        <h2 id="assign-existing" className="assign__existing-title">
+          이미 진행 중인 과제가 {tasks.length}개 있어요
+        </h2>
+        <ul className="assign__existing-list">
+          {shown.map((task) => (
+            <li key={task.id}>
+              <strong>{assignmentTitle(task)}</strong>
+              <span className="assign__hint">{taskSummary(task)}</span>
+            </li>
+          ))}
+          {more > 0 && <li className="assign__hint">외 {more}개 더 있어요</li>}
+        </ul>
+        <p className="assign__hint">
+          새로 배정하면 아이 아이패드의 “오늘의 학습”에 함께 나타나요. 과제로 받는 칭찬 스티커는
+          하루에 1장이라, 과제가 여러 개여도 더 받지는 않아요.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function AssignmentForm({
+  learner,
+  categories: serverCategories,
+  contents,
+  catalog,
+  existing,
+}: FormProps) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [category, setCategory] = useState(ALL)
@@ -138,6 +206,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
+  const [confirmOpen, setConfirmOpen] = useState(false)
   // 같은 내용을 다시 보낼 때(네트워크 오류 뒤 재시도) 같은 키를 써서 중복 배정을 막습니다.
   const pending = useRef<{ signature: string; key: string }>(undefined)
 
@@ -163,6 +232,9 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
   }
   const draftError = text ? validateDraft() : ''
   const items = text && !draftError ? [...selected, draftItem] : selected
+  // 이미 배정된 과제에 들어 있는 단어를 또 고르면 어떤 단어인지 알려 줍니다.
+  const existingKeys = assignmentWordKeys(existing ?? [])
+  const repeated = items.filter((item) => existingKeys.has(item.id)).map((item) => item.text)
 
   function toggle(choice: SelectedItem, checked: boolean) {
     setSelected((current) => {
@@ -183,7 +255,8 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
     draftInput.current?.focus()
   }
 
-  async function submit() {
+  /** 이미 진행 중인 과제가 있으면 한 번 더 확인한 뒤(confirmed) 배정합니다. */
+  async function submit(confirmed = false) {
     if (saving) return
     if (draftError) {
       setShowDraftError(true)
@@ -191,6 +264,11 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
       return
     }
     if (!items.length) return
+    if (!confirmed && existing && existing.length > 0) {
+      setConfirmOpen(true)
+      return
+    }
+    setConfirmOpen(false)
     const targets = items.map((item) => item.target)
     const request: AssignmentRequest = {
       ...(targets.every((target) => 'contentId' in target)
@@ -225,22 +303,9 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
 
   return (
     <div className="assign">
-      <header className="assign__top">
-        <div>
-          <h1 className="assign__title">과제 배정</h1>
-          <p className="assign__sub">
-            {learner.alias} · {learnerStageLabel(learner)} 단계
-          </p>
-        </div>
-        <div className="assign__actions">
-          <ButtonLink variant="secondary" to={therapistUserPath(learner.learnerId)}>
-            취소
-          </ButtonLink>
-          <Button disabled={saving || (!selected.length && !text)} onClick={submit}>
-            {saving ? '배정하는 중…' : '배정하기'}
-          </Button>
-        </div>
-      </header>
+      <LearnerHeader learner={learner} current="assignments" />
+
+      <ExistingAssignments tasks={existing} />
 
       {error && (
         <p className="assign__error" role="alert">
@@ -311,7 +376,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
           {categories.length > 0 && (
             <ChoiceChips
               options={[
-                { value: ALL, label: '모음' },
+                { value: ALL, label: '전체' },
                 ...categories.map((c) => ({ value: c.id, label: c.name })),
               ]}
               value={category}
@@ -320,6 +385,7 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
                 setShownCount(WORDS_PAGE_SIZE)
               }}
               label="단어 분류"
+              className="assign__categories"
             />
           )}
           {visible.length === 0 ? (
@@ -346,15 +412,18 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
                     }
                     onChange={(event) => toggle(choice, event.target.checked)}
                   />
-                  <span className="assign__word-tag">
-                    {categoryName.get(choice.categoryId) ?? ''}
-                  </span>
+                  {category === ALL && (
+                    <span className="assign__word-tag">
+                      {categoryName.get(choice.categoryId) ?? ''}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           )}
           {hiddenCount > 0 && (
             <Button
+              size="md"
               variant="tonal"
               fullWidth
               onClick={() => setShownCount((count) => count + WORDS_PAGE_SIZE)}
@@ -475,6 +544,68 @@ function AssignmentForm({ learner, categories: serverCategories, contents, catal
           </p>
         </aside>
       </div>
+
+      <div className="assign__bar">
+        <p className="assign__bar-summary" aria-live="polite">
+          {items.length === 0
+            ? '연습할 단어나 문장을 골라 주세요'
+            : `선택 ${items.length}개 · 마감 ${formatMonthDayWeekday(dueDate)} · 하루 ${repetitions}번`}
+        </p>
+        <div className="assign__bar-actions">
+          <ButtonLink size="md" variant="secondary" to={therapistUserPath(learner.learnerId)}>
+            취소
+          </ButtonLink>
+          <Button
+            size="md"
+            disabled={saving || (!selected.length && !text)}
+            onClick={() => void submit()}
+          >
+            {saving ? '배정하는 중…' : '배정하기'}
+          </Button>
+        </div>
+      </div>
+
+      <Modal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title="이미 진행 중인 과제가 있어요"
+        description={`${learner.alias}에게 진행 중인 과제가 ${existing?.length ?? 0}개 있어요. 새 과제를 더 배정할까요?`}
+        actions={
+          <>
+            <Button fullWidth onClick={() => setConfirmOpen(false)}>
+              돌아가기
+            </Button>
+            <Button variant="secondary" fullWidth onClick={() => void submit(true)}>
+              추가로 배정하기
+            </Button>
+          </>
+        }
+      >
+        {confirmOpen && (
+          <div className="assign__confirm">
+            <ul className="assign__existing-list">
+              {(existing ?? []).slice(0, MAX_SHOWN_EXISTING).map((task) => (
+                <li key={task.id}>
+                  <strong>{assignmentTitle(task)}</strong>
+                  <span className="assign__hint">{taskSummary(task)}</span>
+                </li>
+              ))}
+            </ul>
+            {repeated.length > 0 && (
+              <div className="assign__repeated">
+                <p className="assign__hint">이미 배정된 단어가 들어 있어요</p>
+                <ul className="assign__chips">
+                  {repeated.map((word) => (
+                    <li key={word} className="assign__chip">
+                      {word}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }
@@ -488,13 +619,27 @@ export function AssignmentPage() {
   const { learnerId = '' } = useParams()
   const { load, reload } = useLoad(
     async (signal) => {
-      const [learner, categories, contents] = await Promise.all([
+      const [learner, categories, contents, assignments] = await Promise.all([
         getLearner(learnerId, signal),
         getContentCategories(signal),
         getAllContents(signal),
+        // 진행 중인 과제를 못 불러와도 배정은 할 수 있어서, 못 불러왔다는 표시(null)만 남깁니다.
+        listLearnerAssignments(learnerId, signal).then(
+          (list) => list.items,
+          (error: unknown) => {
+            if (signal.aborted) throw error
+            return null
+          },
+        ),
       ])
       const catalog = contents.length ? null : await getPracticeCatalog(signal)
-      return { learner, categories, contents, catalog }
+      return {
+        learner,
+        categories,
+        contents,
+        catalog,
+        existing: assignments && activeAssignments(assignments, todayInSeoul()),
+      }
     },
     [learnerId],
   )
@@ -520,7 +665,7 @@ export function AssignmentPage() {
     )
   }
 
-  const { learner, categories, contents, catalog } = load.data
+  const { learner, categories, contents, catalog, existing } = load.data
   if (learner.status !== 'active') {
     return (
       <EmptyState
@@ -537,6 +682,7 @@ export function AssignmentPage() {
       categories={categories}
       contents={contents}
       catalog={catalog}
+      existing={existing}
     />
   )
 }

@@ -11,6 +11,7 @@ import {
 } from '../../api/results.ts'
 import type { Feedback, OrgLearner } from '../../api/types.ts'
 import alertIcon from '../../assets/icons/alert-weak.svg'
+import infoIcon from '../../assets/icons/info-circle.svg'
 import { Button, ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
@@ -19,7 +20,6 @@ import { StatTile } from '../../components/StatTile.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS, therapistExplanationPath, therapistUserPath } from '../../routes/paths.ts'
 import { toSeoulDate } from '../../utils/date.ts'
-import { learnerStageLabel } from '../../utils/learner.ts'
 import {
   formatRate,
   groupByWord,
@@ -29,6 +29,7 @@ import {
   type WordResult,
 } from '../../utils/results.ts'
 import { addDays, formatMonthDayWeekday, mondayOf, todayInSeoul } from '../../utils/week.ts'
+import { LearnerHeader } from './LearnerHeader.tsx'
 import './ResultsPage.css'
 
 /** 단어별 표에 쓰는 최근 연습 결과의 수. 결과는 한 건씩 받아 와야 해서 많이 받지 않습니다. */
@@ -229,10 +230,15 @@ function FeedbackPanel({ learner, feedback, form }: FeedbackPanelProps) {
             </span>
           </p>
         )}
-        <ButtonLink variant="secondary" fullWidth to={therapistExplanationPath(learner.learnerId)}>
+        <ButtonLink
+          size="md"
+          variant="secondary"
+          fullWidth
+          to={therapistExplanationPath(learner.learnerId)}
+        >
           AI 설명 검토하기
         </ButtonLink>
-        <Button type="submit" fullWidth disabled={!canSend}>
+        <Button type="submit" size="md" fullWidth disabled={!canSend}>
           {sending ? '보내는 중…' : '보호자에게 보내기'}
         </Button>
       </form>
@@ -302,23 +308,19 @@ function Results({ learner }: { learner: OrgLearner }) {
 
   return (
     <div className="results">
-      <header className="results__top">
-        <div>
-          <h1 className="results__title">결과·피드백</h1>
-          <p className="results__sub">
-            {learner.alias} · {learnerStageLabel(learner)} 단계 · 결과를 보고 보호자에게 피드백을
-            보내요 (참고용 · 의료적 진단이 아니에요)
-          </p>
-        </div>
-        <div className="results__actions">
-          <ButtonLink variant="secondary" to={PATHS.therapistResults}>
-            이용자 바꾸기
-          </ButtonLink>
-          <Button disabled={!form.canSend} onClick={() => void form.send()}>
+      <LearnerHeader
+        learner={learner}
+        current="results"
+        actions={
+          <Button size="md" disabled={!form.canSend} onClick={() => void form.send()}>
             {form.sending ? '보내는 중…' : '보호자에게 보내기'}
           </Button>
-        </div>
-      </header>
+        }
+      />
+      <p className="results__notice">
+        <img src={infoIcon} alt="" width={18} height={18} />
+        <span>결과를 보고 보호자에게 피드백을 보내요 (참고용 · 의료적 진단이 아니에요)</span>
+      </p>
 
       {load.status === 'loading' && <LoadingState />}
       {load.status === 'error' && (
@@ -386,7 +388,10 @@ function Results({ learner }: { learner: OrgLearner }) {
               점수가 아니라 비율이에요. 혀 위치는 직접 재지 못하고 입 모양과 소리를 함께 분석해
               짐작해서 안내해요.
             </p>
-            <Link to={therapistUserPath(learner.learnerId)} className="results__link">
+            <Link
+              to={therapistUserPath(learner.learnerId)}
+              className="results__link therapist-link"
+            >
               이용자 상세로
             </Link>
           </div>
@@ -415,7 +420,7 @@ export function ResultsPage() {
         <EmptyState
           title="찾을 수 없는 이용자예요"
           description="내가 담당하는 이용자만 볼 수 있어요. 목록에서 다시 골라 주세요."
-          actions={<ButtonLink to={PATHS.therapistResults}>이용자 고르기</ButtonLink>}
+          actions={<ButtonLink to={PATHS.therapistUsers}>이용자 목록으로</ButtonLink>}
         />
       )
     }
