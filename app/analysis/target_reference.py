@@ -7,9 +7,8 @@ from malbom_coach_evidence.phone_context import background, catalog
 
 from app.coach.pronunciation_dictionary import lookup
 
-from .feedback import PHONE
-from .pronunciation import ON, PHONES, VOW, encode
-from .rules import RULE, compatible
+from .pronunciation import PHONES, encode
+from .rules import compatible
 
 
 class Location(NamedTuple):
@@ -111,32 +110,19 @@ def dictionary_target(word, offset, target, parts):
     return None
 
 
-def target_reference(location, part):
-    _, word, offset, target, parts = location
+def aligned_target_phone(location, part):
     idx = part.get("targetPhoneId")
     if type(idx) is not int or not 0 < idx < len(PHONES):
         return None
     phone = PHONES[idx]
     try:
-        if phone not in encode(target):
-            return None
+        return phone if phone in encode(location.target) else None
     except ValueError:
         return None
-    if source := dictionary_target(word, offset, target, parts):
-        return source
-    name = PHONE[phone]
-    if phone in ON:
-        article, description = 2, f"‘{name}’은 한국어의 자음이에요."
-    elif phone in VOW:
-        article, description = 3, f"‘{name}’은 한국어의 모음이에요."
-    else:
-        return next(iter(background(catalog(), phone)), None)
-    return {
-        "chunk_id": f"malbom:pronunciation:target:{article}:{phone}",
-        "source_id": "nikl-pronunciation",
-        "url": RULE,
-        "title": f"표준 발음법 제{article}항 · 목표 소리 {name}",
-        "text": description,
-        "display_policy": "paraphrase_only",
-        "kind": "target_reference",
-    }
+
+
+def target_reference(location, phone):
+    _, word, offset, target, parts = location
+    return dictionary_target(word, offset, target, parts) or next(
+        iter(background(catalog(), phone)), None
+    )
