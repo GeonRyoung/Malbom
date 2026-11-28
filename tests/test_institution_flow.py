@@ -184,7 +184,10 @@ def test_all_institution_operations(auth_env, monkeypatch):  # noqa: F811
             )
             restored = scenario.t("regenerateExplanation", retry)
             assert restored["status"] == "draft" and restored["generationCount"] == 1
-            assert restored["sentences"][0]["id"] == "s1" and restored["sentences"][0]["quotes"]
+            sentence = restored["sentences"][0]
+            assert sentence["id"] == "s1" and "‘끼’" in sentence["text"]
+            assert sentence["verification"] == "observed_comparison"
+            assert sentence["quotes"] == sentence["evidenceIds"] == []
             scenario.t("regenerateExplanation", retry, expected=412)
         catalog = json.loads(
             (Path(__file__).resolve().parents[1] / "contracts/api-catalog.json").read_text("utf8")

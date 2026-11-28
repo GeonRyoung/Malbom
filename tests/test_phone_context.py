@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import analysis_worker
 from app.analysis import ai, rag
+from app.analysis.citations import visible_assessment, visible_summary
 from app.analysis.practice_notes import practice_notes
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import syllable_context
@@ -78,6 +79,63 @@ def test_saved_definition_quotes_are_removed_but_comparisons_and_dictionary_rema
         original["evidence"][0] == definition
         and definition["text"] in original["sentences"][0]["text"]
     )
+
+
+def test_saved_dictionary_citations_only_hide_readings_that_repeat_the_spelling():
+    echo = {
+        "chunk_id": "malbom:pronunciation:target:krdict:1:반가워",
+        "text": "사전에서 확인한 ‘반가워’의 발음은 [반가워]예요.",
+        "title": "한국어기초사전 · 반갑다",
+        "display_policy": "paraphrase_only",
+    }
+    useful = rag.dictionary_forms("국물", "궁물") + rag.dictionary_forms("회사", "회사")
+    assert len(useful) == 2
+    sources = [echo, *useful]
+    ids = [e["chunk_id"] for e in sources]
+    lead = "‘반가워’의 ‘반’에서 다른 소리가 인식됐어요."
+    saved = {
+        "evidence": sources,
+        "sentences": [
+            {
+                "text": lead + " " + echo["text"],
+                "evidenceIds": ids,
+                "quotes": [
+                    {"evidenceId": key, "text": e["text"]}
+                    for key, e in zip(ids, sources, strict=True)
+                ],
+                "verification": "grounded_comparison",
+            }
+        ],
+    }
+    cleaned = visible_explanation(saved)
+    assert cleaned["evidence"] == useful
+    row = cleaned["sentences"][0]
+    assert row["text"] == lead and row["evidenceIds"] == ids[1:]
+    assert [q["text"] for q in row["quotes"]] == [e["text"] for e in useful]
+    assessment = visible_assessment(
+        {
+            "evidence": sources,
+            "segments": [{"evidenceIds": ids}],
+            "practiceNotes": [
+                {
+                    "evidenceIds": ids[:1],
+                    "decision": "different",
+                    "explanation": lead + " " + echo["text"],
+                }
+            ],
+        }
+    )
+    assert assessment["evidence"] == useful and assessment["segments"][0]["evidenceIds"] == ids[1:]
+    assert assessment["practiceNotes"] == [
+        {"evidenceIds": [], "decision": "different", "explanation": lead}
+    ]
+    old_card = {
+        "title": "‘반’ · 국립국어원 한국어기초사전",
+        "message": lead + " ‘반가워’의 사전 발음은 [반가워]예요.",
+    }
+    assert visible_summary({"feedbackCards": [old_card]})["feedbackCards"] == [
+        {"title": "‘반’ · 음소 비교", "message": lead}
+    ]
 
 
 def test_missing_coda_with_dictionary_keeps_team_note_on_hold(monkeypatch):
@@ -179,11 +237,11 @@ def test_comparison_quotes_only_displayable_evidence(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "text,expected_lemma",
-    [("만나서 반가워요", "반갑다"), ("토끼가 풀을 먹어요", "토끼")],
+    "text,unchanged_word",
+    [("만나서 반가워", "반가워"), ("만나서 반가워요", "반가워"), ("토끼가 풀을 먹어요", "토끼")],
 )
 def test_sentence_draft_uses_aligned_syllables_and_public_references(
-    monkeypatch, text, expected_lemma
+    monkeypatch, text, unchanged_word
 ):
     def post(url, body):
         if url.endswith("/compare"):
@@ -211,7 +269,10 @@ def test_sentence_draft_uses_aligned_syllables_and_public_references(
     assert len(draft["sentences"]) == len({s["charStart"] for s in differences})
     assert not draft["omittedSentenceIds"]
     assert draft["decision"] == result["decision"]
-    assert any(e["title"] == "한국어기초사전 · " + expected_lemma for e in draft["evidence"])
+    assert not any(
+        f"‘{unchanged_word}’의 발음은 [{unchanged_word}]" in e["text"] for e in draft["evidence"]
+    )
+    assert any(s["verification"] == "observed_comparison" for s in draft["sentences"])
     for sentence in draft["sentences"]:
         assert sentence["practice"]
         if sentence["evidenceIds"]:
@@ -312,17 +373,18 @@ def test_retrieve_for_sentence(monkeypatch, text, expected, observed, article):
     if article:
         monkeypatch.delenv("EXPLANATION_MODEL", raising=False)
         draft = grounded_draft(result)
-        assert draft["sentences"][0]["quotes"] == [
-            {"evidenceId": ids[0], "text": result["evidence"][0]["text"]}
-        ]
-        assert draft["evidence"][0]["text"] == result["evidence"][0]["text"]
-        assert draft["sentences"][0]["evidenceIds"] == ids
         if isinstance(article, int):
+            assert draft["sentences"][0]["quotes"] == [
+                {"evidenceId": ids[0], "text": result["evidence"][0]["text"]}
+            ]
+            assert draft["sentences"][0]["evidenceIds"] == ids
             assert f"제{article}항" in cards[1]["title"]
             assert result["evidence"][0]["url"].startswith("https://www.korean.go.kr/")
         else:
-            assert "한국어기초사전" in cards[1]["title"]
-            assert "[바다]" in cards[1]["message"]
+            sentence = draft["sentences"][0]
+            assert sentence["verification"] == "observed_comparison"
+            assert sentence["quotes"] == draft["evidence"] == sentence["evidenceIds"] == []
+            assert "음소 비교" in cards[1]["title"] and "[바다]" not in cards[1]["message"]
 
         payload["qualitySignals"] = {
             "captureVersion": "local-quality-v1",

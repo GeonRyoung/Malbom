@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from pydantic import Field
 from sqlalchemy import select
 
+from app.analysis.citations import redundant_sources, sound_class_definition, visible_assessment
 from app.analysis.explanation import phrases
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import matches_whole_syllable
@@ -69,18 +70,9 @@ def results(id: ResourceId, request: Request, db: DB):
     }
 
 
-def sound_class_definition(key):
-    return key.startswith(("malbom:pronunciation:target:2:", "malbom:pronunciation:target:3:"))
-
-
 def visible_explanation(data):
-    # Older drafts can carry the definition in either structured quotes or the sentence itself.
-    definitions = {
-        e["chunk_id"]: e
-        for e in data.get("evidence", [])
-        if e.get("display_policy") in ("paraphrase_only", "verbatim")
-        and sound_class_definition(e["chunk_id"])
-    }
+    # Older drafts can carry an excerpt in either structured quotes or the sentence itself.
+    definitions = redundant_sources(data)
     if not definitions:
         return data
     sentences = []
@@ -131,6 +123,8 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
     if get_settings().coach_enabled and request.state.auth_user_id == learner.guardian_id:
         raise not_found()  # The legacy raw-result projection is not a coach grant.
     data = result_view(scoped_result(db, learner, attempt))
+    if data["assessment"]:
+        data["assessment"] = visible_assessment(data["assessment"])
     sent = db.scalar(
         select(LearnerFeedback)
         .where(
@@ -293,17 +287,19 @@ def grounded_draft(assessment, previous=None, failed=()):
             }
         )
     used = {key for sentence in sentences for key in sentence["evidenceIds"]}
-    return {
-        "sentences": sentences,
-        "generator": "comparison",
-        "evidence": [
-            {k: v for k, v in sources[key].items() if k != "text" or quotable(sources[key])}
-            for key in sorted(used)
-        ],
-        "fixedText": assessment.get("summary", "판단하기 어려워요."),
-        "decision": assessment.get("decision"),
-        "omittedSentenceIds": sorted(omitted),
-    }
+    return visible_explanation(
+        {
+            "sentences": sentences,
+            "generator": "comparison",
+            "evidence": [
+                {k: v for k, v in sources[key].items() if k != "text" or quotable(sources[key])}
+                for key in sorted(used)
+            ],
+            "fixedText": assessment.get("summary", "판단하기 어려워요."),
+            "decision": assessment.get("decision"),
+            "omittedSentenceIds": sorted(omitted),
+        }
+    )
 
 
 def quotable(item):
