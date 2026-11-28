@@ -5,10 +5,194 @@ from fastapi.testclient import TestClient
 
 from app import analysis_worker
 from app.analysis import ai, rag
+from app.analysis.citations import visible_assessment, visible_summary
+from app.analysis.practice_notes import practice_notes
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import syllable_context
-from app.api.v1.feedback import grounded_draft
+from app.api.v1.feedback import grounded_draft, visible_explanation
 from app.coach.phone_review import answer
+
+
+@pytest.mark.parametrize(
+    "word,position,target,observed",
+    [("영남대학교", 1, "nn", "mm"), ("코나대학교", 0, "kh", "k0"), ("코나대학교", 0, "oo", "uu")],
+)
+def test_sound_class_alone_is_not_evidence(word, position, target, observed, monkeypatch):
+    monkeypatch.setattr("app.analysis.target_reference.lookup", lambda term: None)
+    segment = {
+        "segmentId": "s1",
+        "operation": "substitution",
+        "targetPhoneId": PHONES.index(target),
+        "observedPhoneId": PHONES.index(observed),
+        "charStart": position,
+        "charEnd": position + 1,
+        "syllableContext": {"word": word, "target": word[position]},
+        "confidence": 0.92,
+    }
+    result = grounded_draft(
+        {
+            "displayText": word,
+            "observedPhoneIds": [segment["observedPhoneId"]],
+            "segments": [segment],
+        }
+    )
+    (sentence,) = result["sentences"]
+    assert word in sentence["text"] and "인식됐어요" in sentence["text"]
+    assert sentence["verification"] == "observed_comparison"
+    assert sentence["quotes"] == sentence["evidenceIds"] == result["evidence"] == []
+
+
+def test_saved_definition_quotes_are_removed_but_comparisons_and_dictionary_remain():
+    definition = {
+        "chunk_id": "malbom:pronunciation:target:2:kh",
+        "text": "‘ㅋ’은 한국어의 자음이에요.",
+        "display_policy": "paraphrase_only",
+    }
+    dictionary = {"chunk_id": "malbom:pronunciation:target:krdict:1:코", "text": "사전 발음"}
+    original = {
+        "evidence": [definition, dictionary],
+        "sentences": [
+            {
+                "text": "목표 소리와 다르게 인식됐어요. " + definition["text"],
+                "evidenceIds": [definition["chunk_id"]],
+                "verification": "grounded_comparison",
+            },
+            {
+                "text": "비교 결과",
+                "quotes": [
+                    {"evidenceId": e["chunk_id"], "text": e["text"]}
+                    for e in (definition, dictionary)
+                ],
+                "evidenceIds": [definition["chunk_id"], dictionary["chunk_id"]],
+                "verification": "grounded_comparison",
+            },
+        ],
+    }
+    visible = visible_explanation(original)
+    first, mixed = visible["sentences"]
+    assert first["text"] == "목표 소리와 다르게 인식됐어요."
+    assert first["verification"] == "observed_comparison" and first["evidenceIds"] == []
+    assert visible["evidence"] == [dictionary] and mixed["evidenceIds"] == [dictionary["chunk_id"]]
+    assert mixed["quotes"] == [{"evidenceId": dictionary["chunk_id"], "text": dictionary["text"]}]
+    assert mixed["verification"] == "grounded_comparison"
+    assert (
+        original["evidence"][0] == definition
+        and definition["text"] in original["sentences"][0]["text"]
+    )
+
+
+def test_saved_dictionary_citations_only_hide_readings_that_repeat_the_spelling():
+    echo = {
+        "chunk_id": "malbom:pronunciation:target:krdict:1:반가워",
+        "text": "사전에서 확인한 ‘반가워’의 발음은 [반가워]예요.",
+        "title": "한국어기초사전 · 반갑다",
+        "display_policy": "paraphrase_only",
+    }
+    useful = rag.dictionary_forms("국물", "궁물") + rag.dictionary_forms("회사", "회사")
+    assert len(useful) == 2
+    sources = [echo, *useful]
+    ids = [e["chunk_id"] for e in sources]
+    lead = "‘반가워’의 ‘반’에서 다른 소리가 인식됐어요."
+    saved = {
+        "evidence": sources,
+        "sentences": [
+            {
+                "text": lead + " " + echo["text"],
+                "evidenceIds": ids,
+                "quotes": [
+                    {"evidenceId": key, "text": e["text"]}
+                    for key, e in zip(ids, sources, strict=True)
+                ],
+                "verification": "grounded_comparison",
+            }
+        ],
+    }
+    cleaned = visible_explanation(saved)
+    assert cleaned["evidence"] == useful
+    row = cleaned["sentences"][0]
+    assert row["text"] == lead and row["evidenceIds"] == ids[1:]
+    assert [q["text"] for q in row["quotes"]] == [e["text"] for e in useful]
+    assessment = visible_assessment(
+        {
+            "evidence": sources,
+            "segments": [{"evidenceIds": ids}],
+            "practiceNotes": [
+                {
+                    "evidenceIds": ids[:1],
+                    "decision": "different",
+                    "explanation": lead + " " + echo["text"],
+                }
+            ],
+        }
+    )
+    assert assessment["evidence"] == useful and assessment["segments"][0]["evidenceIds"] == ids[1:]
+    assert assessment["practiceNotes"] == [
+        {"evidenceIds": [], "decision": "different", "explanation": lead}
+    ]
+    old_card = {
+        "title": "‘반’ · 국립국어원 한국어기초사전",
+        "message": lead + " ‘반가워’의 사전 발음은 [반가워]예요.",
+    }
+    assert visible_summary({"feedbackCards": [old_card]})["feedbackCards"] == [
+        {"title": "‘반’ · 음소 비교", "message": lead}
+    ]
+
+
+def test_missing_coda_with_dictionary_keeps_team_note_on_hold(monkeypatch):
+    monkeypatch.setenv("MALBOM_COACH_UNREVIEWED_NOTES", "1")
+    context = syllable_context("밥", 0, 0, 1, "밥")
+    event = rag.PhoneEvent(
+        segment_id="s2",
+        operation="deletion",
+        reference_index=2,
+        predicted_index=None,
+        char_start=0,
+        word_start=0,
+        word_end=1,
+        surface="밥",
+    )
+    query = rag.EvidenceQuery(
+        rule_ids=[],
+        context={
+            "text": "밥",
+            "target": ["p0", "aa", "pf"],
+            "prediction": ["p0", "aa"],
+            "events": [],
+            "syllables": [{**context, "events": [event]}],
+        },
+    )
+    evidence = rag.evidence(query)["s2"]
+    note, dictionary = evidence
+    assert (note["source_id"], note["chunk_id"], dictionary["kind"]) == (
+        "malbom-team-note",
+        "malbom:pronunciation:8-coda-stop",
+        "dictionary",
+    )
+    segment = {
+        "segmentId": "s2",
+        "operation": "deletion",
+        "targetPhoneId": PHONES.index("pf"),
+        "observedPhoneId": None,
+        "charStart": 0,
+        "charEnd": 1,
+        "confidence": 0.95,
+        "syllableContext": context,
+        "evidenceIds": [e["chunk_id"] for e in evidence],
+        "message": "목표 받침에 대응하는 음소가 인식되지 않았어요.",
+    }
+    result = {
+        "displayText": "밥",
+        "summary": "음소 비교",
+        "observedPhoneIds": [8, 19],
+        "evidence": evidence,
+        "segments": [segment],
+    }
+    (row,) = practice_notes(result)
+    assert row["decision"] == "hold"
+    assert note["text"] in row["explanation"] and "전문가 검수 전" in row["explanation"]
+    card = analysis_worker.comparison_cards(result)[1]
+    assert note["title"] in card["title"] and note["text"] in card["message"]
+    assert len(card["message"]) <= 200
 
 
 def test_comparison_quotes_only_displayable_evidence(monkeypatch):
@@ -53,11 +237,11 @@ def test_comparison_quotes_only_displayable_evidence(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "text,expected_lemma",
-    [("만나서 반가워요", "반갑다"), ("토끼가 풀을 먹어요", "토끼")],
+    "text,unchanged_word",
+    [("만나서 반가워", "반가워"), ("만나서 반가워요", "반가워"), ("토끼가 풀을 먹어요", "토끼")],
 )
 def test_sentence_draft_uses_aligned_syllables_and_public_references(
-    monkeypatch, text, expected_lemma
+    monkeypatch, text, unchanged_word
 ):
     def post(url, body):
         if url.endswith("/compare"):
@@ -85,8 +269,16 @@ def test_sentence_draft_uses_aligned_syllables_and_public_references(
     assert len(draft["sentences"]) == len({s["charStart"] for s in differences})
     assert not draft["omittedSentenceIds"]
     assert draft["decision"] == result["decision"]
-    assert any(e["title"] == "한국어기초사전 · " + expected_lemma for e in draft["evidence"])
-    assert all(s["quotes"] and s["practice"] for s in draft["sentences"])
+    assert not any(
+        f"‘{unchanged_word}’의 발음은 [{unchanged_word}]" in e["text"] for e in draft["evidence"]
+    )
+    assert any(s["verification"] == "observed_comparison" for s in draft["sentences"])
+    for sentence in draft["sentences"]:
+        assert sentence["practice"]
+        if sentence["evidenceIds"]:
+            assert sentence["quotes"] and sentence["verification"] == "grounded_comparison"
+        else:
+            assert not sentence["quotes"] and sentence["verification"] == "observed_comparison"
     # Older stored assessments have a location cue but no structured syllable context.
     for s in result["segments"]:
         s.pop("syllableContext", None)
@@ -181,17 +373,18 @@ def test_retrieve_for_sentence(monkeypatch, text, expected, observed, article):
     if article:
         monkeypatch.delenv("EXPLANATION_MODEL", raising=False)
         draft = grounded_draft(result)
-        assert draft["sentences"][0]["quotes"] == [
-            {"evidenceId": ids[0], "text": result["evidence"][0]["text"]}
-        ]
-        assert draft["evidence"][0]["text"] == result["evidence"][0]["text"]
-        assert draft["sentences"][0]["evidenceIds"] == ids
         if isinstance(article, int):
+            assert draft["sentences"][0]["quotes"] == [
+                {"evidenceId": ids[0], "text": result["evidence"][0]["text"]}
+            ]
+            assert draft["sentences"][0]["evidenceIds"] == ids
             assert f"제{article}항" in cards[1]["title"]
             assert result["evidence"][0]["url"].startswith("https://www.korean.go.kr/")
         else:
-            assert "한국어기초사전" in cards[1]["title"]
-            assert "[바다]" in cards[1]["message"]
+            sentence = draft["sentences"][0]
+            assert sentence["verification"] == "observed_comparison"
+            assert sentence["quotes"] == draft["evidence"] == sentence["evidenceIds"] == []
+            assert "음소 비교" in cards[1]["title"] and "[바다]" not in cards[1]["message"]
 
         payload["qualitySignals"] = {
             "captureVersion": "local-quality-v1",

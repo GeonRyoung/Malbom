@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from sqlalchemy import and_, or_, select
 
+from app.analysis.citations import visible_card
 from app.analysis.internal import post
 from app.analysis.practice_notes import practice_notes
 from app.analysis.pronunciation import PHONES
@@ -199,10 +200,12 @@ def comparison_cards(result):
             syllable = result["displayText"][start:end]
             location = f"‘{syllable}’" if syllable else "음절 경계"
             cards.append(
-                {
-                    "title": f"{location} · {item['title']}",
-                    "message": f"{segment['message']} {item['text']}",
-                }
+                visible_card(
+                    {
+                        "title": f"{location} · {item['title']}",
+                        "message": f"{segment['message']} {item['text']}",
+                    }
+                )
             )
             seen.add(key)
             if len(cards) == 5:

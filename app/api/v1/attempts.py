@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field, field_validator, model_validator
 from sqlalchemy import select
 
+from app.analysis.citations import visible_summary
 from app.core.auth import timestamp, transaction, utc
 from app.core.errors import ProblemError
 from app.core.practice import begin_write, database_now, not_found, owned_session, save_result
@@ -81,7 +82,13 @@ def attempt_output(row):
         if isinstance(row, dict)
         else {name: getattr(row, name) for name in PracticeAttemptOutput.model_fields}
     )
-    return PracticeAttemptOutput(**{**values, "recorded_at": timestamp(values["recorded_at"])})
+    return PracticeAttemptOutput(
+        **{
+            **values,
+            "analysis_summary": visible_summary(values["analysis_summary"]),
+            "recorded_at": timestamp(values["recorded_at"]),
+        }
+    )
 
 
 @router.post(

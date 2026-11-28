@@ -8,6 +8,26 @@ x-logging: &logging
     max-file: "3"
 
 services:
+  https:
+    profiles: [https]
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    environment:
+      PROD_WEB_HOST: ${PROD_WEB_HOST:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:2019/config/]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
   nginx:
     image: nginx:1.28
     restart: unless-stopped
@@ -45,7 +65,7 @@ services:
     image: ${API_IMAGE:?}
     restart: unless-stopped
     env_file:
-      - path: ./signup.env
+      - path: ${SIGNUP_ENV_FILE:-./signup.env}
         required: false
     volumes:
       - ./signup-config:/run/signup-config:ro
@@ -102,6 +122,7 @@ services:
     expose: ["8102"]
     environment:
       ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+      MALBOM_COACH_UNREVIEWED_NOTES: ${MALBOM_COACH_UNREVIEWED_NOTES:-0}
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health',timeout=3)"]
       interval: 5s
@@ -151,3 +172,4 @@ services:
 
 volumes:
   db-data:
+  tls-data:

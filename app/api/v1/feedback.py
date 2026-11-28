@@ -4,10 +4,11 @@ from fastapi import APIRouter, Request
 from pydantic import Field
 from sqlalchemy import select
 
+from app.analysis.citations import redundant_sources, sound_class_definition, visible_assessment
 from app.analysis.explanation import phrases
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import matches_whole_syllable
-from app.analysis.target_reference import located_syllables, target_reference
+from app.analysis.target_reference import aligned_target_phone, located_syllables, target_reference
 from app.api.v1.institutions import DB, MemberRoute
 from app.api.v1.learning import READ, STAFF, event_view, events, revision_check, write_event
 from app.core import auth
@@ -69,6 +70,41 @@ def results(id: ResourceId, request: Request, db: DB):
     }
 
 
+def visible_explanation(data):
+    # Older drafts can carry an excerpt in either structured quotes or the sentence itself.
+    definitions = redundant_sources(data)
+    if not definitions:
+        return data
+    sentences = []
+    for sentence in data["sentences"]:
+        removed = set(sentence["evidenceIds"]) & definitions.keys()
+        if not removed:
+            sentences.append(sentence)
+            continue
+        ids = [key for key in sentence["evidenceIds"] if key not in removed]
+        quotes = sentence.get("quotes", [])
+        text = sentence["text"]
+        excerpts = [definitions[key].get("text") for key in removed]
+        excerpts.extend(q["text"] for q in quotes if q["evidenceId"] in removed)
+        for excerpt in excerpts:
+            if excerpt:
+                text = text.replace(excerpt, "")
+        sentences.append(
+            {
+                **sentence,
+                "text": " ".join(text.split()),
+                "evidenceIds": ids,
+                "quotes": [q for q in quotes if q["evidenceId"] not in removed],
+                "verification": sentence["verification"] if ids else "observed_comparison",
+            }
+        )
+    return {
+        **data,
+        "sentences": sentences,
+        "evidence": [e for e in data["evidence"] if e["chunk_id"] not in definitions],
+    }
+
+
 def explanation_view(row):
     return {
         "explanationId": row.id,
@@ -77,7 +113,7 @@ def explanation_view(row):
         "revision": row.revision,
         "generationCount": row.generation_count,
         "reviewedAt": auth.timestamp(row.reviewed_at) if row.reviewed_at else None,
-        **row.data,
+        **visible_explanation(row.data),
     }
 
 
@@ -87,6 +123,8 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
     if get_settings().coach_enabled and request.state.auth_user_id == learner.guardian_id:
         raise not_found()  # The legacy raw-result projection is not a coach grant.
     data = result_view(scoped_result(db, learner, attempt))
+    if data["assessment"]:
+        data["assessment"] = visible_assessment(data["assessment"])
     sent = db.scalar(
         select(LearnerFeedback)
         .where(
@@ -127,7 +165,13 @@ def result(id: ResourceId, attempt: ResourceId, request: Request, db: DB):
         sentences = []
         for sentence in published["sentences"]:
             ids = [key for key in sentence["evidenceIds"] if key in allowed]
-            if ids:
+            observation = (
+                published.get("generator") == "comparison"
+                and sentence.get("verification") == "observed_comparison"
+                and not sentence["evidenceIds"]
+                and not sentence.get("quotes")
+            )
+            if ids or observation:
                 sentences.append(
                     {
                         **sentence,
@@ -166,6 +210,7 @@ def grounded_draft(assessment, previous=None, failed=()):
         item["chunk_id"]: item
         for item in assessment.get("evidence", [])
         if item.get("chunk_id")
+        and not sound_class_definition(item["chunk_id"])
         and item.get("source_id")
         and item.get("display_policy") in ("verbatim", "paraphrase_only")
     }
@@ -202,19 +247,15 @@ def grounded_draft(assessment, previous=None, failed=()):
         ):
             omitted.add(sid)
             continue
-        if (
-            not ids
-            and heard
-            and location
-            and (segment["operation"] == "deletion" or confidence is not None)
-        ):
-            item = target_reference(location, segment)
+        if not ids:
+            phone = aligned_target_phone(location, segment) if location and heard else None
+            if not phone or (segment["operation"] != "deletion" and confidence is None):
+                omitted.add(sid)
+                continue
+            item = target_reference(location, phone)
             if item:
                 ids = [item["chunk_id"]]
                 sources[ids[0]] = item
-        if not ids:
-            omitted.add(sid)
-            continue
         group = groups.setdefault(location.position if location else sid, [])
         group.append((segment, forms, ids))
     for group in groups.values():
@@ -242,21 +283,23 @@ def grounded_draft(assessment, previous=None, failed=()):
                 "quotes": quotes,
                 "practice": segment.get("practice"),
                 "evidenceIds": ids,
-                "verification": "grounded_comparison",
+                "verification": "grounded_comparison" if ids else "observed_comparison",
             }
         )
     used = {key for sentence in sentences for key in sentence["evidenceIds"]}
-    return {
-        "sentences": sentences,
-        "generator": "comparison",
-        "evidence": [
-            {k: v for k, v in sources[key].items() if k != "text" or quotable(sources[key])}
-            for key in sorted(used)
-        ],
-        "fixedText": assessment.get("summary", "판단하기 어려워요."),
-        "decision": assessment.get("decision"),
-        "omittedSentenceIds": sorted(omitted),
-    }
+    return visible_explanation(
+        {
+            "sentences": sentences,
+            "generator": "comparison",
+            "evidence": [
+                {k: v for k, v in sources[key].items() if k != "text" or quotable(sources[key])}
+                for key in sorted(used)
+            ],
+            "fixedText": assessment.get("summary", "판단하기 어려워요."),
+            "decision": assessment.get("decision"),
+            "omittedSentenceIds": sorted(omitted),
+        }
+    )
 
 
 def quotable(item):
@@ -286,7 +329,7 @@ def generate(id: ResourceId, attempt: ResourceId, body: Generate, request: Reque
         raise conflict("ASSESSMENT_REVISION_MISMATCH", "분석 버전을 확인하세요.")
     creation = Creation(db, request, body)
     if creation.previous is not None:
-        return creation.previous
+        return visible_explanation(creation.previous)
     data = grounded_draft(assessment)
     row = Explanation(
         learner_id=id,

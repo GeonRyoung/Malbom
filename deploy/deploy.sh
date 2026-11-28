@@ -65,10 +65,37 @@ compose up --detach --wait --wait-timeout 90 db
 # 마이그레이션이 실패하면 기존 컨테이너를 그대로 두고 배포를 중단한다.
 compose run --rm --no-deps api alembic upgrade head
 
-if start_services && check_health && compose exec -T analysis-worker python -m app.analysis.smoke; then
+coda_notes=$(sed -n 's/^MALBOM_COACH_UNREVIEWED_NOTES=//p' .env)
+if start_services && check_health && compose exec -T -e "EXPECTED_CODA_NOTES=${coda_notes:-0}" analysis-worker python -m app.analysis.smoke; then
+  if [[ "$PROJECT" == "malbom-prod" ]]; then
+    web_host=$(sed -n 's/^PROD_WEB_HOST=//p' .env)
+    [[ "$web_host" =~ ^[a-z0-9]+([.-][a-z0-9]+)*$ ]]
+    # Recreate to pick up existing file bind mounts even after a previous deploy replaced an inode.
+    compose up --detach --no-deps --force-recreate --wait nginx
+    compose exec -T nginx nginx -t
+    compose --profile https up --detach --wait --wait-timeout 45 https
+    compose exec -T https caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+    # Verify the public certificate and the proxied API before redirecting HTTP clients.
+    curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 3 \
+      --max-time 5 --resolve "$web_host:443:127.0.0.1" "https://$web_host/api/v1/health"
+    if grep -Fxq 'SIGNUP_ENV_FILE=./invited-test-v1.env' .env; then
+      for path in /api/v1/policies/current /notices/invited-test-v1.html; do
+        curl -fsS --max-time 5 --resolve "$web_host:443:127.0.0.1" "https://$web_host$path" -o /dev/null
+      done
+    fi
+    printf 'server { listen 80 default_server; server_name _; return 308 https://%s$request_uri; }\n' \
+      "$web_host" > nginx-routes/redirect.http.tmp
+    mv nginx-routes/redirect.http.tmp nginx-routes/redirect.http
+    compose exec -T nginx nginx -t
+    compose exec -T nginx nginx -s reload
+  fi
   if [[ "$PROJECT" == "malbom-dev" && ! -e .sample-tree-v1-installed ]]; then
     compose exec -T api python -m app.db.seed --development --word-only
     touch .sample-tree-v1-installed
+  fi
+  if [[ "$PROJECT" == "malbom-dev" && ! -e .sample-gift-blocks-v1-installed ]]; then
+    compose exec -T api python -m app.db.seed --development --block-gift
+    touch .sample-gift-blocks-v1-installed
   fi
   echo "$API_IMAGE" >"$STATE_FILE"
   docker image prune --all --force --filter "until=168h" >/dev/null

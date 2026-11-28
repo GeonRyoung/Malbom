@@ -206,6 +206,10 @@ uv run python -m app.db.seed --development
 
 카테고리 2개와 공개 콘텐츠 2개를 추가하며, 재실행해도 기존 행을 수정하거나 삭제하지 않습니다.
 
+dev 서버 배포는 처음 한 번만 선물 후보 `블록 세트`(블록·퍼즐, 15000원, 기관 없음)를 추가합니다.
+`--block-gift`로 수동 실행할 수도 있으며, 보호자가 정한 예산(`maxAmount`)이 15000원 이상이어야
+`gift-options`에 나옵니다. 예산을 넘는 선물은 dev에서도 제외됩니다.
+
 - `GET /api/v1/content-categories`: 카테고리 정렬 목록
 - `GET /api/v1/contents?kind=word&page=1&pageSize=20`: 공개 목록
 - `GET /api/v1/contents/33333333-3333-4333-8333-333333333333`: 샘플 상세/가이드

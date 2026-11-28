@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
+from app.analysis.citations import visible_assessment, visible_summary
 from app.coach import review_audio
 from app.core.account_security import authenticated_user_for_update
 from app.core.auth import transaction, utc
@@ -117,11 +118,16 @@ def get_owned_job(db, request, sid, jid, lock=False):
 
 
 def output(row):
+    result = dict(row.result or {})
+    if result.get("assessment"):
+        result["assessment"] = visible_assessment(result["assessment"])
+    if result.get("analysisSummary"):
+        result["analysisSummary"] = visible_summary(result["analysisSummary"])
     return {
         "jobId": row.id,
         "status": row.status,
         "attemptId": row.attempt_id,
-        **(row.result or {}),
+        **result,
     }
 
 

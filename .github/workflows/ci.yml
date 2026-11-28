@@ -164,6 +164,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: 운영 HTTPS 설정 검사
+        run: |
+          docker run --rm -e PROD_WEB_HOST=192.0.2.1 \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
       - name: 이미지와 배포 폴더 준비
         run: |
           docker build --tag malbom-was:ci .

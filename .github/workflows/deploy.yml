@@ -68,6 +68,8 @@ jobs:
         env:
           PROD_POSTGRES_PASSWORD: ${{ secrets.PROD_POSTGRES_PASSWORD }}
           PROD_CSRF_SECRET_KEY: ${{ secrets.PROD_CSRF_SECRET_KEY }}
+          PROD_WEB_HOST: ${{ vars.PROD_WEB_HOST || '211.233.219.6' }}
+          PROD_CODA_NOTES: ${{ vars.PROD_MALBOM_COACH_UNREVIEWED_NOTES || '1' }}
           DEV_POSTGRES_PASSWORD: ${{ secrets.DEV_POSTGRES_PASSWORD }}
           DEV_CSRF_SECRET_KEY: ${{ secrets.DEV_CSRF_SECRET_KEY }}
         run: |
@@ -76,7 +78,8 @@ jobs:
             public_port=80
             postgres_password=$PROD_POSTGRES_PASSWORD
             csrf_secret_key=$PROD_CSRF_SECRET_KEY
-            allowed_origins=
+            [[ "$PROD_WEB_HOST" =~ ^[a-z0-9]+([.-][a-z0-9]+)*$ ]]
+            allowed_origins="https://$PROD_WEB_HOST"
             cookie_secure=true
           else
             public_port=8080
@@ -89,7 +92,9 @@ jobs:
           : "${postgres_password:?POSTGRES_PASSWORD 시크릿이 없습니다}"
           : "${csrf_secret_key:?CSRF_SECRET_KEY 시크릿이 없습니다}"
 
-          install -m 644 deploy/compose.yml deploy/nginx.conf "$DEPLOY_DIR"/
+          install -m 644 deploy/compose.yml "$DEPLOY_DIR"/
+          # Preserve the inode of the file already bind-mounted by the running nginx.
+          cp deploy/nginx.conf "$DEPLOY_DIR/nginx.conf"
           install -m 755 deploy/deploy.sh "$DEPLOY_DIR"/
           install -m 755 scripts/db_backup.py "$DEPLOY_DIR"/db_backup.py
           mkdir -p "$DEPLOY_DIR/nginx-routes"
@@ -97,12 +102,23 @@ jobs:
             install -Dm 644 deploy/notices/team-test-v1.md "$DEPLOY_DIR/notices/team-test-v1.md"
           else
             install -m 644 deploy/avatar.nginx.conf "$DEPLOY_DIR/nginx-routes/avatar.conf"
+            cp deploy/Caddyfile "$DEPLOY_DIR/Caddyfile"
+            install -m 644 deploy/production-listener.conf "$DEPLOY_DIR/nginx-routes/https.conf"
+            install -m 644 deploy/notices/invited-test-v1.html "$DEPLOY_DIR/nginx-routes/"
+            install -m 644 deploy/notices/invited-test-v1.env "$DEPLOY_DIR/"
           fi
           umask 077
           {
             echo "PUBLIC_PORT=$public_port"
             if [ "$GITHUB_REF_NAME" = main ]; then
               echo "WEB_ROOT=/opt/malbom-web"
+              [[ "$PROD_CODA_NOTES" =~ ^[01]$ ]]
+              echo "MALBOM_COACH_UNREVIEWED_NOTES=$PROD_CODA_NOTES"
+              echo "PROD_WEB_HOST=$PROD_WEB_HOST"
+              # An operator-provided signup.env owns the full public policy and registration settings.
+              if [[ ! -e "$DEPLOY_DIR/signup.env" ]]; then
+                echo "SIGNUP_ENV_FILE=./invited-test-v1.env"
+              fi
             fi
             echo "POSTGRES_PASSWORD=$postgres_password"
             echo "CSRF_SECRET_KEY=$csrf_secret_key"
