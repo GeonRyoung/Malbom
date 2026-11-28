@@ -439,7 +439,7 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
         {explanation && !fallback && (
           <>
             <p className="expl__hint">
-              문장마다 근거를 연결해서 검증해요. 모든 문장을 확인하면 승인하고 보낼 수 있어요.
+              각 문장의 인식 결과와 연결된 근거를 확인한 뒤 승인하고 보낼 수 있어요.
             </p>
             <ol className="expl__list">
               {sentences.map((sentence, index) => {
@@ -448,11 +448,9 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
                   <li key={sentence.id} className="expl__sentence">
                     <div className="expl__row">
                       <Badge tone="brand">{verificationLabel(sentence.verification)}</Badge>
-                      <Badge tone="neutral">
-                        {sentence.evidenceIds.length > 0
-                          ? `근거 ${sentence.evidenceIds.length}개`
-                          : '연결된 근거 없음'}
-                      </Badge>
+                      {sentence.evidenceIds.length > 0 && (
+                        <Badge tone="neutral">{`근거 ${sentence.evidenceIds.length}개`}</Badge>
+                      )}
                     </div>
                     {parts.lead && <p className="expl__sentence-text">{parts.lead}</p>}
                     {parts.quotes.map((quote) => (
@@ -518,7 +516,11 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
         )}
       </section>
 
-      <EvidenceCard items={evidenceItems} explanation={explanation} />
+      {(evidenceItems.length > 0 ||
+        !sentences.length ||
+        sentences.some((s) => s.verification !== 'observed_comparison')) && (
+        <EvidenceCard items={evidenceItems} explanation={explanation} />
+      )}
 
       {explanation && (
         <section
@@ -539,8 +541,8 @@ function Reviewer({ learner, detail, initial }: ReviewerProps) {
             ))}
           </ul>
           <p className="expl__hint">
-            문장마다 근거가 이어져야 통과해요. 통과하지 못하면 보호자에게 보내지 않아요. 다시
-            만들기는 최대 {MAX_GENERATIONS}번이에요.
+            발음 규칙이나 사전 설명을 인용한 문장은 출처를 확인해요. 다시 만들기는 최대{' '}
+            {MAX_GENERATIONS}번이에요.
           </p>
         </section>
       )}
@@ -623,10 +625,10 @@ function Attempts({
 
 /**
  * Figma 28 · AI 설명·근거 검토(#70): 연습 한 건의 ① 모델 판정, ② AI 설명(문장별 확인), ③ 근거, ④ 응답 검증을 보고
- * 승인해서 보호자에게 보냅니다. 판정은 AI 설명이 바꾸지 못합니다. 근거가 없으면 28-B처럼 설명 없이 판정 문구만 보냅니다.
+ * 승인해서 보호자에게 보냅니다. 판정은 AI 설명이 바꾸지 못합니다. 비교할 문장이 없으면 판정 문구만 보냅니다.
  * 시안과 달라진 점(백엔드 계약 기준):
  * - "이 문장 빼기"는 API에 없어서, 문장마다 "다시 만들기"(최대 2번)와 "이 설명 쓰지 않기"(돌려보내기)로 바꿨습니다.
- *   근거가 없는 문장은 서버가 처음부터 빼므로 "빠진 문장"으로만 보여 줍니다.
+ *   서버가 비교를 보류한 구간은 빠진 문장으로 보여 줍니다.
  * - 이 시도의 설명 목록 API가 없어서, 만든 설명의 번호는 이 브라우저(세션)에 기억해 두고 같은 키로 다시 만들어도 같은 설명이 돌아옵니다.
  * - 근거의 "종류"는 서버가 주지 않아 검수 상태와 이용 조건만 보여 줍니다. "숨기기"는 API에 없어 뺐습니다.
  */

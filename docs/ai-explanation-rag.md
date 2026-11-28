@@ -6,7 +6,7 @@
 
 1. 분석 워커는 목표 음소와 관측 음소의 차이를 구간별로 정리하고, RAG의 `POST /evidence`에서 찾은 자료를 `assessment.evidence`에 저장한다. 각 구간의 `evidenceIds`가 자료의 `chunk_id`를 가리킨다. 입력 품질 문제로 판단하기 어렵거나 검색 결과가 없으면 인용이 생기지 않는다.
 2. 웹은 `POST /api/v1/learners/{id}/results/{attempt}/explanations`에 분석 리비전을 보낸다. WAS는 치환·누락·삽입에 맞는 규칙 문장을 고른다. 이 설명의 `generator`는 `comparison`이다.
-3. 각 문장의 `text`에는 비교 문장이, `quotes`에는 인용 가능한 근거의 `evidenceId`와 `text`가 담긴다. 같은 근거의 출처 제목, 원문 URL, 이용 조건은 `evidence`에서 찾는다. 근거가 없는 구간은 `omittedSentenceIds`에 기록한다. 모든 구간이 빠지면 `fixed_fallback`으로 판정 안내만 표시한다.
+3. 각 문장의 `text`에는 비교 문장이, `quotes`에는 인용 가능한 근거의 `evidenceId`와 `text`가 담긴다. 출처와 이용 조건은 `evidence`에서 찾는다. 확인된 음소 차이만 있는 `observed_comparison` 문장은 인용 없이 인식 결과를 표시한다. 비교를 보류한 구간은 `omittedSentenceIds`에 기록한다. 모든 구간이 빠지면 `fixed_fallback`으로 판정 안내만 표시한다.
 4. 치료사 화면은 소리 비교와 인용을 따로 보여 준다. 인용이 해당 문장의 근거 목록에 속하는지, 원문과 같은지 확인한다. 다시 만들기를 요청하면 선택한 문장의 규칙 표현을 바꾼다.
 5. 치료사가 모든 문장을 확인해 승인하고 피드백을 발행하면, 보호자 화면은 결과 상세 API의 `publishedExplanation`에서 확인된 설명을 읽는다. 원문 링크는 HTTPS 주소일 때 표시한다.
 

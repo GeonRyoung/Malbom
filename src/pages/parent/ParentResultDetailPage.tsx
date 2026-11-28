@@ -41,6 +41,11 @@ const POLICIES: Record<string, string> = {
 
 /** 부모에게 보여도 되는 근거(치료사만 보는 internal_only는 뺍니다). */
 function visibleEvidence(explanation: Explanation, detail: ResultDetail): EvidenceItem[] {
+  if (
+    explanation.sentences.length &&
+    explanation.sentences.every((s) => s.verification === 'observed_comparison')
+  )
+    return []
   const items =
     explanation.evidence.length > 0 ? explanation.evidence : (detail.assessment?.evidence ?? [])
   return items.filter((item) => item.display_policy !== 'internal_only')
