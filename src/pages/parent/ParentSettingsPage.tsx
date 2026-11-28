@@ -16,7 +16,7 @@ import trashIcon from '../../assets/icons/trash-red.svg'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { Modal } from '../../components/Modal.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards, SkeletonGroup, Skeleton } from '../../components/Skeleton.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
@@ -54,7 +54,7 @@ export function ParentSettingsPage() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonCards />
   if (!learner) {
     return (
       <>
@@ -149,7 +149,7 @@ function Consents({ learnerId, alias }: { learnerId: string; alias: string }) {
       <h2 id="pset-consents" className="pset__head">
         동의 관리
       </h2>
-      {load.status === 'loading' && <LoadingState />}
+      {load.status === 'loading' && <SettingsSkeleton />}
       {load.status === 'error' && (
         <div className="pset__row">
           <p className="pset__text">동의 내용을 불러오지 못했어요.</p>
@@ -243,7 +243,7 @@ function Notifications({ learnerId }: { learnerId: string }) {
       <h2 id="pset-notify" className="pset__head">
         알림·선물
       </h2>
-      {load.status === 'loading' && <LoadingState />}
+      {load.status === 'loading' && <SettingsSkeleton />}
       {load.status === 'error' && (
         <p className="pset__text pset__row">알림 설정을 불러오지 못했어요.</p>
       )}
@@ -371,5 +371,15 @@ function SignOut(): ReactNode {
     >
       로그아웃
     </button>
+  )
+}
+
+/** 카드 안에서 설정 줄이 불러와지는 동안 보여 주는 자리(카드 안이라 카드를 한 겹 더 두르지 않습니다). */
+function SettingsSkeleton() {
+  return (
+    <SkeletonGroup>
+      <Skeleton width="60%" height={16} />
+      <Skeleton width="90%" />
+    </SkeletonGroup>
   )
 }

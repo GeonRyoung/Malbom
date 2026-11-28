@@ -10,6 +10,7 @@ import check24Icon from '../../assets/icons/check-24-white.svg'
 import starIcon from '../../assets/icons/sticker-star.svg'
 import heartIcon from '../../assets/icons/sticker-heart.svg'
 import sunIcon from '../../assets/icons/sticker-sun.svg'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { PATHS } from '../../routes/paths.ts'
 import { toSeoulDate } from '../../utils/date.ts'
@@ -58,7 +59,7 @@ export function HomeOverview({ learner }: { learner: FamilyLearner }) {
     [learnerId, today],
   )
 
-  if (load.status === 'loading') return null
+  if (load.status === 'loading') return <SkeletonCards count={3} />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="연습 기록" />
   }
