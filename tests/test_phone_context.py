@@ -8,8 +8,76 @@ from app.analysis import ai, rag
 from app.analysis.practice_notes import practice_notes
 from app.analysis.pronunciation import PHONES
 from app.analysis.syllables import syllable_context
-from app.api.v1.feedback import grounded_draft
+from app.api.v1.feedback import grounded_draft, visible_explanation
 from app.coach.phone_review import answer
+
+
+@pytest.mark.parametrize(
+    "word,position,target,observed",
+    [("영남대학교", 1, "nn", "mm"), ("코나대학교", 0, "kh", "k0"), ("코나대학교", 0, "oo", "uu")],
+)
+def test_sound_class_alone_is_not_evidence(word, position, target, observed, monkeypatch):
+    monkeypatch.setattr("app.analysis.target_reference.lookup", lambda term: None)
+    segment = {
+        "segmentId": "s1",
+        "operation": "substitution",
+        "targetPhoneId": PHONES.index(target),
+        "observedPhoneId": PHONES.index(observed),
+        "charStart": position,
+        "charEnd": position + 1,
+        "syllableContext": {"word": word, "target": word[position]},
+        "confidence": 0.92,
+    }
+    result = grounded_draft(
+        {
+            "displayText": word,
+            "observedPhoneIds": [segment["observedPhoneId"]],
+            "segments": [segment],
+        }
+    )
+    (sentence,) = result["sentences"]
+    assert word in sentence["text"] and "인식됐어요" in sentence["text"]
+    assert sentence["verification"] == "observed_comparison"
+    assert sentence["quotes"] == sentence["evidenceIds"] == result["evidence"] == []
+
+
+def test_saved_definition_quotes_are_removed_but_comparisons_and_dictionary_remain():
+    definition = {
+        "chunk_id": "malbom:pronunciation:target:2:kh",
+        "text": "‘ㅋ’은 한국어의 자음이에요.",
+        "display_policy": "paraphrase_only",
+    }
+    dictionary = {"chunk_id": "malbom:pronunciation:target:krdict:1:코", "text": "사전 발음"}
+    original = {
+        "evidence": [definition, dictionary],
+        "sentences": [
+            {
+                "text": "목표 소리와 다르게 인식됐어요. " + definition["text"],
+                "evidenceIds": [definition["chunk_id"]],
+                "verification": "grounded_comparison",
+            },
+            {
+                "text": "비교 결과",
+                "quotes": [
+                    {"evidenceId": e["chunk_id"], "text": e["text"]}
+                    for e in (definition, dictionary)
+                ],
+                "evidenceIds": [definition["chunk_id"], dictionary["chunk_id"]],
+                "verification": "grounded_comparison",
+            },
+        ],
+    }
+    visible = visible_explanation(original)
+    first, mixed = visible["sentences"]
+    assert first["text"] == "목표 소리와 다르게 인식됐어요."
+    assert first["verification"] == "observed_comparison" and first["evidenceIds"] == []
+    assert visible["evidence"] == [dictionary] and mixed["evidenceIds"] == [dictionary["chunk_id"]]
+    assert mixed["quotes"] == [{"evidenceId": dictionary["chunk_id"], "text": dictionary["text"]}]
+    assert mixed["verification"] == "grounded_comparison"
+    assert (
+        original["evidence"][0] == definition
+        and definition["text"] in original["sentences"][0]["text"]
+    )
 
 
 def test_missing_coda_with_dictionary_keeps_team_note_on_hold(monkeypatch):
@@ -144,7 +212,12 @@ def test_sentence_draft_uses_aligned_syllables_and_public_references(
     assert not draft["omittedSentenceIds"]
     assert draft["decision"] == result["decision"]
     assert any(e["title"] == "한국어기초사전 · " + expected_lemma for e in draft["evidence"])
-    assert all(s["quotes"] and s["practice"] for s in draft["sentences"])
+    for sentence in draft["sentences"]:
+        assert sentence["practice"]
+        if sentence["evidenceIds"]:
+            assert sentence["quotes"] and sentence["verification"] == "grounded_comparison"
+        else:
+            assert not sentence["quotes"] and sentence["verification"] == "observed_comparison"
     # Older stored assessments have a location cue but no structured syllable context.
     for s in result["segments"]:
         s.pop("syllableContext", None)
