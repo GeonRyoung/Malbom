@@ -39,7 +39,7 @@
   border-radius: var(--radius-input);
 }
 
-/* 링크 한 줄: 비밀번호 찾기 · 치료사 회원가입 · 기관 도입 문의 (양 끝과 가운데로 벌림) */
+/* 링크 한 줄: 비밀번호 찾기 · 치료사/가족 계정 회원가입 · 기관 도입 문의 (양 끝과 가운데로 벌림) */
 .login__links {
   display: flex;
   justify-content: space-between;
