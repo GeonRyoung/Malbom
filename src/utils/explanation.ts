@@ -36,6 +36,7 @@ export function explanationStatusLabel(status: string): string {
 }
 
 export function verificationLabel(verification: string): string {
+  if (verification === 'observed_comparison') return '인식 결과'
   return verification === 'grounded_comparison' ? '판정과 일치' : verification
 }
 
@@ -173,13 +174,25 @@ export function verifyExplanation(
   }
 
   const known = new Set(explanation.evidence.map((item) => item.chunk_id))
-  const unlinked = explanation.sentences.filter(
-    (sentence) =>
-      sentence.evidenceIds.length === 0 || sentence.evidenceIds.some((id) => !known.has(id)),
+  const observations = explanation.sentences.filter(
+    (sentence) => sentence.verification === 'observed_comparison',
   )
+  const unlinked = explanation.sentences.filter((sentence) => {
+    if (sentence.verification === 'observed_comparison') {
+      return (
+        explanation.generator !== 'comparison' ||
+        sentence.evidenceIds.length > 0 ||
+        !!sentence.quotes?.length
+      )
+    }
+    return sentence.evidenceIds.length === 0 || sentence.evidenceIds.some((id) => !known.has(id))
+  })
+  const linkage = observations.length
+    ? `인식 결과 ${observations.length}개 · 근거가 연결된 문장 ${explanation.sentences.length - observations.length}개`
+    : `문장 ${explanation.sentences.length}개 모두 근거가 이어졌어요`
   checks.push(
     unlinked.length === 0
-      ? { tone: 'ok', text: `문장 ${explanation.sentences.length}개 모두 근거가 이어졌어요` }
+      ? { tone: 'ok', text: linkage }
       : { tone: 'error', text: `근거가 이어지지 않은 문장이 ${unlinked.length}개 있어요` },
   )
   const omitted = omittedDifferences(explanation, assessment).length
