@@ -3,8 +3,8 @@ import { isExplanation } from './guards.ts'
 import type { Explanation } from './types.ts'
 
 /**
- * 연습 결과의 AI 설명 초안을 만듭니다(202). 근거에 이어진 문장만 들어가고, 이어진 근거가 없으면 설명 없이 판정 문구만 담긴
- * 상태(fixed_fallback)로 만들어집니다. `assessmentRevision`은 결과 상세의 assessment.contentRevision이고, 다르면 409입니다.
+ * 연습 결과의 AI 설명 초안을 만듭니다(202). 음소 비교는 인식 결과만으로 표시할 수 있습니다.
+ * `assessmentRevision`은 결과 상세의 assessment.contentRevision이고, 다르면 409입니다.
  * `idempotencyKey`(UUID v4)로 같은 요청을 다시 보내면 새로 만들지 않고 같은 설명을 돌려줍니다(24시간).
  */
 export function createExplanation(

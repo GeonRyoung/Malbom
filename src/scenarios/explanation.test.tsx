@@ -166,6 +166,32 @@ describe('AI 설명·근거 검토', () => {
     expect(screen.getByRole('link', { name: /국물/ })).toBeInTheDocument()
   })
 
+  it('음소 비교만 있으면 관찰 문장을 보여 주고 근거란 없이 확인할 수 있다', async () => {
+    const lead = '‘영남대학교’의 ‘남’에서 목표 소리 ‘ㄴ’ 자리에 ‘ㅁ’ 소리가 인식됐어요.'
+    const comparison = draft({
+      sentences: [
+        {
+          id: 's0',
+          text: lead,
+          verification: 'observed_comparison',
+          evidenceIds: [],
+          quotes: [],
+          practice: null,
+        },
+      ],
+      evidence: [],
+    })
+    const { user } = open(therapistExplanationPath('learner-1', 'a2'), {
+      'POST /learners/learner-1/results/a2/explanations': () => json(comparison, { status: 202 }),
+    })
+    await user.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
+    expect(await screen.findByText(lead)).toBeInTheDocument()
+    expect(screen.getByText('인식 결과')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /근거 \(검색된 자료\)/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: '1번 문장을 확인했어요' }))
+    expect(screen.getByRole('button', { name: '승인하고 보호자에게 보내기' })).toBeEnabled()
+  })
+
   it('AI 설명을 만들면 문장·근거·검증을 보여 준다', async () => {
     const { api, user } = open(therapistExplanationPath('learner-1', 'a2'), {
       'POST /learners/learner-1/results/a2/explanations': () => json(draft(), { status: 202 }),
