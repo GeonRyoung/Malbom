@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client.ts'
-import { completeAssignment, getKidToday } from '../../api/kid.ts'
+import { activityDone, completeAssignment, getKidToday } from '../../api/kid.ts'
 import {
   completePracticeSession,
   createPracticeSession,
@@ -22,6 +22,7 @@ import {
   loadRun,
   nextAssignmentTarget,
   recordSession,
+  resyncSet,
   saveRun,
   setComplete,
   type AssignmentRun,
@@ -90,12 +91,21 @@ async function continueAssignment(
     finishedToday = stickerDelta > 0
     outcome = finishedToday ? 'given' : 'unknown'
   } catch (error) {
-    // 서버가 더 받을 회차가 없다고 하면(이미 오늘 몫을 채움) 숙제는 끝난 것입니다.
+    // 서버가 더 받을 회차가 없다고 하면 숙제는 끝난 것입니다. 다만 ASSIGNMENT_NOT_DUE는 "오늘 몫을 이미 채웠다"와
+    // "아직 숙제의 모든 문장을 한 번씩 마치지 않았다"가 같은 오류라서, 스티커를 받았는지 서버에 물어 보고 가립니다.
     const used =
       error instanceof ApiError &&
       (error.code === 'ASSIGNMENT_NOT_DUE' || error.code === 'OCCURRENCE_USED')
     if (!used) throw error
-    outcome = 'already'
+    if (await receivedAssignmentSticker(learnerId)) {
+      outcome = 'already'
+    } else if (!run.resynced) {
+      // 받지 않았는데 서버가 회차를 인정하지 않으면 이 기기의 진행이 서버와 어긋난 것이니, 처음 문장부터 한 번 다시 합니다.
+      run = resyncSet(run)
+      saveRun(learnerId, run)
+      const target = currentTarget(run)
+      if (target) return { kind: 'go', ...target }
+    }
     finishedToday = true
   }
   run = finishSet(run, finishedToday)
@@ -108,6 +118,15 @@ async function continueAssignment(
     kind: 'end',
     sticker: outcome,
     next: await nextAssignmentTarget(learnerId, assignmentId),
+  }
+}
+
+/** 오늘 선생님 숙제의 스티커를 이미 받았는지. 서버에 물어 보지 못하면 받은 것으로 봅니다(예전 동작). */
+async function receivedAssignmentSticker(learnerId: string): Promise<boolean> {
+  try {
+    return activityDone(await getKidToday(learnerId), 'assignment')
+  } catch {
+    return true
   }
 }
 
@@ -170,6 +189,7 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
       : undefined
   const running = useRef(false)
   const completeKey = useRef<string | null>(null)
+  const stickersBeforeRef = useRef<number | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const cards = attempt.analysisSummary?.feedbackCards ?? []
@@ -183,10 +203,17 @@ function Result({ result: { sessionId, attempt, word, assessment } }: { result: 
     try {
       const { session, etag } = await getPracticeSession(sessionId)
       // 숙제가 아닌 연습(내가 고른 것)은 서버가 마칠 때 하루 한 번 스티커를 줍니다. 받았는지는 오늘 받은 스티커 수로 압니다.
-      const stickersBefore =
-        !session.assignmentId && deviceLearnerId && session.status === 'in_progress'
-          ? (await getKidToday(deviceLearnerId).catch(() => null))?.stickersToday
-          : undefined
+      // 마치기 요청이 서버에는 반영됐는데 응답을 못 받아 다시 누르면 세션이 이미 끝나 있습니다. 그래서 처음 잰 수를 기억해 두고 비교합니다.
+      if (
+        !session.assignmentId &&
+        deviceLearnerId &&
+        session.status === 'in_progress' &&
+        stickersBeforeRef.current === undefined
+      ) {
+        stickersBeforeRef.current = (await getKidToday(deviceLearnerId).catch(() => null))
+          ?.stickersToday
+      }
+      const stickersBefore = session.assignmentId ? undefined : stickersBeforeRef.current
       if (session.status === 'in_progress') {
         if (!etag) throw new Error('missing etag')
         completeKey.current ??= crypto.randomUUID()

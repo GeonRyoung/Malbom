@@ -185,6 +185,44 @@ describe('아이패드 분석 결과 화면', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidSticker))
   })
 
+  it('내가 고른 연습을 마치다 한 번 실패해도, 다시 누르면 받은 스티커를 알려 준다', async () => {
+    let completed = false
+    let failedOnce = false
+    let todayReads = 0
+    const { router, user } = open(
+      { ...baseAssessment, decisionReason: 'input_quality', qualityFlags: ['mouth_occluded'] },
+      {
+        'GET /practice-sessions/session-1': () =>
+          json(
+            { ...practiceSession, status: completed ? 'completed' : 'in_progress' },
+            { headers: { ETag: '"1"' } },
+          ),
+        'POST /practice-sessions/session-1/complete': () => {
+          if (!failedOnce) {
+            failedOnce = true
+            return problem(500, 'INTERNAL')
+          }
+          completed = true
+          return json({ ...practiceSession, status: 'completed' }, { headers: { ETag: '"2"' } })
+        },
+        [`GET ${L}/today`]: () => {
+          todayReads += 1
+          // 첫 시도에서 마치기가 실패하고, 서버에는 반영돼 스티커가 들어간 상태로 다시 누른다
+          if (todayReads === 1)
+            return json({ date: '2026-11-26', assignments: [], stickersToday: 0 })
+          return json({ date: '2026-11-26', assignments: [], stickersToday: 1 })
+        },
+      },
+    )
+
+    await user.click(await screen.findByRole('button', { name: '이번엔 넘어가기' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('연습을 마치지 못했어요')
+    // 서버는 이미 세션을 마친 상태(응답만 못 받은 경우)
+    completed = true
+    await user.click(screen.getByRole('button', { name: '이번엔 넘어가기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidSticker))
+  })
+
   it('판단이 어려우면 맞다 틀리다를 말하지 않고 선생님이 볼 수 있게 표시한다고 알려 준다', async () => {
     open({ ...baseAssessment, decision: 'difficult_to_assess' })
 

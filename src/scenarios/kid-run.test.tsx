@@ -335,16 +335,36 @@ describe('숙제의 여러 문장을 한 가지 흐름으로', () => {
     expect(loadRun('learner-9', 'assign-1')?.finished).toBe(true)
   })
 
-  it('서버가 더 받을 회차가 없다고 하면(이미 오늘 몫을 채움) 숙제를 끝낸 것으로 보고 홈으로 간다', async () => {
-    const one = [SENTENCES[0]]
-    const assignment = homework('assign-1', one)
-    server(
-      [assignment],
-      { 'session-1': 'assign-1' },
+  /** 가짜 서버: 완료를 보내면 409를 주고, 그 뒤 오늘의 숙제는 스티커를 받았다고(received) 또는 아니라고 답한다. */
+  function notDueServer(assignments: unknown[], received: boolean) {
+    let rejected = false
+    const api = server(
+      assignments,
+      { 'session-1': 'assign-1', 'session-2': 'assign-1' },
       {
-        'POST /assignments/assign-1/completions': () => problem(409, 'ASSIGNMENT_NOT_DUE'),
+        [`GET ${L}/today`]: () =>
+          json(
+            todayOf(assignments, {
+              stickersToday: rejected && received ? 1 : 0,
+              activities: [
+                { mode: 'assignment', completed: rejected && received },
+                { mode: 'retry', completed: false },
+                { mode: 'self', completed: false },
+              ],
+            }),
+          ),
+        'POST /assignments/assign-1/completions': () => {
+          rejected = true
+          return problem(409, 'ASSIGNMENT_NOT_DUE')
+        },
       },
     )
+    return api
+  }
+
+  it('서버가 더 받을 회차가 없다고 하고 오늘 숙제 스티커도 받았다면 끝낸 것으로 보고 홈으로 간다', async () => {
+    const one = [SENTENCES[0]]
+    notDueServer([homework('assign-1', one)], true)
     const user = userEvent.setup()
 
     renderApp(PATHS.kidHome)
@@ -355,6 +375,58 @@ describe('숙제의 여러 문장을 한 가지 흐름으로', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
     expect(await screen.findByText(/이미 다 받았어요/)).toBeInTheDocument()
+    expect(loadRun('learner-9', 'assign-1')?.finished).toBe(true)
+  })
+
+  it('서버가 회차를 인정하지 않는데 스티커도 받지 않았다면 이미 받았다고 하지 않고 처음 문장부터 다시 하게 한다', async () => {
+    const two = [SENTENCES[0], SENTENCES[1]]
+    const api = notDueServer([homework('assign-1', two)], false)
+    const user = userEvent.setup()
+
+    renderApp(PATHS.kidHome)
+    await screen.findByRole('link', { name: /시작/ })
+    cleanup()
+    let router = renderApp(PATHS.kidResult, resultOf(1, two[0].practiceText, 'c-1'))
+    await user.click(await screen.findByRole('button', { name: '다음 문장' }))
+    await waitFor(() => expect(pathAndQuery(router)).toContain('content=c-2'))
+    cleanup()
+
+    // 이 기기는 문장을 다 했다고 세지만 서버는 아직 한 회차로 치지 않는다: 이미 받았다고 하지 않고 처음부터 다시
+    router = renderApp(PATHS.kidResult, resultOf(2, two[1].practiceText, 'c-2'))
+    await user.click(await screen.findByRole('button', { name: '숙제 마치기' }))
+    await waitFor(() =>
+      expect(pathAndQuery(router)).toBe('/kid/practice?content=c-1&assignment=assign-1'),
+    )
+    expect(loadRun('learner-9', 'assign-1')).toMatchObject({
+      done: 0,
+      set: 0,
+      sessions: [],
+      finished: false,
+      resynced: true,
+    })
+    expect(api.requests('POST', '/assignments/assign-1/completions')).toHaveLength(1)
+  })
+
+  it('다시 해도 서버가 인정하지 않으면 더 되풀이하지 않고, 이미 받았다는 말 없이 마친다', async () => {
+    const one = [SENTENCES[0]]
+    notDueServer([homework('assign-1', one)], false)
+    const user = userEvent.setup()
+
+    renderApp(PATHS.kidHome)
+    await screen.findByRole('link', { name: /시작/ })
+    cleanup()
+    let router = renderApp(PATHS.kidResult, resultOf(1, one[0].practiceText, 'c-1'))
+    await user.click(await screen.findByRole('button', { name: '숙제 마치기' }))
+    await waitFor(() =>
+      expect(pathAndQuery(router)).toBe('/kid/practice?content=c-1&assignment=assign-1'),
+    )
+    cleanup()
+
+    router = renderApp(PATHS.kidResult, resultOf(2, one[0].practiceText, 'c-1'))
+    await user.click(await screen.findByRole('button', { name: '숙제 마치기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.kidHome))
+    expect(screen.queryByText(/이미 다 받았어요/)).not.toBeInTheDocument()
+    expect(await screen.findByText(/오늘도 연습을 마쳤어요/)).toBeInTheDocument()
     expect(loadRun('learner-9', 'assign-1')?.finished).toBe(true)
   })
 
