@@ -111,7 +111,7 @@ export function LoginPage() {
   return (
     <section className="login">
       <h1 className="login__title">로그인</h1>
-      <p className="login__lead">이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.</p>
+      <p className="login__lead">치료사는 가정 연습 과제를 내고, 보호자는 연습 결과를 확인해요.</p>
 
       {justVerified && (
         <p className="login__notice" role="status">
@@ -162,7 +162,7 @@ export function LoginPage() {
 
         <div className="login__links">
           <Link to={PATHS.forgotPassword}>비밀번호 찾기</Link>
-          <Link to={PATHS.signup}>치료사 회원가입</Link>
+          <Link to={PATHS.signup}>치료사/가족 계정 회원가입</Link>
           {/* 기관 도입 문의를 받을 주소(화면·메일)가 아직 정해지지 않아 링크 없이 글자로만 둡니다(#57). */}
           <span>기관 도입 문의</span>
         </div>
@@ -173,13 +173,14 @@ export function LoginPage() {
       <div className="login__hint">
         <img src={usersIcon} alt="" width={18} height={18} />
         <div>
-          <p className="login__hint-title">이용자(아동·성인)이신가요?</p>
-          {/* 보호자는 초대 메일의 링크로(#63), 아이는 아이패드의 연결 코드로(#64) 시작합니다. */}
+          <p className="login__hint-title">센터에서 말 연습을 하고 있나요?</p>
+          {/* 보호자는 초대 메일의 링크로(#63), 이용자는 기기에 뜨는 연결 코드로(#64) 시작합니다. */}
           <p className="login__hint-text">
-            보호자는 이메일로 받은 초대 링크로, 아이는 아이패드의 연결 코드로 시작해요
+            아동·청소년·성인 이용자는 연결 코드로 시작해요. 보호자는 이메일로 받은 초대 링크를 열어
+            주세요.
           </p>
           <Link to={PATHS.deviceConnect} className="login__hint-link">
-            아이패드 연결하기
+            연결 코드로 시작하기
           </Link>
         </div>
       </div>

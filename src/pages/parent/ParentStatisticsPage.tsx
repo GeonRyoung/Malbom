@@ -5,7 +5,7 @@ import type { LearningPlan, UsageView } from '../../api/types.ts'
 import checkIcon from '../../assets/icons/check-13-white.svg'
 import { ChoiceChips } from '../../components/ChoiceChips.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { toSeoulDate } from '../../utils/date.ts'
@@ -50,7 +50,7 @@ export function ParentStatisticsPage() {
   const { context } = useRole()
   const learner = context?.familyLearners[0]
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonCards />
   if (!learner) {
     return (
       <EmptyState
@@ -90,7 +90,7 @@ function Statistics({ learnerId, plan }: { learnerId: string; plan: LearningPlan
         <ChoiceChips label="보는 기간" options={RANGES} value={days} onChange={setDays} />
       </div>
 
-      {load.status === 'loading' && <LoadingState />}
+      {load.status === 'loading' && <SkeletonCards />}
       {load.status === 'error' && (
         <LoadProblem error={load.error} onRetry={reload} what="학습 통계" />
       )}

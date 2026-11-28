@@ -14,28 +14,28 @@ describe('치료사 로그인 화면', () => {
     await screen.findByRole('heading', { name: '로그인' })
     expect(screen.queryByText('기관 치료사용')).not.toBeInTheDocument()
     expect(
-      screen.getByText('이용자의 가정 연습 과제를 내고, 수행 상태와 결과를 확인해요.'),
+      screen.getByText('치료사는 가정 연습 과제를 내고, 보호자는 연습 결과를 확인해요.'),
     ).toBeInTheDocument()
 
     expect(screen.getByRole('link', { name: '비밀번호 찾기' })).toHaveAttribute(
       'href',
       PATHS.forgotPassword,
     )
-    expect(screen.getByRole('link', { name: '치료사 회원가입' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '치료사/가족 계정 회원가입' })).toHaveAttribute(
       'href',
       PATHS.signup,
     )
     // 기관 도입 문의는 이동할 곳이 정해지지 않아 링크가 아니라 글자로만 둔다.
     expect(screen.getByText('기관 도입 문의')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '기관 도입 문의' })).not.toBeInTheDocument()
-    expect(screen.getByText('이용자(아동·성인)이신가요?')).toBeInTheDocument()
-    // 이용자 안내: 보호자는 초대 링크, 아이는 아이패드 연결 코드. 아이패드 연결은 이 칸 안의 링크로 간다.
+    expect(screen.getByText('센터에서 말 연습을 하고 있나요?')).toBeInTheDocument()
+    // 이용자 안내: 이용자는 연결 코드, 보호자는 초대 링크. 연결 코드 시작은 이 칸 안의 링크로 간다.
     expect(
       screen.getByText(
-        '보호자는 이메일로 받은 초대 링크로, 아이는 아이패드의 연결 코드로 시작해요',
+        '아동·청소년·성인 이용자는 연결 코드로 시작해요. 보호자는 이메일로 받은 초대 링크를 열어 주세요.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '아이패드 연결하기' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '연결 코드로 시작하기' })).toHaveAttribute(
       'href',
       PATHS.deviceConnect,
     )

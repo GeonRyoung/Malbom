@@ -5,7 +5,7 @@ import alertWeakIcon from '../../assets/icons/alert-weak.svg'
 import tabletIcon from '../../assets/icons/tablet.svg'
 import { ButtonLink } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { PronunciationQuestion } from '../../features/coach/PronunciationQuestion.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
@@ -27,7 +27,7 @@ export function ParentHomePage() {
     [learner?.learnerId],
   )
 
-  if (!context) return <LoadingState />
+  if (!context) return <SkeletonCards />
   if (!learner) {
     return (
       <EmptyState
@@ -46,7 +46,7 @@ export function ParentHomePage() {
         <p className="phome__date">{formatKoreanDate(todayInSeoul())}</p>
       </header>
 
-      {load.status === 'loading' && <LoadingState />}
+      {load.status === 'loading' && <SkeletonCards />}
 
       {device === null && !later && (
         <section className="phome__connect" aria-labelledby="phome-connect">

@@ -144,14 +144,14 @@ describe('아이패드 연결 (아이패드)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('보호자 동의가 필요해요')
   })
 
-  it('로그인 화면에서 아이패드 연결로 들어올 수 있다', async () => {
+  it('로그인 화면에서 연결 코드로 시작하기로 들어올 수 있다', async () => {
     mockApi({
       'GET /users/me': () => problem(401, 'AUTHENTICATION_REQUIRED'),
       'POST /device-pairings': () => json(pairing, { status: 201 }),
     })
     const router = renderApp(PATHS.login)
 
-    await userEvent.setup().click(await screen.findByRole('link', { name: '아이패드 연결하기' }))
+    await userEvent.setup().click(await screen.findByRole('link', { name: '연결 코드로 시작하기' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATHS.deviceConnect))
   })

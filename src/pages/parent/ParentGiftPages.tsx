@@ -17,7 +17,7 @@ import { GiftPicture } from '../../components/GiftPicture.tsx'
 import { Mascot } from '../../components/Mascot.tsx'
 import { RevealCover } from '../../components/RevealCover.tsx'
 import { SegmentedToggle } from '../../components/SegmentedToggle.tsx'
-import { LoadingState } from '../../components/Spinner.tsx'
+import { SkeletonCards } from '../../components/Skeleton.tsx'
 import { useLoad } from '../../hooks/useLoad.ts'
 import { useRole } from '../../roles/useRole.ts'
 import { PATHS, parentGiftPurchasePath, parentGiftRequestPath } from '../../routes/paths.ts'
@@ -54,7 +54,7 @@ function WithLearner({
   children: (learner: { learnerId: string; alias: string }) => ReactNode
 }) {
   const learner = useLearner()
-  if (learner === undefined) return <LoadingState />
+  if (learner === undefined) return <SkeletonCards />
   if (learner === null) {
     return (
       <EmptyState
@@ -129,7 +129,7 @@ function Budget({ learnerId }: { learnerId: string }) {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="선물 예산" />
   }
@@ -290,7 +290,7 @@ function RequestFlow({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="선물 요청" />
   }
@@ -504,7 +504,7 @@ function Board({ learner }: { learner: { learnerId: string; alias: string } }) {
     void markGiftNoticesRead(learner.learnerId)
   }, [learner.learnerId])
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="선물 스티커판" />
   }
@@ -658,7 +658,7 @@ function Purchase({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="선물 구매 정보" />
   }
@@ -765,7 +765,7 @@ function History({ learner }: { learner: { learnerId: string; alias: string } })
     [load],
   )
 
-  if (load.status === 'loading') return <LoadingState />
+  if (load.status === 'loading') return <SkeletonCards />
   if (load.status === 'error') {
     return <LoadProblem error={load.error} onRetry={reload} what="선물 이력" />
   }
