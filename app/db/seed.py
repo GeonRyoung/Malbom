@@ -1,4 +1,4 @@
-"""개발용 샘플: python -m app.db.seed --development
+"""개발용 샘플: python -m app.db.seed --development [--word-only | --block-gift]
 
 명시적으로 실행할 때만 삽입하며 기존 행은 수정하거나 삭제하지 않는다.
 """
@@ -13,11 +13,13 @@ from sqlalchemy.engine import Engine
 from app.api.v1.contents import CategoryOutput, ContentDetail
 from app.db.content import Category, Content
 from app.db.engine import get_engine
+from app.db.family import GiftOption
 
 CATEGORY_ID = "11111111-1111-4111-8111-111111111111"
 SECOND_CATEGORY_ID = "22222222-2222-4222-8222-222222222222"
 CONTENT_ID = "33333333-3333-4333-8333-333333333333"
 SECOND_CONTENT_ID = "44444444-4444-4444-8444-444444444444"
+BLOCK_GIFT_ID = "55555555-5555-4555-8555-555555555555"
 
 
 def seed_development(engine: Engine, *, word_only: bool = False) -> dict[str, int]:
@@ -94,6 +96,30 @@ def seed_development(engine: Engine, *, word_only: bool = False) -> dict[str, in
     return result
 
 
+def seed_block_gift(engine: Engine) -> dict[str, int]:
+    """Add the one gift candidate the web sticker board can draw (a block set, 15,000 KRW).
+
+    The row belongs to no institution, so every dev learner whose budget allows it sees it.
+    """
+    insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}[engine.dialect.name]
+    row = dict(
+        id=BLOCK_GIFT_ID,
+        name="블록 세트",
+        category="블록·퍼즐",
+        price=15000,
+        institution_id=None,
+        merchant=None,
+    )
+    with engine.begin() as connection:
+        inserted = connection.execute(
+            insert(GiftOption.__table__)
+            .values([row])
+            .on_conflict_do_nothing(index_elements=["id"])
+            .returning(GiftOption.__table__.c.id)
+        )
+        return {GiftOption.__tablename__: len(inserted.scalars().all())}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="개발 DB에 샘플 콘텐츠만 추가합니다.")
     parser.add_argument(
@@ -105,8 +131,16 @@ def main() -> None:
     parser.add_argument(
         "--word-only", action="store_true", help="단어 샘플 나무 한 개만 추가합니다."
     )
+    parser.add_argument(
+        "--block-gift",
+        action="store_true",
+        help="콘텐츠 대신 선물 후보 블록 세트(15000원) 한 개만 추가합니다.",
+    )
     args = parser.parse_args()
-    print(seed_development(get_engine(), word_only=args.word_only))
+    if args.block_gift:
+        print(seed_block_gift(get_engine()))
+    else:
+        print(seed_development(get_engine(), word_only=args.word_only))
 
 
 if __name__ == "__main__":
