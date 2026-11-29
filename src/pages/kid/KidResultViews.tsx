@@ -153,22 +153,7 @@ export function ResultView({
       </section>
 
       <section className="kres__card kres__right" aria-labelledby="kres-right">
-        {view.kind === 'great' && demoOpen ? (
-          <>
-            <h2 id="kres-right" className="kres__right-title">
-              이렇게 해 봐요
-            </h2>
-            <div className="kres__stage">
-              <AvatarGuide
-                key={material.id}
-                content={material}
-                view="front"
-                initialIndex={view.focus}
-                replayToken={replay}
-              />
-            </div>
-          </>
-        ) : view.kind === 'great' ? (
+        {view.kind === 'great' && !demoOpen ? (
           <div className="kres__cheer">
             <Mascot mood="cheer" size={200} label="" />
             <h2 id="kres-right" className="kres__right-title">
@@ -187,7 +172,11 @@ export function ResultView({
                     type="button"
                     className="kview__button"
                     aria-pressed={direction === item}
-                    onClick={() => setDirection(item)}
+                    onClick={() => {
+                      if (item === direction) return
+                      setDirection(item)
+                      setReplay((n) => n + 1)
+                    }}
                   >
                     {item === 'front' ? '입술' : '혀'}
                   </button>
@@ -202,9 +191,11 @@ export function ResultView({
                 initialIndex={view.focus}
                 replayToken={replay}
               />
-              {direction === 'side' && <p className="kres__callout">{view.tongueGuide}</p>}
+              {view.kind === 'result' && direction === 'side' && (
+                <p className="kres__callout">{view.tongueGuide}</p>
+              )}
             </div>
-            {direction === 'front' && (
+            {view.kind === 'result' && direction === 'front' && (
               <p className="kres__caption">따라 할 입술 · {view.lipGuide}</p>
             )}
           </>
