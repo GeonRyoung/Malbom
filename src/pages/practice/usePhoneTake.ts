@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { savePhoneAnalysis, TerminalJobError } from '../../api/phoneAnalysis'
 import type { PracticeAttempt, PracticeSession } from '../../api/types'
+import { soundProblem } from '../../practice/analyzeSound'
 import { capturePhoneClip } from '../../practice/capturePhoneClip'
-import type { LocalClip, PhoneObservation } from '../../practice/phoneTypes'
+import type { LocalClip, PhoneObservation, QualityFlag } from '../../practice/phoneTypes'
 import type { MouthTrace } from '../../tracking/mouthTrace'
 import { useMouthTracking } from '../../tracking/useMouthTracking'
 import { cameraMessage } from './cameraMessage'
@@ -23,6 +24,8 @@ interface Submission {
   key: string
   durationMs: number
   observations: PhoneObservation[]
+  /** 이 기기가 소리 크기로 찾은 입력 품질 문제 */
+  qualityFlags: QualityFlag[]
   mouthTrace: MouthTrace | null
 }
 
@@ -145,6 +148,7 @@ export function usePhoneTake({
       submission.observations,
       signal,
       () => setPhase('finishing'),
+      submission.qualityFlags,
     )
     await waitForDecision(signal)
     await onSavedRef.current({ session, attempt, assessment, mouthTrace: submission.mouthTrace })
@@ -252,6 +256,12 @@ export function usePhoneTake({
       take.current = null
       const mouthTrace = mouth.endTrace()
       signal.throwIfAborted()
+      // 목소리가 거의 안 들어온 녹음은 잡음만 음소로 읽으므로 인식·저장하지 않고 다시 녹음하게 합니다.
+      const problem = soundProblem(clip.levels, clip.levelIntervalMs)
+      if (problem === 'silent') {
+        pending.current = null
+        throw new Error('목소리가 잘 안 들렸어요. 마이크 가까이에서 다시 말해 주세요.')
+      }
       setPhase('inferring')
       setPlayback({ audio: clip.audio, duration: clip.durationMs })
       // Local inference only needs the captured clip.
@@ -267,6 +277,7 @@ export function usePhoneTake({
         key: crypto.randomUUID(),
         durationMs: clip.durationMs,
         observations,
+        qualityFlags: problem === 'loud' ? ['audio_clipped'] : [],
         mouthTrace,
       }
       await save(pending.current, signal)
