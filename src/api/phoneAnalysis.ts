@@ -1,7 +1,7 @@
 import { apiRequest } from './client'
 import { isPracticeAttempt } from './guards'
 import type { PracticeAttempt } from './types'
-import { MODEL_VERSION, type PhoneObservation, type QualityFlag } from '../practice/phoneTypes'
+import { MODEL_VERSION, type PhoneObservation } from '../practice/phoneTypes'
 
 interface Job {
   jobId: string
@@ -28,8 +28,6 @@ export async function savePhoneAnalysis(
   observations: PhoneObservation[],
   signal: AbortSignal,
   onAnalysisComplete: () => void,
-  /** 이 기기가 녹음에서 찾은 입력 품질 문제. 없으면 `qualitySignals`를 보내지 않습니다. */
-  qualityFlags: readonly QualityFlag[] = [],
 ) {
   const session = '/practice-sessions/' + encodeURIComponent(sessionId)
   const path = session + '/analysis-jobs'
@@ -43,9 +41,6 @@ export async function savePhoneAnalysis(
       modelVersion: MODEL_VERSION,
       practiceDurationMs: durationMs,
       utteranceDurationMs: durationMs,
-      ...(qualityFlags.length > 0 && {
-        qualitySignals: { captureVersion: 'local-quality-v1', flags: [...qualityFlags] },
-      }),
       observations: observations.map(({ phoneId, startMs, endMs, confidence }) => ({
         phoneId,
         startMs,

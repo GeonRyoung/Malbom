@@ -3,7 +3,6 @@ import {
   type ComparisonRow,
   type SoundEdit,
 } from '../../practice/syllableComparison.ts'
-import type { QualityFlag } from '../../practice/phoneTypes.ts'
 import { kidMovement } from './kidNotes.ts'
 
 /**
@@ -14,7 +13,7 @@ import { kidMovement } from './kidNotes.ts'
  */
 
 /** 서버가 알려 주는 입력(녹음) 품질 문제. 앱이 `qualitySignals`를 보낼 때만 채워집니다. */
-export type { QualityFlag }
+export type QualityFlag = 'mouth_occluded' | 'noise_detected' | 'audio_clipped' | 'signal_missing'
 
 const QUALITY_FLAGS: readonly string[] = [
   'mouth_occluded',

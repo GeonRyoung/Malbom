@@ -8,7 +8,7 @@ export async function capturePhoneClip(
   discard: AbortSignal,
   isPaused: () => boolean,
   onProgress: (elapsedMs: number, level: number) => void,
-): Promise<LocalClip & { audio: Blob; levels: number[]; levelIntervalMs: number }> {
+): Promise<LocalClip & { audio: Blob }> {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -16,8 +16,6 @@ export async function capturePhoneClip(
   const audio = new MediaRecorder(new MediaStream(stream.getAudioTracks()))
   const chunks: Blob[] = []
   const pictures: { at: number; pixels: Uint8Array }[] = []
-  /** 녹음 내내 잰 소리 크기(0~100). 화면에 보이는 마지막 32개와 달리 전부 모읍니다. */
-  const levels: number[] = []
   const context = new AudioContext()
   const analyser = context.createAnalyser()
   analyser.fftSize = 512
@@ -52,9 +50,7 @@ export async function capturePhoneClip(
       analyser.getByteTimeDomainData(samples)
       let energy = 0
       for (const sample of samples) energy += ((sample - 128) / 128) ** 2
-      const level = Math.min(100, Math.sqrt(energy / samples.length) * 400)
-      levels.push(level)
-      onProgress(elapsed, level)
+      onProgress(elapsed, Math.min(100, Math.sqrt(energy / samples.length) * 400))
       lastReport = elapsed
     }
     const side = Math.min(video.videoWidth, video.videoHeight) * 0.35
@@ -130,13 +126,5 @@ export async function capturePhoneClip(
     while (index + 1 < pictures.length && pictures[index + 1].at <= at) index++
     frames.set(pictures[index].pixels, i * 9216)
   }
-  return {
-    waveform,
-    frames,
-    durationMs,
-    audio: blob,
-    levels,
-    // 소리 크기는 90ms 이상 간격으로 재서 간격이 일정하지 않으므로, 전체 길이를 개수로 나눈 평균을 씁니다.
-    levelIntervalMs: levels.length > 0 ? durationMs / levels.length : 100,
-  }
+  return { waveform, frames, durationMs, audio: blob }
 }
