@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { PracticeMaterial } from './material'
 import {
   hangul,
@@ -258,20 +258,6 @@ export function AvatarGuide({
       sound(false)
     }
   }, [locked])
-  const replayNow = useRef<() => void>(() => {})
-  const lastReplay = useRef(replayToken)
-  useEffect(() => {
-    replayNow.current = () => {
-      if (!ready || failed || locked) return
-      setPausedByUser(false)
-      startSelection()
-    }
-  })
-  useEffect(() => {
-    if (replayToken === lastReplay.current) return
-    lastReplay.current = replayToken
-    replayNow.current()
-  }, [replayToken])
   function choose(i: number | null) {
     if (index === i) return
     setPausedByUser(false)
@@ -314,6 +300,17 @@ export function AvatarGuide({
     sound(false)
     click('#play')
   }
+  const replaySelection = useEffectEvent(() => {
+    setPausedByUser(false)
+    startSelection()
+  })
+  const lastReplay = useRef(0)
+  useEffect(() => {
+    // 결과 화면에서는 첫 재생 요청과 동시에 뷰어가 열릴 수 있다.
+    if (!ready || failed || locked || replayToken === lastReplay.current) return
+    lastReplay.current = replayToken
+    replaySelection()
+  }, [replayToken, ready, failed, locked])
   function toggleRepeat() {
     const next = !repeat
     setRepeat(next)
