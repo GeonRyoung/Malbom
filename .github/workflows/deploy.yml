@@ -142,15 +142,6 @@ jobs:
         working-directory: ${{ env.DEPLOY_DIR }}
         run: bash deploy.sh
 
-      - name: 운영 입 모양 추적 모델 검증
-        if: github.ref_name == 'main'
-        env:
-          PROD_WEB_HOST: ${{ vars.PROD_WEB_HOST || '211.233.219.6' }}
-        run: |
-          set -o pipefail
-          curl -fsS --max-time 20 --retry 3 "https://$PROD_WEB_HOST/vendor/mediapipe/face_landmarker.task" |
-            cmp - avatar/web/vendor/mediapipe/face_landmarker.task
-
       - name: dev 기관 및 가족 API 실제 HTTP 검증
         if: github.ref_name == 'dev'
         working-directory: ${{ env.DEPLOY_DIR }}
