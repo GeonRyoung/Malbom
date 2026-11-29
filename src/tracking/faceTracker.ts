@@ -13,8 +13,7 @@ export interface FaceTracker {
  * 기본은 백엔드(MalBom-was)가 서빙하는 `/vendor/mediapipe/`이며 `VITE_FACE_MODEL_URL`로 바꿀 수 있습니다.
  */
 export const FACE_MODEL_URL: string =
-  import.meta.env.VITE_FACE_MODEL_URL?.trim() ||
-  import.meta.env.BASE_URL + 'vendor/mediapipe/face_landmarker.task'
+  import.meta.env.VITE_FACE_MODEL_URL?.trim() || '/vendor/mediapipe/face_landmarker.task'
 
 /** MediaPipe(wasm)를 불러와 얼굴 추적기를 만듭니다. 모델·wasm을 못 불러오면 던지니 부르는 쪽이 추적 없이 이어 가야 합니다. */
 export async function createFaceTracker(modelUrl = FACE_MODEL_URL): Promise<FaceTracker> {
