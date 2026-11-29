@@ -211,8 +211,6 @@ describe('부모 학습 통계·단계', () => {
                 { date: addDays(monday, 1), attempts: 6 },
               ],
               attempts: 9,
-              // 일요일에는 이번 주와 최근 7일이 같은 조회다.
-              combinedAccuracy: 0.62,
               learningPlan: { stage: 'stabilization', unit: 'word', nextGoal: '구 단계' },
             }),
           )

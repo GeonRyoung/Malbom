@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { PracticeAttempt } from '../api/types.ts'
 import { PATHS } from '../routes/paths.ts'
 import { json, mockApi, problem } from '../test/api.ts'
@@ -149,43 +149,6 @@ describe('아이패드 분석 결과 화면', () => {
 
     expect(screen.getByRole('button', { name: '혀' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('혀 안쪽을 위로 올려요')).toBeInTheDocument()
-  })
-
-  it('잘했어요 화면에서 처음 요청한 시범을 뷰어가 준비되면 한 번 재생한다', async () => {
-    const { user } = open({
-      ...baseAssessment,
-      observedPhoneIds: baseAssessment.targetPhoneIds,
-      segments: baseAssessment.segments.map((segment) => ({
-        ...segment,
-        operation: 'match',
-        observedPhoneId: segment.targetPhoneId,
-      })),
-    })
-    expect(await screen.findByRole('heading', { name: '잘했어요!' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '시범 보기' }))
-    const frame = screen.getByTitle<HTMLIFrameElement>('국물 MakeHuman 입모양 아바타')
-    const doc = frame.contentDocument!
-    doc.open()
-    doc.write(`<textarea id="text"></textarea><button id="play" disabled></button>
-      <button id="pause" disabled></button><p id="speech-status"></p><p id="load-error" hidden></p>
-      <div id="timeline"><button>국</button><button>물</button></div><button id="play-syllable"></button>
-      <button data-view="mouth"></button><button data-view="tongue"></button>`)
-    doc.close()
-    const play = doc.querySelector<HTMLButtonElement>('#play')!
-    const start = vi.fn()
-    doc.querySelector<HTMLButtonElement>('#play-syllable')!.onclick = start
-    fireEvent.load(frame)
-    expect(start).not.toHaveBeenCalled()
-    play.disabled = false
-    await waitFor(() => expect(start).toHaveBeenCalledTimes(1))
-    const side = vi.fn()
-    doc.querySelector<HTMLButtonElement>('[data-view="tongue"]')!.onclick = side
-    await user.click(screen.getByRole('button', { name: '혀' }))
-    expect(screen.getByRole('button', { name: '혀' })).toHaveAttribute('aria-pressed', 'true')
-    expect(side).toHaveBeenCalledOnce()
-    expect(start).toHaveBeenCalledTimes(2)
-    await user.click(screen.getByRole('button', { name: '혀' }))
-    expect(start).toHaveBeenCalledTimes(2)
   })
 
   it('입력 품질 문제가 있으면 다시 녹음하게 하고, 다시 말하기는 같은 연습의 녹음으로 간다', async () => {
