@@ -47,7 +47,7 @@ services:
 
   avatar:
     profiles: [avatar]
-    image: ${AVATAR_IMAGE:-ghcr.io/momuse-ai/malbom-was:0d35f7a6c8f01bace15f8a6bdbfa22cf82fbb99f-avatar}
+    image: ${AVATAR_IMAGE:-ghcr.io/momuse-ai/malbom-was:c188ab5f26ab4caeeadcb0bd6df6539b3ed8b2dc-avatar}
     restart: unless-stopped
     expose: ["8766"]
     read_only: true
