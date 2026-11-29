@@ -5,6 +5,8 @@ export interface PhoneObservation {
   endMs: number
   confidence: number
 }
+/** 서버 계약(`QualitySignals.flags`)이 받는 입력(녹음) 품질 문제 */
+export type QualityFlag = 'mouth_occluded' | 'noise_detected' | 'audio_clipped' | 'signal_missing'
 export interface LocalClip {
   frames: Uint8Array<ArrayBuffer>
   waveform: Float32Array<ArrayBuffer>
