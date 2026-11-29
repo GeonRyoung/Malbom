@@ -43,6 +43,22 @@ function countGaps(levels: readonly number[], first: number, last: number, inter
   return gaps
 }
 
+/**
+ * 녹음한 소리가 서버 분석에 쓸 만한지 소리 크기만으로 확인합니다.
+ * - `silent`: 목소리가 거의 들어오지 않았어요. 분석해도 잡음만 읽으니 보내지 않고 다시 녹음하게 합니다.
+ * - `loud`: 목소리가 너무 크게 들어와 깨졌을 수 있어요. 서버에 `audio_clipped`로 알립니다.
+ * 작게 들어온 소리는 막지 않습니다(조용한 아이도 많아서 기준을 정하기 전까지는 서버 판단에 맡깁니다).
+ */
+export function soundProblem(
+  levels: readonly number[],
+  intervalMs: number,
+): 'silent' | 'loud' | null {
+  const voiced = levels.filter((level) => level >= VOICE_LEVEL)
+  if (voiced.length * intervalMs < MIN_VOICE_MS) return 'silent'
+  const average = voiced.reduce((sum, level) => sum + level, 0) / voiced.length
+  return average > LOUD_AVERAGE ? 'loud' : null
+}
+
 export function analyzeSound(levels: readonly number[], intervalMs: number): AnalysisOutcome {
   const voiced = levels.filter((level) => level >= VOICE_LEVEL)
   if (voiced.length * intervalMs < MIN_VOICE_MS) return { status: 'silent' }
