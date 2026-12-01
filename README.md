@@ -5,6 +5,8 @@ Malbom 프론트엔드 저장소입니다.
 ## 목차
 
 - [프로젝트 소개](#프로젝트-소개)
+- [팀원 소개](#팀원-소개)
+- [오픈소스 활용 및 기여](#오픈소스-활용-및-기여)
 - [기술 스택](#기술-스택)
 - [실행 방법](#실행-방법)
 - [프로젝트 구조](#프로젝트-구조)
@@ -18,6 +20,20 @@ MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 
 이 저장소는 MalBom의 웹 프론트엔드입니다. 백엔드(MalBom-was)와는 API 계약을 기준으로 병렬 개발합니다.
 
 > 기능 범위와 상세 요구사항은 기능명세서(0.3.0, 승인 전)를 따릅니다.
+
+## 팀원 소개
+
+|                                                      AI 모델 개발 & 백엔드                                                      |                                             검색 기반 생성(RAG) & 프론트엔드                                              |
+| :-----------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------: |
+| <img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90"/><br>[박건령](https://github.com/GeonRyoung) | <img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90"/><br>[박다래](https://github.com/Pdar124) |
+
+## 오픈소스 활용 및 기여
+
+MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)(MIT, Copyright (c) 2026 Jameson Hodge)를 WebAssembly로 가져와 사용합니다. 연동 방법과 라이선스 고지는 [src/chimera/README.md](src/chimera/README.md)에 정리했습니다.
+
+사용하는 데 그치지 않고 문제를 직접 고쳐 upstream에 기여했습니다.
+
+- [#109 Korean: correct 밟- before consonants and ㅎ](https://github.com/jamesondh/chimera-vocal-synth/pull/109) (병합됨) — 한국어 발음 변환에서 `밟-`이 자음 앞에서 받침 /l/로 잘못 단순화되던 문제를 고쳤습니다. 예를 들어 `밟다`는 [밥따]로, `밟는`은 [밤는]으로, `밟히다`는 [발피다]로 소리 나도록 바로잡았고, 회귀 테스트를 함께 추가했습니다.
 
 ## 기술 스택
 
