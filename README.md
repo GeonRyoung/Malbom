@@ -1,39 +1,25 @@
-# MalBom
+# MalBom-web
+MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 가이드와 시각 피드백으로 말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
 
-Malbom 프론트엔드 저장소입니다.
+## PREVIEW
+
+|                                       데스크탑 · 치료사                                       |                                     아이패드 · 아동                                      |                                       휴대폰 · 보호자                                        |
+| :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/mockup-macbook-login.png" width="380" alt="치료사 로그인 화면"/> | <img src="docs/screenshots/mockup-ipad-entry.png" width="300" alt="아동 입장 화면"/> | <img src="docs/screenshots/mockup-iphone-feedback.png" width="130" alt="보호자 피드백 관리 화면"/> |
 
 ## 목차
 
-- [프로젝트 소개](#프로젝트-소개)
-- [서비스 화면](#서비스-화면)
-- [TEAM](#team)
 - [오픈소스 활용 및 기여](#오픈소스-활용-및-기여)
 - [기술 스택](#기술-스택)
 - [실행 방법](#실행-방법)
 - [프로젝트 구조](#프로젝트-구조)
 - [Branch Convention](#branch-convention)
 - [Commit Convention](#commit-convention)
+- [TEAM](#team)
 
-## 프로젝트 소개
 
-MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 가이드와 시각 피드백으로 말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
 
-> 기능 범위와 상세 요구사항은 기능명세서(0.3.0, 승인 전)를 따릅니다.
 
-## 서비스 화면
-
-|                                       로그인 · 치료사                                       |                                     입장 · 아동                                      |                                        피드백 관리 · 보호자                                        |
-| :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/mockup-macbook-login.png" width="380" alt="치료사 로그인 화면"/> | <img src="docs/screenshots/mockup-ipad-entry.png" width="300" alt="아동 입장 화면"/> | <img src="docs/screenshots/mockup-iphone-feedback.png" width="130" alt="보호자 피드백 관리 화면"/> |
-
-> 화면의 이름과 수치는 예시 데이터이며 실제 사용자와 무관합니다.
-
-## TEAM
-
-|                                                                                                                                                   |                                                                                                                                          |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
-| <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> |
-|                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |
 
 ## 오픈소스 활용 및 기여
 
@@ -214,3 +200,9 @@ feat: 로그인 페이지 구현
 
 #12
 ```
+## TEAM
+
+|                                                                                                                                                   |                                                                                                                                          |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
+| <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> |
+|                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |
