@@ -1,7 +1,39 @@
-# MalBom－was
+# MalBom
+<img width="1920" height="1080" alt="표지" src="https://github.com/user-attachments/assets/fa73e619-889c-4227-a96c-0d0545b21ac4" />
+<div align="center">
 
-Malbom 백엔드 저장소입니다.
+  <h3> About MalBom</h3>
 
+  <p>
+    MalBom은 청각장애인이 소리에 의존하지 않고<br/>
+    <b>텍스트·이미지 가이드와 시각 피드백</b>을 통해<br/>
+    말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
+  </p>
+
+</div>
+
+## PREVIEW
+
+|                                      데스크탑 · 치료사                                      |                                   아이패드 · 아동                                    |                                          휴대폰 · 보호자                                           |
+| :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/mockup-macbook-login.png" width="380" alt="치료사 로그인 화면"/> | <img src="docs/screenshots/mockup-ipad-entry.png" width="300" alt="아동 입장 화면"/> | <img src="docs/screenshots/mockup-iphone-feedback.png" width="130" alt="보호자 피드백 관리 화면"/> |
+
+## 🌟오픈소스 활용 및 기여
+
+MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)(MIT, Copyright (c) 2026 Jameson Hodge)를 WebAssembly로 가져와 사용합니다. 연동 방법과 라이선스 고지는 [src/chimera/README.md](src/chimera/README.md)에 정리했습니다.
+
+오픈소스를 사용하는 중 발견한 문제를 직접 고쳐 upstream에 기여했습니다.
+
+- [#109 Korean: correct 밟- before consonants and ㅎ](https://github.com/jamesondh/chimera-vocal-synth/pull/109) (병합됨) — 한국어 발음 변환에서 `밟-`이 자음 앞에서 받침 /l/로 잘못 단순화되던 문제를 고쳤습니다. 예를 들어 `밟다`는 [밥따]로, `밟는`은 [밤는]으로, `밟히다`는 [발피다]로 소리 나도록 바로잡았고, 회귀 테스트를 함께 추가했습니다.
+
+## TEAM
+
+|                               developer                                                                                                                    |       developer                                                                                                                                   |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
+| <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> |
+|                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |
+
+---
 ## 목차
 
 - [프로젝트 소개](#프로젝트-소개)
@@ -11,6 +43,7 @@ Malbom 백엔드 저장소입니다.
 - [CI/CD](#cicd)
 - [Branch Convention](#branch-convention)
 - [Commit Convention](#commit-convention)
+
 
 ## 프로젝트 소개
 
@@ -734,3 +767,5 @@ DB 트랜잭션에서 해당 users 행을 FOR UPDATE로 잠그고 role을 member
 ### 미인증 계정 정리 조회량
 
 메일 워커의 기존 7일 미인증 계정 정리는 후보를 사용자 ID 순서로 최대 100개씩 읽습니다. 앞선 후보를 삭제해도 다음 후보가 건너뛰어지지 않도록 offset 대신 마지막 ID 이후를 조회합니다. 후보 조회 연결을 반환한 후 기존 주소→사용자 잠금 및 상태 재확인을 수행합니다. 정리 주기·7일 기준·삭제 데이터 범위는 그대로입니다.
+                                           |
+
