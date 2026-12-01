@@ -1,6 +1,26 @@
-# MalBom－was
+# MalBom
+<img width="1920" height="1080" alt="표지" src="https://github.com/user-attachments/assets/fa73e619-889c-4227-a96c-0d0545b21ac4" />
+<div align="center">
 
-Malbom 백엔드 저장소입니다.
+  <h3> About MalBom</h3>
+
+  <p>
+    MalBom은 청각장애인이 소리에 의존하지 않고<br/>
+    <b>텍스트·이미지 가이드와 시각 피드백</b>을 통해<br/>
+    말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
+  </p>
+
+</div>
+
+## 🌟오픈소스 활용 및 기여
+
+MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)(MIT, Copyright (c) 2026 Jameson Hodge)를 WebAssembly로 가져와 사용합니다. 연동 방법과 라이선스 고지는 [src/chimera/README.md](src/chimera/README.md)에 정리했습니다.
+
+오픈소스를 사용하는 중 발견한 문제를 직접 고쳐 upstream에 기여했습니다.
+
+- [#109 Korean: correct 밟- before consonants and ㅎ](https://github.com/jamesondh/chimera-vocal-synth/pull/109) (병합됨) — 한국어 발음 변환에서 `밟-`이 자음 앞에서 받침 /l/로 잘못 단순화되던 문제를 고쳤습니다. 예를 들어 `밟다`는 [밥따]로, `밟는`은 [밤는]으로, `밟히다`는 [발피다]로 소리 나도록 바로잡았고, 회귀 테스트를 함께 추가했습니다.
+
+---
 
 ## 목차
 
