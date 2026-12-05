@@ -1,4 +1,5 @@
 # MalBom
+
 <img width="1920" height="1080" alt="표지" src="https://github.com/user-attachments/assets/fa73e619-889c-4227-a96c-0d0545b21ac4" />
 <div align="center">
 
@@ -28,7 +29,6 @@ MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [ch
 
 ---
 
-
 ## 목차
 
 - [역할과 기기 설계](#역할과-기기-설계)
@@ -39,7 +39,6 @@ MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [ch
 - [Branch Convention](#branch-convention)
 - [Commit Convention](#commit-convention)
 - [TEAM](#team)
-
 
 ## 역할과 기기 설계
 
@@ -121,9 +120,7 @@ flowchart TD
 - **화면 단위로 지연 로딩합니다.** 역할별 틀과 화면을 `lazyPage`로 나눠 첫 로딩을 가볍게 했습니다.
 - **이슈 단위 브랜치에서 작업하고 PR로 `develop`에 병합합니다.** `main`은 운영에 자동 배포됩니다. 규칙은 [Branch Convention](#branch-convention)과 [Commit Convention](#commit-convention)을 따릅니다.
 
-
 ---
-
 
 ## 기술 스택
 
@@ -299,7 +296,7 @@ feat: 로그인 페이지 구현
 
 ## TEAM
 
-|                               developer                                                                                                                    |       developer                                                                                                                                   |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
-| <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> |
-|                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |
+|                                                                         김민우                                                                          |                                                                      박건령                                                                       |                                                                  박다래                                                                  |                                                                  오세은                                                                  |                                                                         임현우                                                                          |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <a href="https://github.com/lavermeanyou"><img src="https://avatars.githubusercontent.com/lavermeanyou" width="90" height="90" alt="lavermeanyou"/></a> | <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> | <a href="https://github.com/ose0919"><img src="https://avatars.githubusercontent.com/ose0919" width="90" height="90" alt="ose0919"/></a> | <a href="https://github.com/dlagusdn0204"><img src="https://avatars.githubusercontent.com/dlagusdn0204" width="90" height="90" alt="dlagusdn0204"/></a> |
+|                                                     [lavermeanyou](https://github.com/lavermeanyou)                                                     |                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |                                                  [ose0919](https://github.com/ose0919)                                                   |                                                     [dlagusdn0204](https://github.com/dlagusdn0204)                                                     |
