@@ -1,6 +1,17 @@
-# MalBom-web
+# MalBom
 
-MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 가이드와 시각 피드백으로 말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
+<img width="1920" height="1080" alt="표지" src="https://github.com/user-attachments/assets/fa73e619-889c-4227-a96c-0d0545b21ac4" />
+<div align="center">
+
+  <h3> About MalBom</h3>
+
+  <p>
+    MalBom은 청각장애인이 소리에 의존하지 않고<br/>
+    <b>텍스트·이미지 가이드와 시각 피드백</b>을 통해<br/>
+    말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
+  </p>
+
+</div>
 
 ## PREVIEW
 
@@ -8,36 +19,33 @@ MalBom은 청각장애인이 소리에 의존하지 않고 텍스트·이미지 
 | :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/mockup-macbook-login.png" width="380" alt="치료사 로그인 화면"/> | <img src="docs/screenshots/mockup-ipad-entry.png" width="300" alt="아동 입장 화면"/> | <img src="docs/screenshots/mockup-iphone-feedback.png" width="130" alt="보호자 피드백 관리 화면"/> |
 
-## 목차
-
-- [오픈소스 활용 및 기여](#오픈소스-활용-및-기여)
-- [기술 스택](#기술-스택)
-- [실행 방법](#실행-방법)
-- [프로젝트 구조](#프로젝트-구조)
-- [Branch Convention](#branch-convention)
-- [Commit Convention](#commit-convention)
-- [TEAM](#team)
-
-## 오픈소스 활용 및 기여
+## 🌟오픈소스 활용 및 기여
 
 MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)(MIT, Copyright (c) 2026 Jameson Hodge)를 WebAssembly로 가져와 사용합니다. 연동 방법과 라이선스 고지는 [src/chimera/README.md](src/chimera/README.md)에 정리했습니다.
 
-사용하는 데 그치지 않고 문제를 직접 고쳐 upstream에 기여했습니다.
+오픈소스를 사용하는 중 발견한 문제를 직접 고쳐 upstream에 기여했습니다.
 
 - [#109 Korean: correct 밟- before consonants and ㅎ](https://github.com/jamesondh/chimera-vocal-synth/pull/109) (병합됨) — 한국어 발음 변환에서 `밟-`이 자음 앞에서 받침 /l/로 잘못 단순화되던 문제를 고쳤습니다. 예를 들어 `밟다`는 [밥따]로, `밟는`은 [밤는]으로, `밟히다`는 [발피다]로 소리 나도록 바로잡았고, 회귀 테스트를 함께 추가했습니다.
 
-## 기술 스택
+## 🏆Stats
 
-| 구분           | 사용 기술  |
-| -------------- | ---------- |
-| 언어           | TypeScript |
-| UI 라이브러리  | React 19   |
-| 빌드/개발 서버 | Vite 8     |
-| 린트           | oxlint     |
-| 포맷터         | Prettier   |
-| 패키지 매니저  | npm        |
+- 2026 Y.A.B 해커톤 대상
+- 2026 창업 아이디어 챌린지 최우수상
 
-## 실행 방법
+---
+
+## 목차
+
+- [역할과 기기 설계](docs/roles-and-devices.md)
+- [개발 방식](docs/development-approach.md)
+- [기술 스택](docs/tech-stack.md)
+- [개발 가이드](#개발-가이드): 실행 방법 · 프로젝트 구조 · Branch Convention · Commit Convention
+- [TEAM](#team)
+
+## 개발 가이드
+
+<details>
+<summary><b>실행 방법</b></summary>
 
 ### 기기 내 발음 인식 모델
 
@@ -123,7 +131,10 @@ curl http://localhost:5173/api/v1/health
 
 > 프록시는 `npm run dev`에서만 동작합니다. 배포 환경에서는 같은 origin으로 묶이도록 별도 설정이 필요합니다.
 
-## 프로젝트 구조
+</details>
+
+<details>
+<summary><b>프로젝트 구조</b></summary>
 
 ```text
 MalBom-web/
@@ -147,7 +158,10 @@ MalBom-web/
 
 > 화면·기능이 추가되면 `src/` 하위 구조를 이 문서에 함께 갱신합니다.
 
-## Branch Convention
+</details>
+
+<details>
+<summary><b>Branch Convention</b></summary>
 
 형식: `type/작업내용` (작업내용은 영문, 하이픈으로 구분)
 
@@ -161,7 +175,10 @@ MalBom-web/
 | `chore`    | 빌드 설정, 의존성 등 기타 변경 브랜치 |
 | `ci`       | CI/CD 설정 변경 브랜치                |
 
-## Commit Convention
+</details>
+
+<details>
+<summary><b>Commit Convention</b></summary>
 
 형식: `type: 한글 설명`
 
@@ -198,9 +215,11 @@ feat: 로그인 페이지 구현
 #12
 ```
 
+</details>
+
 ## TEAM
 
-|                                                                                                                                                   |                                                                                                                                          |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
-| <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> |
-|                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |
+|                                                                         김민우                                                                          |                                                                      박건령                                                                       |                                                                  박다래                                                                  |                                                                  오세은                                                                  |                                                                         임현우                                                                          |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <a href="https://github.com/lavermeanyou"><img src="https://avatars.githubusercontent.com/lavermeanyou" width="90" height="90" alt="lavermeanyou"/></a> | <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> | <a href="https://github.com/ose0919"><img src="https://avatars.githubusercontent.com/ose0919" width="90" height="90" alt="ose0919"/></a> | <a href="https://github.com/dlagusdn0204"><img src="https://avatars.githubusercontent.com/dlagusdn0204" width="90" height="90" alt="dlagusdn0204"/></a> |
+|                                                     [lavermeanyou](https://github.com/lavermeanyou)                                                     |                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |                                                  [ose0919](https://github.com/ose0919)                                                   |                                                     [dlagusdn0204](https://github.com/dlagusdn0204)                                                     |
