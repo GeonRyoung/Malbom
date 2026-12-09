@@ -1,0 +1,99 @@
+{
+  "_note": "전부 합성 테스트 데이터입니다. 실제 발음 규칙·출처·아동 기록이 아닙니다.",
+  "evidence": [
+    {
+      "evidence_id": "SYN-EV-001",
+      "version": "v1",
+      "problem_codes": [
+        "SYN_PROBLEM_A"
+      ],
+      "citable": true,
+      "source_id": "SYN-SRC-001",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 승인된 테스트 문장 1입니다.",
+          "caregiver_intent": "summary"
+        }
+      ]
+    },
+    {
+      "evidence_id": "SYN-EV-001",
+      "version": "v2",
+      "problem_codes": [
+        "SYN_PROBLEM_A"
+      ],
+      "citable": true,
+      "source_id": "SYN-SRC-001",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 승인된 테스트 문장 1의 개정판입니다."
+        }
+      ]
+    },
+    {
+      "evidence_id": "SYN-EV-002",
+      "version": "v1",
+      "problem_codes": [
+        "SYN_PROBLEM_A"
+      ],
+      "citable": false,
+      "source_id": "SYN-SRC-002",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 인용 불가 항목입니다."
+        }
+      ]
+    },
+    {
+      "evidence_id": "SYN-EV-003",
+      "version": "v1",
+      "problem_codes": [
+        "SYN_PROBLEM_B"
+      ],
+      "citable": true,
+      "source_id": "SYN-SRC-003",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 다른 문제 코드용 테스트 문장입니다."
+        }
+      ]
+    },
+    {
+      "evidence_id": "SYN-EV-004",
+      "version": "v1",
+      "problem_codes": [
+        "SYN_PROBLEM_A"
+      ],
+      "citable": true,
+      "source_id": "SYN-SRC-004",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 음절 '바'에만 적용되는 테스트 문장입니다."
+        }
+      ],
+      "syllables": [
+        "바"
+      ]
+    },
+    {
+      "evidence_id": "SYN-EV-005",
+      "version": "v1",
+      "problem_codes": [
+        "SYN_PROBLEM_A"
+      ],
+      "citable": true,
+      "source_id": "SYN-SRC-005",
+      "excerpts": [
+        {
+          "excerpt_id": "s1",
+          "text": "[합성 예시] 배포 목록에 없는 테스트 문장입니다."
+        }
+      ]
+    }
+  ]
+}

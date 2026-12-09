@@ -1,0 +1,7 @@
+-r reproduction.txt
+wandb==0.31.0
+protobuf==7.36.2
+python-dotenv
+jupyterlab
+ipykernel
+matplotlib

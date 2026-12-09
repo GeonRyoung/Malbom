@@ -1,0 +1,62 @@
+{
+  "id": "art-x-vowel_backness-ㅣㅡ",
+  "kind": "contrast",
+  "target_phonemes": ["ㅣ@nucleus", "ㅡ@nucleus"],
+  "summary": "ㅣ와 ㅡ는 혀가 앞쪽에 있는지 뒤쪽에 있는지가 다릅니다.",
+  "description": "ㅣ와 ㅡ는 모두 입을 작게 벌리고 입술을 둥글게 하지 않습니다. 두 소리의 차이는 혀의 앞뒤 위치입니다. ㅣ는 혀가 입 앞쪽에 있습니다. ㅡ는 혀가 입 뒤쪽으로 물러나 있습니다. 혀의 높이는 둘 다 높습니다.",
+  "cues": [
+    {
+      "modality": "visual_tongue",
+      "instruction": "혀 단면 그림에서 ㅣ는 혀가 앞쪽에, ㅡ는 뒤쪽에 있는 것을 확인합니다. 거울로 입 안을 보며 ㅣ를 낼 때 혀끝이 아랫니 뒤쪽 가까이에 있는지 봅니다.",
+      "reveals": "혀가 앞에 있는지 뒤에 있는지.",
+      "cannot_reveal": "그림 속 위치를 자기 혀의 감각으로 옮기는 방법. 연습이 필요합니다.",
+      "requires_residual_hearing": false
+    },
+    {
+      "modality": "visual_lip",
+      "instruction": "거울 앞에서 ㅣ와 ㅡ를 번갈아 말하며 입술 모양을 봅니다.",
+      "reveals": "ㅣ에서 입꼬리가 옆으로 조금 당겨지는지.",
+      "cannot_reveal": "혀의 앞뒤 위치. 입술만으로는 두 소리를 구별할 수 없습니다.",
+      "requires_residual_hearing": false
+    }
+  ],
+  "self_check": "ㅣ에서 혀끝이 아랫니 뒤에 가깝고 ㅡ에서 혀가 뒤로 물러나는 느낌이 나면 맞게 낸 것입니다.",
+  "cautions": [
+    "입술을 둥글게 오므리면 ㅜ에 가까워집니다. ㅡ를 낼 때 입술을 오므리지 않도록 합니다.",
+    "계속 잘 안 되면 언어재활사와 상의해 보세요. 이 안내는 치료가 아닙니다."
+  ],
+  "basis": [
+    {"type": "phonetics_table", "ref": "docs/metadata-schema.md 5.3: ㅣ(high, front)와 ㅡ(high, back)는 높이와 둥글기가 같고 앞뒤만 다름"},
+    {"type": "expert_practice", "ref": "미확인. 감수자 확인 필요"}
+  ],
+  "audience": ["all"],
+  "unit_level": "word",
+  "error_origins": ["articulation"],
+  "related_rule_ids": ["SPR-4"],
+  "open_questions": [
+    "H5: 혀의 앞뒤 위치는 눈으로 보이지 않는다. 이 구별을 가르칠 수 있는 단서가 있는가. 없다면 이 항목은 '단서가 약함'으로 표시해야 하는가.",
+    "ㅣ에서 입꼬리를 옆으로 당기는 안내가 맞는가.",
+    "혀끝이 아랫니 뒤에 가깝다는 확인 방법이 학습자에게 쓸 만한가.",
+    "ㅡ에서 혀를 '뒤로 물러나게 한다'는 표현이 이해되는가."
+  ],
+  "contrast": {
+    "members": ["ㅣ", "ㅡ"],
+    "diff_subtypes": ["vowel_backness"],
+    "how_to_tell": "혀 단면 그림에서 혀가 앞쪽에 모이면 ㅣ, 뒤쪽으로 물러나면 ㅡ입니다. 입술 모양은 두 소리가 거의 같아서 구별에 쓰기 어렵습니다.",
+    "minimal_pairs": [
+      {"a": "길", "b": "글", "contrast": "ㅣ/ㅡ"},
+      {"a": "김", "b": "금", "contrast": "ㅣ/ㅡ"}
+    ]
+  },
+  "review": {
+    "status": "reviewed",
+    "drafted_by": "ai_assisted",
+    "reviews": [
+      {"reviewer_id": "R01", "role": "slp", "date": "2026-11-28", "result": "approve", "checklist": {}, "comments": "감수 통과(승인). 세부 의견은 전달받지 않아 기록하지 않음."}
+    ],
+    "changelog": [
+      {"date": "2026-11-13", "by": "ai_assisted", "change": "초안 작성"},
+      {"date": "2026-11-28", "by": "project_owner", "change": "R01(slp) 감수 통과를 전달받아 status 를 reviewed 로 변경"}
+    ]
+  }
+}

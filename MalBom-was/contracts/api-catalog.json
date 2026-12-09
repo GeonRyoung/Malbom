@@ -1,0 +1,1099 @@
+{
+  "documentVersion": "0.5.0",
+  "approval": "draft",
+  "source": "기존 WAS API 계약 및 MalBom-web #56 기관 시안",
+  "operations": [
+    {
+      "number": 1,
+      "operationId": "getHealth",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "title": "서비스 준비 상태",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 2,
+      "operationId": "getCsrfToken",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "title": "CSRF 토큰 발급/조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 3,
+      "operationId": "getCurrentPolicies",
+      "method": "GET",
+      "path": "/api/v1/policies/current",
+      "title": "회원가입 정책 버전 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 4,
+      "operationId": "registerUser",
+      "method": "POST",
+      "path": "/api/v1/auth/registrations",
+      "title": "회원가입 및 인증 메일 요청",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 5,
+      "operationId": "requestEmailVerification",
+      "method": "POST",
+      "path": "/api/v1/auth/email-verifications",
+      "title": "인증 메일 재요청",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 6,
+      "operationId": "confirmEmailVerification",
+      "method": "POST",
+      "path": "/api/v1/auth/email-verifications/confirm",
+      "title": "이메일 인증 완료",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 7,
+      "operationId": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "title": "로그인",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 8,
+      "operationId": "logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "title": "현재 기기 로그아웃",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 9,
+      "operationId": "requestPasswordReset",
+      "method": "POST",
+      "path": "/api/v1/auth/password-resets",
+      "title": "비밀번호 재설정 메일 요청",
+      "priority": "P1·필수",
+      "status": "implemented"
+    },
+    {
+      "number": 10,
+      "operationId": "confirmPasswordReset",
+      "method": "POST",
+      "path": "/api/v1/auth/password-resets/confirm",
+      "title": "비밀번호 재설정 확정",
+      "priority": "P1·필수",
+      "status": "implemented"
+    },
+    {
+      "number": 11,
+      "operationId": "getMe",
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "title": "내 프로필 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 12,
+      "operationId": "updateMe",
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "title": "표시 이름/접근성 선호 수정",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 13,
+      "operationId": "changePassword",
+      "method": "POST",
+      "path": "/api/v1/users/me/password",
+      "title": "비밀번호 변경",
+      "priority": "P1·필수",
+      "status": "implemented"
+    },
+    {
+      "number": 14,
+      "operationId": "deleteMyAccount",
+      "method": "POST",
+      "path": "/api/v1/users/me/deletion",
+      "title": "본인 계정 및 학습 기록 삭제",
+      "priority": "P1·필수",
+      "status": "implemented"
+    },
+    {
+      "number": 33,
+      "operationId": "acceptCurrentPolicies",
+      "method": "POST",
+      "path": "/api/v1/users/me/policy-consents",
+      "title": "현재 정책 재동의",
+      "priority": "P1·필수",
+      "status": "implemented"
+    },
+    {
+      "number": 15,
+      "operationId": "listContentCategories",
+      "method": "GET",
+      "path": "/api/v1/content-categories",
+      "title": "학습 카테고리 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 16,
+      "operationId": "listContents",
+      "method": "GET",
+      "path": "/api/v1/contents",
+      "title": "공개 콘텐츠 목록",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 17,
+      "operationId": "getContent",
+      "method": "GET",
+      "path": "/api/v1/contents/{contentId}",
+      "title": "공개 콘텐츠 상세/가이드",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 18,
+      "operationId": "createPracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions",
+      "title": "연습 세션 시작",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 20,
+      "operationId": "getPracticeSession",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}",
+      "title": "내 연습 세션 상세",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 21,
+      "operationId": "listPracticeAttempts",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts",
+      "title": "세션의 시도 목록",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 22,
+      "operationId": "createPracticeAttempt",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts",
+      "title": "연습 시도 저장 (녹음 1회 + 분석 요약)",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 23,
+      "operationId": "completePracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/complete",
+      "title": "연습 세션 완료",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 24,
+      "operationId": "abandonPracticeSession",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/abandon",
+      "title": "연습 세션 중단",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 32,
+      "operationId": "getPracticeAttempt",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}",
+      "title": "연습 시도 단건 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 19,
+      "operationId": "listPracticeSessions",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions",
+      "title": "내 학습 이력 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 25,
+      "operationId": "getPracticeStatistics",
+      "method": "GET",
+      "path": "/api/v1/users/me/practice-statistics",
+      "title": "기간별 학습량 통계",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 26,
+      "operationId": "adminListContents",
+      "method": "GET",
+      "path": "/api/v1/admin/contents",
+      "title": "관리용 콘텐츠 목록",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 27,
+      "operationId": "adminCreateContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents",
+      "title": "콘텐츠 초안 생성",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 28,
+      "operationId": "adminGetContent",
+      "method": "GET",
+      "path": "/api/v1/admin/contents/{contentId}",
+      "title": "관리용 콘텐츠 상세",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 29,
+      "operationId": "adminUpdateContent",
+      "method": "PATCH",
+      "path": "/api/v1/admin/contents/{contentId}",
+      "title": "콘텐츠 수정",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 30,
+      "operationId": "adminPublishContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents/{contentId}/publish",
+      "title": "콘텐츠 게시",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 31,
+      "operationId": "adminArchiveContent",
+      "method": "POST",
+      "path": "/api/v1/admin/contents/{contentId}/archive",
+      "title": "콘텐츠 보관/신규 학습 차단",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 34,
+      "operationId": "createAnalysisJob",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs",
+      "title": "음소 분석 작업 접수",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 35,
+      "operationId": "getAnalysisJob",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs/{jobId}",
+      "title": "음소 분석 결과 조회",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 36,
+      "operationId": "cancelAnalysisJob",
+      "method": "POST",
+      "path": "/api/v1/practice-sessions/{sessionId}/analysis-jobs/{jobId}/cancel",
+      "title": "음소 분석 작업 취소",
+      "priority": "P0",
+      "status": "implemented"
+    },
+    {
+      "number": 37,
+      "operationId": "joinInstitution",
+      "method": "POST",
+      "path": "/api/v1/institution-memberships",
+      "title": "기관 코드 가입",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 38,
+      "operationId": "getInstitutionContext",
+      "method": "GET",
+      "path": "/api/v1/me/context",
+      "title": "기관 및 가족 역할 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 39,
+      "operationId": "inviteFamily",
+      "method": "POST",
+      "path": "/api/v1/institutions/{org}/invitations",
+      "title": "보호자 초대",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 40,
+      "operationId": "listFamilyInvitations",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/invitations",
+      "title": "초대 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 41,
+      "operationId": "resendFamilyInvitation",
+      "method": "POST",
+      "path": "/api/v1/invitations/{invite}/resend",
+      "title": "초대 재전송",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 42,
+      "operationId": "cancelFamilyInvitation",
+      "method": "DELETE",
+      "path": "/api/v1/invitations/{invite}",
+      "title": "초대 취소",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 43,
+      "operationId": "previewFamilyInvitation",
+      "method": "POST",
+      "path": "/api/v1/family-invitations/preview",
+      "title": "초대 미리보기",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 44,
+      "operationId": "acceptFamilyInvitation",
+      "method": "POST",
+      "path": "/api/v1/family-invitations/accept",
+      "title": "보호자 초대 수락",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 45,
+      "operationId": "getLearnerConsent",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/consents",
+      "title": "보호자 동의 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 46,
+      "operationId": "setLearnerConsent",
+      "method": "PUT",
+      "path": "/api/v1/learners/{id}/consents",
+      "title": "보호자 동의 저장",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 47,
+      "operationId": "issueDevicePairing",
+      "method": "POST",
+      "path": "/api/v1/device-pairings",
+      "title": "기기 연결 코드 발급",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 48,
+      "operationId": "getDevicePairing",
+      "method": "GET",
+      "path": "/api/v1/device-pairings/{pairing}",
+      "title": "코드 승인 상태 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 49,
+      "operationId": "approveDevicePairing",
+      "method": "POST",
+      "path": "/api/v1/device-pairings/approve",
+      "title": "기기 연결 승인",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 50,
+      "operationId": "exchangeDevicePairing",
+      "method": "POST",
+      "path": "/api/v1/device-pairings/{pairing}/exchange",
+      "title": "기기 세션 교환",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 51,
+      "operationId": "getLearnerDevice",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/device",
+      "title": "연결 기기 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 52,
+      "operationId": "revokeLearnerDevice",
+      "method": "DELETE",
+      "path": "/api/v1/learners/{id}/device",
+      "title": "연결 해제",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 53,
+      "operationId": "listInstitutionLearners",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/learners",
+      "title": "담당 이용자 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 54,
+      "operationId": "getLearner",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}",
+      "title": "이용자 상세",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 55,
+      "operationId": "updateLearningPlan",
+      "method": "PATCH",
+      "path": "/api/v1/learners/{id}/learning-plan",
+      "title": "학습 단계 수정",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 56,
+      "operationId": "getLearningPlanHistory",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/learning-plan/history",
+      "title": "학습 계획 이력",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 57,
+      "operationId": "assignAssessment",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/assessments",
+      "title": "평가 지정",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 58,
+      "operationId": "listLearnerAssessments",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/assessments",
+      "title": "평가 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 59,
+      "operationId": "cancelAssessment",
+      "method": "POST",
+      "path": "/api/v1/assessments/{assessment}/cancel",
+      "title": "평가 해제",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 60,
+      "operationId": "completeAssessment",
+      "method": "POST",
+      "path": "/api/v1/assessments/{assessment}/complete",
+      "title": "평가 완료",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 61,
+      "operationId": "createAssignment",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/assignments",
+      "title": "과제 배정",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 62,
+      "operationId": "listLearnerAssignments",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/assignments",
+      "title": "과제 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 63,
+      "operationId": "updateAssignment",
+      "method": "PATCH",
+      "path": "/api/v1/assignments/{assignment}",
+      "title": "과제 수정",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 64,
+      "operationId": "getLearnerToday",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/today",
+      "title": "오늘의 연습",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 65,
+      "operationId": "completeAssignment",
+      "method": "POST",
+      "path": "/api/v1/assignments/{assignment}/completions",
+      "title": "과제 회차 완료",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 66,
+      "operationId": "listLearnerResults",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/results",
+      "title": "연습 결과 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 67,
+      "operationId": "getLearnerResult",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/results/{attempt}",
+      "title": "연습 결과 상세",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 68,
+      "operationId": "createExplanation",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/results/{attempt}/explanations",
+      "title": "설명 생성",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 69,
+      "operationId": "getExplanation",
+      "method": "GET",
+      "path": "/api/v1/explanations/{explanation}",
+      "title": "설명 검수 상태 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 70,
+      "operationId": "regenerateExplanation",
+      "method": "POST",
+      "path": "/api/v1/explanations/{explanation}/regenerate",
+      "title": "설명 재생성",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 71,
+      "operationId": "reviewExplanation",
+      "method": "POST",
+      "path": "/api/v1/explanations/{explanation}/review",
+      "title": "설명 검수",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 72,
+      "operationId": "createLearnerFeedback",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/feedback",
+      "title": "보호자 피드백 작성",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 73,
+      "operationId": "listLearnerFeedback",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/feedback",
+      "title": "피드백 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 74,
+      "operationId": "editLearnerFeedback",
+      "method": "PATCH",
+      "path": "/api/v1/feedback/{feedback}",
+      "title": "피드백 편집",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 75,
+      "operationId": "publishLearnerFeedback",
+      "method": "POST",
+      "path": "/api/v1/feedback/{feedback}/publish",
+      "title": "피드백 공개",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 76,
+      "operationId": "replyToFeedback",
+      "method": "POST",
+      "path": "/api/v1/feedback/{feedback}/replies",
+      "title": "보호자 답장",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 77,
+      "operationId": "getStickers",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/stickers",
+      "title": "스티커 지급 이력",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 78,
+      "operationId": "getStickerBoard",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/sticker-board",
+      "title": "스티커판",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 79,
+      "operationId": "getGiftOptions",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/gift-options",
+      "title": "선물 후보 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 80,
+      "operationId": "getGiftBudget",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/gift-budget",
+      "title": "선물 예산 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 81,
+      "operationId": "setGiftBudget",
+      "method": "PUT",
+      "path": "/api/v1/learners/{id}/gift-budget",
+      "title": "선물 예산 변경",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 82,
+      "operationId": "requestGift",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/gift-requests",
+      "title": "선물 요청",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 83,
+      "operationId": "listGiftRequests",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/gift-requests",
+      "title": "선물 요청 이력",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 84,
+      "operationId": "decideGift",
+      "method": "POST",
+      "path": "/api/v1/gift-requests/{giftRequest}/decision",
+      "title": "선물 승인 및 거절",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 85,
+      "operationId": "recordGiftPurchase",
+      "method": "POST",
+      "path": "/api/v1/gift-requests/{giftRequest}/purchase-records",
+      "title": "구매 기록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 86,
+      "operationId": "getNotificationPreferences",
+      "method": "GET",
+      "path": "/api/v1/me/notification-preferences",
+      "title": "알림 설정 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 87,
+      "operationId": "setNotificationPreferences",
+      "method": "PUT",
+      "path": "/api/v1/me/notification-preferences",
+      "title": "알림 설정 저장",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 88,
+      "operationId": "listNotifications",
+      "method": "GET",
+      "path": "/api/v1/me/notifications",
+      "title": "알림 목록",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 89,
+      "operationId": "readNotification",
+      "method": "PATCH",
+      "path": "/api/v1/me/notifications/{notification}",
+      "title": "알림 읽음 처리",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 90,
+      "operationId": "getInstitutionDashboard",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/dashboard",
+      "title": "기관 주간 현황",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 91,
+      "operationId": "getInstitutionStatistics",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/statistics",
+      "title": "기관 통계",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 92,
+      "operationId": "getLearnerStatistics",
+      "method": "GET",
+      "path": "/api/v1/learners/{id}/statistics",
+      "title": "이용자 통계",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 93,
+      "operationId": "monthlyInstitutionReport",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/reports/monthly",
+      "title": "월간 보고서",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 94,
+      "operationId": "createReportExport",
+      "method": "POST",
+      "path": "/api/v1/institutions/{org}/report-exports",
+      "title": "보고서 내보내기",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 95,
+      "operationId": "getReportExport",
+      "method": "GET",
+      "path": "/api/v1/report-exports/{export}",
+      "title": "내보내기 상태 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 96,
+      "operationId": "downloadReportExport",
+      "method": "GET",
+      "path": "/api/v1/report-exports/{export}/file",
+      "title": "보고서 다운로드",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 97,
+      "operationId": "getInstitutionSubscription",
+      "method": "GET",
+      "path": "/api/v1/institutions/{org}/subscription",
+      "title": "기관 구독 조회",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 98,
+      "operationId": "requestSubscriptionChange",
+      "method": "PATCH",
+      "path": "/api/v1/institutions/{org}/subscription",
+      "title": "구독 변경 요청",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 99,
+      "operationId": "setLearnerLifecycle",
+      "method": "PATCH",
+      "path": "/api/v1/learners/{id}/lifecycle",
+      "title": "이용자 보관 및 복원",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 100,
+      "operationId": "requestFamilyDeletion",
+      "method": "POST",
+      "path": "/api/v1/learners/{id}/deletion-requests",
+      "title": "가족 삭제 요청",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 101,
+      "operationId": "requestInstitutionDeletion",
+      "method": "DELETE",
+      "path": "/api/v1/institutions/{org}/learners/{id}",
+      "title": "기관 삭제 요청",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 102,
+      "operationId": "resumeDeviceSession",
+      "method": "POST",
+      "path": "/api/v1/device-sessions/resume",
+      "title": "연결된 연습 기기 세션 재개",
+      "priority": "P1",
+      "status": "implemented",
+      "issue": 56
+    },
+    {
+      "number": 103,
+      "operationId": "getCoachCard",
+      "method": "GET",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/coach-card",
+      "title": "Coach Card",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 104,
+      "operationId": "listCoachReviews",
+      "method": "GET",
+      "path": "/api/v1/coach/reviews",
+      "title": "Reviews",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 105,
+      "operationId": "publishCoachShare",
+      "method": "POST",
+      "path": "/api/v1/coach/shares",
+      "title": "Publish",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 106,
+      "operationId": "listCoachGrants",
+      "method": "GET",
+      "path": "/api/v1/coach/grants",
+      "title": "Grants",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 107,
+      "operationId": "getCoachDetail",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/detail",
+      "title": "Detail",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 108,
+      "operationId": "chatCoachGrant",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/chat",
+      "title": "Chat",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 109,
+      "operationId": "revokeCoachGrant",
+      "method": "POST",
+      "path": "/api/v1/coach/grants/{grantRef}/revoke",
+      "title": "Revoke",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 110,
+      "operationId": "saveTherapistReviewAudio",
+      "method": "PUT",
+      "path": "/api/v1/practice-sessions/{sessionId}/attempts/{attemptId}/review-audio",
+      "title": "동의한 연습 녹음 저장",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 111,
+      "operationId": "getTherapistPhoneAudio",
+      "method": "GET",
+      "path": "/api/v1/coach/reviews/{attemptId}/phones/{ref}/audio",
+      "title": "담당 치료사의 발음 구간 청취",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 112,
+      "operationId": "setTherapistPhoneDecision",
+      "method": "PUT",
+      "path": "/api/v1/coach/reviews/{attemptId}/phones/{ref}/decision",
+      "title": "치료사의 음절 판단 저장",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 113,
+      "operationId": "searchPublicReference",
+      "method": "POST",
+      "path": "/api/v1/coach/public-reference/search",
+      "title": "보호자 발음 사전 및 근거 조회",
+      "priority": "P1",
+      "status": "implemented"
+    },
+    {
+      "number": 114,
+      "operationId": "getPracticeCatalog",
+      "method": "GET",
+      "path": "/api/v1/practice-catalog",
+      "title": "배정 가능한 기본 연습 카탈로그",
+      "priority": "P1",
+      "status": "implemented"
+    }
+  ]
+}

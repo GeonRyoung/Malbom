@@ -1,0 +1,167 @@
+name: Deploy
+
+on:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/momuse-ai/malbom-was:${{ github.sha }}
+
+jobs:
+  ci:
+    name: 배포 전 검사
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: 이미지 빌드와 저장
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 이미지 빌드
+        run: docker build --tag "$IMAGE" .
+
+      - name: GHCR 로그인
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+
+      - name: 이미지 저장
+        run: docker push "$IMAGE"
+
+      - name: 개발용 MakeHuman 아바타 이미지 빌드 및 저장
+        if: github.ref_name == 'dev'
+        run: |
+          docker build --tag "$IMAGE-avatar" avatar
+          docker push "$IMAGE-avatar"
+
+  deploy:
+    name: 서버 배포
+    needs: build
+    # 서버 러너에서는 dev, main에 병합된 코드의 배포 작업만 실행한다. PR 검사는 여기서 돌리지 않는다.
+    runs-on: [self-hosted, malbom-deploy]
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    # 같은 환경의 배포는 끊지 않고 순서대로 실행한다.
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      DEPLOY_DIR: ${{ github.ref_name == 'main' && '/opt/malbom-prod' || '/opt/malbom-dev' }}
+      PROJECT: ${{ github.ref_name == 'main' && 'malbom-prod' || 'malbom-dev' }}
+      API_IMAGE: ghcr.io/momuse-ai/malbom-was:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 배포 파일과 환경 변수 준비
+        env:
+          PROD_POSTGRES_PASSWORD: ${{ secrets.PROD_POSTGRES_PASSWORD }}
+          PROD_CSRF_SECRET_KEY: ${{ secrets.PROD_CSRF_SECRET_KEY }}
+          PROD_WEB_HOST: ${{ vars.PROD_WEB_HOST || '211.233.219.6' }}
+          PROD_CODA_NOTES: ${{ vars.PROD_MALBOM_COACH_UNREVIEWED_NOTES || '1' }}
+          DEV_POSTGRES_PASSWORD: ${{ secrets.DEV_POSTGRES_PASSWORD }}
+          DEV_CSRF_SECRET_KEY: ${{ secrets.DEV_CSRF_SECRET_KEY }}
+        run: |
+          # 시크릿이 비어 있을 때 다른 환경의 값을 쓰지 않도록 환경별로 명시한다.
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            public_port=80
+            postgres_password=$PROD_POSTGRES_PASSWORD
+            csrf_secret_key=$PROD_CSRF_SECRET_KEY
+            [[ "$PROD_WEB_HOST" =~ ^[a-z0-9]+([.-][a-z0-9]+)*$ ]]
+            allowed_origins="https://$PROD_WEB_HOST"
+            cookie_secure=true
+          else
+            public_port=8080
+            postgres_password=$DEV_POSTGRES_PASSWORD
+            csrf_secret_key=$DEV_CSRF_SECRET_KEY
+            # localhost Origin과 쿠키 Secure 끄기는 dev 환경에만 적용한다.
+            allowed_origins=http://localhost:5173
+            cookie_secure=false
+          fi
+          : "${postgres_password:?POSTGRES_PASSWORD 시크릿이 없습니다}"
+          : "${csrf_secret_key:?CSRF_SECRET_KEY 시크릿이 없습니다}"
+
+          install -m 644 deploy/compose.yml "$DEPLOY_DIR"/
+          # Preserve the inode of the file already bind-mounted by the running nginx.
+          cp deploy/nginx.conf "$DEPLOY_DIR/nginx.conf"
+          install -m 755 deploy/deploy.sh "$DEPLOY_DIR"/
+          install -m 755 scripts/db_backup.py "$DEPLOY_DIR"/db_backup.py
+          mkdir -p "$DEPLOY_DIR/nginx-routes"
+          if [ "$PROJECT" = malbom-dev ]; then
+            install -Dm 644 deploy/notices/team-test-v1.md "$DEPLOY_DIR/notices/team-test-v1.md"
+          else
+            install -m 644 deploy/avatar.nginx.conf "$DEPLOY_DIR/nginx-routes/avatar.conf"
+            cp deploy/Caddyfile "$DEPLOY_DIR/Caddyfile"
+            install -m 644 deploy/production-listener.conf "$DEPLOY_DIR/nginx-routes/https.conf"
+            install -m 644 deploy/notices/invited-test-v1.html "$DEPLOY_DIR/nginx-routes/"
+            install -m 644 deploy/notices/invited-test-v1.env "$DEPLOY_DIR/"
+          fi
+          umask 077
+          {
+            echo "PUBLIC_PORT=$public_port"
+            if [ "$GITHUB_REF_NAME" = main ]; then
+              echo "WEB_ROOT=/opt/malbom-web"
+              [[ "$PROD_CODA_NOTES" =~ ^[01]$ ]]
+              echo "MALBOM_COACH_UNREVIEWED_NOTES=$PROD_CODA_NOTES"
+              echo "PROD_WEB_HOST=$PROD_WEB_HOST"
+              # An operator-provided signup.env owns the full public policy and registration settings.
+              if [[ ! -e "$DEPLOY_DIR/signup.env" ]]; then
+                echo "SIGNUP_ENV_FILE=./invited-test-v1.env"
+              fi
+            fi
+            echo "POSTGRES_PASSWORD=$postgres_password"
+            echo "CSRF_SECRET_KEY=$csrf_secret_key"
+            echo "ALLOWED_ORIGINS=$allowed_origins"
+            echo "COOKIE_SECURE=$cookie_secure"
+            if [ "$PROJECT" = malbom-dev ]; then echo "DEV_TEST_NOTICES=true"; fi
+          } >"$DEPLOY_DIR/.env"
+
+      - name: GHCR 로그인
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          # 로그인 정보가 서버에 남지 않도록 작업 임시 폴더를 사용한다.
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker-config"
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >>"$GITHUB_ENV"
+          mkdir -p "$DOCKER_CONFIG"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+
+      - name: 배포
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: bash deploy.sh
+
+      - name: 운영 입 모양 추적 모델 검증
+        if: github.ref_name == 'main'
+        env:
+          PROD_WEB_HOST: ${{ vars.PROD_WEB_HOST || '211.233.219.6' }}
+        run: |
+          set -o pipefail
+          curl -fsS --max-time 20 --retry 3 "https://$PROD_WEB_HOST/vendor/mediapipe/face_landmarker.task" |
+            cmp - avatar/web/vendor/mediapipe/face_landmarker.task
+
+      - name: dev 기관 및 가족 API 실제 HTTP 검증
+        if: github.ref_name == 'dev'
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: |
+          docker compose -p "$PROJECT" exec -T -e INSTITUTION_SMOKE_PROFILE=dev api python - < "$GITHUB_WORKSPACE/scripts/check_institution_http.py"
+
+      - name: 개발 아바타 연결 및 음성 응답 검증
+        if: github.ref_name == 'dev'
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: bash "$GITHUB_WORKSPACE/deploy/deploy-avatar.sh"
+
+      - name: 로그인 정보 삭제
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/docker-config"

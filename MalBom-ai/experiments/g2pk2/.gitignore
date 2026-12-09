@@ -1,0 +1,6 @@
+.local/
+av-cache/
+labels/
+audit/*predictions.jsonl
+audit/cases.jsonl
+packages/

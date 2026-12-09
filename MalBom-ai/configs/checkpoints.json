@@ -1,0 +1,18 @@
+{
+  "model": "OLKAVS AV-model",
+  "filename": "audio_visual.pt",
+  "source_folder": "https://drive.google.com/drive/folders/1sElJn4efJdMRabMqk7-p6L7_3Dii5bW8",
+  "url": "https://drive.google.com/file/d/1K2BiWAFkyIYKJJ5LwBQ5iNdz7KL24rbH/view?usp=drivesdk",
+  "size_bytes": 494802423,
+  "sha256": "55c748cdf41c012ca7d24fe765a714f063d614b1e2fe169e64db2894e438c046",
+  "local_path": "checkpoints/audio_visual.pt",
+  "candidate_config": "third_party/olkavs/configs/inference.yaml",
+  "config_correspondence_verified": true,
+  "checkpoint_loaded": true,
+  "inference_reproduced": false,
+  "download_status": "local_file_present",
+  "local_size_bytes": 494802423,
+  "sha256_source": "computed_locally_not_compared_with_publisher_hash",
+  "verified_with_torch": "2.7.1+cu128",
+  "original_sample_cpu_inference_completed": true
+}

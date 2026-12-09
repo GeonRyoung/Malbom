@@ -1,0 +1,83 @@
+{
+  "_help": "조음 자료 항목 양식. 항목마다 이 구조의 JSON 한 개를 data/articulation/entries/{id}.json 으로 둔다. 감수자는 JSON이 아니라 docs/articulation-design.md 6장의 양식으로 검토한다. '_help' 키와 '<...>'는 작성 시 지운다.",
+
+  "common": {
+    "id": "<plan.csv의 id. 예: art-x-phon-ㅂㅃㅍ>",
+    "kind": "<profile | contrast | deletion | insertion | drill>",
+    "target_phonemes": ["<ㅂ@onset>", "<ㅃ@onset>", "<ㅍ@onset>"],
+    "summary": "<한 줄 요약. 40자 이내>",
+    "description": "<학습자용 쉬운 말. 조음 위치·방법. 문장당 한 가지 내용>",
+    "cues": [
+      {
+        "modality": "<visual_lip | visual_tongue | tactile_vibration | tactile_airflow | visual_feedback | auditory>",
+        "instruction": "<이 단서로 하는 행동. 예: 손바닥을 입 앞에 대고…>",
+        "reveals": "<이 단서로 알 수 있는 것>",
+        "cannot_reveal": "<이 단서로 알 수 없는 것>",
+        "requires_residual_hearing": false
+      }
+    ],
+    "self_check": "<학습자가 스스로 맞았는지 확인하는 방법>",
+    "cautions": ["<안전·위생·과잉 교정 방지 주의>"],
+    "basis": [
+      {"type": "<phonetics_table | expert_practice | reference>", "ref": "<근거 설명 또는 인용>"}
+    ],
+    "audience": ["<early_childhood | elementary | secondary | adult | all>"],
+    "unit_level": "<phoneme | syllable | word | sentence>",
+    "error_origins": ["articulation"],
+    "related_rule_ids": ["<선택. 관련된 표준 발음법 rule_id. 예: SPR-18>"],
+    "open_questions": ["<감수자에게 묻는 질문. 작성자가 확신하지 못하는 내용은 본문이 아니라 여기에 적는다>"]
+  },
+
+  "profile": {
+    "_help": "음소 하나의 조음 설명. common 필드에 아래를 더한다.",
+    "place": "<자질표의 place>",
+    "manner": "<자질표의 manner>",
+    "phonation": "<lax | tense | aspirated | ->",
+    "position_note": "<초성·종성에 따른 차이. 받침 ㄱㄷㅂ은 불파음>"
+  },
+
+  "contrast": {
+    "_help": "음소 둘 이상의 구별. common 필드에 아래를 더한다.",
+    "members": ["<ㅂ>", "<ㅃ>", "<ㅍ>"],
+    "diff_subtypes": ["<phonation | place | manner | nasality | vowel_height | vowel_backness | vowel_rounding>"],
+    "how_to_tell": "<세 음소를 구별하는 방법. 학습자가 몸으로 확인할 수 있는 차이>",
+    "minimal_pairs": [{"a": "<낱말>", "b": "<낱말>", "contrast": "<ㅂ/ㅍ>"}]
+  },
+
+  "deletion": {
+    "_help": "있어야 할 소리가 빠지는 오류(생략). kind 가 deletion 일 때 common 필드에 아래를 더한다. 규범상 소리 나지 않는 것이 맞는 경우(ㅎ 탈락, 겹받침 등)를 norm_exceptions 에 반드시 적어 오류와 구별한다.",
+    "missing": "<빠지는 소리와 자리. 예: 받침 ㅁ>",
+    "diff_subtypes": ["<coda_deletion | onset_deletion | glide>"],
+    "how_to_notice": "<학습자가 소리가 빠졌는지 알아차리는 방법. 듣지 않고 할 수 있는 단서로>",
+    "with_without_pairs": [{"with": "<소리가 있는 낱말>", "without": "<소리가 빠진 낱말>", "note": "<무엇이 빠졌는지>"}],
+    "norm_exceptions": ["<규범상 그 소리가 나지 않는 경우. 없으면 빈 배열 []>"]
+  },
+
+  "insertion": {
+    "_help": "없어야 할 소리가 끼어드는 오류(삽입). kind 가 insertion 일 때 common 필드에 아래를 더한다. 규범이 허용하거나 요구하는 삽입(ㄴ 첨가, 활음 [여] 허용)을 norm_exceptions 에 적는다.",
+    "extra": "<끼어드는 소리와 자리. 예: 받침 뒤 모음 ㅡ>",
+    "diff_subtypes": ["<vowel_insertion | consonant_insertion>"],
+    "how_to_notice": "<학습자가 소리가 덧붙었는지 알아차리는 방법>",
+    "with_without_pairs": [{"with": "<소리가 덧붙은 낱말>", "without": "<덧붙지 않은 낱말>", "note": "<무엇이 덧붙었는지>"}],
+    "norm_exceptions": ["<규범이 그 소리를 허용·요구하는 경우. 없으면 빈 배열 []>"]
+  },
+
+  "drill": {
+    "_help": "음운 현상별 연습 활동. common 필드에 아래를 더한다.",
+    "phenomena": ["<phenomena 태그. 예: tensification>"],
+    "rule_ids": ["<연결되는 표준 발음법 rule_id. 예: SPR-23>"],
+    "practice_type": "<articulation_placement | minimal_pair | syllable_drill | word_drill | sentence_drill | rule_explanation>",
+    "steps": ["<1단계…>", "<2단계…>"],
+    "items": [{"spelling": "<표기>", "pronunciation": "<표준 발음>", "rule_id": "<SPR-…>"}],
+    "success_criterion": "<무엇이 되면 성공인지>"
+  },
+
+  "review": {
+    "status": "<draft | in_review | revise | reviewed | rejected>",
+    "drafted_by": "<human | ai_assisted>",
+    "reviews": [
+      {"reviewer_id": "<R01. 이름 대신 부여한 번호>", "role": "<slp | special_ed_teacher | deaf_advisor>", "date": "<YYYY-MM-DD>", "result": "<approve | revise | reject>", "checklist": {}, "comments": "<...>"}
+    ],
+    "changelog": [{"date": "<YYYY-MM-DD>", "by": "<...>", "change": "<...>"}]
+  }
+}

@@ -1,0 +1,175 @@
+# dev, main 환경이 함께 사용한다. 환경 값은 서버의 .env와 deploy.sh가 전달한다.
+# 외부에는 nginx 포트만 공개하고 api, db는 내부 네트워크에서만 접근한다.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  https:
+    profiles: [https]
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    environment:
+      PROD_WEB_HOST: ${PROD_WEB_HOST:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:2019/config/]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  nginx:
+    image: nginx:1.28
+    restart: unless-stopped
+    ports:
+      - "${PUBLIC_PORT:?}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx-routes:/etc/nginx/malbom-routes:ro
+      - ./notices:/usr/share/nginx/html/notices:ro
+      - ${WEB_ROOT:-./web}:/srv/malbom-web:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  avatar:
+    profiles: [avatar]
+    image: ${AVATAR_IMAGE:-ghcr.io/momuse-ai/malbom-was:c188ab5f26ab4caeeadcb0bd6df6539b3ed8b2dc-avatar}
+    restart: unless-stopped
+    expose: ["8766"]
+    read_only: true
+    tmpfs: ["/tmp:size=8m,mode=1777"]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    healthcheck:
+      test: [CMD, python3, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8766/avatar/',timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    logging: *logging
+
+  api:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    env_file:
+      - path: ${SIGNUP_ENV_FILE:-./signup.env}
+        required: false
+    volumes:
+      - ./signup-config:/run/signup-config:ro
+    environment:
+      DATABASE_URL: postgresql+psycopg://malbom:${POSTGRES_PASSWORD:?}@db:5432/malbom
+      CSRF_SECRET_KEY: ${CSRF_SECRET_KEY:?}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      THERAPIST_REVIEW_ENABLED: ${THERAPIST_REVIEW_ENABLED:-true}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      EXPLANATION_MODEL: ${EXPLANATION_MODEL:-}
+      DEV_TEST_NOTICES: ${DEV_TEST_NOTICES:-false}
+      ANALYSIS_RAG_ORIGIN: http://rag:8102
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+      # api는 내부 네트워크의 nginx만 접근할 수 있고, nginx가 전달 헤더를 덮어쓴다.
+      FORWARDED_ALLOW_IPS: "*"
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  ai:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [uvicorn, app.analysis.ai:app, --host, 0.0.0.0, --port, "8101", --no-access-log]
+    expose: ["8101"]
+    environment:
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health',timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *logging
+
+  rag:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [uvicorn, app.analysis.rag:app, --host, 0.0.0.0, --port, "8102", --no-access-log]
+    expose: ["8102"]
+    environment:
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+      MALBOM_COACH_UNREVIEWED_NOTES: ${MALBOM_COACH_UNREVIEWED_NOTES:-0}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    logging: *logging
+
+  analysis-worker:
+    image: ${API_IMAGE:?}
+    restart: unless-stopped
+    command: [python, -m, app.analysis_worker]
+    environment:
+      DATABASE_URL: postgresql+psycopg://malbom:${POSTGRES_PASSWORD:?}@db:5432/malbom
+      CSRF_SECRET_KEY: ${CSRF_SECRET_KEY:?}
+      ANALYSIS_SERVICE_KEY: ${ANALYSIS_SERVICE_KEY:-}
+      EXPLANATION_MODEL: ${EXPLANATION_MODEL:-}
+    depends_on:
+      ai: {condition: service_healthy}
+      rag: {condition: service_healthy}
+      db: {condition: service_healthy}
+    logging: *logging
+
+  mail-worker:
+    extends:
+      service: api
+    profiles: [mail]
+    command: [python, -m, app.mail_worker]
+    healthcheck:
+      disable: true
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: malbom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: malbom
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # 초기화 중 임시 서버를 준비 완료로 오인하지 않도록 TCP로 확인한다.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U malbom -d malbom"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+volumes:
+  db-data:
+  tls-data:

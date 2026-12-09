@@ -1,0 +1,48 @@
+{
+  "match": {
+    "utterance_id": "demo-01",
+    "target_text": "나무 아래",
+    "assessment_source": "validated_comparison",
+    "assessment": "match",
+    "differences": []
+  },
+  "difference": {
+    "utterance_id": "demo-02",
+    "target_text": "나무 아래",
+    "assessment_source": "validated_comparison",
+    "assessment": "difference",
+    "differences": [
+      {
+        "utterance_id": "demo-02",
+        "target_char_index": 1,
+        "target_syllable": "무"
+      }
+    ]
+  },
+  "uncertain": {
+    "utterance_id": "demo-03",
+    "target_text": "나무 아래",
+    "assessment_source": "validated_comparison",
+    "assessment": "uncertain",
+    "differences": [
+      {
+        "utterance_id": "demo-03",
+        "target_char_index": 1,
+        "target_syllable": "무"
+      }
+    ]
+  },
+  "asr_only": {
+    "utterance_id": "demo-04",
+    "target_text": "나무 아래",
+    "assessment_source": "asr_only",
+    "assessment": "difference",
+    "differences": [
+      {
+        "utterance_id": "demo-04",
+        "target_char_index": 1,
+        "target_syllable": "무"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+finetune/*.pt binary
+lexicon/corpus-lexicon.json -text whitespace=cr-at-eol

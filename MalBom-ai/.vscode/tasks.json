@@ -1,0 +1,95 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MalBom: final AV test VS2 VS3 (GPU + W&B)",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.run_av_evaluation", "--device", "cuda", "--wandb"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: phoneme test web",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.phone_lab", "--device", "auto"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: sync completed AV epoch metrics to W&B",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.sync_epoch_metrics",
+               "--run-dir", "reports/local/phone_ctc_20261111T092359542177Z",
+               "--run-path", "rjsfud7467-indivisal_korea_ryoung/malbom-phoneme/ie1a4ece"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: full AV phone training (GPU + W&B)",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.run_av_training"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: AV phone pilot (GPU + W&B)",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.run_av_training", "--pilot"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: prepare full AV data",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-u", "-m", "scripts.preparation_worker", "--train-limit", "0",
+               "--validation-limit", "0", "--min-seconds", "0", "--max-seconds", "0",
+               "--video-limit", "-1", "--resume", "--output", "data/phone_av_full"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: phone CTC pilot (GPU)",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "scripts.train_phone_ctc", "--device", "cuda"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: original AV sample inference (GPU)",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "scripts.infer_baseline_sample", "--device", "cuda",
+               "--output", "reports/local/baseline_sample_gpu.json"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: install PyTorch + Jupyter + W&B",
+      "type": "process", "command": "bash",
+      "args": ["scripts/install_baseline.sh"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: verify runtime",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "scripts.check_runtime", "--require-cuda",
+               "--output", "reports/local/runtime.json"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: W&B login",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "wandb", "login"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: publish actual preflight metrics to W&B",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "scripts.report_preflight"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: Jupyter Lab",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "jupyterlab", "--no-browser", "--ip=127.0.0.1"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    },
+    {
+      "label": "MalBom: tests",
+      "type": "process", "command": "${workspaceFolder}/.venv-baseline/bin/python",
+      "args": ["-m", "unittest", "discover", "-s", "tests", "-v"],
+      "options": {"cwd": "${workspaceFolder}"}, "problemMatcher": []
+    }
+  ]
+}

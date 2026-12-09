@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "source_id": "ncic-spec-ed-2022",
+    "document": "(2022 개정) 특수교육 교육과정 [별책2] 유치원, 공통 교육과정 및 선택 중심 교육과정",
+    "version": "교육부 고시 제2022-34호 [별책 2] (국가교육위원회 고시 제2026-2호 일부개정 포함)",
+    "origin": "국가교육과정정보센터(ncic.re.kr) 원문 및 해설서",
+    "file": "data/raw/ncic/ncic-2022-special-ed-byeolchaek2-2026-2.pdf",
+    "page_note": "pdf_page는 PDF 파일의 쪽 번호이며 책에 인쇄된 쪽 번호와 다르다 (예: PDF 22쪽 = 인쇄 18쪽).",
+    "text_note": "text는 PDF에서 옮긴 원문의 발췌이다. PDF 추출 결과에서 줄바꿈 때문에 생긴 공백 오류(예: '이 해할')만 바로잡았고 글자는 바꾸지 않았다. scripts/verify_ncic_excerpts.py가 공백을 무시하고 원본 텍스트와 글자 단위로 대조한다.",
+    "topics_note": "topics는 이 프로젝트에서 붙인 검색용 태그이며 원문에 없다."
+  },
+  "items": [
+    {
+      "id": "std-2국04-01", "kind": "standard", "code": "2국04-01",
+      "subject": "국어(청각장애)", "band": "초등학교 1~2학년", "section": "문법",
+      "audience": ["elementary"], "topics": ["pronunciation", "letter_sound"],
+      "segments": [
+        {"label": "standard", "pdf_page": 26, "text": "한글 자모의 이름과 소릿값을 알고 정확하게 발음하고 쓴다."}
+      ]
+    },
+    {
+      "id": "std-2국04-02", "kind": "standard", "code": "2국04-02",
+      "subject": "국어(청각장애)", "band": "초등학교 1~2학년", "section": "문법",
+      "audience": ["elementary"], "topics": ["sound_spelling", "pronunciation"],
+      "segments": [
+        {"label": "standard", "pdf_page": 26, "text": "소리와 표기가 다를 수 있음을 알고 단어를 바르게 읽고 쓴다."}
+      ]
+    },
+    {
+      "id": "std-2국05-01", "kind": "standard", "code": "2국05-01",
+      "subject": "국어(청각장애)", "band": "초등학교 1~2학년", "section": "문학",
+      "audience": ["elementary"], "topics": ["prosody", "recitation"],
+      "segments": [
+        {"label": "standard", "pdf_page": 27, "text": "말놀이, 낭송 등을 통해 말의 재미와 즐거움을 느낀다."},
+        {"label": "commentary", "pdf_page": 28, "text": "이 성취기준은 흥미로운 말놀이와 분위기를 살린 낭송을 통해 언어 활동의 재미와 즐거움을 느끼며 언어적 감수성을 기르기 위해 설정하였다. 일상에서 쉽게 접할 수 있는 작품은 물론 일상적 대화 등을 통해 언어의 놀이적 성격을 인지하도록 하고, 의성어와 의태어, 규칙적으로 반복되는 소리, 언어유희, 재치 있는 문답, 수수께끼, 끝말잇기 등에서 말놀이의 재미와 가치를 느끼게 한다. 또한 작품의 느낌과 분위기를 살려 낭송해 보면서 소리 크기나 말의 속도, 어조 등을 달리함에 따라 다양한 느낌을 전달할 수 있음을 알고 문학을 즐겨 향유하도록 한다."}
+      ]
+    },
+    {
+      "id": "std-4국01-03", "kind": "standard", "code": "4국01-03",
+      "subject": "국어(청각장애)", "band": "초등학교 3~4학년", "section": "듣기·말하기",
+      "audience": ["elementary"], "topics": ["prosody", "paralinguistic"],
+      "segments": [
+        {"label": "standard", "pdf_page": 30, "text": "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다."},
+        {"label": "commentary", "pdf_page": 30, "text": "이 성취기준은 구어 의사소통 상황에서 억양, 어조, 속도 등의 준언어적 표현 요소와 표정, 시선, 몸동작, 자세 등의 비언어적 표현 요소를 활용하여 의미를 효과적으로 전달하고 이해할 수 있는 능력을 기르기 위해 설정하였다. 다양한 상황에 알맞은 준언어⋅비언어적 표현의 중요성 이해하기, 준언어⋅비언어적 표현의 의미와 효과 파악하기, 준언어⋅비언어적 표현의 적절성 점검하기, 상황에 적절한 준언어⋅비언어적 표현 활용하기 등을 학습한다."}
+      ]
+    },
+    {
+      "id": "std-4국04-02", "kind": "standard", "code": "4국04-02",
+      "subject": "국어(청각장애)", "band": "초등학교 3~4학년", "section": "문법",
+      "audience": ["elementary"], "topics": ["dictionary_pronunciation"],
+      "segments": [
+        {"label": "standard", "pdf_page": 37, "text": "단어를 분류하고 국어사전을 활용하여 능동적인 국어 활동을 한다."},
+        {"label": "commentary", "pdf_page": 37, "text": "이 성취기준은 단어에 대한 기본적인 이해를 바탕으로 국어사전에서 단어를 찾고 국어사전에 수록된 정보를 활용하여 능동적인 국어생활을 할 수 있는 능력을 기르기 위해 설정하였다. 명사, 동사, 형용사에 대한 기본적인 이해를 바탕으로 하되, 상황에 따라 다양하게 해석되는 단어의 의미를 국어사전에서 찾을 수 있도록 동형이의어와 다의어가 국어사전에 수록된 방식을 이해하고, 동사와 형용사의 기본형과 활용형을 구분할 수 있도록 한다."},
+        {"label": "commentary", "pdf_page": 38, "text": "또한 국어사전을 통해 단어의 표기, 발음, 품사, 의미, 용례 등 다양한 정보를 확인할 수 있음을 이해하고, 단어의 정확한 발음과 표기를 국어사전에서 찾아 어법에 맞는 국어생활을 할 수 있도록 한다."}
+      ]
+    },
+    {
+      "id": "std-9국04-01", "kind": "standard", "code": "9국04-01",
+      "subject": "국어(청각장애)", "band": "중학교 1~3학년", "section": "문법",
+      "audience": ["secondary"], "topics": ["phonology", "pronunciation", "spelling"],
+      "segments": [
+        {"label": "standard", "pdf_page": 67, "text": "국어의 음운 체계와 문자 체계를 이해하고 국어생활에 활용한다."},
+        {"label": "commentary", "pdf_page": 68, "text": "이 성취기준은 국어의 음운 체계와 문자 체계를 종합적으로 탐구함으로써, 말소리와 문자의 관련성을 체계적으로 이해하도록 하기 위해 설정하였다. 말소리와 음운의 관계, 음운 체계에 대한 이해를 바탕으로 발음 및 표기를 정확하게 할 수 있도록 한다. 이와 관련지어 훈민정음 창제 정신과 원리를 중심으로 국어의 문자 체계를 탐구하고, 디지털⋅정보화 시대에 한글이 지니는 가치 및 발전 방향을 다각도로 탐색하도록 한다."}
+      ]
+    },
+    {
+      "id": "std-10공국1-04-02", "kind": "standard", "code": "10공국1-04-02",
+      "subject": "공통국어(청각장애)1", "band": "고등학교 (선택 중심 공통 과목)", "section": "문법",
+      "audience": ["secondary"], "topics": ["sound_change", "pronunciation", "spelling", "self_monitoring"],
+      "note": "이 성취기준에는 성취기준 해설이 없다. 관련 교수·학습 유의점은 gl-p378.",
+      "segments": [
+        {"label": "standard", "pdf_page": 376, "text": "음운 변동을 탐구하여 발음과 표기에 올바르게 적용한다."}
+      ]
+    },
+    {
+      "id": "gl-p22", "kind": "guideline", "code": null,
+      "subject": "국어(청각장애)", "band": "초등학교 1~2학년", "section": "듣기·말하기 — 성취기준 적용 시 고려 사항",
+      "audience": ["teacher"], "topics": ["teacher_speech", "clear_pronunciation", "encouragement"],
+      "segments": [
+        {"label": "guideline", "pdf_page": 22, "text": "청각장애 학생을 지도하는 교사는 개별 학생의 주 의사소통 양식 및 어휘력을 미리 파악하여 학생이 의미를 확실히 이해할 수 있는 질문을 제공해야 한다. 구어를 사용하는 경우는 평소에 교사가 학생 청력의 가청역치를 파악하여 두었다가 적절한 강도의 음성과 명료한 발음 및 정확한 구형으로 구어를 제공해 준다. 수어를 사용하는 경우는 정확한 수형과 동작에 적절한 비수지 기호를 동반하여 내용을 명확하게 제공해 준다. 교사는 학생의 대답에 대해 긍정적인 반응과 적극적인 격려를 제공하여 학생이 듣기⋅말하기 활동에 참여하도록 유도한다."}
+      ]
+    },
+    {
+      "id": "gl-p24", "kind": "guideline", "code": null,
+      "subject": "국어(청각장애)", "band": "초등학교 1~2학년", "section": "읽기 — 성취기준 적용 시 고려 사항",
+      "audience": ["teacher"], "topics": ["reading_aloud", "sound_spelling"],
+      "segments": [
+        {"label": "guideline", "pdf_page": 24, "text": "읽기 성취기준과 타 영역의 성취기준을 분리해서 지도하기보다 상호 연계하여 국어 활동의 총체성을 구현하도록 한다. 예를 들어 정확히 소리 내어 읽기와 관련한 성취기준은 글자와 단어를 바로 쓰기에 대한 쓰기 성취기준, 소리와 표기가 다름을 알고 정확하게 발음하고 쓰기에 대한 문법 성취기준, 말놀이와 낭송에 관한 문학 성취기준 등과 연계하여 지도한다."}
+      ]
+    },
+    {
+      "id": "gl-p32", "kind": "guideline", "code": null, "usage": "tone_guideline",
+      "subject": "국어(청각장애)", "band": "초등학교 3~4학년", "section": "듣기·말하기 — 성취기준 적용 시 고려 사항",
+      "audience": ["teacher"], "topics": ["speech_rate", "encouragement", "visual_aids"],
+      "note": "설명 LLM의 어조 지침으로 쓴다: 부정확한 발음이 있더라도 적극적으로 칭찬하고 격려한다. 검색 결과에 의존하지 않고 시스템 프롬프트에도 반영해야 한다.",
+      "segments": [
+        {"label": "guideline", "pdf_page": 32, "text": "청각장애 학생과의 수업에서 교사는 말이나 수어의 속도를 적절하게 조절하도록 도와주고 필요한 경우 질문을 하여 내용을 제대로 이해했는지 확인한다. 내용 이해를 돕기 위해 관련된 그림이나 사진, 영상(자막) 등 시각적인 보충 자료를 활용하면 더욱 효과적인 대화를 이끌어 낼 수 있다. 청각적인 정보의 손실을 보완하기 위하여 이미지, 영상 등 다양한 시각적 디지털 매체 자료와 수어나 자막을 동원할 수 있다. 듣기 자료의 내용 파악이 정확하게 이루어지고 나면 학생은 자신의 주 의사소통 양식에 따라 구어나 수어로 주제나 의견 등에 대해 본인의 생각을 표현할 기회가 생긴다. 이에 교사는 학생의 말에 부정확한 발음이나 문법적으로 부적절한 표현이 있더라도 적극적으로 칭찬하고 격려하여 학생이 말하기에 자신감을 잃지 않도록 해 준다."}
+      ]
+    },
+    {
+      "id": "gl-p378", "kind": "guideline", "code": null, "related_codes": ["10공국1-04-02"],
+      "subject": "공통국어(청각장애)1", "band": "고등학교 (선택 중심 공통 과목)", "section": "문법 — 성취기준 적용 시 고려 사항",
+      "audience": ["teacher"], "topics": ["sound_change", "self_monitoring", "assessment"],
+      "segments": [
+        {"label": "guideline", "pdf_page": 378, "text": "음운 변동 학습이 명시적 지식의 학습에 그치지 않고 자신과 주변의 발음 및 표기 생활을 민감하게 주시하고 성찰, 개선하는 데까지 나아갈 수 있도록 지도한다. 이를 위해 구조화된 점검표나 성찰 일지, 자기 보고서 등 다양한 평가 도구를 제공하고 이를 활용해 상시 평가를 하도록 함으로써, 국어생활을 개선하고 이러한 성찰을 생활화할 수 있도록 지원한다."}
+      ]
+    }
+  ]
+}

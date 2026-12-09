@@ -1,0 +1,302 @@
+{
+  "_meta": {
+    "description": "표준 발음법 규칙별 적용 환경(conditions)과 대상 음소(targets). 원문에 없는 구조화 정보로, 이 프로젝트에서 조문을 읽고 작성했다. 전문가 검수 전.",
+    "notation": {
+      "문자열": "글자 하나가 음소 하나. 예: \"ㄷㅌ\" = [\"ㄷ\", \"ㅌ\"]",
+      "배열": "부류명이 섞일 때 사용",
+      "V": "모든 모음",
+      "V_i": "ㅣ ㅑ ㅕ ㅛ ㅠ",
+      "C": "모든 자음",
+      "#": "어말",
+      "∅": "소리 없음 (초성 자리가 비었거나, 발음하지 않음)"
+    },
+    "defaults": {"left": null, "right": null, "boundary": "any"},
+    "position": "변화가 일어나는 자리(표기 기준). result는 발음 기준이며 자리가 옮겨질 수 있다."
+  },
+
+  "no_conditions": {
+    "SPR-1": "총칙",
+    "SPR-2": "자음 목록",
+    "SPR-3": "모음 목록",
+    "SPR-6": "음의 길이 — 단어별 정보",
+    "SPR-6-d1": "음의 길이 — 단어별 정보",
+    "SPR-6-b1": "음의 길이",
+    "SPR-6-b1-d1": "음의 길이",
+    "SPR-7-1": "음의 길이",
+    "SPR-7-1-d1": "음의 길이 — 단어별 정보",
+    "SPR-7-2": "음의 길이",
+    "SPR-7-2-d1": "음의 길이 — 단어별 정보",
+    "SPR-7-b1": "음의 길이 — 단어별 정보"
+  },
+
+  "rules": {
+    "SPR-4": {
+      "targets": {"nucleus": "ㅏㅐㅓㅔㅗㅚㅜㅟㅡㅣ"},
+      "conditions": [{"position": "nucleus", "self": "ㅏㅐㅓㅔㅗㅚㅜㅟㅡㅣ", "result": "ㅏㅐㅓㅔㅗㅚㅜㅟㅡㅣ"}]
+    },
+    "SPR-4-b1": {
+      "targets": {"nucleus": "ㅚㅟ"},
+      "conditions": [{"position": "nucleus", "self": "ㅚㅟ", "result": "ㅚㅟ", "allows_variants": true, "note": "단모음 발음과 이중 모음 발음을 모두 허용"}]
+    },
+    "SPR-5": {
+      "targets": {"nucleus": "ㅑㅒㅕㅖㅘㅙㅛㅝㅞㅠㅢ"},
+      "conditions": [{"position": "nucleus", "self": "ㅑㅒㅕㅖㅘㅙㅛㅝㅞㅠㅢ", "result": "ㅑㅒㅕㅖㅘㅙㅛㅝㅞㅠㅢ"}]
+    },
+    "SPR-5-d1": {
+      "targets": {"nucleus": "ㅓ"},
+      "conditions": [{"position": "nucleus", "self": "ㅕ", "left": "ㅈㅉㅊ", "result": "ㅓ", "note": "용언의 활용형"}]
+    },
+    "SPR-5-d2": {
+      "targets": {"nucleus": "ㅖㅔ"},
+      "conditions": [{"position": "nucleus", "self": "ㅖ", "left": "ㄱㄲㄴㄷㄸㅁㅂㅃㅅㅆㅈㅉㅊㅋㅌㅍㅎ", "result": "ㅖㅔ", "allows_variants": true, "note": "'예, 례' 이외의 ㅖ. left는 ㄹ과 초성 없음을 뺀 자음"}]
+    },
+    "SPR-5-d3": {
+      "targets": {"nucleus": "ㅣ"},
+      "conditions": [{"position": "nucleus", "self": "ㅢ", "left": ["C"], "result": "ㅣ"}]
+    },
+    "SPR-5-d4": {
+      "targets": {"nucleus": "ㅢㅣㅔ"},
+      "conditions": [
+        {"position": "nucleus", "self": "ㅢ", "left": ["∅"], "result": "ㅢㅣ", "allows_variants": true, "note": "단어의 첫음절이 아닌 '의'"},
+        {"position": "nucleus", "self": "ㅢ", "left": ["∅"], "boundary": "grammatical_morpheme", "result": "ㅢㅔ", "allows_variants": true, "note": "조사 '의'"}
+      ]
+    },
+
+    "SPR-8": {
+      "targets": {"coda": "ㄱㄴㄷㄹㅁㅂㅇ"},
+      "conditions": [{"position": "coda", "self": ["C"], "right": ["#", "C"], "result": "ㄱㄴㄷㄹㅁㅂㅇ"}]
+    },
+    "SPR-9": {
+      "targets": {"coda": "ㄱㄷㅂ"},
+      "conditions": [
+        {"position": "coda", "self": "ㄲㅋ", "right": ["#", "C"], "result": "ㄱ"},
+        {"position": "coda", "self": "ㅅㅆㅈㅊㅌ", "right": ["#", "C"], "result": "ㄷ"},
+        {"position": "coda", "self": "ㅍ", "right": ["#", "C"], "result": "ㅂ"}
+      ]
+    },
+    "SPR-10": {
+      "targets": {"coda": "ㄱㄴㄹㅂ"},
+      "conditions": [
+        {"position": "coda", "self": "ㄳ", "right": ["#", "C"], "result": "ㄱ"},
+        {"position": "coda", "self": "ㄵ", "right": ["#", "C"], "result": "ㄴ"},
+        {"position": "coda", "self": "ㄼㄽㄾ", "right": ["#", "C"], "result": "ㄹ"},
+        {"position": "coda", "self": "ㅄ", "right": ["#", "C"], "result": "ㅂ"}
+      ]
+    },
+    "SPR-10-d1": {
+      "targets": {"coda": "ㅂ"},
+      "conditions": [{"position": "coda", "self": "ㄼ", "right": ["C"], "result": "ㅂ", "note": "'밟-'의 모든 자음 앞, '넓-'은 '넓죽하다, 넓둥글다'에서만"}]
+    },
+    "SPR-11": {
+      "targets": {"coda": "ㄱㅁㅂ"},
+      "conditions": [
+        {"position": "coda", "self": "ㄺ", "right": ["#", "C"], "result": "ㄱ"},
+        {"position": "coda", "self": "ㄻ", "right": ["#", "C"], "result": "ㅁ"},
+        {"position": "coda", "self": "ㄿ", "right": ["#", "C"], "result": "ㅂ"}
+      ]
+    },
+    "SPR-11-d1": {
+      "targets": {"coda": "ㄹ"},
+      "conditions": [{"position": "coda", "self": "ㄺ", "right": "ㄱ", "boundary": "grammatical_morpheme", "result": "ㄹ", "note": "용언의 어간 말음"}]
+    },
+    "SPR-12-1": {
+      "targets": {"onset": "ㅋㅌㅊ"},
+      "conditions": [{"position": "coda", "self": "ㅎㄶㅀ", "right": "ㄱㄷㅈ", "result": "ㅋㅌㅊ", "note": "뒤 음절 첫소리와 합쳐짐"}]
+    },
+    "SPR-12-1-b1": {
+      "targets": {"onset": "ㅋㅌㅍㅊ"},
+      "conditions": [{"position": "coda", "self": "ㄱㄺㄷㅂㄼㅈㄵ", "right": "ㅎ", "result": "ㅋㅌㅍㅊ", "note": "뒤 음절 첫소리 ㅎ과 합쳐짐"}]
+    },
+    "SPR-12-1-b2": {
+      "targets": {"onset": "ㅌ"},
+      "conditions": [{"position": "coda", "self": "ㅅㅈㅊㅌ", "right": "ㅎ", "result": "ㅌ", "note": "[ㄷ]으로 발음되는 받침이 ㅎ과 합쳐짐"}]
+    },
+    "SPR-12-2": {
+      "targets": {"onset": "ㅆ"},
+      "conditions": [{"position": "coda", "self": "ㅎㄶㅀ", "right": "ㅅ", "result": "ㅆ", "note": "뒤의 ㅅ이 [ㅆ]"}]
+    },
+    "SPR-12-3": {
+      "targets": {"coda": "ㄴ"},
+      "conditions": [{"position": "coda", "self": "ㅎ", "right": "ㄴ", "result": "ㄴ"}]
+    },
+    "SPR-12-3-b1": {
+      "targets": {"coda": "ㄴㄹ"},
+      "conditions": [{"position": "coda", "self": "ㄶㅀ", "right": "ㄴ", "result": "ㄴㄹ", "note": "ㅎ을 발음하지 않음. ㅀ 뒤의 ㄴ은 제20항에 따라 [ㄹ]"}]
+    },
+    "SPR-12-4": {
+      "targets": {"onset": "ㄴㄹ"},
+      "conditions": [{"position": "coda", "self": "ㅎㄶㅀ", "right": ["V"], "boundary": "grammatical_morpheme", "result": ["∅", "ㄴ", "ㄹ"], "note": "ㅎ을 발음하지 않음. ㄶ, ㅀ은 남은 ㄴ, ㄹ이 뒤 음절 첫소리로 옮겨짐"}]
+    },
+    "SPR-13": {
+      "targets": {"onset": "ㄱㄲㄴㄷㄹㅁㅂㅅㅆㅈㅊㅋㅌㅍ"},
+      "conditions": [{"position": "coda", "self": "ㄱㄲㄴㄷㄹㅁㅂㅅㅆㅈㅊㅋㅌㅍ", "right": ["V"], "boundary": "grammatical_morpheme", "result": "ㄱㄲㄴㄷㄹㅁㅂㅅㅆㅈㅊㅋㅌㅍ", "note": "제 음가대로 뒤 음절 첫소리로 옮김. 원문은 받침을 나열하지 않음(self 목록은 이 프로젝트의 풀이). ㅎ은 제12항"}]
+    },
+    "SPR-14": {
+      "targets": {"onset": "ㅆㅈㄱㅁㅂㅌㅍ"},
+      "conditions": [{"position": "coda", "self": "ㄳㄵㄺㄻㄼㄽㄾㄿㅄ", "right": ["V"], "boundary": "grammatical_morpheme", "result": "ㅆㅈㄱㅁㅂㅌㅍ", "note": "뒤엣것만 뒤 음절 첫소리로 옮김. ㅅ은 된소리 [ㅆ]. ㄶ, ㅀ은 제12항"}]
+    },
+    "SPR-15": {
+      "targets": {"onset": "ㄱㄷㅂ"},
+      "conditions": [{"position": "coda", "self": "ㄲㅋㅅㅆㅈㅊㅌㅍ", "right": "ㅏㅓㅗㅜㅟ", "boundary": "lexical_morpheme", "result": "ㄱㄷㅂ", "note": "대표음으로 바꾼 뒤 옮김. self는 대표음이 표기와 달라지는 받침만 적음"}]
+    },
+    "SPR-15-d1": {
+      "targets": {"onset": "ㄷㅅ"},
+      "conditions": [{"position": "coda", "self": "ㅅ", "right": "ㅣ", "boundary": "lexical_morpheme", "result": "ㄷㅅ", "allows_variants": true, "note": "'맛있다, 멋있다'에 한함"}]
+    },
+    "SPR-15-b1": {
+      "targets": {"onset": "ㄱㅂ"},
+      "conditions": [{"position": "coda", "self": "ㄳㄺㅄ", "right": ["V"], "boundary": "lexical_morpheme", "result": "ㄱㅂ", "note": "겹받침 중 하나만 옮김. self는 원문 예시에 나온 겹받침만 적음"}]
+    },
+    "SPR-16": {
+      "targets": {"onset": "ㅅㄱㅂ"},
+      "conditions": [
+        {"position": "coda", "self": "ㄷㅈㅊㅌㅎ", "right": ["V"], "result": "ㅅ", "note": "한글 자모 이름 디귿, 지읒, 치읓, 티읕, 히읗"},
+        {"position": "coda", "self": "ㅋ", "right": ["V"], "result": "ㄱ", "note": "한글 자모 이름 키읔"},
+        {"position": "coda", "self": "ㅍ", "right": ["V"], "result": "ㅂ", "note": "한글 자모 이름 피읖"}
+      ]
+    },
+
+    "SPR-17": {
+      "targets": {"onset": "ㅈㅊ"},
+      "conditions": [{"position": "coda", "self": "ㄷㅌㄾ", "right": "ㅣ", "boundary": "grammatical_morpheme", "result": "ㅈㅊ", "note": "조사나 접미사의 모음 ㅣ"}]
+    },
+    "SPR-17-b1": {
+      "targets": {"onset": "ㅊ"},
+      "conditions": [{"position": "coda", "self": "ㄷ", "right": "ㅎ", "boundary": "grammatical_morpheme", "result": "ㅊ", "note": "접미사 '히'"}]
+    },
+    "SPR-18": {
+      "targets": {"coda": "ㅇㄴㅁ"},
+      "conditions": [
+        {"position": "coda", "self": "ㄱㄲㅋㄳㄺ", "right": "ㄴㅁ", "result": "ㅇ"},
+        {"position": "coda", "self": "ㄷㅅㅆㅈㅊㅌㅎ", "right": "ㄴㅁ", "result": "ㄴ"},
+        {"position": "coda", "self": "ㅂㅍㄼㄿㅄ", "right": "ㄴㅁ", "result": "ㅁ"}
+      ]
+    },
+    "SPR-18-b1": {
+      "targets": {"coda": "ㅇㄴㅁ"},
+      "conditions": [{"position": "coda", "self": "ㄱㄲㅋㄳㄺㄷㅅㅆㅈㅊㅌㅎㅂㅍㄼㄿㅄ", "right": "ㄴㅁ", "boundary": "word", "result": "ㅇㄴㅁ", "note": "두 단어를 이어서 한 마디로 발음할 때. 대응은 SPR-18과 같음"}]
+    },
+    "SPR-19": {
+      "targets": {"onset": "ㄴ"},
+      "conditions": [{"position": "onset", "self": "ㄹ", "left": "ㅁㅇ", "result": "ㄴ"}]
+    },
+    "SPR-19-b1": {
+      "targets": {"onset": "ㄴ", "coda": "ㅇㅁ"},
+      "conditions": [{"position": "onset", "self": "ㄹ", "left": "ㄱㅂ", "result": "ㄴ", "note": "이어서 앞의 ㄱ, ㅂ은 제18항에 따라 [ㅇ, ㅁ]"}]
+    },
+    "SPR-20-1": {
+      "targets": {"coda": "ㄹ"},
+      "conditions": [{"position": "coda", "self": "ㄴ", "right": "ㄹ", "result": "ㄹ"}]
+    },
+    "SPR-20-2": {
+      "targets": {"onset": "ㄹ"},
+      "conditions": [{"position": "onset", "self": "ㄴ", "left": "ㄹ", "result": "ㄹ"}]
+    },
+    "SPR-20-b1": {
+      "targets": {"onset": "ㄹ"},
+      "conditions": [{"position": "onset", "self": "ㄴ", "left": "ㅀㄾ", "result": "ㄹ"}]
+    },
+    "SPR-20-d1": {
+      "targets": {"onset": "ㄴ"},
+      "conditions": [{"position": "onset", "self": "ㄹ", "left": "ㄴ", "result": "ㄴ", "note": "원문이 든 단어들에 한함"}]
+    },
+    "SPR-21": {
+      "targets": {"coda": "ㅁㄷㄴ"},
+      "conditions": [
+        {"position": "coda", "self": "ㅁ", "right": "ㄱ", "result": "ㅁ", "disallowed": "ㅇ", "note": "감기"},
+        {"position": "coda", "self": "ㅅㅆㅊ", "right": "ㄱ", "result": "ㄷ", "disallowed": "ㄱ", "note": "옷감, 있고, 꽃길"},
+        {"position": "coda", "self": "ㅈ", "right": "ㅁ", "result": "ㄴ", "disallowed": "ㅁ", "note": "젖먹이. [ㄴ]은 제18항을 적용한 결과"},
+        {"position": "coda", "self": "ㄴ", "right": "ㅂ", "result": "ㄴ", "disallowed": "ㅁ", "note": "문법"},
+        {"position": "coda", "self": "ㅊ", "right": "ㅂ", "result": "ㄷ", "disallowed": "ㅂ", "note": "꽃밭"}
+      ]
+    },
+    "SPR-22": {
+      "targets": {"nucleus": "ㅓㅕ"},
+      "conditions": [{"position": "nucleus", "self": "ㅓ", "left": ["∅"], "boundary": "grammatical_morpheme", "result": "ㅓㅕ", "allows_variants": true, "note": "원문은 환경을 밝히지 않고 '되어, 피어'만 예로 듦"}]
+    },
+    "SPR-22-b1": {
+      "targets": {"nucleus": "ㅗㅛ"},
+      "conditions": [{"position": "nucleus", "self": "ㅗ", "left": ["∅"], "result": "ㅗㅛ", "allows_variants": true, "note": "'이오, 아니오'에 한함"}]
+    },
+
+    "SPR-23": {
+      "targets": {"onset": "ㄲㄸㅃㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "left": "ㄱㄲㅋㄳㄺㄷㅅㅆㅈㅊㅌㅂㅍㄼㄿㅄ", "result": "ㄲㄸㅃㅆㅉ"}]
+    },
+    "SPR-24": {
+      "targets": {"onset": "ㄲㄸㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅅㅈ", "left": "ㄴㄵㅁㄻ", "boundary": "grammatical_morpheme", "result": "ㄲㄸㅆㅉ", "note": "용언 어간 뒤 어미의 첫소리"}]
+    },
+    "SPR-24-d1": {
+      "targets": {"onset": "ㄱ"},
+      "conditions": [{"position": "onset", "self": "ㄱ", "left": "ㄴㄵㅁㄻ", "boundary": "grammatical_morpheme", "result": "ㄱ", "note": "피동·사동 접미사 '-기-'"}]
+    },
+    "SPR-25": {
+      "targets": {"onset": "ㄲㄸㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅅㅈ", "left": "ㄼㄾ", "boundary": "grammatical_morpheme", "result": "ㄲㄸㅆㅉ", "note": "용언 어간 뒤 어미의 첫소리"}]
+    },
+    "SPR-26": {
+      "targets": {"onset": "ㄸㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄷㅅㅈ", "left": "ㄹ", "result": "ㄸㅆㅉ", "note": "한자어"}]
+    },
+    "SPR-26-d1": {
+      "targets": {"onset": "ㄷㅅㅈ"},
+      "conditions": [{"position": "onset", "self": "ㄷㅅㅈ", "left": "ㄹ", "result": "ㄷㅅㅈ", "note": "같은 한자가 겹쳐진 단어"}]
+    },
+    "SPR-27": {
+      "targets": {"onset": "ㄲㄸㅃㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "left": "ㄹ", "boundary": "word", "result": "ㄲㄸㅃㅆㅉ", "note": "관형사형 '-(으)ㄹ' 뒤"}]
+    },
+    "SPR-27-d1": {
+      "targets": {"onset": "ㄱㄷㅂㅅㅈ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "left": "ㄹ", "boundary": "word", "result": "ㄱㄷㅂㅅㅈ", "note": "끊어서 말할 때"}]
+    },
+    "SPR-27-b1": {
+      "targets": {"onset": "ㄲㄸㅃㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "left": "ㄹ", "boundary": "none", "result": "ㄲㄸㅃㅆㅉ", "note": "'-(으)ㄹ'로 시작되는 어미 안에서"}]
+    },
+    "SPR-28": {
+      "targets": {"onset": "ㄲㄸㅃㅆㅉ"},
+      "conditions": [{"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "boundary": "lexical_morpheme", "result": "ㄲㄸㅃㅆㅉ", "note": "사이시옷 표기가 없는 합성어의 뒤 단어 첫소리. 원문은 앞말 받침을 제한하지 않음"}]
+    },
+
+    "SPR-29": {
+      "targets": {"onset": "ㄴ"},
+      "conditions": [{"position": "onset", "self": ["∅"], "left": ["C"], "right": ["V_i"], "boundary": "lexical_morpheme", "result": "ㄴ", "note": "합성어·파생어의 경계"}]
+    },
+    "SPR-29-d1": {
+      "targets": {"onset": "ㄴ"},
+      "conditions": [{"position": "onset", "self": ["∅"], "left": ["C"], "right": ["V_i"], "boundary": "lexical_morpheme", "result": ["ㄴ", "∅"], "allows_variants": true, "note": "원문이 든 말들에 한함. 표기대로(연음) 발음해도 됨"}]
+    },
+    "SPR-29-b1": {
+      "targets": {"onset": "ㄹ"},
+      "conditions": [{"position": "onset", "self": ["∅"], "left": "ㄹ", "right": ["V_i"], "boundary": "lexical_morpheme", "result": "ㄹ"}]
+    },
+    "SPR-29-b2": {
+      "targets": {"onset": "ㄴㄹ"},
+      "conditions": [{"position": "onset", "self": ["∅"], "left": ["C"], "right": ["V_i"], "boundary": "word", "result": "ㄴㄹ", "note": "두 단어를 이어서 한 마디로 발음할 때. ㄹ 받침 뒤는 [ㄹ]"}]
+    },
+    "SPR-29-d2": {
+      "targets": {},
+      "conditions": [{"position": "onset", "self": ["∅"], "left": ["C"], "right": ["V_i"], "result": ["∅"], "note": "원문이 든 단어들에 한함. ㄴ(ㄹ)을 첨가하지 않고 연음"}]
+    },
+    "SPR-30-1": {
+      "targets": {"onset": "ㄲㄸㅃㅆㅉ", "coda": "ㄷ"},
+      "conditions": [
+        {"position": "onset", "self": "ㄱㄷㅂㅅㅈ", "left": "ㅅ", "boundary": "lexical_morpheme", "result": "ㄲㄸㅃㅆㅉ", "note": "사이시옷 뒤 단어의 첫소리"},
+        {"position": "coda", "self": "ㅅ", "right": "ㄱㄷㅂㅅㅈ", "boundary": "lexical_morpheme", "result": ["∅", "ㄷ"], "allows_variants": true, "note": "사이시옷. 발음하지 않는 것이 원칙, [ㄷ]도 허용"}
+      ]
+    },
+    "SPR-30-2": {
+      "targets": {"coda": "ㄴ"},
+      "conditions": [{"position": "coda", "self": "ㅅ", "right": "ㄴㅁ", "boundary": "lexical_morpheme", "result": "ㄴ", "note": "사이시옷"}]
+    },
+    "SPR-30-3": {
+      "targets": {"coda": "ㄴ", "onset": "ㄴ"},
+      "conditions": [
+        {"position": "coda", "self": "ㅅ", "right": ["V_i"], "boundary": "lexical_morpheme", "result": "ㄴ", "note": "사이시옷"},
+        {"position": "onset", "self": ["∅"], "left": "ㅅ", "right": ["V_i"], "boundary": "lexical_morpheme", "result": "ㄴ", "note": "사이시옷 뒤 '이' 음 앞에 ㄴ 첨가"}
+      ]
+    }
+  }
+}

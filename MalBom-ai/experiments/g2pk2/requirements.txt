@@ -1,0 +1,8 @@
+-r ../../requirements/reproduction.txt
+g2pk2==0.0.3
+python-mecab-ko==1.3.7
+python-mecab-ko-dic==2.1.1.post2
+jamo==0.4.1
+rapidfuzz
+soxr
+imageio-ffmpeg

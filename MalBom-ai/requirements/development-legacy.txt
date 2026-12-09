@@ -1,0 +1,6 @@
+-r reproduction-legacy.txt
+wandb
+python-dotenv
+jupyterlab
+ipykernel
+matplotlib

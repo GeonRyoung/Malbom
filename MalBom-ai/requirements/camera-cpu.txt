@@ -1,0 +1,6 @@
+# Local Windows/CPU camera inference. Install torch from its official CPU index first.
+numpy<2
+opencv-python<4.12
+soundfile
+soxr
+PyYAML

@@ -1,0 +1,18 @@
+# 필요한 파일만 이미지에 넣기 위해 전부 제외한 뒤 허용한다.
+*
+
+!pyproject.toml
+!uv.lock
+!vendor/
+vendor/*
+!vendor/*.whl
+!.python-version
+!alembic.ini
+!app/
+!migrations/
+!scripts/provision_institution.py
+!scripts/provision_gift.py
+!avatar/server/data/words.json
+
+**/__pycache__/
+**/*.py[cod]

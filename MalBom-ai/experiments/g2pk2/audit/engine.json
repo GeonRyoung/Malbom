@@ -1,0 +1,9 @@
+{
+  "package": "0.0.3",
+  "mecab": "1.3.7",
+  "dictionary": "2.1.1.post2",
+  "unique_inputs": 49075,
+  "descriptive": false,
+  "group_vowels": false,
+  "backend": "python-mecab-ko via POS constructor override; upstream G2p.__call__ unchanged"
+}

@@ -1,0 +1,25 @@
+{
+  "modelVersion": "olkavs-g2pk2-epoch7-v1",
+  "practiceDurationMs": 1400,
+  "utteranceDurationMs": 700,
+  "observations": [
+    {
+      "phoneId": 8,
+      "startMs": 100,
+      "endMs": 180,
+      "confidence": 0.91
+    },
+    {
+      "phoneId": 19,
+      "startMs": 180,
+      "endMs": 360,
+      "confidence": 0.91
+    },
+    {
+      "phoneId": 41,
+      "startMs": 360,
+      "endMs": 480,
+      "confidence": 0.91
+    }
+  ]
+}

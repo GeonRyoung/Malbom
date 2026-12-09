@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MalBom에서 학습한 음소 CTC 모델을 실제 검증 샘플과 영상으로 시험합니다.">
+  <title>MalBom · 음소 테스트</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/playback.js" defer></script>
+  <script src="/phonemes.js" defer></script>
+  <script src="/recording.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="MalBom 음소 테스트 홈"><span class="brand-mark" aria-hidden="true">m</span><span>MalBom <span class="brand-detail">/ 음소 테스트</span></span></a>
+    <div class="header-state"><span class="local-label">LOCAL LAB</span><span id="connection" class="status-badge"><span class="status-dot" aria-hidden="true"></span><span id="connection-text">연결 확인 중</span></span><button id="refresh-status" class="icon-button" type="button" aria-label="모델 연결 다시 확인" title="연결 다시 확인">↻</button></div>
+  </header>
+  <nav class="lab-navigation" aria-label="실험실 메뉴"><a href="/" aria-current="page">음소 테스트</a><a href="/review">라벨 검수</a></nav>
+
+  <main id="main" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">PHONEME RECOGNITION</p><h1 id="page-title">모델이 듣고 본 음소를 확인하세요.</h1><p class="intro-copy">문장을 선택하거나 영상을 올려, 음성과 입모양에서 예측한 음소열을 살펴봅니다.</p></div>
+      <div class="model-card" aria-label="현재 학습 모델"><span class="model-icon" aria-hidden="true">⌁</span><div><strong id="model-label">학습 모델 확인 중</strong><span id="model-detail">서버에서 모델 정보를 불러옵니다.</span></div></div>
+    </section>
+
+    <div id="global-error" class="alert error-alert" role="alert" hidden></div>
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-heading"><div class="section-label"><span class="step-number">01</span><h2 id="input-heading">입력 선택</h2></div><span class="subtle-tag">음성 + 영상</span></div>
+        <div class="tabs" role="tablist" aria-label="입력 방식">
+          <button id="samples-tab" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="samples-panel">검증 샘플</button>
+          <button id="upload-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="upload-panel" tabindex="-1">내 영상</button>
+        </div>
+
+        <div id="samples-panel" role="tabpanel" aria-labelledby="samples-tab">
+          <p class="section-description">학습에 사용하지 않은 검증 화자의 문장입니다. 준비된 특징으로 빠르게 테스트할 수 있어요.</p>
+          <label class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg><input id="sample-search" type="search" maxlength="300" placeholder="문장 또는 샘플 ID 검색" aria-label="검증 문장 검색" autocomplete="off"></label>
+          <div class="list-caption"><span id="sample-count">샘플 불러오는 중</span><span>검증 데이터</span></div>
+          <fieldset id="sample-list" class="sample-list" aria-label="테스트할 검증 문장"><p class="muted">검증 샘플을 불러오고 있습니다.</p></fieldset>
+          <div class="pagination"><button id="previous-page" class="text-button" type="button" disabled>← 이전</button><span id="page-label">—</span><button id="next-page" class="text-button" type="button" disabled>다음 →</button></div>
+          <div id="selected-sample" class="selected-sample" hidden><span class="mini-label">선택한 문장</span><p id="selected-text"></p><audio id="sample-audio" controls preload="none" aria-label="선택한 검증 문장 듣기"></audio></div>
+        </div>
+
+        <div id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" hidden>
+          <p class="section-description">카메라로 짧은 문장을 녹화하거나 기존 영상을 선택하세요. 얼굴 정면과 입 전체가 보이도록 해 주세요.</p>
+          <section class="camera-panel" aria-label="카메라로 직접 녹화">
+            <div class="camera-heading"><strong>직접 녹화</strong><span id="camera-time" class="count-tag">최대 20초</span></div>
+            <video id="camera-preview" class="camera-preview" autoplay muted playsinline aria-label="카메라 실시간 미리보기" hidden></video>
+            <p id="camera-status" class="field-hint" role="status" aria-live="polite">카메라를 켜면 여기에서 직접 녹화할 수 있습니다.</p>
+            <div class="camera-actions">
+              <button id="camera-open" class="camera-button" type="button">카메라 켜기</button>
+              <button id="record-start" class="camera-button record-button" type="button" hidden>● 녹화 시작</button>
+              <button id="record-stop" class="camera-button record-button" type="button" hidden>■ 녹화 종료</button>
+              <button id="camera-close" class="text-button" type="button" hidden>카메라 끄기</button>
+            </div>
+            <p id="camera-error" class="field-hint camera-error" role="alert" hidden></p>
+          </section>
+          <p class="input-divider">또는 영상 파일 선택</p>
+          <label id="drop-zone" class="drop-zone"><span class="upload-symbol" aria-hidden="true">↑</span><strong id="upload-title">영상 파일 선택</strong><span id="upload-subtitle">MP4 · MOV · WebM</span><input id="video-file" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" aria-label="분석할 영상 파일 선택"></label>
+          <div id="video-tools" hidden>
+            <div class="roi-heading"><strong>입 영역 지정</strong><button id="clear-roi" class="text-button" type="button">선택 초기화</button></div>
+            <p class="field-hint">영상 위에서 입술과 주변을 사각형으로 드래그하세요. 아래 숫자로도 조절할 수 있습니다.</p>
+            <div class="canvas-wrap"><canvas id="roi-canvas" aria-label="영상에서 입 영역을 드래그해 선택하세요"></canvas><span id="roi-prompt" class="roi-prompt">입 전체를 감싸도록 선택</span></div>
+            <div class="roi-inputs" aria-label="입 영역 원본 픽셀 좌표"><label>X<input id="roi-x" type="number" min="0" step="1" inputmode="numeric"></label><label>Y<input id="roi-y" type="number" min="0" step="1" inputmode="numeric"></label><label>너비<input id="roi-width" type="number" min="8" step="1" inputmode="numeric"></label><label>높이<input id="roi-height" type="number" min="8" step="1" inputmode="numeric"></label></div>
+            <p id="video-info" class="field-hint"></p>
+            <details class="media-details"><summary>원본 영상 재생</summary><video id="upload-video" controls playsinline preload="metadata"></video></details>
+            <div class="time-inputs"><label>시작 (초)<input id="start-sec" type="number" min="0" step="0.1" value="0"></label><label>종료 (초)<input id="end-sec" type="number" min="0" step="0.1" placeholder="영상 끝"></label></div>
+          </div>
+          <label class="field-label" for="audio-file">별도 음성 파일 <span class="optional">선택</span></label><input id="audio-file" class="file-input" type="file" accept="audio/wav,audio/x-wav,.wav"><p id="audio-hint" class="field-hint">영상의 음성을 사용합니다. 별도 WAV를 선택하면 같은 시점부터 녹음된 파일을 사용하세요.</p>
+          <label class="field-label" for="reference-text">말한 문장 <span class="optional">선택</span></label><textarea id="reference-text" rows="2" maxlength="300" placeholder="문장을 입력하면 목표 음소열과 비교합니다."></textarea><p class="field-hint">한국어 문장을 입력하세요. 숫자·영문 등 지원하지 않는 전사는 비교할 수 없습니다.</p>
+        </div>
+
+        <div class="input-action"><button id="run-button" class="primary-button" type="button" disabled><span id="run-icon" aria-hidden="true">▷</span><span id="run-label">음소 분석하기</span><span aria-hidden="true">→</span></button><p id="run-hint" class="field-hint">모델 연결을 확인하고 있습니다.</p></div>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-heading" aria-busy="false">
+        <div class="panel-heading"><div class="section-label"><span class="step-number">02</span><h2 id="result-heading">인식 결과</h2></div><button id="export-result" class="text-button" type="button" disabled>JSON 저장 ↓</button></div>
+        <div id="empty-result" class="empty-result"><div class="empty-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>어떤 음소로 인식됐을까요?</h3><p>왼쪽에서 입력을 고르고 분석을 시작하세요.<br>예측 음소열과 목표 문장의 차이를 확인할 수 있습니다.</p><div class="empty-steps"><span>입력 선택</span><b aria-hidden="true">→</b><span>CTC 인식</span><b aria-hidden="true">→</b><span>음소 비교</span></div></div>
+        <div id="analysis-progress" class="analysis-progress" hidden role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><div><strong id="progress-title">음소를 분석하고 있습니다.</strong><p id="progress-detail">실제 모델의 추론 결과를 기다리는 중입니다.</p></div><span id="elapsed-time">0초</span></div>
+        <div id="result-error" class="alert error-alert" role="alert" hidden></div>
+        <div id="result-content" hidden>
+          <div class="result-context"><span class="mini-label">분석한 입력</span><h3 id="result-text"></h3><div id="result-meta" class="meta-line"></div></div>
+          <section id="playback-section" class="playback-section" aria-labelledby="playback-heading" hidden>
+            <div class="result-section-heading"><h3 id="playback-heading">음소 구간 듣고 보기</h3><span class="source-label">CTC 시간 정렬 · 추정값</span></div>
+            <p id="playback-caption" class="field-hint">아래 음소나 비교 칸을 누르면 주변 소리와 함께 재생합니다.</p>
+            <div id="mouth-preview-wrap" class="mouth-preview-wrap" hidden><canvas id="result-mouth" width="96" height="96" aria-label="녹음과 동기화된 입 영역 영상"></canvas><span>준비된 입 영역 영상</span></div>
+            <video id="result-video" class="result-video" controls playsinline preload="metadata" aria-label="분석한 영상 구간 재생" hidden></video>
+            <audio id="result-audio" controls preload="metadata" aria-label="분석한 음소 구간 듣기" hidden></audio>
+            <div class="playback-actions"><button id="replay-segment" class="text-button" type="button" disabled>선택 구간 다시 재생</button><button id="stop-segment" class="text-button" type="button">재생 정지</button></div>
+            <p id="selected-range" class="selected-range" role="status" aria-live="polite">재생할 음소를 선택하세요.</p>
+            <p id="playback-error" class="field-hint" role="status" hidden></p>
+          </section>
+          <div class="metrics-grid"><div class="metric metric-primary"><span>음소열 오류율 <span class="metric-abbr">PER</span></span><strong id="result-per">—</strong><small id="per-detail">목표 문장이 있을 때 계산</small></div><div class="metric"><span>대치</span><strong id="result-substitutions">—</strong><small>다른 음소로 인식</small></div><div class="metric"><span>생략</span><strong id="result-deletions">—</strong><small>목표 음소가 빠짐</small></div><div class="metric"><span>삽입</span><strong id="result-insertions">—</strong><small>음소가 추가됨</small></div></div>
+          <section class="phone-section" aria-labelledby="prediction-heading"><div class="result-section-heading"><h3 id="prediction-heading">예측 음소열</h3><span id="prediction-count" class="count-tag"></span></div><div id="prediction-phones" class="phone-row"></div></section>
+          <section id="reference-section" class="phone-section" aria-labelledby="reference-heading" hidden><div class="result-section-heading"><h3 id="reference-heading">목표 음소열</h3><span class="source-label">문장 → G2P</span></div><div id="reference-phones" class="phone-row reference-row"></div></section>
+          <section id="alignment-section" class="alignment-section" aria-labelledby="alignment-heading" hidden><div class="result-section-heading"><h3 id="alignment-heading">음소열 비교</h3><div class="legend"><span class="legend-match">일치</span><span class="legend-substitution">대치</span><span class="legend-deletion">생략</span><span class="legend-insertion">삽입</span></div></div><p class="field-hint">각 칸의 위는 목표, 아래는 예측입니다. 칸을 누르면 해당 구간을 재생합니다. 생략 후보는 앞뒤 음소 사이의 주변 구간을 들려줍니다.</p><p id="alignment-quality" class="alignment-quality" role="status" hidden></p><div id="alignment-grid" class="alignment-grid"></div></section>
+          <details id="segments-section" class="segments-section" hidden><summary>CTC로 정렬한 음소 시간 보기 <span class="optional">추정 구간</span></summary><p class="field-hint">모델 출력에서 추정한 시간으로 실제 음소 전체 길이나 수작업 경계와 다를 수 있습니다. 출력 확률은 발음 점수가 아닙니다.</p><div class="segments-table-wrap"><table><thead><tr><th scope="col">음소</th><th scope="col">시작</th><th scope="col">종료</th><th scope="col">출력 확률</th><th scope="col">재생</th></tr></thead><tbody id="segments-body"></tbody></table></div></details>
+          <div id="result-notices" class="result-notices"></div>
+        </div>
+        <div class="scope-note"><span class="scope-symbol" aria-hidden="true">i</span><p><strong>현재는 음소 인식 단계입니다.</strong> 음소열의 차이를 확인하는 도구이며, 발음의 옳고 그름을 확정하거나 교정 점수를 제공하지 않습니다.</p></div>
+      </section>
+    </div>
+    <footer class="page-footer"><span>MalBom · OLKAVS AV 기반 음소 CTC</span><span>로컬 테스트 · 실제 모델 추론</span></footer>
+  </main>
+</body>
+</html>

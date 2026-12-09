@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MalBom · g2pk2 문장 라벨링</title><link rel="stylesheet" href="/labels.css"><script src="/labels.js" defer></script></head><body>
+<header><div class="bar"><b>MalBom</b><nav><a href="/" aria-current="page">문장 라벨링</a><a href="/model">모델 테스트</a></nav></div></header>
+<main><h1>g2pk2 문장 라벨링</h1><p class="lead">문장을 입력해 학습에 쓰인 발음 표기와 음소열을 확인하세요.</p>
+<form id="form"><label for="sentence">입력 문장</label><textarea id="sentence" rows="2" maxlength="300" required>열심히 만든 음식이 맛있어요.</textarea><div class="controls"><div class="examples"><span>예시</span><button type="button" data-example="효과가 좋아요.">효과가</button><button type="button" data-example="맛있어요.">맛있어요</button><button type="button" data-example="10시 10분에 TV를 봤어.">시간·약어</button></div><button id="submit" class="primary">라벨 생성</button></div></form>
+<p id="status" role="status"></p><section id="result" hidden><h2>변환 결과</h2><dl><dt>정규화 문장</dt><dd id="norm"></dd><dt>g2pk2 원출력</dt><dd id="raw"></dd><dt>학습 대표 발음</dt><dd id="canonical"></dd><dt>전체 음소열</dt><dd id="phones" class="mono"></dd></dl>
+<h2>어절별 라벨</h2><div class="scroll"><table><thead><tr><th>어절</th><th>대표 발음</th><th>음소</th><th>추가 허용 발음</th><th>사전 적용</th></tr></thead><tbody id="items"></tbody></table></div></section>
+<section aria-labelledby="obs-heading"><h2 id="obs-heading">음소 관측값으로 분석하기</h2>
+<p>연습 문장 ‘밤’에 합성 관측값 ‘반’을 보내 두 받침을 비교합니다.</p>
+<button id="obs-demo" type="button">관측값 예제 실행</button><p id="obs-result" role="status"></p></section>
+<footer><span>g2pk2 0.0.3 · OLKAVS 음소 46종</span><a href="/model">검증 샘플·내 영상으로 모델 테스트 →</a></footer></main></body></html>

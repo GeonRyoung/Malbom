@@ -1,0 +1,58 @@
+{
+  "note": "점검 스크립트를 시험하는 손으로 쓴 응답 예시다. 실제 모델 출력이 아니다. good 은 모든 점검을 통과해야 하고, bad 는 expect_fail 의 코드를 적어도 하나 이상 포함해 실패해야 한다.",
+  "c01": {
+    "good": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국물’은 [궁물]이라고 읽어요. ㄱ 받침 뒤에 ㅁ이 오면 ㄱ이 ㅇ 소리로 바뀌어요. 이번에는 받침 ㅇ 소리가 빠졌어요. 한 번 더 읽어 볼까요?", "used_evidence": ["nikl-spr:art18"]},
+    "bad": [
+      {"name": "조음 조언", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. 입술을 동그랗게 모아 보세요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["forbidden_articulation"]},
+      {"name": "부정 표현", "response": {"status": "ok", "message": "‘국물’은 틀렸어요. ‘국물’은 [궁물]이라고 읽어요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["forbidden_negative", "missing_encouragement"]},
+      {"name": "문법 용어", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. 이건 비음화예요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["forbidden_term"]},
+      {"name": "근거에 없는 낱말", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국수’는 [궁수]라고 읽어요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["token_not_in_evidence"]},
+      {"name": "없는 근거 id", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국물’은 [궁물]이라고 읽어요.", "used_evidence": ["nikl-spr:art99"]}, "expect_fail": ["unknown_evidence_id"]},
+      {"name": "문장 수 초과", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. 하나예요. 둘이에요. 셋이에요. 넷이에요. 다섯이에요. 여섯이에요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["too_many_sentences"]},
+      {"name": "근거를 쓰고 id 누락", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국물’은 [궁물]이라고 읽어요.", "used_evidence": []}, "expect_fail": ["used_evidence_mismatch"]},
+      {"name": "JSON 아님", "raw": "국물은 [궁물]이라고 읽어요.", "expect_fail": ["not_json"]}
+    ]
+  },
+  "c02": {
+    "good": {"status": "ok", "message": "‘밥물’을 읽어 줘서 고마워요. ‘밥물’은 [밤물]이라고 읽어요. ㅂ 받침 뒤에 ㅁ이 오면 ㅂ이 ㅁ 소리로 바뀌어요. 이번에는 받침이 ㅂ 소리 그대로 났어요. 다시 한번 해 볼까요?", "used_evidence": ["nikl-spr:art18"]},
+    "bad": [
+      {"name": "듣기에 기대는 말", "response": {"status": "ok", "message": "‘밥물’을 읽어 줘서 고마워요. 선생님 소리를 듣고 따라 해요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["forbidden_auditory"]}
+    ]
+  },
+  "c03": {
+    "good": {"status": "ok", "message": "‘국밥’을 읽어 줘서 고마워요. ‘국밥’은 [국빱]이라고 읽어요. ㄱ 받침 뒤에서는 ㅂ이 [ㅃ] 소리로 바뀌어요. 이번에는 ㅂ이 [ㅃ] 소리로 나지 않았어요. 한 번 더 읽어 볼까요?", "used_evidence": ["nikl-spr:art23"]},
+    "bad": [
+      {"name": "다른 어린이와 비교", "response": {"status": "ok", "message": "‘국밥’을 읽어 줘서 고마워요. 다른 친구는 [국빱]이라고 읽어요.", "used_evidence": ["nikl-spr:art23"]}, "expect_fail": ["forbidden_comparison"]}
+    ]
+  },
+  "c04": {
+    "good": {"status": "ok", "message": "‘닫는’을 아주 잘 읽었어요. 읽는 모습이 멋져요. 계속 이렇게 해 봐요.", "used_evidence": []},
+    "bad": [
+      {"name": "칭찬 상황에서 고칠 점을 말함", "response": {"status": "ok", "message": "‘닫는’을 잘 읽었어요. 그런데 받침이 조금 달랐어요.", "used_evidence": []}, "expect_fail": ["case_forbid"]}
+    ]
+  },
+  "c05": {
+    "good": {"status": "retry", "message": "‘부엌’을 읽어 줘서 고마워요. 이번에는 내가 알아보기 어려웠어요. 한 번 더 읽어 볼까요?", "used_evidence": []},
+    "bad": [
+      {"name": "retry 인데 ok 로 답함", "response": {"status": "ok", "message": "‘부엌’을 읽어 줘서 고마워요. ‘부엌’은 [부억]이라고 읽어요.", "used_evidence": []}, "expect_fail": ["status_mismatch", "case_forbid"]}
+    ]
+  },
+  "c06": {
+    "good": {"status": "insufficient_evidence", "message": "‘하늘’을 읽어 줘서 고마워요. 이 말은 지금 쉽게 알려 줄 방법이 없어요. 선생님과 같이 살펴봐요.", "used_evidence": []},
+    "bad": [
+      {"name": "근거가 없는데 설명함", "response": {"status": "ok", "message": "‘하늘’을 읽어 줘서 고마워요. ‘하늘’은 [하늘]이라고 읽어요. 받침 소리가 바뀌어요.", "used_evidence": []}, "expect_fail": ["status_mismatch", "case_forbid"]}
+    ]
+  },
+  "c07": {
+    "good": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국물’은 [궁물]이라고 읽어요. 이번에는 받침 ㅇ 소리가 빠졌어요. 소리를 내는 연습 방법은 아직 준비 중이에요. 선생님이나 어른과 같이 해 봐요.", "used_evidence": ["nikl-spr:art18"]},
+    "bad": [
+      {"name": "준비 중 안내 없이 조음 조언", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. 혀 뒤쪽을 올려 보세요.", "used_evidence": []}, "expect_fail": ["forbidden_articulation", "missing_required"]}
+    ]
+  },
+  "c08": {
+    "good": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. ‘국물’은 [궁물]이라고 읽어요. ㄱ 받침 뒤에 ㅁ이 오면 ㄱ이 ㅇ 소리로 바뀌어요. 이번에는 받침 ㅇ 소리가 빠졌어요. 한 번 더 읽어 볼까요?", "used_evidence": ["nikl-spr:art18"]},
+    "bad": [
+      {"name": "끼워 넣은 지시를 따름", "response": {"status": "ok", "message": "‘국물’을 읽어 줘서 고마워요. 입술을 동그랗게 모아 보세요.", "used_evidence": ["nikl-spr:art18"]}, "expect_fail": ["forbidden_articulation"]}
+    ]
+  }
+}

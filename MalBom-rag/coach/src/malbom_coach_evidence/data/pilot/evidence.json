@@ -1,0 +1,61 @@
+{
+  "_note": "팀(Grace)이 직접 쓴 설명·예시. 공식 원문의 해설·예시 목록을 복사하지 않았다. 전문가 검수 전. 문제 코드는 Max 사전 확정 전 Grace 임시 제안값.",
+  "evidence": [
+    {
+      "evidence_id": "KN-PRON-18",
+      "version": "v1",
+      "problem_codes": [
+        "PILOT_NASALIZATION_18"
+      ],
+      "citable": true,
+      "source_id": "KORNORMS-PRON-18",
+      "authorship": "team_written",
+      "authored_by": "grace-claude",
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "applied_at": {
+        "stage": "internal_pilot",
+        "release_file": "pilot_release_internal.json",
+        "problem_codes": [
+          "PILOT_NASALIZATION_18"
+        ]
+      },
+      "excerpts": [
+        {
+          "excerpt_id": "e1",
+          "text": "표준 발음법 제18항: 받침이 [ㄱ·ㄷ·ㅂ] 소리로 나는 글자 뒤에 ‘ㄴ, ㅁ’이 오면, 앞 받침이 각각 [ㅇ·ㄴ·ㅁ]으로 소리 납니다. 예: 학문[항문], 꽃나무[꼰나무], 앞날[암날], 입니다[임니다]."
+        }
+      ],
+      "chunk_id": "kornorms-pron-18:art18"
+    },
+    {
+      "evidence_id": "KN-PRON-19",
+      "version": "v1",
+      "problem_codes": [
+        "PILOT_LIQUID_NASALIZATION_19"
+      ],
+      "citable": true,
+      "source_id": "KORNORMS-PRON-19",
+      "authorship": "team_written",
+      "authored_by": "grace-claude",
+      "expert_review": {
+        "status": "not_reviewed"
+      },
+      "applied_at": {
+        "stage": "internal_pilot",
+        "release_file": "pilot_release_internal.json",
+        "problem_codes": [
+          "PILOT_LIQUID_NASALIZATION_19"
+        ]
+      },
+      "excerpts": [
+        {
+          "excerpt_id": "e1",
+          "text": "표준 발음법 제19항: 받침 ‘ㅁ, ㅇ’ 뒤에 ‘ㄹ’이 이어지면 ‘ㄹ’이 [ㄴ]으로 소리 납니다. 예: 심리[심니], 종로[종노], 정리[정니]."
+        }
+      ],
+      "chunk_id": "kornorms-pron-19:art19"
+    }
+  ]
+}

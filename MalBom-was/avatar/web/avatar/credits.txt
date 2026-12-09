@@ -1,0 +1,36 @@
+말봄 아바타 미리보기
+
+Base mesh: MakeHuman Community / MPFB HM08, CC0-1.0.
+https://github.com/makehumancommunity/mpfb2
+Character target: asian-female-young.target, CC0-1.0.
+Visemes and facial targets: MakeHuman Community extra-targets, CC0-1.0.
+https://github.com/makehumancommunity/extra-targets
+Full CC0 notices are retained in /avatar-licenses/.
+
+3D rendering: Three.js r180, MIT License, Three.js Authors.
+Full notice: ../vendor/three/LICENSE.txt
+
+This preview uses a cropped, subdivided MakeHuman head, source mouth/teeth/tongue
+geometry, procedurally built eyes, brows, hair, clothing and materials. The original
+vertex indices are preserved while applying source targets. Blender source is
+assets/malbom-avatar.blend. Rebuild with scripts/build_avatar.py in Blender 5.2.
+
+한국어 텍스트: 또박의 server.words / server.g2p를 사용합니다.
+입모양 배합은 시연용 근사치입니다. 재생 시간은 Linux eSpeak NG의 음소 시간표와 실제 WAV 재생 위치에 맞춥니다.
+한국어 조음, 실제 혀 접촉 위치, 평음/경음/격음 차이의 교정 정확도는 검증되지 않았습니다.
+
+Version 2: custom closed-lip seam and 15 Korean tongue poses.
+Configuration: assets/avatar-source/korean-articulation.json.
+These numeric positions are author-created approximations for this mesh,
+not speech/MRI measurements. Contact audit is pre-subdivision geometry only.
+Category references:
+https://www.asha.org/siteassets/uploadedfiles/koreanphonemicinventory.pdf
+https://contents.kocw.or.kr/KOCW/document/2016/chungnam/leekumyoung/5.pdf
+https://seeingspeech.ac.uk/
+Version 3: 43 tongue poses, vowel-context adaptation, a fuller underside,
+post-subdivision contact fitting, continuous transition windows, isolated loops.
+Additional reference (design principle only, not a source of numeric trajectories):
+https://digitalrepository.unm.edu/ling_etds/85/
+
+Synchronized TTS: Linux eSpeak NG, Korean voice. WAV and phoneme events come from the same synthesis.
+Audio.currentTime is the single playback clock. Intra-phoneme gestures remain interpolated.

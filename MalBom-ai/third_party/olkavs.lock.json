@@ -1,0 +1,305 @@
+{
+  "repository": "https://github.com/IIP-Sogang/olkavs-avspeech",
+  "commit": "af2feda3e3ac91ff3fef2454fcee662366ce9f4b",
+  "format": "github-text-snapshot",
+  "files": [
+    {
+      "path": "Dockerfile",
+      "git_blob_sha1": "c3efd390d76e3eaba297743cf9ba33fc1bfb99d7",
+      "size_bytes": 123
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "c3fc53d9dcc46bff743ea79663ba1b466c903371",
+      "size_bytes": 7557
+    },
+    {
+      "path": "avsr/models/conformer/activation.py",
+      "git_blob_sha1": "c55d009e94f8af65ec784ca1423b2e4496730c10",
+      "size_bytes": 1540
+    },
+    {
+      "path": "avsr/models/conformer/attention.py",
+      "git_blob_sha1": "dbd73c4b687d1f78562a5c004d9a35a749d1d194",
+      "size_bytes": 6780
+    },
+    {
+      "path": "avsr/models/conformer/conformer_backend.py",
+      "git_blob_sha1": "1ffc007f207430d63875906b50ce5e153ee97307",
+      "size_bytes": 845
+    },
+    {
+      "path": "avsr/models/conformer/convolution.py",
+      "git_blob_sha1": "1fe89605a354c07b97148defe1ad97cdc5ede7f9",
+      "size_bytes": 7018
+    },
+    {
+      "path": "avsr/models/conformer/decoder.py",
+      "git_blob_sha1": "b4f9dcb41ff60d62879c3c12092a78bae0bbbb1e",
+      "size_bytes": 5026
+    },
+    {
+      "path": "avsr/models/conformer/embedding.py",
+      "git_blob_sha1": "14a36f2c752c034cf43a7187f6e6de8396d352ec",
+      "size_bytes": 1808
+    },
+    {
+      "path": "avsr/models/conformer/encoder.py",
+      "git_blob_sha1": "50e163ee074075909ced3fefb090768d147674ea",
+      "size_bytes": 8978
+    },
+    {
+      "path": "avsr/models/conformer/feed_forward.py",
+      "git_blob_sha1": "430c0a3fa6fcdb9bdfe53ff317dad0b17a42c244",
+      "size_bytes": 2106
+    },
+    {
+      "path": "avsr/models/conformer/model.py",
+      "git_blob_sha1": "b9e0cefe791142eab70c08c3bb234a7c28523fd3",
+      "size_bytes": 9586
+    },
+    {
+      "path": "avsr/models/conformer/modules.py",
+      "git_blob_sha1": "4c3ecba93ea4978c2383e6763735eb6f1d9123e5",
+      "size_bytes": 2511
+    },
+    {
+      "path": "avsr/models/decoder.py",
+      "git_blob_sha1": "bc455d9942dd7c6a98a01a5286616887d4a85f59",
+      "size_bytes": 5315
+    },
+    {
+      "path": "avsr/models/encoder.py",
+      "git_blob_sha1": "41d1c287013f1c7603a16172619547e9a5b464f9",
+      "size_bytes": 4287
+    },
+    {
+      "path": "avsr/models/medium.py",
+      "git_blob_sha1": "c06b6e5e8857e4731db6a850bed5a09a0e004fc4",
+      "size_bytes": 770
+    },
+    {
+      "path": "avsr/models/model.py",
+      "git_blob_sha1": "58df2fd0f64875f90399881d01766baf89cd349c",
+      "size_bytes": 3419
+    },
+    {
+      "path": "avsr/models/resnet/resnet.py",
+      "git_blob_sha1": "3d3cf941ade93845f7d07de88d2fac73ac2ee233",
+      "size_bytes": 4625
+    },
+    {
+      "path": "avsr/scheduler/abstract.py",
+      "git_blob_sha1": "59d35011459c469accb171c1cf34dea994abf283",
+      "size_bytes": 279
+    },
+    {
+      "path": "avsr/scheduler/noam.py",
+      "git_blob_sha1": "8e71bd3821841fd5fd47b4ed8b22e97d925454d5",
+      "size_bytes": 3705
+    },
+    {
+      "path": "avsr/scheduler/schedulers.py",
+      "git_blob_sha1": "2c6c2d9846faa6ff1be220f3cd1393ad84528552",
+      "size_bytes": 1446
+    },
+    {
+      "path": "avsr/utils/__init__.py",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size_bytes": 0
+    },
+    {
+      "path": "avsr/utils/getter.py",
+      "git_blob_sha1": "7fe509e781c991f12a0eb731be7c2890984bbef9",
+      "size_bytes": 2263
+    },
+    {
+      "path": "avsr/utils/korean_funcs.py",
+      "git_blob_sha1": "36abc673a1c8b1176ab7618ec05cba487bac772e",
+      "size_bytes": 7474
+    },
+    {
+      "path": "avsr/utils/loss.py",
+      "git_blob_sha1": "1f50b49cec1b529dd6f3fe6f8f7b0e8115990a1c",
+      "size_bytes": 2221
+    },
+    {
+      "path": "avsr/utils/metric.py",
+      "git_blob_sha1": "975af3f534e2819bcbfa197f6ed2632d85253657",
+      "size_bytes": 9838
+    },
+    {
+      "path": "avsr/utils/model_builder.py",
+      "git_blob_sha1": "0eaf4467e207bfb412fbf57cd35be0c96aca4da4",
+      "size_bytes": 2670
+    },
+    {
+      "path": "avsr/utils/search.py",
+      "git_blob_sha1": "31c34d8c0da2d6058b1b4f450ba2fc78ed4723ce",
+      "size_bytes": 14266
+    },
+    {
+      "path": "configs/av_train.yaml",
+      "git_blob_sha1": "dc7738fcced6088cce73c1430e66a6168bdaa745",
+      "size_bytes": 1076
+    },
+    {
+      "path": "configs/av_train_wo_v_frontend.yaml",
+      "git_blob_sha1": "42f63453d1f6c3cff5ecde7d8f37da745c5198e0",
+      "size_bytes": 1077
+    },
+    {
+      "path": "configs/inference.yaml",
+      "git_blob_sha1": "2d2ffca4b67836bf466e68b51711459a494a1f58",
+      "size_bytes": 1229
+    },
+    {
+      "path": "configs/v_inference.yaml",
+      "git_blob_sha1": "9bf33937a5cab8753e6bccfdb9b20b573402c2e5",
+      "size_bytes": 1212
+    },
+    {
+      "path": "configs/v_train.yaml",
+      "git_blob_sha1": "4fa825a769866f15bf23cecf79f5785f2b618235",
+      "size_bytes": 1070
+    },
+    {
+      "path": "dataset/augment.py",
+      "git_blob_sha1": "788b8f281aa46130140b0569e91ff49bf779421c",
+      "size_bytes": 4226
+    },
+    {
+      "path": "dataset/dataset.py",
+      "git_blob_sha1": "c38a2dc4b39f4e7df8cc38a16793e2d5fc9b47b2",
+      "size_bytes": 20956
+    },
+    {
+      "path": "dataset/feature.py",
+      "git_blob_sha1": "86eba2a0ef64ba0ac437eba31c66a5de662361ac",
+      "size_bytes": 7373
+    },
+    {
+      "path": "dataset/sampler.py",
+      "git_blob_sha1": "347036b77307a727b9f53acb4f917ff4bce51b73",
+      "size_bytes": 720
+    },
+    {
+      "path": "inference.py",
+      "git_blob_sha1": "d01767145776b6b5e652c8c21a922f00338507cf",
+      "size_bytes": 11483
+    },
+    {
+      "path": "preprocess.py",
+      "git_blob_sha1": "1b2183cd68ac9d5dfe7c3db02adc262dd34ef41c",
+      "size_bytes": 9041
+    },
+    {
+      "path": "requirements.txt",
+      "git_blob_sha1": "3774a26d1cf2beba9c5eb8a66133b1e599da8780",
+      "size_bytes": 94
+    },
+    {
+      "path": "sample_data/eval.txt",
+      "git_blob_sha1": "c62325e40acc016670344a487b62bd744ad99671",
+      "size_bytes": 1188
+    },
+    {
+      "path": "setup.py",
+      "git_blob_sha1": "ae41c8d968964eebf48ddc797c398a41122f5ad9",
+      "size_bytes": 110
+    },
+    {
+      "path": "train.py",
+      "git_blob_sha1": "74b087bf9abec1773e9bff603e58bdbfc3e078fa",
+      "size_bytes": 15329
+    },
+    {
+      "path": "vocabulary/kor_character.csv",
+      "git_blob_sha1": "a9572bb3b5f6fbb27a6b470174502d15070fe0ce",
+      "size_bytes": 21127
+    },
+    {
+      "path": "vocabulary/kor_grapheme.csv",
+      "git_blob_sha1": "15bca1553eedd9aa0ff60b5e17ebcf3bb082cd50",
+      "size_bytes": 611
+    },
+    {
+      "path": "vocabulary/utils.py",
+      "git_blob_sha1": "a693d9b325be4fb2125c1968d271252c7dbefbdc",
+      "size_bytes": 7457
+    },
+    {
+      "path": "zoo/README.md",
+      "git_blob_sha1": "53707ce42e275fdd98ff131de45acb412e2cda91",
+      "size_bytes": 25
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".gitignore",
+      "git_blob_sha1": "8a91ef95837931c87a5540d63d0b5bf5d3c86b43",
+      "size_bytes": 1817
+    },
+    {
+      "path": "assets/sample_0.gif",
+      "git_blob_sha1": "ffec55a999bd5955fc7bd1a971883e3a96e5e87d",
+      "size_bytes": 6374253
+    },
+    {
+      "path": "assets/sample_1.gif",
+      "git_blob_sha1": "848fcc240302366f393269a12d9ca77f95eb52aa",
+      "size_bytes": 10346436
+    },
+    {
+      "path": "sample_data/001.npy",
+      "git_blob_sha1": "0b2f4519c5cf175d1115d1ecceb08ef2061a0d19",
+      "size_bytes": 350336
+    },
+    {
+      "path": "sample_data/001.wav",
+      "git_blob_sha1": "59b8fc32341df3405becd30211ffdd8a4de77794",
+      "size_bytes": 1095308
+    },
+    {
+      "path": "sample_data/018.npy",
+      "git_blob_sha1": "14cc626d66d5b61f9f9b9009c159deac34fca688",
+      "size_bytes": 215168
+    },
+    {
+      "path": "sample_data/018.wav",
+      "git_blob_sha1": "a7a8e034d47a97d585391b58581bd34e365abc49",
+      "size_bytes": 669324
+    },
+    {
+      "path": "sample_data/038.npy",
+      "git_blob_sha1": "677fb0e8a5df54c16341e0f42a67b0d158677448",
+      "size_bytes": 69760
+    },
+    {
+      "path": "sample_data/038.wav",
+      "git_blob_sha1": "42eaad7d622359cdf0f786d4b2f6b2d7957cf9d8",
+      "size_bytes": 214062
+    },
+    {
+      "path": "sample_data/039.npy",
+      "git_blob_sha1": "8d3c6d8693d78a17af9646b0d35d313a02141ec4",
+      "size_bytes": 333952
+    },
+    {
+      "path": "sample_data/039.wav",
+      "git_blob_sha1": "fe77dca96e38a6abb26711df3647616cc1a83156",
+      "size_bytes": 1037964
+    },
+    {
+      "path": "sample_data/055.npy",
+      "git_blob_sha1": "80c7d9485a72089fea6a26842f119fbdc6f15833",
+      "size_bytes": 168064
+    },
+    {
+      "path": "sample_data/055.wav",
+      "git_blob_sha1": "7a8d513796e8832634e8ca1c0c03a8d257d471d3",
+      "size_bytes": 522198
+    }
+  ],
+  "local_modifications": []
+}

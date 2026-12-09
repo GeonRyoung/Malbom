@@ -1,0 +1,13 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv-baseline/bin/python",
+  "python.envFile": "${workspaceFolder}/.env",
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"],
+  "files.watcherExclude": {
+    "**/checkpoints/**": true,
+    "**/.cache/**": true,
+    "**/wandb/**": true,
+    "**/.venv-baseline/**": true
+  }
+}
