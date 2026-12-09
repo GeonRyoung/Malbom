@@ -1,225 +1,40 @@
-# MalBom
+# MalBom Web
 
-<img width="1920" height="1080" alt="표지" src="https://github.com/user-attachments/assets/fa73e619-889c-4227-a96c-0d0545b21ac4" />
-<div align="center">
+치료사가 데스크톱에서 배정한 과제를 아동이 아이패드에서 연습하고, 보호자는 휴대폰으로 결과와 피드백을 확인합니다. 세 역할은 하나의 React 앱을 공유합니다. 아동의 발음 연습에서는 브라우저가 카메라 영상과 마이크 음성으로 음소를 추정하고, WAS가 추정 결과를 받아 과제와 연습 기록에 연결합니다.
 
-  <h3> About MalBom</h3>
+[프로젝트 소개](../README.md) · [역할과 기기 설계](docs/roles-and-devices.md) · [팀 Web 원본](https://github.com/MoMuSE-AI/MalBom-web)
 
-  <p>
-    MalBom은 청각장애인이 소리에 의존하지 않고<br/>
-    <b>텍스트·이미지 가이드와 시각 피드백</b>을 통해<br/>
-    말하기를 연습하고 기록을 남길 수 있는 웹 서비스입니다.
-  </p>
+## 화면과 API 구조
 
-</div>
+| 영역 | 설계와 구현 |
+| --- | --- |
+| 세션과 역할 | 앱을 열면 쿠키로 사용자 또는 연결된 아이패드의 세션을 복원합니다. 사용자 계정은 서버가 알려준 기관·가족 관계로 역할을 정하고, 연결된 아이패드는 아동 화면으로 진입합니다. [AuthProvider](src/auth/AuthProvider.tsx) · [RoleProvider](src/roles/RoleProvider.tsx) |
+| 라우팅 | React Router의 보호 경로와 역할 가드가 접근을 확인한 뒤 치료사·보호자·아동 레이아웃을 엽니다. 각 역할의 화면은 필요한 시점에 불러옵니다. [라우터](src/routes/router.tsx) · [역할별 경로](src/routes/roleRoutes.tsx) |
+| API 클라이언트 | 같은 출처의 `/api/v1`을 호출합니다. 쓰기 요청의 CSRF 토큰, 응답 형식 검증, 세션 만료와 서버 오류 처리를 한곳에 모았습니다. [API 클라이언트](src/api/client.ts) |
 
-## PREVIEW
+## 한 번의 발음 연습이 처리되는 과정
 
-|                                      데스크탑 · 치료사                                      |                                   아이패드 · 아동                                    |                                          휴대폰 · 보호자                                           |
-| :-----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/mockup-macbook-login.png" width="380" alt="치료사 로그인 화면"/> | <img src="docs/screenshots/mockup-ipad-entry.png" width="300" alt="아동 입장 화면"/> | <img src="docs/screenshots/mockup-iphone-feedback.png" width="130" alt="보호자 피드백 관리 화면"/> |
-
-## 🌟오픈소스 활용 및 기여
-
-MalBom의 한국어 입모양 가이드는 오픈소스 음성 합성 엔진 [chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth)(MIT, Copyright (c) 2026 Jameson Hodge)를 WebAssembly로 가져와 사용합니다. 연동 방법과 라이선스 고지는 [src/chimera/README.md](src/chimera/README.md)에 정리했습니다.
-
-오픈소스를 사용하는 중 발견한 문제를 직접 고쳐 upstream에 기여했습니다.
-
-- [#109 Korean: correct 밟- before consonants and ㅎ](https://github.com/jamesondh/chimera-vocal-synth/pull/109) (병합됨) — 한국어 발음 변환에서 `밟-`이 자음 앞에서 받침 /l/로 잘못 단순화되던 문제를 고쳤습니다. 예를 들어 `밟다`는 [밥따]로, `밟는`은 [밤는]으로, `밟히다`는 [발피다]로 소리 나도록 바로잡았고, 회귀 테스트를 함께 추가했습니다.
-
-## 🏆Awards
-
-- 2026 Y.A.B 해커톤 대상
-- 2026 창업 아이디어 챌린지 최우수상 (1st)
-
----
-
-## 목차
-
-- [역할과 기기 설계](docs/roles-and-devices.md)
-- [개발 방식](docs/development-approach.md)
-- [기술 스택](docs/tech-stack.md)
-- [개발 가이드](#개발-가이드): 실행 방법 · 프로젝트 구조 · Branch Convention · Commit Convention
-- [TEAM](#team)
+1. **시범 보기.** 연습할 단어나 문장을 선택하면 `/avatar/`의 아바타로 입모양을 확인할 수 있습니다. 측면 가이드에서는 별도 워커가 CHIMERA WebAssembly 엔진으로 음소 구간과 초당 30장의 조음 프레임을 계산해 혀와 입술의 움직임을 보여줍니다. [학습 지도 화면](src/pages/kid/KidGuidePage.tsx) · [측면 가이드 엔진](src/chimera/README.md)
+2. **입모양과 음성 수집.** 카메라와 마이크를 허용하면 미리보기 중앙의 입 영역을 96×96 흑백 프레임으로, 마이크 입력을 14.4 kHz 단일 채널 파형으로 변환합니다. MediaPipe 얼굴 랜드마크는 별도로 입모양 보정·추적에 사용합니다. [캡처](src/practice/capturePhoneClip.ts) · [추적](src/tracking/useMouthTracking.ts)
+3. **기기 안에서 음소 추론.** Web Worker에서 ONNX Runtime Web을 실행합니다. `mouth.onnx`가 영상 특징을 추출하고, `phones.onnx`가 특징과 음성 파형을 함께 읽습니다. 연속된 같은 음소를 묶어 시작·종료 시각과 신뢰도를 계산합니다. [추론 워커](src/practice/phoneInference.worker.ts)
+4. **결과 저장.** 원본 영상과 음성은 기기에서 처리합니다. 웹은 모델 버전, 연습·발화 시간, 음소 ID·구간·신뢰도를 WAS로 전송합니다. 분석 작업의 상태를 조회한 뒤 저장된 연습 결과를 표시합니다. 저장 재시도 시 같은 요청 키를 사용합니다. [녹음과 재시도](src/pages/practice/usePhoneTake.ts) · [분석 API](src/api/phoneAnalysis.ts)
 
 ## 개발 가이드
 
-<details>
-<summary><b>실행 방법</b></summary>
+Node.js 22 이상(권장 24), npm 10 이상과 실행 중인 말봄 WAS가 필요합니다. 통합 저장소 루트에서 웹 폴더로 이동해 환경을 준비합니다.
 
-### 기기 내 발음 인식 모델
-
-같은 상위 폴더의 `MalBom-ai`에서 OLKAVS 원본 체크포인트와 Oxford 입 영상 체크포인트를 준비합니다.
-AI 실험용 Python 환경에 `onnx==1.17.0`을 설치한 뒤 다음 명령을 `MalBom-ai`에서 실행합니다.
-
-```bash
-python experiments/g2pk2/export_browser.py ../MalBom-web/public/models/olkavs-g2pk2-epoch7-v1
-```
-
-생성한 모델은 약 229 MB이며 Vite 빌드에 정적 파일로 포함됩니다. HTTPS 또는 localhost에서 카메라와 마이크를 허용하면 브라우저 워커가 음소를 인식합니다. WAS에는 모델 버전, 시간, 음소별 ID·구간·신뢰도를 보냅니다.
-
-### 운영 자동 배포
-
-`main`에 병합되면 CI가 Git LFS로 ONNX 모델을 받고 웹을 빌드합니다. 두 모델의 SHA-256을 확인한 뒤 같은 실행의 빌드 산출물을 네이버 클라우드에 게시합니다. PR에서는 CI 검사만 실행합니다.
-
-- WAS 운영 Nginx는 `/opt/malbom-web`을 읽기 전용으로 마운트합니다. 웹 저장소 전용 러너(`malbom-web-deploy`)는 이 경로에 정적 파일을 게시합니다. 첫 웹 배포 전에 WAS의 마운트와 SPA 경로 설정을 반영합니다.
-- 웹 코드를 병합할 때 `public/models/olkavs-g2pk2-epoch7-v1/model.json`과 Git LFS로 추적하는 `mouth.onnx`, `phones.onnx`를 함께 포함합니다.
-- 입모양 가이드는 같은 출처의 `/avatar/`에서 MakeHuman 모델을 불러오고 `/api/tts`에 선택한 연습 텍스트를 보내 시범 음성과 입모양을 재생합니다. 연습 녹음은 기기에서 처리합니다. 카메라·마이크와 운영 로그인에는 HTTPS 도메인 및 해당 출처에 맞는 WAS 설정이 필요합니다.
-- 배포는 새 커밋의 파일과 WAS 상태를 확인한 뒤 `index.html`을 교체합니다. 교체 직후 `/` 또는 `/kid/practice/recording` 검사가 실패하면 직전 진입 파일로 복구합니다.
-
-### 요구 사항
-
-- Node.js 22 이상 (권장: 24, `.nvmrc` 참고)
-- npm 10 이상
-- 백엔드(MalBom-was) API 서버 주소
-
-### 설치 및 실행
-
-```bash
-# 저장소 클론
-git clone https://github.com/MoMuSE-AI/MalBom-web.git
+```sh
 cd MalBom-web
-
-# 의존성 설치
-npm install
-
-# 환경 변수 파일 준비 (아래 '환경 변수' 참고)
+npm ci
 cp .env.example .env.local
-
-# 개발 서버 실행 (http://localhost:5173)
-npm run dev
-
-# 프로덕션 빌드
-npm run build
 ```
 
-### 스크립트
+`.env.local`의 `VITE_API_PROXY_TARGET`에 실제 WAS 주소를 입력합니다. WAS의 `ALLOWED_ORIGINS`에 `http://localhost:5173`을 포함한 뒤 `npm run dev`로 시작합니다. Vite가 개발 중 API 및 아바타 경로를 WAS로 전달합니다. 카메라·마이크 연습은 HTTPS 또는 localhost에서 이용할 수 있습니다. [환경 변수 예제](.env.example) · [프록시 설정](vite.config.ts)
 
-| 명령어                 | 설명                                 |
-| ---------------------- | ------------------------------------ |
-| `npm run dev`          | 개발 서버 실행                       |
-| `npm run build`        | 타입 검사 후 프로덕션 빌드 (`dist/`) |
-| `npm run preview`      | 빌드 결과물을 로컬에서 미리보기      |
-| `npm run lint`         | oxlint로 코드 검사                   |
-| `npm run typecheck`    | TypeScript 타입 검사                 |
-| `npm test`             | 테스트 한 번 실행 (Vitest)           |
-| `npm run test:watch`   | 파일을 고칠 때마다 테스트 다시 실행  |
-| `npm run format`       | Prettier로 전체 파일 포맷팅          |
-| `npm run format:check` | Prettier 포맷 검사 (수정하지 않음)   |
+- `npm test`로 Vitest 테스트를, `npm run lint`로 oxlint 검사를 실행합니다. `npm run build`는 TypeScript 검사와 Vite 운영 빌드를 수행합니다.
+- 발음 추론에는 Git LFS로 관리하는 `mouth.onnx`, `phones.onnx`의 실제 파일이 필요합니다. `npm run build` 후 `node deploy/verify-model.mjs dist`로 두 파일의 SHA-256을 검증할 수 있습니다. 원본 학습 체크포인트로 다시 내보내는 코드는 AI 폴더에 있습니다. [ONNX 내보내기](../MalBom-ai/experiments/g2pk2/export_browser.py) · [모델 버전과 해시](public/models/olkavs-g2pk2-epoch7-v1/model.json)
+- 팀 원본에서는 PR에서 코드 검사를 실행하고 `main` 반영 시 LFS 모델을 포함한 빌드를 검증해 Nginx가 읽는 위치에 배포합니다. 이 폴더에 보존한 워크플로는 팀 원본의 배포 구성을 보여줍니다. [팀 CI 설정](.github/workflows/ci.yml)
 
-### 환경 변수
+## 오픈소스 활용 및 기여
 
-> 실제 값은 저장소에 커밋하지 않습니다. `.env.local`에 작성하세요. (`.env.local`은 `.gitignore`에 포함되어 있습니다.)
-
-| 변수                    | 설명                                                                            | 예시                    |
-| ----------------------- | ------------------------------------------------------------------------------- | ----------------------- |
-| `VITE_API_PROXY_TARGET` | **필수.** 개발 서버가 `/api` 요청을 전달할 백엔드(MalBom-was) 주소. 기본값 없음 | `http://localhost:8080` |
-
-> 기본값이 없는 이유: 흔한 포트를 기본으로 두면 이 PC의 다른 앱 백엔드가 대신 응답하고, 로그인 정보가 엉뚱한 서버로 전달될 수 있습니다. 값이 없으면 `npm run dev`가 오류로 멈춥니다.
-
-### API 연동
-
-API는 동일 origin의 `/api/v1`을 기준으로 합니다. 백엔드에 CORS 설정이 없으므로 개발 중에는 Vite 개발 서버가 `/api` 요청을 `VITE_API_PROXY_TARGET`으로 프록시합니다. 프론트 코드에서는 `fetch('/api/v1/...')`처럼 상대 경로로 호출합니다.
-
-연결 확인 예시:
-
-```bash
-curl http://localhost:5173/api/v1/health
-```
-
-> 백엔드는 쓰기 요청의 Origin을 검사합니다(`ALLOWED_ORIGINS`). 개발 서버 포트를 `5173`으로 고정했으므로, 연결하는 백엔드의 `ALLOWED_ORIGINS`에 `http://localhost:5173`이 포함되어 있어야 합니다. 5173 포트가 이미 사용 중이면 개발 서버가 실행되지 않습니다.
-
-> 프록시는 `npm run dev`에서만 동작합니다. 배포 환경에서는 같은 origin으로 묶이도록 별도 설정이 필요합니다.
-
-</details>
-
-<details>
-<summary><b>프로젝트 구조</b></summary>
-
-```text
-MalBom-web/
-├── public/              # 정적 파일 (favicon 등)
-├── src/
-│   ├── assets/          # 이미지 등 정적 리소스
-│   ├── App.tsx          # 최상위 컴포넌트
-│   ├── main.tsx         # 앱 진입점
-│   └── index.css        # 전역 스타일
-├── index.html           # HTML 진입점
-├── vite.config.ts       # Vite 설정 (React 플러그인, /api 프록시)
-├── tsconfig*.json       # TypeScript 설정
-├── .oxlintrc.json       # oxlint 설정
-├── .prettierrc          # Prettier 설정
-├── .editorconfig        # 에디터 공통 설정
-├── .nvmrc               # Node.js 버전
-└── .env.example         # 환경 변수 예시
-```
-
-- `src/chimera/` — CHIMERA wasm 엔진으로 한국어 입모양 가이드를 만드는 모듈입니다. 구조·사용법·라이선스(MIT, Zeroth 유래 모델의 CC BY 4.0 출처)는 [src/chimera/README.md](src/chimera/README.md)를 참고하세요.
-
-> 화면·기능이 추가되면 `src/` 하위 구조를 이 문서에 함께 갱신합니다.
-
-</details>
-
-<details>
-<summary><b>Branch Convention</b></summary>
-
-형식: `type/작업내용` (작업내용은 영문, 하이픈으로 구분)
-
-예시: `feature/user-login`, `refactor/header-component`
-
-| 브랜치     | 설명                                  |
-| ---------- | ------------------------------------- |
-| `feature`  | 기능 개발 브랜치                      |
-| `refactor` | 코드 리팩토링 브랜치                  |
-| `test`     | 테스트 코드 추가/보강 브랜치          |
-| `chore`    | 빌드 설정, 의존성 등 기타 변경 브랜치 |
-| `ci`       | CI/CD 설정 변경 브랜치                |
-
-</details>
-
-<details>
-<summary><b>Commit Convention</b></summary>
-
-형식: `type: 한글 설명`
-
-| type       | 설명                                          |
-| ---------- | --------------------------------------------- |
-| `feat`     | 새로운 기능 및 화면 추가                      |
-| `fix`      | 버그 수정                                     |
-| `docs`     | 문서 수정 (README 등)                         |
-| `refactor` | 코드 리팩터링 (기능 변경 없이 코드 구조 개선) |
-| `test`     | 테스트 코드 추가 및 수정                      |
-| `chore`    | 기타 설정 및 유지보수 작업                    |
-| `style`    | 코드 포맷팅, 세미콜론 등 (로직 변경 없음)     |
-| `design`   | UI/CSS 디자인 변경                            |
-| `build`    | 빌드 설정 및 의존성 관리                      |
-| `ci`       | CI/CD 파이프라인 설정 및 수정                 |
-| `merge`    | 브랜치 병합                                   |
-
-### 규칙
-
-- 제목은 50자 이내, 마침표 없이 작성합니다.
-- 제목은 무엇을 했는지 명령형으로 작성합니다.
-- 관련 이슈가 있으면 본문에 `#이슈번호`를 남깁니다.
-
-### 예시
-
-```text
-feat: 로그인 페이지 구현
-
-- 로그인 폼 컴포넌트 추가
-- 이메일 형식 및 필수값 유효성 검사 구현
-- 로그인 API 연동 및 토큰 저장
-- 로그인 실패 시 에러 메시지 표시
-
-#12
-```
-
-</details>
-
-## TEAM
-
-|                                                                         김민우                                                                          |                                                                      박건령                                                                       |                                                                  박다래                                                                  |                                                                  오세은                                                                  |                                                                         임현우                                                                          |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------: |
-| <a href="https://github.com/lavermeanyou"><img src="https://avatars.githubusercontent.com/lavermeanyou" width="90" height="90" alt="lavermeanyou"/></a> | <a href="https://github.com/GeonRyoung"><img src="https://avatars.githubusercontent.com/GeonRyoung" width="90" height="90" alt="GeonRyoung"/></a> | <a href="https://github.com/Pdar124"><img src="https://avatars.githubusercontent.com/Pdar124" width="90" height="90" alt="Pdar124"/></a> | <a href="https://github.com/ose0919"><img src="https://avatars.githubusercontent.com/ose0919" width="90" height="90" alt="ose0919"/></a> | <a href="https://github.com/dlagusdn0204"><img src="https://avatars.githubusercontent.com/dlagusdn0204" width="90" height="90" alt="dlagusdn0204"/></a> |
-|                                                     [lavermeanyou](https://github.com/lavermeanyou)                                                     |                                                    [GeonRyoung](https://github.com/GeonRyoung)                                                    |                                                  [Pdar124](https://github.com/Pdar124)                                                   |                                                  [ose0919](https://github.com/ose0919)                                                   |                                                     [dlagusdn0204](https://github.com/dlagusdn0204)                                                     |
+한국어 조음 가이드는 Jameson Hodge의 CHIMERA(MIT)를 사용합니다. 한국어 길이 예측 모델에 사용한 Zeroth-Korean의 CC BY 4.0 출처와 배포 고지는 엔진 문서에 정리했습니다. 팀은 `밟다 → [밥따]`, `밟히다 → [발피다]` 등 자음 앞에서 ‘밟-’의 발음이 잘못 변환되던 문제를 수정했고, 회귀 테스트와 함께 upstream에 반영했습니다. [엔진 연동과 라이선스](src/chimera/README.md) · [병합된 PR #109](https://github.com/jamesondh/chimera-vocal-synth/pull/109)
